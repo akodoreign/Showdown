@@ -2,3 +2,11 @@ Headless playtests with system Chrome (`npm i playwright-core` in any folder, th
 - `node soak.js`  — every fighter vs the next, CPU vs CPU at Master, frames stepped synchronously; reports errors,
   hits, supers and which specials were used. Needs the game served on http://127.0.0.1:8765.
 - `node shot.js <url> <prefix> '<steps json>'` — screenshots + key presses + page evals.
+
+`node wardrobe.js <output-dir> <game-url> [actor[:costume] ...]` clicks a real outfit menu and runs the fitted looks in armed matches. Each card shows intact/torn/shredded/wraps in idle, walk, heavy and rear kick; the bottom row adds guard, rear crouch, airborne side and overhead windup. Three large hits, block/light/duplicate rejection, carry across round one, and the round-two deadline are checked. The Mitsue/Miko focused checks also exercise KO, rematch reset and an isolated opaque-wrap material pass. `visibleOpaqueWrapPixels` counts visible wrap-material pixels in each 225×256 cell, in row-major order; it is **not** a cloth collision test. The Mitsue reference-heavy images are separate, controlled posed comparisons of the installed actor; they are not substituted for the real fight cards.
+
+Pass `--arena-bout` instead of outfit filters to capture Mitsue versus Miko, both players together with the normal arena camera and HUD at each stage. These four screenshots follow actual in-range heavy inputs; this mode does not overwrite the roster report.
+
+`python review_wardrobe.py <output-dir> [--source <original mitsue-tailored-v41 directory>] [--previous-miko <earlier live Miko card>]` checks all 41 rows and the recorded body/scale/rig/pose/garment/fabric/runtime SHA-256s against the working tree. It generates roster, field and special lineups, matched-pose Mitsue comparisons and silhouette spans, and optionally a before/after of Miko's rear kick. Use an HTTP server serving this same checkout.
+- `node desktop.js "<extracted Rokugan Showdown.exe>" <commit SHA>` launches the Windows download with a fresh
+  profile and checks that two real 3D fighters load in a match without HTTP requests.

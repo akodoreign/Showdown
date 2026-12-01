@@ -10,6 +10,9 @@ The renderer and GLTF utilities in `vendor/` are from [three.js r160](https://gi
 distributed under the [MIT license](vendor/THREE-LICENSE.txt). Individual combat Foley credits and licenses
 are listed in [tools/foley/SOURCES.md](tools/foley/SOURCES.md).
 
+The Windows download includes [Electron](https://www.electronjs.org/) and Chromium. Their license
+notices ship beside the executable; this game's credits are under `resources/app/game/CREDITS.md`.
+
 ## Real instrument recordings (music)
 The arena themes play one-shots cut from Freesound recordings, used through the RPG's instrument library
 (`../tools/gen_music.py`, `../_art/sources/real_instruments/`, full list in its CREDITS.md). These require attribution:

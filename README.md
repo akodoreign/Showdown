@@ -6,7 +6,12 @@ the same keyboard or on controllers, take on the CPU, or learn your moves in the
 
 ## Play
 
-Download and extract the [game source ZIP](https://github.com/akodoreign/Showdown/archive/refs/heads/main.zip),
+**Windows x64:** download the Windows ZIP from [Releases](https://github.com/akodoreign/Showdown/releases),
+extract the **entire** ZIP to one folder, and open **Rokugan Showdown.exe**. The download includes the renderer,
+fighters, stages and audio; no browser, Python installation or internet connection is needed to play. The EXE
+is unsigned. A SHA-256 checksum is provided alongside the download.
+
+**From source:** download and extract the [game source ZIP](https://github.com/akodoreign/Showdown/archive/refs/heads/main.zip),
 or clone this repository. On Windows with Python 3 installed, double-click `Play Showdown.bat`.
 On macOS or Linux, run `python3 tools/serve.py` in the extracted folder and open
 [the game](http://127.0.0.1:8765/index.html) in a browser with WebGL enabled.
@@ -66,12 +71,17 @@ controller rumble.
 
 ## Live 3D fighters
 
-Matches load the original meshes and textures for the two selected fighters. Bodies and layered outfits keep their
-4K textures. Weapons and costume pieces are separate from the body and follow the combat poses.
+Matches load the two selected fighters' combat bodies, fitted outfits and weapons. Landed heavy hits progress
+each fighter's clothes from intact to torn, shredded and finally opaque wraps. Damage carries between rounds;
+both fighters are down to wraps at the end of round two. A blocked heavy or a light hit does not tear clothing.
 
 In character select, click **Outfit** below the fighter portrait or press Q for player one, ] for player two, or
 R3 on a controller. Alternate outfits are available to their assigned wearers. Add `?sprites=2d` to the game URL
 to use the 2D sprite renderer.
+
+[See the 15 fighters in their default outfits](tools/playtest/wardrobe-evidence/lineup-roster.webp) ·
+[Field outfits](tools/playtest/wardrobe-evidence/lineup-field.webp) ·
+[Special outfits](tools/playtest/wardrobe-evidence/lineup-specials.webp)
 
 ## Modes
 
@@ -86,7 +96,7 @@ There are four difficulty levels.
 
 | Asset | Pipeline |
 |---|---|
-| Live 3D fighters | Hunyuan3D bodies, fitted outfit sections and equipment GLBs in `art/True3d/`. Run `python tools/export_live_rig.py` after changing the base meshes or the authored combat poses. |
+| Live 3D fighters | Hunyuan3D originals, combat bodies, fitted outfits and equipment GLBs in `art/True3d/`. `tools/export_live_rig.py` exports the poses; `tools/build_combat_bodies.py` and `tools/tailor_patterns.py` build the playable meshes. |
 | 10 arenas | SDXL concept dioramas (`tools/gen_arena_refs.py`), cut out of their backgrounds (`tools/key_refs.py`), then turned into textured GLBs by Hunyuan3D 2.0 (`C:\AI\comfy-3d\queue.py`) → `assets/arenas/` |
 | Fighter sprites | ComfyUI SDXL with IPAdapter PLUS locked to one baseline per fighter (made from their bust), plus ControlNet Union OpenPose and a weapon line from `tools/rig2d.py`. BiRefNet cuts each frame out of its background. Built with `tools/gen_sprites.py` → `assets/sprites/` |
 | 10 soundtracks | `tools/gen_showdown_music.py`, one original theme per arena with no tune reused. It uses the RPG's instrument library read-only and is checked with the RPG's `music_census.py` layer checker → `assets/music/` |
@@ -104,6 +114,18 @@ python tools/gen_sprites.py pack <id>
 
 See [credits and licenses](CREDITS.md) for asset attribution and [integration notes](INTEGRATION.md)
 for the optional hooks into Traveler.
+
+## Building the Windows download
+
+On Windows x64, with Git, Node.js 22.12+ and Python 3.12+, run the following from the repository root.
+The first build needs internet access to obtain the pinned packager and Electron runtime. The build reads
+only committed game files and writes a portable ZIP plus a SHA-256 checksum. Pass `--commit <revision>`
+to select a revision other than `HEAD`.
+
+```powershell
+npm ci --prefix desktop
+python tools\build_windows.py ..\Showdown-Windows-x64.zip
+```
 
 ## Support
 
