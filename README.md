@@ -1,11 +1,17 @@
 # Rokugan Showdown
 
-Rokugan Showdown is a fan-made weapon fighter in the spirit of Samurai Shodown, set in the world of Rokugan
-Traveler. It is a standalone game and does not modify the RPG. To hook it into the RPG later, see
-[INTEGRATION.md](INTEGRATION.md).
+Rokugan Showdown is a standalone, unofficial *Legend of the Five Rings* fighting game set in the world of
+[Rokugan Traveler](https://github.com/akodoreign/Traveler). Pick one of 15 fighters and face a friend on
+the same keyboard or on controllers, take on the CPU, or learn your moves in the Training Dojo.
 
-**Play:** double-click `Play Showdown.bat`, which serves this folder on http://localhost:8765 and opens it in your
-browser. Any static web server also works.
+## Play
+
+Download and extract the [game source ZIP](https://github.com/akodoreign/Showdown/archive/refs/heads/main.zip),
+or clone this repository. On Windows with Python 3 installed, double-click `Play Showdown.bat`.
+On macOS or Linux, run `python3 tools/serve.py` in the extracted folder and open
+[the game](http://127.0.0.1:8765/index.html) in a browser with WebGL enabled.
+Keep the server running while you play; opening `index.html` directly will not load the 3D models.
+You do not need Traveler installed.
 
 ## Fighters
 
@@ -95,3 +101,10 @@ python tools/gen_sprites.py frames <id>
 python tools/gen_sprites.py sync
 python tools/gen_sprites.py pack <id>
 ```
+
+See [credits and licenses](CREDITS.md) for asset attribution and [integration notes](INTEGRATION.md)
+for the optional hooks into Traveler.
+
+## Support
+
+Showdown is free. If you enjoy it and want to support my work, you can [buy me a coffee](https://buymeacoffee.com/akodoreign).
