@@ -109,6 +109,10 @@ The attract tour opens with Hida versus Mitsue; if a later bout cannot load, it 
 and continues. It does not substitute a different character. The Windows packager rejects incomplete atlases.
 
 Old links with `?fighters=live` or `?sprites=2d` now use the same fight atlases as the default game.
+Mitsue's lower garment tapers as her legs come together and keeps its original
+clearance on wide strikes. To regenerate this fit after a fresh Mitsue atlas pack,
+run `python -X utf8 tools/fit_atlas_hem.py <output-dir> --bake` and install the fitted
+outfit pages; the covered-body pages and pose manifest stay unchanged.
 Landed heavy hits progress
 each fighter's clothes from intact to torn, shredded and finally opaque wraps. Damage carries between rounds;
 both fighters are down to wraps at the end of round two. A blocked heavy or a light hit does not tear clothing.
