@@ -116,13 +116,26 @@ export class AtlasMotion {
       // Stride by signed simulation travel. Reversing unwinds the same cycle;
       // a held frame or hitstop cannot advance the feet.
       this.stride = ((this.stride ?? .25) + ticks * f.vx * f.facing / (dash ? 1.65 : 1.22)) % 1;
-      this.roll = dash ? -.16 * ease((sf + 1) / 4) * ease((16 - sf) / 4) : f.intent.x < 0 ? .045 : -.035;
-      this.sy = dash ? .96 : 1;
+      if (dash) {
+        const drive = ease(sf / 4) * (1 - ease((sf - 8) / 5));
+        const brake = ease((sf - 9) / 3) * (1 - ease((sf - 12) / 2));
+        this.roll = -.20 * drive + .09 * brake;
+        this.shift = .045 * drive - .035 * brake;
+        this.sy = 1 - .04 * drive - .07 * brake;
+      } else {
+        this.roll = f.intent.x < 0 ? .045 : -.035;
+      }
       return `walk~${String(Math.floor(((this.stride + 1) % 1) * nWalk)).padStart(2, '0')}`;
     }
     if (state === 'backstep') {
-      const tuck = Math.min(ease((sf + 1) / 4), ease(f.y / .13));
-      this.roll = .14 * tuck;
+      const rising = f.vy > 0;
+      const tuck = ease(rising ? f.y / .19 : (f.y - .06) / .16);
+      this.roll = .16 * tuck;
+      if (!rising && f.y < .06) {
+        this.duck = .65 * (1 - ease(f.y / .06));
+        this.sy = 1 - .06 * this.duck;
+        return tr('idle', 'crouch', this.duck);
+      }
       return tr('idle', 'jump', tuck);
     }
     return null;
