@@ -16,10 +16,10 @@ Headless playtests with system Chrome (`npm i playwright-core` in any folder, th
   coverage across every playable 3D atlas, plus the select-only Rensei idle pose.
 - `node --test knockdown-motion.mjs` checks grounded and aerial falls, KO, and the complete wake-up timing.
 
-`node wardrobe.js <output-dir> <game-url> [actor[:costume] ...]` clicks a real outfit menu and runs the fitted looks in armed matches. Each card shows intact/torn/shredded/wraps in idle, walk, heavy and rear kick; the bottom row adds guard, rear crouch, airborne side and overhead windup. Three large hits, block/light/duplicate rejection, carry across round one, and the round-two deadline are checked. The Mitsue/Miko focused checks also exercise KO, rematch reset and an isolated opaque-wrap material pass. `visibleOpaqueWrapPixels` counts visible wrap-material pixels in each 225×256 cell, in row-major order; it is **not** a cloth collision test. The Mitsue reference-heavy images are separate, controlled posed comparisons of the installed actor; they are not substituted for the real fight cards.
+`wardrobe.js` is historical and requires a checkout that still exposes the live wardrobe. Its existing evidence remains available under `wardrobe-evidence`.
 
 Pass `--arena-bout` instead of outfit filters to capture Mitsue versus Miko, both players together with the normal arena camera and HUD at each stage. These four screenshots follow actual in-range heavy inputs; this mode does not overwrite the roster report.
 
 `python review_wardrobe.py <output-dir> [--source <original mitsue-tailored-v41 directory>] [--previous-miko <earlier live Miko card>]` checks all 41 rows and the recorded body/scale/rig/pose/garment/fabric/runtime SHA-256s against the working tree. It generates roster, field and special lineups, matched-pose Mitsue comparisons and silhouette spans, and optionally a before/after of Miko's rear kick. Use an HTTP server serving this same checkout.
 - `node desktop.js "<extracted Rokugan Showdown.exe>" <commit SHA>` launches the Rust/WebView2 game with temporary
-  profiles and checks the offline default sprites, live wardrobe match and demo. See `desktop/README.md`.
+  profiles and checks the offline fight atlases, legacy URL parameters and demo. See `desktop/README.md`.

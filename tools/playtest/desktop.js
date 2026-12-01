@@ -67,18 +67,19 @@ async function main() {
     for (const id of ['sachiko', 'mitsue']) assert(resources.has(`/assets/sprites3d/${id}/atlas_0.webp`));
     assert(![...resources].some(p => p.startsWith('/art/True3d/') && p.endsWith('.glb')),
       'Default match unexpectedly used live fighter geometry');
-    await page.goto(`${origin}/index.html?fighters=live&p1=mitsue&p2=natsuko&p2Outfit=miko&arena=kakita_garden&cpu=2`);
+    await page.goto(`${origin}/index.html?fighters=live&sprites=2d&p1=sachiko&p2=mitsue&arena=kakita_garden&cpu=2`);
     await page.waitForFunction(() => window.RokuganShowdown?.app.match?.sprites.length === 2 &&
       window.RokuganShowdown.app.match.sprites.every(
-      s => s.constructor.name === 'LiveFighter' && s.skin?.bodyFit && s.pattern?.length),
+      s => s.constructor.name === 'FighterSprite' && s.sheet?.meta?.render === 'true3d'),
       null, { timeout: 90000 });
-    assert.equal(await page.evaluate(() => window.RokuganShowdown.app.match.sprites[1].f.def.costume), 'miko');
+    assert(![...resources].some(p => p.startsWith('/assets/sprites/') ||
+      p.startsWith('/art/True3d/') && p.endsWith('.glb')), 'Legacy parameters loaded old fighter art');
   });
   await checkWindow(exe, ['--demo'], async page => {
     await page.waitForFunction(() => !!window.RokuganShowdown && !!document.querySelector('#tourbar'));
     assert(new URL(page.url()).searchParams.has('tour'), 'Demo did not enter the attract tour');
   });
-  console.log(`Rust/WebView2 default, live and demo launches passed for ${commit}.`);
+  console.log(`Rust/WebView2 default, legacy URL and demo launches passed for ${commit}.`);
 }
 module.exports = { checkWindow };
 if (require.main === module) main().catch(e => { console.error(e); process.exitCode = 1; });

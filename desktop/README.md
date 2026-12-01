@@ -37,4 +37,4 @@ For the GUI smoke test, extract the release ZIP, install `playwright-core` via `
 node tools\playtest\desktop.js 'C:\extracted\Rokugan Showdown.exe' (git rev-parse HEAD)
 ```
 
-It launches the **actual EXE**, checks the SHA, title, default sprite match, opt-in live match and `--demo`. Only this test enables a loopback debugger and uses temporary WebView2 profiles. Normal launches do neither.
+It launches the **actual EXE**, checks the SHA, title, atlas matches with and without legacy URL parameters, and `--demo`. Only this test enables a loopback debugger and uses temporary WebView2 profiles. Normal launches do neither.

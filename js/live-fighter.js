@@ -12,8 +12,8 @@ import { accessories, mountPattern, dressStage } from './tailoring.js';
 const ART = 'art/True3d/';
 const loader = new GLTFLoader();
 let manifests, wardrobe = [];
-const options = new URLSearchParams(location.search);
-export const liveMode = options.get('fighters') === 'live' && !options.has('sprites');
+// Keep the legacy renderer as an authoring reference, not a player-selectable mode.
+export const liveMode = false;
 
 async function readJSON(path) {
   const result = await fetch(path);

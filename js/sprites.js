@@ -1,15 +1,13 @@
-// HD-2D fighter sprites on billboard planes: cut-out atlases (tools/cutout.py) with in-between frames, or the
-// older one-image-per-frame sheets.
+// Pre-rendered 3D fighter atlases on billboard planes.
 import * as THREE from 'three';
 import { AtlasMotion } from './atlas-motion.js';
 
 const loader = new THREE.TextureLoader();
-const SPRITE_MODE = new URLSearchParams(location.search).get('sprites');   // '2d' = cut-outs only
 
 export async function loadSheet(id, preview = false) {
-  let dir = `assets/${SPRITE_MODE === '2d' ? 'sprites' : 'sprites3d'}/${id}`;
+  let dir = `assets/sprites3d/${id}`;
   let response = await fetch(`${dir}/meta.json`);
-  if (preview && SPRITE_MODE !== '2d' && response.status === 404) {
+  if (preview && response.status === 404) {
     // An original idle render can be shown in select before the complete combat atlas exists.
     dir += '/partial';
     response = await fetch(`${dir}/meta.json`);
@@ -139,7 +137,7 @@ export class FighterSprite {
     this.group = new THREE.Group();
     scene.add(this.group);
     this.sheet = sheet;
-    this.motion = SPRITE_MODE !== '2d' && sheet.meta?.render === 'true3d' ? new AtlasMotion() : null;
+    this.motion = sheet.meta?.render === 'true3d' ? new AtlasMotion() : null;
     const meta = { size: 512, anchor: [0.42, 0.908], metersPerFrame: 3.4133 };
     const W = meta.metersPerFrame * (def.scale ?? 1);
     this.W = W;
@@ -237,7 +235,7 @@ export class FighterSprite {
     const rage = f.raging ? 0.25 + 0.15 * Math.sin(time * 18) : 0;
     this.mat.color.setRGB(1 + flash * 2, 1 - rage * 0.6 + flash * 2, 1 - rage * 0.7 + flash * 2);
     // The atlas already has directional shading. Lift only the fighter, in linear light.
-    if (SPRITE_MODE !== '2d') this.mat.color.multiplyScalar(1.35);
+    this.mat.color.multiplyScalar(1.35);
     if (this.tint) this.mat.color.multiply(this.tint);
     const shimmer = f.state === 'getup' && Math.floor(this.motion ? f.sf / 2 : time * 30) % 2;
     if (this.motion && shimmer) this.mat.color.multiplyScalar(1.13);

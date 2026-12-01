@@ -100,7 +100,6 @@ crouch before standing, without changing recovery or invulnerability.
 Ide Tamotsu's Horse-Archer's Shot uses his own upright yumi in a draw, hold and release sequence.
 The nocked arrow disappears on the same tick the projectile spawns. After repacking Tamotsu's
 original atlas, run `python tools/archery_shot.py` to regenerate the paired archery pages.
-Use `?sprites=2d` for the older cut-out artwork.
 
 Hiruma Natsuko is playable with her corrected face, all combat key poses, both clothing layers and
 the full idle and walk cycles. Her recovered atlas contains 201 of 525 frames; missing transition
@@ -109,15 +108,12 @@ changing her victory pose in a match. Kakita Rensei has only three recovered pos
 The attract tour opens with Hida versus Mitsue; if a later bout cannot load, it identifies the failed bout
 and continues. It does not substitute a different character. The Windows packager rejects incomplete atlases.
 
-For the v0.010 live combat bodies and interchangeable wardrobe, open `index.html?fighters=live`.
-In this mode, landed heavy hits progress
+Old links with `?fighters=live` or `?sprites=2d` now use the same fight atlases as the default game.
+Landed heavy hits progress
 each fighter's clothes from intact to torn, shredded and finally opaque wraps. Damage carries between rounds;
 both fighters are down to wraps at the end of round two. A blocked heavy or a light hit does not tear clothing.
 
-In character select, click **Outfit** below the fighter portrait or press Q for player one, ] for player two, or
-R3 on a controller. Alternate outfits are available to their assigned wearers.
-
-[See the 15 fighters in their default outfits](tools/playtest/wardrobe-evidence/lineup-roster.webp) ·
+Historical wardrobe references: [Roster](tools/playtest/wardrobe-evidence/lineup-roster.webp) ·
 [Field outfits](tools/playtest/wardrobe-evidence/lineup-field.webp) ·
 [Special outfits](tools/playtest/wardrobe-evidence/lineup-specials.webp)
 
@@ -135,7 +131,7 @@ There are four difficulty levels.
 | Asset | Pipeline |
 |---|---|
 | Default fighters | `tools/render3d.py` renders the original meshes to the fight atlases in `assets/sprites3d/`. Menus read their idle and victory frames directly. |
-| Live 3D fighters | Hunyuan3D originals, combat bodies, fitted outfits and equipment GLBs in `art/True3d/`. `tools/export_live_rig.py` exports the poses; `tools/build_combat_bodies.py` and `tools/tailor_patterns.py` build the playable meshes. |
+| Fighter source art | Hunyuan3D originals, body, outfit and equipment GLBs in `art/True3d/`, retained for authoring. |
 | 10 arenas | SDXL concept dioramas (`tools/gen_arena_refs.py`), cut out of their backgrounds (`tools/key_refs.py`), then turned into textured GLBs by Hunyuan3D 2.0 (`C:\AI\comfy-3d\queue.py`) → `assets/arenas/` |
 | Fighter sprites | ComfyUI SDXL with IPAdapter PLUS locked to one baseline per fighter (made from their bust), plus ControlNet Union OpenPose and a weapon line from `tools/rig2d.py`. BiRefNet cuts each frame out of its background. Built with `tools/gen_sprites.py` → `assets/sprites/` |
 | 10 soundtracks | `tools/gen_showdown_music.py`, one original theme per arena with no tune reused. It uses the RPG's instrument library read-only and is checked with the RPG's `music_census.py` layer checker → `assets/music/` |

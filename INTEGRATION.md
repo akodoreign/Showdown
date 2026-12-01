@@ -14,8 +14,6 @@ index.html?p1=natsuko&p2=akuro&arena=plains_of_thunder&cpu=2&difficulty=3&rounds
 | Param | Meaning | Default |
 |---|---|---|
 | `p1`, `p2` | Fighter ids (table below) | required |
-| `fighters` | `live` opts into live combat bodies and the interchangeable wardrobe. Omit for the original pre-rendered 3D fight atlases. | atlas |
-| `p1Outfit`, `p2Outfit` | In live mode, the wearer's costume id or RPG item id. For example, `fighters=live&p1=natsuko&p1Outfit=miko` selects Hiruma's ceremonial outfit. | default outfit |
 | `arena` | Arena id; omitted means `p2`'s home arena | `p2.home` |
 | `cpu` | Comma list of CPU-controlled sides: `2`, `1,2` (demo), or empty for two players | `2` |
 | `difficulty` | 1 Easy, 2 Normal, 3 Hard, 4 Master | 2 |
@@ -23,7 +21,7 @@ index.html?p1=natsuko&p2=akuro&arena=plains_of_thunder&cpu=2&difficulty=3&rounds
 | `timer` | Seconds per round; 0 means no timer | 60 |
 | `return` | When the player picks **Continue**, the page goes to this URL with `showdown_winner=<id>` and `showdown_player_won=1/0` appended | — |
 
-Atlas costumes are baked in; `outfits(id)` returns an empty list in atlas mode. In live mode, every fighter has a menu-selectable alternative. Use `outfits(id)` to discover it; `default` selects the wearer's standard outfit. Both modes start each match intact, carry garment damage between rounds, and reach the covered layer by the end of round two. Garment damage does not change item IDs, stats, or weapon actions.
+Atlas costumes are baked in; `outfits(id)` returns an empty list. Legacy `fighters=live` and `sprites=2d` links use the same atlases. Matches start intact, carry garment damage between rounds, and reach the covered layer by the end of round two. Garment damage does not change stats or weapon actions.
 
 A Traveler event could open the page from a duel or boss trigger and read `showdown_player_won` back on return.
 
@@ -85,7 +83,7 @@ The game posts every event to `window.parent` and `window.opener` as `{ source: 
   `js/showdown-rig.json` supplies their bind positions and combat poses.
 - `assets/sprites3d/<id>/meta.json`: pre-rendered 3D fight frames. `pages` are outfit textures and `basePages`
   are the aligned covered-body textures. Frames share a root `anchor` and a width of `metersPerFrame` meters.
-  `assets/sprites/<id>/` holds the optional `?sprites=2d` cut-outs.
+  `assets/sprites/<id>/` holds historical cut-outs, not used by the game.
 - `assets/arenas/<id>.glb`: Hunyuan3D dioramas. `js/arena.js` sets their rotation, sky, fog, light and particles.
 - `assets/music/<id>.ogg`: one looping theme per arena, with seamless loops.
 
