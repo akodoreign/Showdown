@@ -92,6 +92,9 @@ Hiruma uses her own heavy strike when the spin pose is missing from her partial 
 Grounded attacks use the fighter's own poses and different weight shifts for punches,
 staff strikes, spear thrusts, club swings, and blade cuts. Tamotsu uses his yumi like
 a staff for close-range attacks and draws it upright to shoot.
+Idle head and hand movement follows simulation ticks, so it pauses through hitstop.
+Blocks show the closed guard on contact. Rush supers use their move-specific
+stances when the atlas has them, and keep the fighter's original super poses otherwise.
 Ide Tamotsu's Horse-Archer's Shot uses his own upright yumi in a draw, hold and release sequence.
 The nocked arrow disappears on the same tick the projectile spawns. After repacking Tamotsu's
 original atlas, run `python tools/archery_shot.py` to regenerate the paired archery pages.

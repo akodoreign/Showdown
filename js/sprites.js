@@ -352,7 +352,7 @@ export class FighterSprite {
       }
       return p < 0.5 ? a : b;
     };
-    const directed = this.motion?.sample(f, tr, m.nWalk, pose => !!tex[pose]);
+    const directed = this.motion?.sample(f, tr, m.nWalk, pose => !!tex[pose], m.nIdle);
     if (directed != null) {
       this.cur = key; this.trans = null;
       return tex[directed] ? directed : key;

@@ -3,6 +3,7 @@ import { GRAV } from './fighter.js';
 const unit = t => Math.max(0, Math.min(1, t));
 const ease = t => { t = unit(t); return t * t * (3 - 2 * t); };
 const quarterTurn = Math.PI / 2;
+const idleCycleTicks = 80;
 const casts = new Set(['buff', 'heal', 'breath', 'pillar', 'song', 'shout', 'teleport']);
 const kicks = new Set(['kick', 'jKick', 'crKick', 'throw']);
 const strikeWeight = {
@@ -45,7 +46,7 @@ function floorLift(fr, t, meta, roll, sy) {
 }
 
 export class AtlasMotion {
-  sample(f, tr, nWalk, hasPose) {
+  sample(f, tr, nWalk, hasPose, nIdle) {
     const { state, sf } = f, changed = state !== this.state || sf < this.tick;
     if (changed) {
       this.state = state;
@@ -62,6 +63,10 @@ export class AtlasMotion {
       if (this.duck > 1) return tr('crouch', 'cblock', this.duck - 1);
       if (this.duck > 0) return tr('idle', 'crouch', this.duck);
     } else this.duck = 0;
+    if ((state === 'idle' || state === 'intro') && nIdle > 0) {
+      const frame = Math.floor(sf % idleCycleTicks * nIdle / idleCycleTicks);
+      return `idle~${String(frame).padStart(2, '0')}`;
+    }
 
     if (state === 'jump' || (state === 'attack' && f.move?.air && f.grounded)) {
       // Height, rather than time since entering 'jump': an air attack can end halfway down.
@@ -106,12 +111,13 @@ export class AtlasMotion {
     if (state === 'hitstun' || state === 'stunned' || state === 'blockstun') {
       const guard = state === 'blockstun', low = guard && f.crouchGuard;
       const rest = low ? 'crouch' : 'idle', key = guard ? (low ? 'cblock' : 'block') : 'hit';
-      const release = ease(1 - f.stun / (guard ? 5 : 7));
+      const release = guard ? ease(Math.min(sf / 3, 1 - f.stun / 5)) : ease(1 - f.stun / 7);
       if (low) this.duck = 2 - release;
       const impulse = (1 - release) * (.58 + .42 * (1 - ease((sf - 2) / 8)));
       this.roll = (guard ? .065 : .255) * impulse;
       this.shift = (guard ? -.025 : -.085) * impulse;
       this.sy = 1 - (guard ? .082 : .045) * impulse;
+      if (guard) return tr(key, rest, release);
       return release ? tr(key, rest, release) : tr(rest, key, .72 + .28 * ease(sf / 2));
     }
     if (state === 'attack' && f.move) {
@@ -160,7 +166,11 @@ export class AtlasMotion {
       return `bow_loose~${Math.round(6 * settle)}`;
     }
     const bare = f.disarmed && m.normal && !kicks.has(m.name);
-    const [wind, strike] = bare ? ['grab_w', 'grab_s'] : m.frames;
+    let [wind, strike] = bare ? ['grab_w', 'grab_s'] : m.frames;
+    if (m.super && m.type === 'rush' && m.def?.anim && hasPose) {
+      const style = [`${m.def.anim}_w`, `${m.def.anim}_s`];
+      if (style.every(hasPose)) [wind, strike] = style;
+    }
     const base = m.air ? 'jump' : m.crouch && !bare ? 'crouch' : 'idle';
     const end = m.startup + m.active;
     if (m.type === 'counter') {
