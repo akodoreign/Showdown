@@ -38,7 +38,7 @@ function floorLift(fr, t, meta, roll, sy) {
 }
 
 export class AtlasMotion {
-  sample(f, tr, nWalk) {
+  sample(f, tr, nWalk, hasPose) {
     const { state, sf } = f, changed = state !== this.state || sf < this.tick;
     if (changed) {
       this.state = state;
@@ -66,7 +66,7 @@ export class AtlasMotion {
         this.duck = 1 - ease(f.y / .18);
         // Physics can touch down on a live strike frame; show the hit before the knees settle.
         if (state === 'attack' && f.mf > f.move.startup && f.mf <= f.move.startup + f.move.active)
-          return this.attack(f, tr);
+          return this.attack(f, tr, hasPose);
         return tr('idle', 'crouch', this.duck);
       }
       return tr('idle', 'jump', tuck);
@@ -109,7 +109,7 @@ export class AtlasMotion {
     }
     if (state === 'attack' && f.move) {
       if (f.move.crouch) this.duck = 1;
-      return this.attack(f, tr);
+      return this.attack(f, tr, hasPose);
     }
     if (state === 'walk' || state === 'dash') {
       const dash = state === 'dash';
@@ -141,7 +141,7 @@ export class AtlasMotion {
     return null;
   }
 
-  attack(f, tr) {
+  attack(f, tr, hasPose) {
     const m = f.move, tick = f.mf;
     if (f.def.weapon === 'yumi' && m.def?.proj?.kind === 'arrow') {
       if (tick < m.startup) {
@@ -155,17 +155,40 @@ export class AtlasMotion {
     const bare = f.disarmed && m.normal && !kicks.has(m.name);
     const [wind, strike] = bare ? ['grab_w', 'grab_s'] : m.frames;
     const base = m.air ? 'jump' : m.crouch && !bare ? 'crouch' : 'idle';
+    const end = m.startup + m.active;
+    if (m.type === 'counter') {
+      const recovery = unit((tick - end) / Math.max(1, m.total - end - 1));
+      if (m.counter) {
+        const [opens] = m.counter;
+        const ready = ease(tick / opens);
+        const brace = ease((tick - opens) / 4) * (1 - ease(recovery * 2));
+        const unwind = ease(recovery * 2 - 1);
+        this.shift = -.045 * ready * (1 - unwind);
+        this.sy = 1 - .04 * ready * (1 - unwind) - .03 * brace;
+        if (tick <= opens) return tr(base, wind, ready);
+        if (recovery < .5) return tr(wind, strike, brace);
+        return tr(wind, base, unwind);
+      }
+      // The match jumps directly to the impact tick and holds it during hitstop.
+      const settle = ease(recovery);
+      const follow = 1 - settle;
+      const plant = ease(recovery * 4) * (1 - ease(recovery * 2 - .5));
+      this.roll = -.16 * follow + .13 * plant;
+      this.shift = .07 * follow;
+      this.sy = 1 + .025 * follow - .09 * plant;
+      const impact = hasPose && !hasPose(strike) && hasPose('heavy_s') ? 'heavy_s' : strike;
+      return tr(impact, base, settle);
+    }
     const cast = casts.has(m.type) || (m.type === 'projectile' && ['cast', 'palm'].includes(m.def?.anim));
     const quick = bare || f.def.weapon === 'fists' || m.name === 'light';
     // Effects fire on startup; melee first connects on the following simulation tick.
     const contact = m.startup + (cast || m.type === 'projectile' || m.type === 'grab' ? 0 : 1);
     const draw = Math.max(1, Math.floor(contact * (cast ? .7 : quick ? .45 : .62)));
-    const end = m.startup + m.active;
     const leaping = m.leap && !f.grounded && tick > m.startup;
     const release = leaping ? 0 : ease((tick - end) / Math.max(1, m.total - end - 1));
     const gather = ease(tick / draw);
     let drive = ease((tick - draw) / Math.max(1, contact - draw));
-    if (m.counter || (m.leap && tick <= m.startup)) drive = 0;
+    if (m.leap && tick <= m.startup) drive = 0;
     if (leaping) drive = ease(1 - (f.vy - .02) / .11);
     let replant = 0;
     const rushing = m.type === 'rush' && m.hits > 1 && tick >= contact && tick <= end;
@@ -182,7 +205,6 @@ export class AtlasMotion {
     this.sy = 1 - load * (cast ? .075 : .048) + follow * (cast ? .028 : .012) - .07 * replant;
     this.shift = (cast ? .018 : quick ? .043 : .078) * follow * (1 - .8 * replant);
     if (rushing) return tr(strike, wind, .72 * replant);
-    if (m.counter) return tr(base, wind, gather * (1 - release));
     if (tick <= draw && wind !== strike) return tr(base, wind, gather);
     if (tick < contact || leaping) return tr(wind === strike ? base : wind, strike, drive);
     const rest = (m.rise || m.leap) && !f.grounded ? 'jump' : base;

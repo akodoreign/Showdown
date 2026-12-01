@@ -86,6 +86,9 @@ Dashes lean into the run and brace at the end; backsteps tuck in the air and ben
 touchdown. Neither animation changes movement distance or recovery timing.
 Multi-hit rushes shift weight between swings, show the strike on contact, and settle
 after the final swing without adding attack frames.
+Counters brace while the window is open. An untriggered stance unwinds, while a
+successful counter shows the strike through hitstop and plants before returning to idle.
+Hiruma uses her own heavy strike when the spin pose is missing from her partial atlas.
 Ide Tamotsu's Horse-Archer's Shot uses his own upright yumi in a draw, hold and release sequence.
 The nocked arrow disappears on the same tick the projectile spawns. After repacking Tamotsu's
 original atlas, run `python tools/archery_shot.py` to regenerate the paired archery pages.
