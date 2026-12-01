@@ -32,15 +32,19 @@ class PackageTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing 1 combat poses, including heavy_s"):
                 pack.check_fighter_atlases("abcdef", ["natsuko"])
 
-    def test_missing_committed_hem_patch(self):
+    def test_missing_committed_atlas_patch(self):
         prefix = "assets/sprites3d/sachiko/"
         names = "\0".join(prefix + file for file in ("meta.json", "atlas_0.webp", "base_0.webp"))
         frames = b'{"frames":{"idle":[0]}}'
-        meta = {**json.loads(frames), "pages": ["atlas_0.webp"], "basePages": ["base_0.webp"],
-                "hemFit": [{"page": "hem_0.webp", "rects": [[1, 2, 3, 4]]}]}
-        with patch.object(pack, "git", side_effect=[names.encode(), json.dumps(meta).encode(), frames]):
-            with self.assertRaisesRegex(ValueError, prefix + "hem_0\\.webp"):
-                pack.check_fighter_atlases("abcdef", ["sachiko"])
+        for field, page in (("hemFit", "hem_0.webp"), ("baseFit", "hair_0.webp")):
+            meta = {**json.loads(frames), "pages": ["atlas_0.webp"], "basePages": ["base_0.webp"],
+                    field: [{"page": page, "rects": [[1, 2, 3, 4]]}]}
+            with self.subTest(field=field), patch.object(
+                pack, "git", side_effect=[names.encode(), json.dumps(meta).encode(), frames]
+            ):
+                with self.assertRaises(ValueError) as error:
+                    pack.check_fighter_atlases("abcdef", ["sachiko"])
+                self.assertIn(prefix + page, str(error.exception))
 
     def test_committed_game_and_launcher(self):
         with tempfile.TemporaryDirectory(prefix="rs-fixture-") as tmp:

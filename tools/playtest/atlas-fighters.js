@@ -75,11 +75,14 @@ async function run() {
       return {
         sachiko: { file: fighters[0].sheet.tex.idle.t.name,
           fitted: fighters[0].sheet.tex.idle.t.image instanceof HTMLCanvasElement },
-        mitsueSource: fighters[1].sheet.tex.idle.t.name, brighterPixels, stageChanges,
+        mitsueSource: fighters[1].sheet.tex.idle.t.name,
+        mitsueCoveredFit: fighters[1].sheet.tex.idle.b.image instanceof HTMLCanvasElement,
+        brighterPixels, stageChanges,
       };
     });
     assert.deepEqual(result.sachiko, preview);
     assert.match(result.mitsueSource, /\/sprites3d\/mitsue\/atlas_\d+\.webp$/);
+    assert.equal(result.mitsueCoveredFit, true);
     assert.equal(result.stageChanges, 0);
     assert(result.brighterPixels.every(n => n > 250), JSON.stringify(result));
     if (out) await page.screenshot({ path: path.join(out, 'fight.png') });

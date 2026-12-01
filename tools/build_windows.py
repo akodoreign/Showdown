@@ -46,7 +46,7 @@ def check_fighter_atlases(sha, actors):
         missing_poses = pose_list.keys() - meta["frames"].keys()
         if missing_poses:
             raise ValueError(f"{manifest}: missing {len(missing_poses)} combat poses, including {min(missing_poses)}")
-        fit_pages = [fit["page"] for fit in meta.get("hemFit", []) if fit]
+        fit_pages = [fit["page"] for key in ("hemFit", "baseFit") for fit in meta.get(key, []) if fit]
         missing.extend(prefix + p for p in pages + bases + fit_pages if prefix + p not in tracked)
     if missing:
         raise ValueError(f"Missing committed fighter art in {sha}: " + ", ".join(missing))
