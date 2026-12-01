@@ -266,6 +266,7 @@ export class Match {
         if (hasPlates) this.audio.sfx('break', 3, .57);
       }
       else if (heavy) spr.burst(4, 1);
+      if (dmg>0 && (heavy || m.name==='crHeavy' || m.name==='jHeavy' || m.name==='throw')) spr.wearDamage?.();
     }
     this.hitstop = Math.max(this.hitstop, (m.stop ?? 8) + (heavy ? 6 : 0) + (counterHit ? 4 : 0));
     if (heavy) { this.shake(heavy && m.super ? 14 : 8); this.hud.flash(m.super ? 0.7 : 0.35); }
@@ -314,6 +315,7 @@ export class Match {
     def.mf = 3;
     const dmg = m.counterDmg * def.dmgMul() / att.def.stats.defense;
     att.hp = Math.max(0, att.hp - dmg); att.flash = 6; att.move = null;
+    if (dmg>0) this.sprites[att.side-1].wearDamage?.();
     this.fx.blood(att.x, att.y + 1.2, def.facing, 30);
     if (att.hp <= 0) return this.ko(def, att, m);
     att.state = 'knockdown'; att.sf = 0; att.vy = 5 / 60; att.vx = def.facing * 3 / 60;
@@ -335,6 +337,7 @@ export class Match {
   }
 
   ko(att, def, m) {
+    this.finishRoundClothes();
     def.state = 'knockdown'; def.sf = 0; def.vy = 6 / 60; def.vx = (Math.sign(def.x - att.x) || 1) * 4 / 60; def.move = null;
     this.phase = 'ko'; this.pf = 0; this.slow = 120; this.koWinner = att; this.koLoser = def;
     this.hitstop = 26; this.punch = 1.4;
@@ -345,12 +348,16 @@ export class Match {
     this.emit('ko', { winner: att.def.id, loser: def.def.id, super: !!m?.super });
   }
   timeUp() {
+    this.finishRoundClothes();
     const [a, b] = this.f;
     this.hud.announce('Time!', 'ko');
     const ra = a.hp / a.maxHp, rb = b.hp / b.maxHp;
     this.phase = 'ko'; this.pf = 0;
     if (Math.abs(ra - rb) < 0.001) { this.koWinner = null; this.koLoser = null; }
     else { this.koWinner = ra > rb ? a : b; this.koLoser = ra > rb ? b : a; }
+  }
+  finishRoundClothes() {
+    if (this.round===2) for (const sprite of this.sprites) sprite.wearDamage?.(3);
   }
   koStep() {
     if (this.pf === 110 && this.koWinner) {
@@ -463,6 +470,7 @@ export class Match {
     if (Math.abs(o.x - f.x) > (sp.range ?? 1) || !o.grounded || o.invuln > 0 || ['knockdown', 'down', 'getup', 'ko'].includes(o.state)) return;
     const dmg = sp.dmg * f.dmgMul() / o.def.stats.defense;
     o.hp = Math.max(0, o.hp - dmg); o.flash = 6;
+    if (dmg>0) this.sprites[o.side-1].wearDamage?.();
     if (sp.drain) f.heal(dmg * sp.drain);
     this.popup(o, sp.name, sp.color ?? 0xffffff);
     this.fx.sparks(o.x, 1.2, sp.color ?? 0xffffff, 40, 8); this.audio.sfx('slam'); this.shake(10); this.hitstop = 12;

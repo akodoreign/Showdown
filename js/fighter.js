@@ -1,6 +1,7 @@
 // Fighter logic: states, normals, specials built from each fighter's in-game skills, hits, Rage, disarm.
 import { WEAPONS } from './roster.js';
 import { swingSound } from './audio.js';
+import { combatScale } from './body-scale.js';
 
 export const GRAV = -30 / 3600;          // m per frame^2
 export const STAGE_HALF = 6.2;
@@ -43,7 +44,7 @@ export class Fighter {
     this.intent = { x: 0, up: false, down: false };
   }
   get weapon() { return this.disarmed ? WEAPONS.fists : (WEAPONS[this.def.weapon] || WEAPONS.fists); }
-  get scale() { return this.def.scale ?? 1; }
+  get scale() { return (this.def.scale ?? 1) * combatScale(this.def.id); }
   get grounded() { return this.y <= 0.0001 && this.vy <= 0; }
   get free() { return ['idle', 'walk', 'crouch'].includes(this.state); }
   get crouching() { return this.state === 'crouch' || (this.move?.crouch && this.state === 'attack') || (this.state === 'blockstun' && this.crouchGuard); }

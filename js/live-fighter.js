@@ -3,9 +3,11 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js';
 import { loadSheet } from './sprites.js';
 import { LiveSkin } from './live-skin.js';
+import { combatScale } from './body-scale.js';
 import { samplePose, retarget, weaponRotation, solveArm } from './fighter-pose.js';
 import { Animator } from './anim/animator.js';
 import { WeaponGuard, MeshGuard } from './anim/weapon-guard.js';
+import { accessories, mountPattern, dressStage } from './tailoring.js';
 
 const ART = 'art/True3d/';
 const loader = new GLTFLoader();
@@ -23,9 +25,10 @@ function indices() {
     readJSON(ART+'clothing-roster.json'),
     readJSON(ART+'special-outfits-roster.json'),
     readJSON('js/showdown-rig.json'),
-  ]).then(([clothing,special,rig])=>{
-      wardrobe = special.costumes;
-      return {clothing:clothing.fighters,rig};
+    readJSON(ART+'tailoring/catalog.json'),
+  ]).then(([clothing,special,rig,patterns])=>{
+      wardrobe = [...special.costumes,...patterns.filter(row=>row.costume==='field')];
+      return {clothing:clothing.fighters,rig,patterns};
     }).catch(error=>{ manifests=null; throw error; });
   return manifests;
 }
@@ -33,6 +36,7 @@ function indices() {
 export const loadWardrobe = () => indices().catch(()=>null);
 export const outfitsFor = actor => wardrobe.filter(x=>x.actor===actor);
 export function selectOutfit(actor, value) {
+  if (!value || value==='default') return 'default';
   return outfitsFor(actor).find(row=>row.costume===value || row.item_reference===value)?.costume ?? 'default';
 }
 
@@ -75,11 +79,15 @@ export async function loadFighters(defs, onProgress) {
       const standard=index.clothing.find(row=>row.id===key);
       const loadOutfit=costume?.outfit ?? standard.file;
       const info=costume?.fit_receipt ?? standard.fit;
-      const [body,outfit,fit,equipment]=await Promise.all([
-        getScene(`${key}/${key}_base.glb`),getScene(loadOutfit),readJSON(ART+info),readJSON(ART+`${key}/weapons/fit.json`),
+      const pattern=index.patterns.find(p=>p.actor===key && p.costume===(costume?.costume ?? 'default'));
+      const bareAccessories=key==='mitsue' && !costume;
+      const [body,outfit,fit,equipment,cloth]=await Promise.all([
+        getScene(`${key}/combat-body.glb`),bareAccessories?null:getScene(loadOutfit),bareAccessories?{parts:{}}:readJSON(ART+info),
+        readJSON(ART+`${key}/weapons/fit.json`),getScene(pattern.pattern),
       ]);
       const gear=await Promise.all(equipment.assets.map(async item=>({...item,source:await getScene(`${key}/weapons/${item.file}`)})));
-      return {body,outfit,fit,gear,rig:index.rig.figures[key],bank:index.rig.poses,classes:index.rig.classes};
+      return {body,outfit:outfit?accessories(outfit,fit,costume?.costume==='field'):new THREE.Group(),cloth,fit,gear,
+        rig:index.rig.figures[key],bank:index.rig.poses,classes:index.rig.classes};
     } catch (error) { console.warn('Using sprite fallback for '+def.id,error); }
     await loadSheet(def.id);
     return null;
@@ -154,13 +162,19 @@ export class LiveFighter {
       // The base body GLBs leave metallicFactor unset (glTF default 1), which rendered skin as dark tinted metal;
       // skin is dielectric, with a fill that brings the face back to the original texture (measured vs the raw GLB).
       if (!spec) mat.metalness=0;
-      neutralFill(mat,colorway ? .38 : spec ? .47 : .6);
+      if (spec) neutralFill(mat,colorway ? .38 : .47);
       if (colorway) this.tintPalette(mat);
+      if (spec?.material==='tailoring') {
+        mat.emissive.copy(mat.color).multiplyScalar(.48);
+        mat.bumpMap=mat.map;mat.bumpScale=.0006;
+      }
       this.materials.set(key,{mat,emissive:mat.emissive?.clone()});
       return mat;
     };
     this.skin.bind(assets.body,null,remap);
     this.skin.bind(assets.outfit,assets.fit,remap);
+    this.pattern=mountPattern(this.skin,assets.cloth,remap);
+    this.garmentStage=0;
     this.items=new Map(assets.gear.map(x=>[x.kind,x]));
     this.primary=assets.gear.find(x=>x.role==='primary');
     this.primaryMesh=this.mount(this.primary);
@@ -204,6 +218,10 @@ export class LiveFighter {
     if (!change) return;
     const color=new THREE.Color().setHSL((change[0]+1)%1,.39,.66);
     mat.color.lerp(color,.35);
+  }
+
+  wearDamage(n=this.garmentStage+1) {
+    if (n>this.garmentStage) dressStage(this,Math.min(3,n));
   }
 
   mount(item) {
@@ -278,9 +296,10 @@ export class LiveFighter {
     this.model.quaternion.setFromAxisAngle(Y,THREE.MathUtils.lerp(1.02,Math.PI/2,lie)+THREE.MathUtils.degToRad(this.anim?.spin ?? 0))
       .multiply(_q.setFromAxisAngle(X_AXIS,p.fall<0 ? fall : 0))
       .multiply(_q.setFromAxisAngle(Y,LIE_ROLL*lie));
-    this.root.scale.x=f.facing;
+    const scale=combatScale(f.def.id);
+    this.root.scale.set(f.facing*scale,scale,scale);
     this.root.rotation.z=p.fall<0 ? 0 : -fall*f.facing;
-    this.root.position.set(f.x+f.facing*p.px,f.y+p.py,f.side===1 ? .032 : -.032);
+    this.root.position.set(f.x+f.facing*p.px*scale,f.y+p.py*scale,f.side===1 ? .032 : -.032);
     const run=q=>retarget(this.skin.rest,asset.rig.height,q,armed?f.def.weapon:'fists',armed?this.primary.anchors_m:{},!!this.secondaryMesh);
     let pose=run(p);
     this.groundSnap(Math.abs(p.fall),pose);
@@ -361,13 +380,14 @@ export class LiveFighter {
     if (!anchor || this.secondaryMesh || this.primary.kind==='yumi' || p.gripW<.5) return;
     const b=this.skin.bones, rest=this.skin.rest;
     const goal=new THREE.Vector3(...anchor).applyQuaternion(this.primaryMesh.quaternion).add(this.primaryMesh.position);
-    const shoulder=rest.upperArmL.clone().sub(rest.pelvis).applyQuaternion(b.chest.quaternion).add(b.pelvis.position);
+    const shoulder=b.upperArmL.position.clone();
     const out=solveArm(rest,b.chest.quaternion,shoulder,'L',goal,true,
       {a:b.pelvis.position.clone(),b:b.neck.position.clone(),r:.125*this.assets.rig.height/1.78});
     for (const [name,bone] of Object.entries(out.bones)) {
       b[name].position.copy(bone.pos);
       b[name].quaternion.copy(bone.quaternion);
     }
+    this.skin.driveBends();
   }
 
   // Bone smoothing moves an elbow in a straight line; when that line would pass through the torso (an arm
@@ -375,15 +395,18 @@ export class LiveFighter {
   keepArmsOut(pose) {
     const b=this.skin.bones, r=.1*this.assets.rig.height/1.78;
     const a=b.pelvis.position, n=b.neck.position, d=_v.copy(n).sub(a), len=d.lengthSq();
+    let corrected=false;
     for (const side of ['R','L']) {
       const e=b['forearm'+side].position;
       const t=THREE.MathUtils.clamp(_v2.copy(e).sub(a).dot(d)/Math.max(1e-6,len),0,1);
       if (_v2.copy(a).addScaledVector(d,t).distanceTo(e)>=r) continue;
+      corrected=true;
       for (const name of ['upperArm','forearm','hand','grip']) {
         b[name+side].position.copy(pose.bones[name+side].pos);
         b[name+side].quaternion.copy(pose.bones[name+side].quaternion);
       }
     }
+    if (corrected) this.skin.driveBends();
   }
 
   // How far the main weapon is out of its saya (1 for weapons that are never sheathed).
@@ -408,7 +431,7 @@ export class LiveFighter {
     const w=THREE.MathUtils.smoothstep(fall,25,70);
     if (w<=0 || this.f.y>.05) return;
     this.root.updateMatrixWorld(true);
-    const k=this.assets.rig.height/1.78, at=new THREE.Vector3();
+    const k=this.assets.rig.height*this.root.scale.y/1.78, at=new THREE.Vector3();
     let low=Infinity;
     for (const [name,r] of GROUND_RADIUS) {
       const bone=pose.bones[name];
@@ -428,6 +451,7 @@ export class LiveFighter {
       prop.position.x=-(bounds.min.x+bounds.max.x)/2;
     }
     root.add(prop);
+    root.scale.setScalar(combatScale(this.f.def.id));
     this.scene.add(root);
     return root;
   }
@@ -440,6 +464,7 @@ export class LiveFighter {
     prop.position.x=-(bounds.min.x+bounds.max.x)/2;
     const holder=new THREE.Group();
     holder.add(prop);
+    holder.scale.setScalar(combatScale(this.f.def.id));
     this.scene.add(holder);
     holder.userData.liveWeapon=true;
     return holder;
@@ -485,6 +510,7 @@ export class LiveFighter {
     this.shadow.geometry.dispose();
     this.shadow.material.dispose();
     this.skin.dispose();
+    for (const mesh of this.pattern) mesh.geometry.dispose();
     if (this.flexString) {
       this.flexString[0].geometry.dispose();
       this.flexString[0].material.dispose();

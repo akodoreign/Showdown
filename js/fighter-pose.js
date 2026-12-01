@@ -163,7 +163,14 @@ export function retarget(rest, height, p, weapon, anchors = {}, offhand = false)
   const leftGoal = toHand(p.oh);
   const grip = {};
   const arm = (side, goal, close) => {
-    const out = solveArm(rest, chestQ, torso(rest['upperArm'+side]), side, goal, close, avoid);
+    const shoulder=torso(rest['upperArm'+side]);
+    // Let the clavicle follow a high or extended reach before solving the fixed-length
+    // upper/lower arm. Keeping that socket pinned made the deltoid fold into the ribs.
+    const clavicle=rest['upperArm'+side].distanceTo(rest.neck);
+    const lift=smooth((goal.y-shoulder.y+.09*scale)/(.43*scale));
+    const forward=smooth((goal.z-shoulder.z-.15*scale)/(.40*scale));
+    shoulder.add(V(0,clavicle*.18*lift,clavicle*.105*forward).applyQuaternion(chestQ));
+    const out = solveArm(rest, chestQ, shoulder, side, goal, close, avoid);
     for (const [name, bone] of Object.entries(out.bones)) set(name, bone.pos, bone.quaternion);
     grip[side] = out.palm;
   };

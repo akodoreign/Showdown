@@ -22,6 +22,8 @@ index.html?p1=natsuko&p2=akuro&arena=plains_of_thunder&cpu=2&difficulty=3&rounds
 | `timer` | Seconds per round; 0 means no timer | 60 |
 | `return` | When the player picks **Continue**, the page goes to this URL with `showdown_winner=<id>` and `showdown_player_won=1/0` appended | — |
 
+Every fighter has a menu-selectable alternative. Use `outfits(id)` to discover it; `default` always selects the wearer's standard outfit. A new match begins intact, even when retrying the same look. Clothing damage lasts across rounds and ends at the covering wraps by the end of round two; it does not change item IDs, stats, or weapon actions.
+
 A Traveler event could open the page from a duel or boss trigger and read `showdown_player_won` back on return.
 
 ## 2. JavaScript API (same page or an iframe you control)

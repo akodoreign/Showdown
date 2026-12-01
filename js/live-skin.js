@@ -43,6 +43,14 @@ export class LiveSkin {
       this.rest[name]=hip;
       this.names.push(name);
     }
+    this.bends=[];
+    for (const side of ['R','L']) {
+      for (const [label,parent,child] of [['shoulder','chest','upperArm'+side],['elbow','upperArm'+side,'forearm'+side],['hip','pelvis','thigh'+side],['knee','thigh'+side,'shin'+side]]) {
+        const name=label+'Bend'+side;
+        this.rest[name]=this.rest[child].clone();
+        this.names.push(name);this.bends.push({name,parent,child});
+      }
+    }
     for (const [index,name] of this.names.entries()) {
       const bone = new THREE.Bone();
       bone.name=name;
@@ -82,18 +90,27 @@ export class LiveSkin {
     source.updateMatrixWorld(true);
     if (receipt) this.hingeWaistPlates(source,receipt);
     const batches = new Map();
+    const fitParts=[];
     source.traverse(object => {
       if (!object.isMesh) return;
       const spec = receipt?.parts[object.name];
       const section = spec?.section ?? 'body';
       const material = mapMaterials(object.material, spec);
       const label = section + material.uuid;
-      const geometry = object.geometry.clone().applyMatrix4(object.matrixWorld);
-      this.skinGeometry(geometry,object.name,spec);
+      const authored=!receipt && object.userData.showdownBody===1;
+      const geometry = object.geometry.clone().applyMatrix4(authored ? object.bindMatrix : object.matrixWorld);
+      if (authored) {
+        this.importBodyWeights(object,geometry);
+        if (object.userData.fitSurface!==false) fitParts.push(geometry);
+      } else {
+        this.skinGeometry(geometry,object.name,spec);
+      }
       if (!batches.has(label)) batches.set(label,{ section, material, geometries:[] });
       batches.get(label).geometries.push(geometry);
     });
+    if (fitParts.length) this.cacheAuthoredBody(fitParts);
     for (const {section,material,geometries} of batches.values()) {
+      for (const g of geometries) this.supportBends(g);
       let group = this.sections.get(section);
       if (!group) {
         group = new THREE.Group();
@@ -111,6 +128,74 @@ export class LiveSkin {
         mesh.bind(this.skeleton,new THREE.Matrix4());
       }
     }
+  }
+
+  supportBends(geometry) {
+    // Two nearly opposed rotations averaged by linear skinning collapse a bent joint.
+    // Give their common weight to the halfway rotation, reusing a slot (still four weights).
+    const ix=geometry.getAttribute('skinIndex'), wt=geometry.getAttribute('skinWeight');
+    const pairs=this.bends.map(({name,parent,child})=>[this.indices[parent],this.indices[child],this.indices[name]]);
+    for (let i=0;i<ix.count;i++) {
+      const start=i*4;
+      for (const [a,b,h] of pairs) {
+        let pa=-1,pb=-1;
+        for (let k=start;k<start+4;k++) {
+          if (wt.array[k]<=0) continue;
+          if (ix.array[k]===a) pa=k;
+          if (ix.array[k]===b) pb=k;
+        }
+        if (pa<0 || pb<0) continue;
+        const [small,large]=wt.array[pa]<wt.array[pb]?[pa,pb]:[pb,pa];
+        wt.array[large]-=wt.array[small];
+        wt.array[small]*=2; ix.array[small]=h;
+      }
+    }
+  }
+
+  driveBends() {
+    for (const {name,parent,child} of this.bends) {
+      const helper=this.bones[name], a=this.bones[parent], b=this.bones[child];
+      helper.position.copy(this.rest[child]).sub(this.rest[parent]).applyQuaternion(a.quaternion).add(a.position).lerp(b.position,.5);
+      helper.quaternion.copy(a.quaternion).slerp(b.quaternion,.5);
+    }
+  }
+
+  importBodyWeights(source,geometry) {
+    const slots=source.skeleton.bones.map(b=>this.indices[b.name]);
+    if (slots.some(b=>b===undefined)) throw Error('Unknown combat-body joint on '+source.name);
+    const sourceSlots=geometry.getAttribute('skinIndex');
+    const indices=new Uint16Array(sourceSlots.count*4);
+    for (let i=0;i<sourceSlots.count;i++) for (let k=0;k<4;k++) {
+      indices[i*4+k]=slots[sourceSlots.getComponent(i,k)];
+    }
+    geometry.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(indices,4));
+  }
+
+  cacheAuthoredBody(parts) {
+    // The equipment fitter samples all skin/wrap seams in the same authored bind space,
+    // not the last material that happened to be traversed. Loose locks aren't body clearance.
+    const count=parts.reduce((sum,g)=>sum+g.getAttribute('position').count,0), B=this.names.length;
+    const pos=new Float32Array(count*3), normal=new Float32Array(count*3), rows=new Float32Array(count*B);
+    const limb=new Uint8Array(count), along=new Float32Array(count).fill(-1), I=this.indices;
+    let start=0;
+    for (const g of parts) {
+      const p=g.getAttribute('position'), n=g.getAttribute('normal'), ixs=g.getAttribute('skinIndex'), wts=g.getAttribute('skinWeight');
+      pos.set(p.array,start*3); normal.set(n.array,start*3);
+      for (let i=0;i<p.count;i++) {
+        const idx=start+i, off=idx*B;
+        for (let k=0;k<4;k++) rows[off+ixs.getComponent(i,k)]+=wts.getComponent(i,k);
+        for (const [s,arm,leg] of [['R',1,3],['L',2,4]]) {
+          if (rows[off+I['upperArm'+s]]+rows[off+I['forearm'+s]]+rows[off+I['hand'+s]]+rows[off+I['grip'+s]]>.5) {
+            limb[idx]=arm;
+            const a=this.rest['upperArm'+s], b=this.rest['grip'+s];
+            along[idx]=((p.getX(i)-a.x)*(b.x-a.x)+(p.getY(i)-a.y)*(b.y-a.y)+(p.getZ(i)-a.z)*(b.z-a.z))/a.distanceToSquared(b);
+          } else if (rows[off+I['thigh'+s]]+rows[off+I['shin'+s]]+rows[off+I['foot'+s]]>.5) limb[idx]=leg;
+        }
+        if (rows[off+I.head]>.5) limb[idx]=5;
+      }
+      start+=p.count;
+    }
+    this.bodyFit={pos,normal,rows,limb,along,grid:new PointGrid(pos,.03)};
   }
 
   // Armour skirt plates hang from the waist: each front/back, left/right group hinges at the top of its first row.
@@ -503,6 +588,7 @@ export class LiveSkin {
       bone.position.lerp(target.pos,factor);
       bone.quaternion.slerp(target.quaternion,factor);
     }
+    this.driveBends();
     this.driveCloth();
   }
 

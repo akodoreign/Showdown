@@ -1,0 +1,47 @@
+{
+  "description": "Median silhouette width in pixels across seven rows on the 800x700 matched fist pose. Full actor, including arms and hair; not garment-to-body clearance.",
+  "source": {
+    "upper jacket and arms": {
+      "row": 260,
+      "width": 133
+    },
+    "waist": {
+      "row": 330,
+      "width": 103
+    },
+    "hip yoke": {
+      "row": 380,
+      "width": 116
+    },
+    "upper legs": {
+      "row": 405,
+      "width": 122
+    },
+    "knees": {
+      "row": 470,
+      "width": 121
+    }
+  },
+  "game": {
+    "upper jacket and arms": {
+      "row": 260,
+      "width": 138
+    },
+    "waist": {
+      "row": 330,
+      "width": 102
+    },
+    "hip yoke": {
+      "row": 380,
+      "width": 117
+    },
+    "upper legs": {
+      "row": 405,
+      "width": 122
+    },
+    "knees": {
+      "row": 470,
+      "width": 121
+    }
+  }
+}
