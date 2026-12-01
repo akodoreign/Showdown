@@ -21,9 +21,10 @@ async function run() {
     await page.waitForFunction(() => window.RokuganShowdown.app.showcase.slots[0]?.f.def.id === 'sachiko');
     const preview = await page.evaluate(() => {
       const { lf } = window.RokuganShowdown.app.showcase.slots[0];
-      return lf.sheet.tex.idle.t.image.src;
+      return { file: lf.sheet.tex.idle.t.name, fitted: lf.sheet.tex.idle.t.image instanceof HTMLCanvasElement };
     });
-    assert.match(preview, /\/sprites3d\/sachiko\/atlas_\d+\.webp$/);
+    assert.match(preview.file, /\/sprites3d\/sachiko\/atlas_\d+\.webp$/);
+    assert.equal(preview.fitted, true);
     if (out) await page.screenshot({ path: path.join(out, 'select.png') });
     await cell('Sachiko').click();
     await cell('Mitsue').click();
@@ -71,10 +72,14 @@ async function run() {
         if (side === -1) stageChanges++;
         else if (delta > 0) brighterPixels[side]++;
       }
-      return { sources: fighters.map(f => f.sheet.tex.idle.t.image.src), brighterPixels, stageChanges };
+      return {
+        sachiko: { file: fighters[0].sheet.tex.idle.t.name,
+          fitted: fighters[0].sheet.tex.idle.t.image instanceof HTMLCanvasElement },
+        mitsueSource: fighters[1].sheet.tex.idle.t.name, brighterPixels, stageChanges,
+      };
     });
-    assert.equal(result.sources[0], preview);
-    assert.match(result.sources[1], /\/sprites3d\/mitsue\/atlas_\d+\.webp$/);
+    assert.deepEqual(result.sachiko, preview);
+    assert.match(result.mitsueSource, /\/sprites3d\/mitsue\/atlas_\d+\.webp$/);
     assert.equal(result.stageChanges, 0);
     assert(result.brighterPixels.every(n => n > 250), JSON.stringify(result));
     if (out) await page.screenshot({ path: path.join(out, 'fight.png') });

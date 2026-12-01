@@ -4,6 +4,27 @@ import { AtlasMotion } from './atlas-motion.js';
 
 const loader = new THREE.TextureLoader();
 
+async function applyHemFit(dir, texture, fit) {
+  const patch = await loader.loadAsync(`${dir}/${fit.page}`);
+  try {
+    const source = texture.image, canvas = document.createElement('canvas');
+    canvas.width = source.width; canvas.height = source.height;
+    if (patch.image.width !== canvas.width || patch.image.height !== canvas.height)
+      throw new Error(`${dir}/${fit.page}: hem patch dimensions do not match the outfit page`);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error(`${dir}/${fit.page}: could not composite hem patch`);
+    ctx.drawImage(source, 0, 0);
+    for (const [x, y, w, h] of fit.rects) {
+      ctx.clearRect(x, y, w, h);
+      ctx.drawImage(patch.image, x, y, w, h, x, y, w, h);
+    }
+    texture.image = canvas;
+    texture.needsUpdate = true;
+  } finally {
+    patch.dispose();
+  }
+}
+
 export async function loadSheet(id, preview = false) {
   let dir = `assets/sprites3d/${id}`;
   let response = await fetch(`${dir}/meta.json`);
@@ -17,13 +38,15 @@ export async function loadSheet(id, preview = false) {
   const frames = Object.entries(meta.frames).filter(([name]) =>
     !preview || ['idle', 'idle2', meta.selectConfirm ?? 'victory'].includes(name) || name.startsWith('idle~'));
   const used = new Set(frames.map(([, frame]) => frame[0]));
-  const loadPages = files => Promise.all((files ?? []).map(async (file, i) => {
+  const loadPages = (files, fits) => Promise.all((files ?? []).map(async (file, i) => {
     if (!used.has(i)) return null;
     const t = await loader.loadAsync(`${dir}/${file}`);
+    t.name = t.image.src;
+    if (fits?.[i]) await applyHemFit(dir, t, fits[i]);
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     return t;
   }));
-  const [pages, bases] = await Promise.all([loadPages(meta.pages), loadPages(preview ? [] : meta.basePages)]);
+  const [pages, bases] = await Promise.all([loadPages(meta.pages, meta.hemFit), loadPages(preview ? [] : meta.basePages)]);
   for (const [name, [pg, x, y, w, h, ox, oy]] of frames) {
     const [PW, PH] = meta.pageSize[pg];
     const view = src => { const t = src.clone(); t.repeat.set(w / PW, h / PH); t.offset.set(x / PW, 1 - (y + h) / PH); return t; };

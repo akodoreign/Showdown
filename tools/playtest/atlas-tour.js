@@ -26,10 +26,10 @@ async function run() {
       const show = window.RokuganShowdown.app.showcase;
       return show.mode === 'select' && show.slots.map(s => s?.f.def.id).join(',') === 'sachiko,mitsue';
     });
-    const preview = await page.evaluate(() => window.RokuganShowdown.app.showcase.slots.map(s => s.lf.sheet.tex.idle.t.image.src));
+    const preview = await page.evaluate(() => window.RokuganShowdown.app.showcase.slots.map(s => s.lf.sheet.tex.idle.t.name));
     await page.waitForFunction(() => window.RokuganShowdown.app.match?.phase === 'fight' ||
       window.tourEvents.some(e => e.type === 'matchLoadError'));
-    const fight = await page.evaluate(() => window.RokuganShowdown.app.match?.sprites.map(s => s.sheet.tex.idle.t.image.src));
+    const fight = await page.evaluate(() => window.RokuganShowdown.app.match?.sprites.map(s => s.sheet.tex.idle.t.name));
     assert.deepEqual(fight, preview);
     assert.match(fight[0], /\/sprites3d\/sachiko\//); assert.match(fight[1], /\/sprites3d\/mitsue\//);
     await page.waitForFunction(() => window.tourEvents.some(e => e.type === 'matchEnd'), null, { timeout: 180000 });
