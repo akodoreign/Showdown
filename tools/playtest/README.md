@@ -9,6 +9,7 @@ Headless playtests with system Chrome (`npm i playwright-core` in any folder, th
 - `node atlas-grounding.js <game-url>` checks jumps and aerial strikes on both facings, including the
   landing pose, hitstop and immediate ground attack, then checks floor contact during knockdown and recovery.
 - `node --test locomotion.mjs` checks dash braking and backstep landing on both facings without a browser.
+- `node --test rush-motion.mjs` checks two-hit and flurry rushes, late contact, and repeated renders during hitstop.
 
 `node wardrobe.js <output-dir> <game-url> [actor[:costume] ...]` clicks a real outfit menu and runs the fitted looks in armed matches. Each card shows intact/torn/shredded/wraps in idle, walk, heavy and rear kick; the bottom row adds guard, rear crouch, airborne side and overhead windup. Three large hits, block/light/duplicate rejection, carry across round one, and the round-two deadline are checked. The Mitsue/Miko focused checks also exercise KO, rematch reset and an isolated opaque-wrap material pass. `visibleOpaqueWrapPixels` counts visible wrap-material pixels in each 225×256 cell, in row-major order; it is **not** a cloth collision test. The Mitsue reference-heavy images are separate, controlled posed comparisons of the installed actor; they are not substituted for the real fight cards.
 

@@ -167,17 +167,24 @@ export class AtlasMotion {
     let drive = ease((tick - draw) / Math.max(1, contact - draw));
     if (m.counter || (m.leap && tick <= m.startup)) drive = 0;
     if (leaping) drive = ease(1 - (f.vy - .02) / .11);
+    let replant = 0;
+    const rushing = m.type === 'rush' && m.hits > 1 && tick >= contact && tick <= end;
+    if (rushing) {
+      const interval = m.hitInterval;
+      const lastBeat = Math.min(end, contact + (m.hits - 1) * interval);
+      // Replant between swings, not after the last swing. A late impact still shows the strike.
+      const phase = ((tick - contact) % interval) / interval;
+      replant = tick < lastBeat && f.hitCount < m.hits && f.lastHitF !== tick
+        ? ease(1 - Math.abs(phase * 2 - 1)) : 0;
+    }
     const load = gather * (1 - drive) * (1 - release), follow = drive * (1 - release);
-    this.roll = (cast ? .05 : quick ? .055 : .12) * load - (cast ? .055 : quick ? .09 : .145) * follow;
-    this.sy = 1 - load * (cast ? .075 : .048) + follow * (cast ? .028 : .012);
-    this.shift = (cast ? .018 : quick ? .043 : .078) * follow;
+    this.roll = (cast ? .05 : quick ? .055 : .12) * load - (cast ? .055 : quick ? .09 : .145) * follow + .21 * replant;
+    this.sy = 1 - load * (cast ? .075 : .048) + follow * (cast ? .028 : .012) - .07 * replant;
+    this.shift = (cast ? .018 : quick ? .043 : .078) * follow * (1 - .8 * replant);
+    if (rushing) return tr(strike, wind, .72 * replant);
     if (m.counter) return tr(base, wind, gather * (1 - release));
     if (tick <= draw && wind !== strike) return tr(base, wind, gather);
     if (tick < contact || leaping) return tr(wind === strike ? base : wind, strike, drive);
-    if (m.type === 'rush' && m.hits > 2 && tick <= end) {
-      const beat = (tick - contact) % (m.hitInterval ?? 4);
-      return tr(strike, wind, .65 * Math.sin(Math.PI * beat / (m.hitInterval ?? 4)));
-    }
     const rest = (m.rise || m.leap) && !f.grounded ? 'jump' : base;
     return tr(strike, rest, release);
   }

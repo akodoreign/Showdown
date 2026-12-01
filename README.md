@@ -84,6 +84,8 @@ Jumps extend on takeoff, tuck at the apex, and bend the knees on landing. The la
 also follows an aerial attack and never delays the next input.
 Dashes lean into the run and brace at the end; backsteps tuck in the air and bend on
 touchdown. Neither animation changes movement distance or recovery timing.
+Multi-hit rushes shift weight between swings, show the strike on contact, and settle
+after the final swing without adding attack frames.
 Ide Tamotsu's Horse-Archer's Shot uses his own upright yumi in a draw, hold and release sequence.
 The nocked arrow disappears on the same tick the projectile spawns. After repacking Tamotsu's
 original atlas, run `python tools/archery_shot.py` to regenerate the paired archery pages.
