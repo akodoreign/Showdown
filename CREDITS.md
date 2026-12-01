@@ -1,5 +1,15 @@
 # Credits
 
+Rokugan Showdown is an unofficial, non-commercial fan game. Legend of the Five Rings and its setting
+belong to their respective rights holders. This project is not affiliated with or endorsed by them.
+Original portraits and other material reused from [Rokugan Traveler](https://github.com/akodoreign/Traveler)
+retain their [upstream notices](https://github.com/akodoreign/Traveler/blob/main/NOTICE.md) and
+[Apache 2.0 license](LICENSE-Traveler.txt); that license does not cover the setting or other third-party material.
+
+The renderer and GLTF utilities in `vendor/` are from [three.js r160](https://github.com/mrdoob/three.js/tree/r160),
+distributed under the [MIT license](vendor/THREE-LICENSE.txt). Individual combat Foley credits and licenses
+are listed in [tools/foley/SOURCES.md](tools/foley/SOURCES.md).
+
 ## Real instrument recordings (music)
 The arena themes play one-shots cut from Freesound recordings, used through the RPG's instrument library
 (`../tools/gen_music.py`, `../_art/sources/real_instruments/`, full list in its CREDITS.md). These require attribution:
