@@ -110,8 +110,10 @@ and continues. It does not substitute a different character. The Windows package
 
 Old links with `?fighters=live` or `?sprites=2d` now use the same fight atlases as the default game.
 Mitsue, Tamotsu, and Sachiko's lower garments taper as their legs come together and
-keep their original clearance on wide strikes. Mitsue also has a closer sash and
-sleeves and a shortened rear hairstyle. To regenerate a fit from a fresh,
+keep their original clearance on wide strikes. Sachiko’s ready stance drops the
+front hem and covers the rear boot shaft while leaving the sole exposed. Mitsue
+has a closer sash and sleeves, with her short ponytail resting over the shirt.
+To regenerate a fit from a fresh,
 unmodified atlas pack, run
 `python -X utf8 tools/fit_atlas_hem.py <output-dir> --actor <id> --bake`.
 Install the generated `hem_*.webp` patches, any `hair_*.webp` patches, and

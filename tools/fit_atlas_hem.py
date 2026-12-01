@@ -11,7 +11,7 @@ import rig2d
 from cutout import ROSTER, plan
 
 ROOT = Path(__file__).resolve().parents[1]
-ACTORS = ("mitsue", "tamotsu", "sachiko")
+HEM_STRENGTH = {"mitsue": 18, "tamotsu": 16, "sachiko": 13}
 PREVIEW = ("idle", "walk~05", "walk~15", "walk~25", "crouch", "kick", "heavy_s", "block")
 HAIR_PREVIEW = ("idle", "walk~15", "crouch", "heavy_s", "hit", "jump", "kick", "victory")
 WAIST = 520
@@ -30,6 +30,10 @@ def solve(actor_id, pose):
 
 def leg_span(joints):
     return max(np.linalg.norm(joints["l" + joint] - joints["r" + joint]) for joint in ("kne", "ank"))
+
+
+def waist_y(joints):
+    return rig2d.project((joints["lhip"] + joints["rhip"]) * .5)[1] * .75
 
 
 def mitsue_tail(base, crop_left, crop_top, joints):
@@ -66,6 +70,29 @@ def mitsue_tail(base, crop_left, crop_top, joints):
     return cut
 
 
+def mitsue_outside_hair(outfit, base, crop_left, crop_top, joints):
+    head_x, head_y = np.asarray(rig2d.project(joints["neck"])) * .75
+    y, x = np.indices(base.shape[:2])
+    dx, dy = x + crop_left - head_x, y + crop_top - head_y
+    r, g, b, a = base.astype(np.float32).transpose(2, 0, 1)
+    or_, og, ob, oa = outfit.astype(np.float32).transpose(2, 0, 1)
+    dark_hair = (np.maximum.reduce([r, g, b]) < 88) & (r <= b + 4) & (g >= r)
+    shoulder = (dx < -20) & (dx > -75) & (dy > 25) & (dy < 80)
+    seeds = np.uint8(dark_hair & shoulder & (a > 64))
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(seeds, connectivity=8)
+    hair = np.zeros_like(seeds)
+    for label in range(1, count):
+        if stats[label, cv2.CC_STAT_AREA] >= 22 and np.any((labels == label) & (dy < 48)):
+            hair[labels == label] = 1
+    over_sleeve = (or_ > og + 30) & (ob > og + 6) & (ob < or_ - 11) & (oa >= 128)
+    weight = cv2.GaussianBlur(hair.astype(np.float32), (3, 3), .6)
+    weight *= over_sleeve * (a / 255) * ease(dx, -75, -62) * (1 - ease(dy, 66, 80))
+    result = outfit.copy()
+    result[:, :, :3] = np.rint(outfit[:, :, :3] * (1 - weight[:, :, None]) +
+                               base[:, :, :3] * weight[:, :, None]).astype(np.uint8)
+    return result
+
+
 def fit_outfit(actor_id, outfit, base, crop_top, joints):
     h, w = outfit.shape[:2]
     r, g, b, alpha = outfit.astype(np.float32).transpose(2, 0, 1)
@@ -73,17 +100,15 @@ def fit_outfit(actor_id, outfit, base, crop_top, joints):
         robe = (r > g + 24) & (b > g - 8) & (b < g + 16)
     else:
         robe = (b > g + 4) & (r < b + 8) & (r > .55 * b)
-    strength = {"mitsue": 18, "tamotsu": 16, "sachiko": 13}[actor_id]
     y = np.arange(h, dtype=np.float32) + crop_top
-    amount = strength * (1 - ease(leg_span(joints), .30, .75))
+    spread = 1 - ease(leg_span(joints), .30, .75)
+    amount = HEM_STRENGTH[actor_id] * spread
     amount = amount * ease(y, WAIST, 587) * (1 - ease(y, 656, 686))
     fabric = robe.copy()
     if actor_id == "mitsue":
-        hip = (joints["lhip"] + joints["rhip"]) * .5
-        waist_y = rig2d.project(hip)[1] * .75
-        rel = y - waist_y
+        rel = y - waist_y(joints)
         sash = 10 * ease(rel, -35, -13) * (1 - ease(rel, 9, 29))
-        sleeves = 8 * ease(rel, -93, -68) * (1 - ease(rel, -37, -17))
+        sleeves = 11 * ease(rel, -93, -73) * (1 - ease(rel, -52, -24))
         amount = np.maximum(amount, np.maximum(sash, sleeves))
         coat = (r > g + 35) & (b > g + 9) & (b < r - 15)
         trim = (r > 140) & (r > b + 5) & (r < b + 35) & (b > g + 9)
@@ -147,6 +172,39 @@ def add_rect(patch, rects, fitted, delta, x, y):
     rects.append([x + l, y + t, r - l, b - t])
 
 
+def settle_sachiko_hem(outfit, base, crop_left, crop_top):
+    yy, xx = np.indices(outfit.shape[:2], dtype=np.float32)
+    x, y = xx + crop_left, yy + crop_top
+    r, g, b, _ = outfit.astype(np.float32).transpose(2, 0, 1)
+    pink = (r > g + 24) & (b > g - 11) & (b < g + 18)
+    piping = (r > 165) & (r > g + 50) & (b > g - 36) & (b < g + 6)
+    diff = np.max(np.abs(outfit[:, :, :3].astype(np.int16) - base[:, :, :3]), axis=2)
+    cloth = (pink | piping) & (y >= 600) & ((base[:, :, 3] < 24) | (diff > 29))
+    cloth = cv2.morphologyEx(np.uint8(cloth), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)) != 0
+    rear = 19 * (1 - ease(x, 275, 313)) * ease(y, 610, 645) * (1 - ease(y, 675, 693))
+    front = 18 * ease(x, 324, 416) * ease(y, 605, 645) * (1 - ease(y, 682, 697))
+    source = outfit.astype(np.float32) / 255
+    source[:, :, 3] *= cloth
+    source[:, :, :3] *= source[:, :, 3:]
+    mapped = cv2.remap(source, xx + rear, yy - front, cv2.INTER_LINEAR)
+    original = np.where((cloth & (front > .5))[:, :, None], base, outfit).astype(np.float32) / 255
+    original[:, :, :3] *= original[:, :, 3:]
+    composed = mapped + original * (1 - mapped[:, :, 3:])
+    composed[:, :, :3] /= np.maximum(composed[:, :, 3:], 1 / 255)
+    area = (rear + front > .5) & ((mapped[:, :, 3] > 0) | (cloth & (front > .5))) & (y < 695)
+    area &= ~((outfit[:, :, 3] >= 128) & (base[:, :, 3] >= 24) & (composed[:, :, 3] < .5))
+    result = outfit.copy()
+    result[area] = np.rint(np.clip(composed[area], 0, 1) * 255).astype(np.uint8)
+    return result
+
+
+def fit_frame(actor_id, key, outfit, backing, ox, oy, joints):
+    fitted = fit_outfit(actor_id, outfit, backing, oy, joints)
+    if actor_id == "sachiko" and (key in ("idle", "idle2") or key.startswith("idle~")):
+        fitted = settle_sachiko_hem(fitted, backing, ox, oy)
+    return fitted
+
+
 def write_patch(destination, name, patch, rects):
     if not rects:
         return None
@@ -183,8 +241,8 @@ def bake(actor_id, art, destination):
             original = atlas[crop]
             backing = base[crop]
             joints = solve(actor_id, poses[key])
-            fitted = fit_outfit(actor_id, original, backing, oy, joints)
-            protected_top = min(WAIST, rig2d.project((joints["lhip"] + joints["rhip"]) * .5)[1] * .75 - 93) if actor_id == "mitsue" else WAIST
+            fitted = fit_frame(actor_id, key, original, backing, ox, oy, joints)
+            protected_top = min(WAIST, waist_y(joints) - 93) if actor_id == "mitsue" else WAIST
             assert np.array_equal(fitted[:max(0, int(protected_top) - oy)], original[:max(0, int(protected_top) - oy)]), key
             assert not np.any((fitted[:, :, 3] < 128) & (original[:, :, 3] >= 128) &
                               (backing[:, :, 3] >= 24)), key
@@ -198,7 +256,10 @@ def bake(actor_id, art, destination):
                 same = np.max(np.abs(original[:, :, :3].astype(np.int16) - backing[:, :, :3]), axis=2) < 24
                 exposed_tail = tail & same & (original[:, :, 3] > 0)
                 fitted[exposed_tail] = 0
-                add_rect(patch, rects, fitted, exposed_tail, x, y)
+                hairstyle = mitsue_outside_hair(fitted, backing, ox, oy, joints)
+                hairstyle_delta = exposed_tail | np.any(hairstyle != fitted, axis=2)
+                fitted = hairstyle
+                add_rect(patch, rects, fitted, hairstyle_delta, x, y)
             add_rect(patch, rects, fitted, delta, x, y)
         patches.append(write_patch(destination, f"hem_{page}.webp", patch, rects))
         if base_patch is not None:
@@ -210,12 +271,12 @@ def bake(actor_id, art, destination):
     (destination / "meta.json").write_text(json.dumps(meta))
 
 
-def make_preview(actor_id, art, destination, covered=False):
+def make_preview(actor_id, art, destination, covered=False, outside_hair=False):
     meta = json.loads((art / "meta.json").read_text())
     poses = dict(plan(actor_id))
     card = Image.new("RGB", (4 * 290, 2 * 240), "#383940")
     label = ImageDraw.Draw(card)
-    for i, key in enumerate(HAIR_PREVIEW if covered else PREVIEW):
+    for i, key in enumerate(HAIR_PREVIEW if covered or outside_hair else PREVIEW):
         page, x, y, w, h, ox, oy = meta["frames"][key]
         crop = (x, y, x + w, y + h)
         with Image.open(art / meta["pages"][page]) as dressed, Image.open(art / meta["basePages"][page]) as backing:
@@ -226,8 +287,12 @@ def make_preview(actor_id, art, destination, covered=False):
             original = base
             fitted = base.copy()
             fitted[mitsue_tail(base, ox, oy, joints)] = 0
+        elif outside_hair:
+            fitted = mitsue_outside_hair(original, base, ox, oy, joints)
+            original = original[:max(1, WAIST + 60 - oy)]
+            fitted = fitted[:len(original)]
         else:
-            fitted = fit_outfit(actor_id, original, base, oy, joints)
+            fitted = fit_frame(actor_id, key, original, base, ox, oy, joints)
         delta = np.any(fitted != original, axis=2)
         print(f"{key:10s} {leg_span(joints):.3f} {delta.sum():5d} edited pixels, {delta[:max(0, WAIST - oy)].sum():5d} above hem")
         for j, pixels in enumerate((original, fitted)):
@@ -242,15 +307,17 @@ def make_preview(actor_id, art, destination, covered=False):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("destination", type=Path)
-    cli.add_argument("--actor", choices=ACTORS, default="mitsue")
+    cli.add_argument("--actor", choices=HEM_STRENGTH, default="mitsue")
     cli.add_argument("--source", type=Path, help="Directory holding the unmodified atlas and manifest")
     cli.add_argument("--covered", action="store_true", help="Preview Mitsue's covered hairstyle instead of the outfit")
+    cli.add_argument("--outside-hair", action="store_true", help="Preview Mitsue's hairstyle over the shirt")
     cli.add_argument("--bake", action="store_true", help="Write lossless hem patches and a manifest")
     args = cli.parse_args()
     art = args.source or ROOT / "assets" / "sprites3d" / args.actor
-    if args.covered and (args.bake or args.actor != "mitsue"):
-        cli.error("--covered is only supported for Mitsue previews")
+    if (args.covered or args.outside_hair) and (args.bake or args.actor != "mitsue" or
+                                               (args.covered and args.outside_hair)):
+        cli.error("Choose at most one hairstyle option, for Mitsue previews only")
     if args.bake:
         bake(args.actor, art, args.destination)
     else:
-        make_preview(args.actor, art, args.destination, args.covered)
+        make_preview(args.actor, art, args.destination, args.covered, args.outside_hair)
