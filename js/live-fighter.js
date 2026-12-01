@@ -98,6 +98,7 @@ export async function loadFighters(defs, onProgress) {
 const Z = new THREE.Vector3(0,0,1);
 const X_AXIS = new THREE.Vector3(1,0,0);
 const LIE_ROLL = THREE.MathUtils.degToRad(-35);
+const FIGHTER_VISUAL_SCALE = 3;
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion();
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3();
 const Y = new THREE.Vector3(0,1,0);
@@ -275,7 +276,7 @@ export class LiveFighter {
       .multiply(_q.setFromAxisAngle(X_AXIS,p.fall<0 ? fall : 0))
       .multiply(_q.setFromAxisAngle(Y,LIE_ROLL*lie));
     const scale=combatScale(f.def.id);
-    this.root.scale.set(f.facing*scale,scale,scale);
+    this.root.scale.set(f.facing*scale*FIGHTER_VISUAL_SCALE,scale*FIGHTER_VISUAL_SCALE,scale*FIGHTER_VISUAL_SCALE);
     this.root.rotation.z=p.fall<0 ? 0 : -fall*f.facing;
     this.root.position.set(f.x+f.facing*p.px*scale,f.y+p.py*scale,f.side===1 ? .032 : -.032);
     const run=q=>retarget(this.skin.rest,asset.rig.height,q,armed?f.def.weapon:'fists',armed?this.primary.anchors_m:{},!!this.secondaryMesh);
@@ -426,7 +427,7 @@ export class LiveFighter {
       prop.position.x=-(bounds.min.x+bounds.max.x)/2;
     }
     root.add(prop);
-    root.scale.setScalar(combatScale(this.f.def.id));
+    root.scale.setScalar(combatScale(this.f.def.id)*FIGHTER_VISUAL_SCALE);
     this.scene.add(root);
     return root;
   }
@@ -439,7 +440,7 @@ export class LiveFighter {
     prop.position.x=-(bounds.min.x+bounds.max.x)/2;
     const holder=new THREE.Group();
     holder.add(prop);
-    holder.scale.setScalar(combatScale(this.f.def.id));
+    holder.scale.setScalar(combatScale(this.f.def.id)*FIGHTER_VISUAL_SCALE);
     this.scene.add(holder);
     holder.userData.liveWeapon=true;
     return holder;
