@@ -76,7 +76,8 @@ controller rumble.
 By default, fights, character select and the [attract demo](demo.html) use the same pre-rendered 3D fighters.
 Their shading and costumes are baked into the fight frames. Character lighting lifts those frames without
 brightening the arena. Heavy hits detach pieces of the outer garment, revealing the matching covered body
-underneath. The last stage shows the authored wraps; the head and weapon stay with the fighter.
+underneath. Detached pieces come from the newly torn area of the current pose, and motion trails
+retain the outfit damage from the frame they echo. The last stage shows the authored wraps.
 Knockdowns now carry the fighters backward into a grounded fall and a kneeling recovery. Walks,
 strikes, guards and casts use the existing art and follow combat timing, including hitstop.
 Use `?sprites=2d` for the older cut-out artwork.

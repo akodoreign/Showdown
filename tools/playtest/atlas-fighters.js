@@ -127,12 +127,18 @@ async function run() {
       const second = stage();
       m.startRound(); const carry = stage();
       m.round = 2; m.finishRoundClothes();
+      def.afterimage = 20;
+      for (let i=0; i<12; i++) victim.update(m.time);
+      render();
+      const coveredTrails = victim.ghosts.every(({ m: ghost, u, hist }) => ghost.visible &&
+        u.uGarmentStage.value === 3 && u.uBase.value === hist.at(-1).fr.b);
       return { card, garment: { light, guard, heavy, repeat, second, carry, end: stage(),
+        coveredTrails,
         matchesBase: stages[3].every((c,i) => c === authoredBase[i]),
         progressive: changes.every((n,i) => i === 0 || n > changes[i-1]) } };
     }, !!out);
     assert.deepEqual(garment, { light: 0, guard: 0, heavy: 1, repeat: 1, second: 2, carry: 2, end: 3,
-      matchesBase: true, progressive: true });
+      matchesBase: true, progressive: true, coveredTrails: true });
     if (out) await fs.writeFile(path.join(out, 'garment.png'), Buffer.from(card.split(',')[1], 'base64'));
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ ...result, garment }));

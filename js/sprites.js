@@ -38,28 +38,31 @@ export async function loadSheet(id, preview = false) {
 }
 
 const pad2 = (i) => String(i).padStart(2, '0');
-const DAMAGE_GLSL = `
-uniform float uDmg; uniform vec4 uOffRep; uniform vec4 uCrop; uniform vec2 uTexel; uniform float uHue; uniform float uSize;
+const GARMENT_GLSL = `
+uniform vec4 uOffRep; uniform vec4 uCrop; uniform float uSize;
 uniform sampler2D uBase; uniform float uHasBase; uniform float uGarmentStage;
+float dh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float dn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(dh(i), dh(i + vec2(1, 0)), f.x), mix(dh(i + vec2(0, 1)), dh(i + vec2(1, 1)), f.x), f.y); }
+bool removed(float stage, vec2 atlasUv) {
+  if (stage < 0.5) return false;
+  if (stage > 2.5) return true;
+  vec2 uv = (atlasUv - uOffRep.xy) / uOffRep.zw;
+  vec2 p = (uCrop.xy + vec2(uv.x, 1.0 - uv.y) * uCrop.zw) / uSize;
+  return p.y + (p.x - 0.42) * 0.6 + 0.055 * dn(p * 41.0) > (stage < 1.5 ? 0.78 : 0.57);
+}`;
+const GARMENT_FRAG = `#include <map_fragment>
+  if (uHasBase > 0.5 && removed(uGarmentStage, vMapUv))
+    diffuseColor = vec4(diffuse, opacity) * texture2D(uBase, vMapUv);`;
+const DAMAGE_GLSL = `${GARMENT_GLSL}
+uniform float uDmg; uniform vec2 uTexel; uniform float uHue;
 vec3 hueTurn(vec3 c, float a) {          // YIQ hue rotation
   float Y = dot(c, vec3(0.299, 0.587, 0.114)), I = dot(c, vec3(0.596, -0.274, -0.322)), Q = dot(c, vec3(0.211, -0.523, 0.312));
   float ca = cos(a), sa = sin(a); float I2 = I * ca - Q * sa, Q2 = I * sa + Q * ca;
   return vec3(Y + 0.956 * I2 + 0.621 * Q2, Y - 0.272 * I2 - 0.647 * Q2, Y - 1.106 * I2 + 1.703 * Q2);
 }
-float dh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float dn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(dh(i), dh(i + vec2(1, 0)), f.x), mix(dh(i + vec2(0, 1)), dh(i + vec2(1, 1)), f.x), f.y); }
 `;
-const DAMAGE_FRAG = `#include <map_fragment>
-  if (uHasBase > 0.5 && uGarmentStage > 0.0) {
-    // Both layers use the same pose, weapon, crop and UVs, including pixels outside the coat.
-    vec2 uv = (vMapUv - uOffRep.xy) / uOffRep.zw;
-    vec2 p = (uCrop.xy + vec2(uv.x, 1.0 - uv.y) * uCrop.zw) / uSize;
-    float seam = p.y + (p.x - 0.42) * 0.6 + 0.055 * dn(p * 41.0);
-    if (uGarmentStage > 2.5 || seam > (uGarmentStage < 1.5 ? 0.78 : 0.57)) {
-      diffuseColor = vec4(diffuse, opacity) * texture2D(uBase, vMapUv);
-    }
-  }
+const DAMAGE_FRAG = `${GARMENT_FRAG}
   // alternate palette: clothes, armor and hair turn; skin tones and greys stay
   if (abs(uHue) > 0.001) {
     vec3 c = diffuseColor.rgb;
@@ -101,6 +104,34 @@ const DAMAGE_FRAG = `#include <map_fragment>
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.04, 0.04), cut * 0.85);
   }`;
 
+let clothProbe;
+function newlyTorn(fr, size, before, after) {
+  const grid = 40, [ox, oy, w, h] = fr.crop;
+  if (!clothProbe) {
+    const c = document.createElement('canvas'); c.width = c.height = grid;
+    clothProbe = c.getContext('2d', { willReadFrequently: true });
+  }
+  const sample = t => {
+    const im = t.image;
+    clothProbe.clearRect(0, 0, grid, grid);
+    clothProbe.drawImage(im, Math.round(t.offset.x * im.width), Math.round((1-t.offset.y-t.repeat.y)*im.height),
+      w, h, 0, 0, grid, grid);
+    return clothProbe.getImageData(0, 0, grid, grid).data;
+  };
+  const outfit = sample(fr.t), base = sample(fr.b), points = [];
+  const edge = [Infinity, .78, .57, -Infinity];
+  for (let y = 0; y < grid; y++) for (let x = 0; x < grid; x++) {
+    const i = (y*grid+x)*4;
+    if (outfit[i+3] < 192 || (base[i+3] > 128 && Math.max(Math.abs(outfit[i]-base[i]),
+      Math.abs(outfit[i+1]-base[i+1]), Math.abs(outfit[i+2]-base[i+2])) < 45)) continue;
+    const px = (x+.5)*w/grid, py = (y+.5)*h/grid;
+    const seam = (oy+py)/size + ((ox+px)/size-.42)*.6;
+    // Choose centers away from the noisy edge; the GPU clips the whole piece to the exact tear.
+    if (seam > edge[after] && seam+.055 <= edge[before]) points.push([px,py]);
+  }
+  return points;
+}
+
 export class FighterSprite {
   constructor(fighter, scene, sheet) {
     this.f = fighter;
@@ -140,7 +171,13 @@ export class FighterSprite {
     this.ghosts = [];
     for (let i = 0; i < 4; i++) {
       const gm = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, color: def.color, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-      const g = new THREE.Mesh(geo, gm); g.renderOrder = 1; scene.add(g); this.ghosts.push({ m: g, hist: [] });
+      const u = { uOffRep: { value: new THREE.Vector4() }, uCrop: { value: new THREE.Vector4() },
+        uBase: { value: null }, uHasBase: { value: 0 }, uGarmentStage: { value: 0 }, uSize: this.u.uSize };
+      if (this.usesGarmentLayers) gm.onBeforeCompile = shader => {
+        Object.assign(shader.uniforms, u);
+        shader.fragmentShader = GARMENT_GLSL + shader.fragmentShader.replace('#include <map_fragment>', GARMENT_FRAG);
+      };
+      const g = new THREE.Mesh(geo, gm); g.renderOrder = 1; scene.add(g); this.ghosts.push({ m: g, u, hist: [] });
     }
     this.trail = [];
     // ground shadow
@@ -156,9 +193,10 @@ export class FighterSprite {
     if (!this.usesGarmentLayers || stage <= this.garmentStage || this.garmentStage === 3) return;
     if (strike && this.tornBy.has(strike)) return;
     if (strike) this.tornBy.add(strike);
+    const previous = this.garmentStage;
     this.garmentStage = Math.min(3, stage);
     this.u.uGarmentStage.value = this.garmentStage;
-    this.burst(4, 1.15);
+    this.burst(4, 1.15, previous);
   }
   update(time) {
     const f = this.f;
@@ -210,42 +248,55 @@ export class FighterSprite {
     if (this.motion) { this.mesh.updateWorldMatrix(true, false); matrix = this.mesh.matrixWorld.clone(); }
     for (let i = 0; i < this.ghosts.length; i++) {
       const g = this.ghosts[i];
-      g.hist.unshift({ x: f.x, y: f.y, map: this.mat.map, sx: f.facing, crop: this.frameEntry?.crop ?? null, matrix });
+      g.hist.unshift({ x: f.x, y: f.y, fr, stage: this.garmentStage, sx: f.facing, matrix });
       if (g.hist.length > (i + 1) * 3) g.hist.length = (i + 1) * 3;
       const h = g.hist[g.hist.length - 1];
       g.m.visible = on;
       if (on && h) {
         if (h.matrix) h.matrix.decompose(g.m.position, g.m.quaternion, g.m.scale);
-        else { this.place(g.m, h.crop, h.sx); g.m.position.x += h.x; g.m.position.y += h.y; }
+        else { this.place(g.m, h.fr.crop, h.sx); g.m.position.x += h.x; g.m.position.y += h.y; }
         g.m.position.z = -0.05 - i * 0.01;
-        if (g.m.material.map !== h.map) { g.m.material.map = h.map; g.m.material.needsUpdate = true; }
+        const { t, b, crop } = h.fr;
+        if (g.m.material.map !== t) { g.m.material.map = t; g.m.material.needsUpdate = true; }
+        if (b) {
+          g.u.uGarmentStage.value = h.stage; g.u.uBase.value = b; g.u.uHasBase.value = 1;
+          g.u.uOffRep.value.set(t.offset.x, t.offset.y, t.repeat.x, t.repeat.y);
+          g.u.uCrop.value.fromArray(crop);
+        }
         g.m.material.opacity = 0.32 - i * 0.07;
       }
     }
   }
   // pieces of the fighter's own art (cloth, armor) torn off by a hit: small cut-outs of the current frame that tumble
-  burst(n = 6, power = 1) {
+  burst(n = 6, power = 1, previous = 0) {
     const fr = this.frameEntry; if (!fr?.t?.image) return;
     const S = this.sheet.meta?.size ?? 512, W = this.W, A = this.sheet.meta?.anchor ?? this.meta0.anchor;
     const [ox, oy, w, h] = fr.crop ?? [0, 0, S, S];
     const PW = fr.t.image.width, PH = fr.t.image.height;
+    const points = fr.b ? newlyTorn(fr, S, previous, this.garmentStage) : null;
     for (let i = 0; i < n; i++) {
-      const pw = 26 + Math.random() * 34, ph = 22 + Math.random() * 30;                 // piece size, frame px
-      const lx = Math.max(0, Math.min(w-pw, w * (0.2 + Math.random() * 0.6) - pw / 2));
-      // Take the released fragment from the clothing band, never a face above the garment.
-      const band = [0, .81, .65, .56][this.garmentStage];
-      const ly = fr.b ? Math.max(0, Math.min(h-ph, (band + Math.random()*.06)*S - oy)) : h * (0.15 + Math.random() * 0.65) - ph / 2;
+      if (points && !points.length) break;
+      const pw = Math.min(w, 26 + Math.random()*34), ph = Math.min(h, 22 + Math.random()*30);
+      const [cx, cy] = points ? points.splice(Math.floor(Math.random()*points.length), 1)[0] :
+        [w*(.2+Math.random()*.6), h*(.15+Math.random()*.65)];
+      const lx = Math.max(0, Math.min(w-pw, cx-pw/2)), ly = Math.max(0, Math.min(h-ph, cy-ph/2));
       const t = fr.t.clone();
       t.repeat.set(pw / PW, ph / PH);
       t.offset.set(fr.t.offset.x + lx / PW, fr.t.offset.y + (h - ly - ph) / PH);
       const m = new THREE.Mesh(new THREE.PlaneGeometry(pw / S * W, ph / S * W),
         new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, depthWrite: false }));
-      if (fr.b) m.material.onBeforeCompile = shader => {
-        shader.uniforms.uCovered = { value: fr.b };
-        shader.fragmentShader = 'uniform sampler2D uCovered;\n' + shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-          vec4 under = texture2D(uCovered, vMapUv);
-          if (under.a > 0.5 && distance(sampledDiffuseColor.rgb, under.rgb) < 0.12) discard;`);
-      };
+      if (fr.b) {
+        const stage = this.garmentStage;
+        m.material.onBeforeCompile = shader => {
+          Object.assign(shader.uniforms, { uBase: { value: fr.b }, uSize: { value: S }, uPrevious: { value: previous },
+            uGarmentStage: { value: stage }, uCrop: { value: new THREE.Vector4(ox, oy, w, h) },
+            uOffRep: { value: new THREE.Vector4(fr.t.offset.x, fr.t.offset.y, fr.t.repeat.x, fr.t.repeat.y) } });
+          shader.fragmentShader = GARMENT_GLSL + '\nuniform float uPrevious;\n' + shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+            if (!removed(uGarmentStage, vMapUv) || removed(uPrevious, vMapUv)) discard;
+            vec4 under = texture2D(uBase, vMapUv);
+            if (under.a > 0.5 && distance(sampledDiffuseColor.rgb, under.rgb) < 0.12) discard;`);
+        };
+      }
       const f = this.f;
       if (fr.b) {
         this.mesh.localToWorld(m.position.set((lx + pw/2)/w - .5, .5 - (ly + ph/2)/h, 0));
