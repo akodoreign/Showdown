@@ -1,11 +1,9 @@
-// Menu showcase: the user's live 3D fighters (LiveFighter + their outfit system, unchanged) posed on the title screen,
-// in character select and on the VS screen. A light stand-in game drives each fighter's state; the showcase owns the
-// camera while no match runs. Loaded fighters are cached (a few at a time) so moving the select cursor is quick.
+// Menus pose the same fighter visuals as a match, with a stand-in game and a menu camera.
 import * as THREE from 'three';
 import { Fighter } from './fighter.js';
-import { LiveFighter, loadFighters, selectOutfit } from './live-fighter.js';
+import { createFighterVisual, liveMode, loadFighters, selectOutfit } from './live-fighter.js';
 
-const KEEP = 6;   // cached fighter asset sets
+const KEEP = 3;   // the two active previews and one recent pick
 // per screen: camera distance (fighter size), where the fighters stand (screen x, -1..1), vertical lens shift
 // (+ lifts the fighters, - drops them; the view is shifted, never zoomed)
 const FRAME = {
@@ -21,6 +19,7 @@ export class Showcase {
     this.cache = new Map();          // key -> {promise, visuals, used}
     this.slots = [null, null];       // {lf, f, key, token}
     this.tokens = [0, 0];
+    this.wanted = [null, null];
     this.game = { f: [{ x: -100, def: { id: '' } }, { x: 100, def: { id: '' } }], projectiles: [], time: 0, fx: { dust() {}, aura() {} }, audio: { sfx() {}, voice() {} } };
     this.mode = null;
   }
@@ -30,34 +29,58 @@ export class Showcase {
     const key = this.key(def);
     let c = this.cache.get(key);
     if (!c) {
-      c = { promise: loadFighters([{ ...def, costume: selectOutfit(def.id, def.costume ?? 'default') }]).then(v => { c.visuals = v; return v; }), used: 0 };
+      c = { promise: loadFighters([def], undefined, true).then(v => { c.visuals = v; return v; }), used: 0 };
       this.cache.set(key, c);
     }
     c.used = performance.now();
     return c.promise;
   }
   trim() {
-    const inUse = new Set(this.slots.filter(Boolean).map(s => s.key));
+    const inUse = new Set(this.wanted);
     const old = [...this.cache.entries()].filter(([k, c]) => !inUse.has(k) && c.visuals).sort((a, b) => a[1].used - b[1].used);
     while (this.cache.size > KEEP && old.length) { const [k, c] = old.shift(); c.visuals.dispose(); this.cache.delete(k); }
   }
   // put fighter `def` in slot i (0 left, 1 right); views: an already loaded asset set (VS screen) or null to load
-  async set(i, def, { state = 'idle', views = null } = {}) {
-    const token = ++this.tokens[i];
+  async set(i, def, { state = 'idle', views = null, debounce = false } = {}) {
     if (!def) { this.clear(i); return; }
     let view = views;
     const key = views ? 'match:' + def.id : this.key(def);
     const cur = this.slots[i];
-    if (cur && cur.key === key && cur.f.def.palette === def.palette) { this.pose(i, state); return; }
-    if (!view) {
-      try { view = (await this.load(def))?.views[0]; } catch { view = null; }
-      if (token !== this.tokens[i]) return;
-    }
+    if (cur && cur.key === key && cur.f.def.palette === def.palette) { this.pose(i, state); this.onChange?.(); return; }
     this.clear(i);
+    this.wanted[i] = key;
+    const token = this.tokens[i];
+    if (!view) {
+      if (debounce) {
+        await new Promise(resolve => setTimeout(resolve, 90));
+        if (token !== this.tokens[i]) return;
+      }
+      const request = this.load(def);
+      try { view = (await request).views[0]; }
+      catch (error) {
+        if (this.cache.get(key)?.promise === request) this.cache.delete(key);
+        console.warn('Could not load fighter preview:', def.id, error);
+        if (token === this.tokens[i]) this.onError?.(i);
+        return;
+      }
+      if (token !== this.tokens[i]) { this.trim(); return; }
+    }
     if (!view || !this.mode) return;
     const f = new Fighter(def, i + 1, this.game);
-    const lf = new LiveFighter(f, this.scene, view);
-    this.slots[i] = { lf, f, key };
+    const lf = createFighterVisual(f, this.scene, view);
+    // Include the weapon and victory pose; a fighter's face must stay inside its panel when confirmed.
+    let height = 1.8, halfWidth = .45;
+    if (view.sheet) {
+      const { meta, tex } = view.sheet, scale = lf.W / meta.size;
+      const ax = meta.anchor[0] * meta.size, ay = meta.anchor[1] * meta.size;
+      for (const [k, frame] of Object.entries(tex)) {
+        if (!(k.startsWith('idle~') || ['idle','idle2','victory'].includes(k))) continue;
+        const [x,y,w] = frame.crop;
+        height = Math.max(height, (ay - y) * scale);
+        halfWidth = Math.max(halfWidth, (ax - x) * scale, (x + w - ax) * scale);
+      }
+    }
+    this.slots[i] = { lf, f, key, height, halfWidth };
     this.game.f[i] = f;
     this.pose(i, state);
     this.layout();
@@ -66,13 +89,17 @@ export class Showcase {
   }
   pose(i, state) { const s = this.slots[i]; if (s) { s.f.state = state; s.f.sf = 0; } }
   clear(i) {
+    this.tokens[i]++;
+    this.wanted[i] = null;
     const s = this.slots[i]; if (!s) return;
     s.lf.dispose(); this.slots[i] = null; this.game.f[i] = { x: i ? 100 : -100, def: { id: '' } }; this.onChange?.();   // a far stand-in, never null (live-fighter reads the opponent)
   }
-  clearAll() { this.tokens = this.tokens.map(t => t + 1); this.clear(0); this.clear(1); }
-  disposeCache() { this.clearAll(); for (const c of this.cache.values()) c.visuals?.dispose(); this.cache.clear(); }
+  clearAll() { this.clear(0); this.clear(1); }
+  disposeCache() { this.clearAll(); for (const c of this.cache.values()) c.promise.then(v => v.dispose(), () => {}); this.cache.clear(); }
   start(mode) {
+    if (mode !== this.mode) this.clearAll();
     this.mode = mode; this.layout();
+    if (!liveMode) return;
     if (!this.lights) {
       const key = new THREE.DirectionalLight(0xfff4e8, 1.3); key.position.set(1.5, 3, 6);
       const fill = new THREE.HemisphereLight(0xdfe6ff, 0x3a2a30, 0.7);
@@ -94,8 +121,10 @@ export class Showcase {
     // the camera distance and lens shift are solved so a ~1.8 m fighter fills it head to feet
     const T = this.mode === 'select' && this.target;
     if (T) {
-      const H = innerHeight, W = innerWidth, frac = Math.max(0.2, (T.bottom - T.top) / H);
-      dist = 1.8 / (frac * 2 * t);
+      const H = innerHeight, W = innerWidth, frac = Math.max(0.06, (T.bottom - T.top) / H);
+      const height = Math.max(1.8, ...this.slots.map(s => s?.height ?? 0));
+      const halfWidth = Math.max(.45, ...this.slots.map(s => s?.halfWidth ?? 0));
+      dist = 1.04 * Math.max(height / (frac * 2 * t), halfWidth * H / (Math.max(1, T.width) * t));
       const feet = 1 - 2 * T.bottom / H, aim = 0.95;
       this.shift = (feet - (0 - aim) / (dist * t)) / 2;
       ndcX = T.cx.map(x => 2 * x / W - 1);

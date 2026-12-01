@@ -1,7 +1,7 @@
 // Live fighter meshes, independently fitted gear, and equipment breakaway.
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js';
-import { loadSheet } from './sprites.js';
+import { FighterSprite, loadSheet } from './sprites.js';
 import { LiveSkin } from './live-skin.js';
 import { combatScale } from './body-scale.js';
 import { samplePose, retarget, weaponRotation, solveArm } from './fighter-pose.js';
@@ -12,7 +12,8 @@ import { accessories, mountPattern, dressStage } from './tailoring.js';
 const ART = 'art/True3d/';
 const loader = new GLTFLoader();
 let manifests, wardrobe = [];
-const spriteMode = new URLSearchParams(location.search).has('sprites');
+const options = new URLSearchParams(location.search);
+export const liveMode = options.get('fighters') === 'live' && !options.has('sprites');
 
 async function readJSON(path) {
   const result = await fetch(path);
@@ -33,7 +34,7 @@ function indices() {
   return manifests;
 }
 
-export const loadWardrobe = () => indices().catch(()=>null);
+export const loadWardrobe = () => liveMode ? indices().catch(()=>null) : null;
 export const outfitsFor = actor => wardrobe.filter(x=>x.actor===actor);
 export function selectOutfit(actor, value) {
   if (!value || value==='default') return 'default';
@@ -56,8 +57,13 @@ function disposeSources(scenes) {
   for (const image of images) image?.close?.();
 }
 
-export async function loadFighters(defs, onProgress) {
+export function createFighterVisual(fighter, scene, view) {
+  return view.sheet ? new FighterSprite(fighter, scene, view.sheet) : new LiveFighter(fighter, scene, view);
+}
+
+export async function loadFighters(defs, onProgress, preview = false) {
   const requests=new Map(), owned=new Set();
+  const sheets=new Map();
   let loaded=0;
   const getScene=path=>{
     if (!requests.has(path)) requests.set(path,loader.loadAsync(ART+path).then(({scene})=>{
@@ -68,7 +74,7 @@ export async function loadFighters(defs, onProgress) {
     return requests.get(path);
   };
   let index;
-  if (!spriteMode) {
+  if (liveMode) {
     try { index=await indices(); }
     catch (error) { console.warn('Live fighter index unavailable',error); }
   }
@@ -89,13 +95,16 @@ export async function loadFighters(defs, onProgress) {
       return {body,outfit:outfit?accessories(outfit,fit,costume?.costume==='field'):new THREE.Group(),cloth,fit,gear,
         rig:index.rig.figures[key],bank:index.rig.poses,classes:index.rig.classes};
     } catch (error) { console.warn('Using sprite fallback for '+def.id,error); }
-    await loadSheet(def.id);
-    return null;
+    if (!sheets.has(def.id)) sheets.set(def.id,loadSheet(def.id,preview));
+    const sheet=await sheets.get(def.id);
+    onProgress?.(++loaded);
+    return {sheet};
   }));
   let disposed=false;
   return {views,dispose() {
     if (disposed) return;
     disposed=true;
+    for (const sheet of new Set(views.map(v=>v.sheet))) sheet?.dispose();
     Promise.allSettled(requests.values()).then(()=>disposeSources(owned));
   }};
 }

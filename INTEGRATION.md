@@ -14,7 +14,8 @@ index.html?p1=natsuko&p2=akuro&arena=plains_of_thunder&cpu=2&difficulty=3&rounds
 | Param | Meaning | Default |
 |---|---|---|
 | `p1`, `p2` | Fighter ids (table below) | required |
-| `p1Outfit`, `p2Outfit` | The wearer's costume id or RPG item id. For example, `p1=natsuko&p1Outfit=miko` selects Hiruma's ceremonial outfit. | default outfit |
+| `fighters` | `live` opts into live combat bodies and the interchangeable wardrobe. Omit for the original pre-rendered 3D fight atlases. | atlas |
+| `p1Outfit`, `p2Outfit` | In live mode, the wearer's costume id or RPG item id. For example, `fighters=live&p1=natsuko&p1Outfit=miko` selects Hiruma's ceremonial outfit. | default outfit |
 | `arena` | Arena id; omitted means `p2`'s home arena | `p2.home` |
 | `cpu` | Comma list of CPU-controlled sides: `2`, `1,2` (demo), or empty for two players | `2` |
 | `difficulty` | 1 Easy, 2 Normal, 3 Hard, 4 Master | 2 |
@@ -22,7 +23,7 @@ index.html?p1=natsuko&p2=akuro&arena=plains_of_thunder&cpu=2&difficulty=3&rounds
 | `timer` | Seconds per round; 0 means no timer | 60 |
 | `return` | When the player picks **Continue**, the page goes to this URL with `showdown_winner=<id>` and `showdown_player_won=1/0` appended | — |
 
-Every fighter has a menu-selectable alternative. Use `outfits(id)` to discover it; `default` always selects the wearer's standard outfit. A new match begins intact, even when retrying the same look. Clothing damage lasts across rounds and ends at the covering wraps by the end of round two; it does not change item IDs, stats, or weapon actions.
+Atlas costumes are baked in; `outfits(id)` returns an empty list in atlas mode. In live mode, every fighter has a menu-selectable alternative. Use `outfits(id)` to discover it; `default` selects the wearer's standard outfit. Both modes start each match intact, carry garment damage between rounds, and reach the covered layer by the end of round two. Garment damage does not change item IDs, stats, or weapon actions.
 
 A Traveler event could open the page from a duel or boss trigger and read `showdown_player_won` back on return.
 
@@ -54,6 +55,7 @@ The game posts every event to `window.parent` and `window.opener` as `{ source: 
 | type | data |
 |---|---|
 | `matchStart` | `{p1, p2, arena, mode}` |
+| `matchLoadError` | `{p1, p2, arena}` when a match asset cannot be loaded |
 | `roundStart` | `{round}` |
 | `hit` | `{attacker, defender, dmg, move, super?, counter?}` |
 | `block` | `{attacker, defender}` |
@@ -81,8 +83,9 @@ The game posts every event to `window.parent` and `window.opener` as `{ source: 
   matches the RPG's weapon families: yari, katana, tanto, tetsubo, yumi and bo.
 - `art/True3d/`: live base, outfit, and equipment GLBs with fit receipts and the wearer-specific costume catalog.
   `js/showdown-rig.json` supplies their bind positions and combat poses.
-- `assets/sprites/<id>/*.webp` and `meta.json`: sprite frames. They share one anchor (root at `anchor`, frame width
-  `metersPerFrame` meters).
+- `assets/sprites3d/<id>/meta.json`: pre-rendered 3D fight frames. `pages` are outfit textures and `basePages`
+  are the aligned covered-body textures. Frames share a root `anchor` and a width of `metersPerFrame` meters.
+  `assets/sprites/<id>/` holds the optional `?sprites=2d` cut-outs.
 - `assets/arenas/<id>.glb`: Hunyuan3D dioramas. `js/arena.js` sets their rotation, sky, fog, light and particles.
 - `assets/music/<id>.ogg`: one looping theme per arena, with seamless loops.
 

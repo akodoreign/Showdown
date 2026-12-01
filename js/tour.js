@@ -1,7 +1,7 @@
 // The SS3-style attract tour (index.html?tour): runs inside the game page itself (no iframe), so it works in
 // every browser that runs the game.
 
-// SS3-style attract tour, one tab: title face-off -> character select (scripted cursor, outfit, colour, confirm) ->
+// SS3-style attract tour, one tab: title face-off -> character select (scripted cursors and confirmation) ->
 // stage select -> VS -> a full CPU match -> Arcade final-opponent card -> Arcade ending card -> Training Dojo.
 // Each loop rotates the fighters and the stage, so every fighter and every stage comes round. The game is driven
 // through window.RokuganShowdown (app API) and synthetic key events its input layer reads.
@@ -52,7 +52,7 @@ async function run(tk) {
   const { BY_ID } = await roster();
   switch (SEGS[seg]) {
     case 'Title': {
-      caption('the live 3D face-off');
+      caption('the fighter face-off');
       app().endMatch(); await app().toTitle(); await sleep(9000, tk); break;
     }
     case 'Character select': {
@@ -60,11 +60,8 @@ async function run(tk) {
       app().endMatch(); if (!app().screen) await app().toTitle();
       app().versusStart(2); await sleep(1800, tk);
       await walk(0, ids.indexOf(p1), 'KeyD', 'KeyA', tk);
-      await key('KeyQ', tk); await sleep(900, tk);                 // try an outfit
-      await key('KeyQ', tk); await sleep(700, tk);
       await walk(4, ids.indexOf(p2), 'ArrowRight', 'ArrowLeft', tk);
-      await key('BracketRight', tk); await sleep(900, tk);
-      await key('KeyL', tk); await sleep(1400, tk);                 // P1 confirms with C: colour 2, win pose
+      await key('KeyJ', tk); await sleep(1400, tk);                 // show the same default colours as the CPU bout
       await key('Comma', tk); await sleep(2200, tk);                // P2 confirms with A
       break;
     }

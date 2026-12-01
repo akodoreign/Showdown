@@ -10,7 +10,7 @@ import { Match } from './game.js';
 import { loadFighters, loadWardrobe, outfitsFor, selectOutfit } from './live-fighter.js';
 import { Showcase } from './showcase.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 
 class App {
   constructor() {
@@ -28,6 +28,7 @@ class App {
     this.ui = new UI(document.getElementById('ui'), this);
     this.showcase = new Showcase(this.scene, this.camera);
     this.showcase.onChange = () => this.ui.markLive?.([this.showcase.has(0), this.showcase.has(1)]);
+    this.showcase.onError = i => this.ui.previewError(i);
     this.listeners = {};
     this.screen = null; this.match = null; this.paused = null; this.acc = 0; this.last = performance.now();
     this.difficulty = +(localStorage.getItem('rs_diff') || 2);
@@ -38,6 +39,8 @@ class App {
   resize() {
     const w = innerWidth, h = innerHeight;
     this.renderer.setSize(w, h); this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+    const select = document.querySelector('.screen.select');
+    if (select) this.ui.selectTarget(select);
   }
   on(ev, cb) { (this.listeners[ev] ||= []).push(cb); return () => this.off(ev, cb); }
   off(ev, cb) { this.listeners[ev] = (this.listeners[ev] || []).filter(x => x !== cb); }
@@ -128,7 +131,7 @@ class App {
   // character select reports the fighter under each cursor (with outfit and colour); the showcase poses them live
   selectPreview(p, def) {
     if (!this.showcase.active || this.showcase.mode !== 'select') this.showcase.start('select');
-    clearTimeout(this.previewT?.[p]); (this.previewT ??= {})[p] = setTimeout(() => this.showcase.set(p - 1, def, { state: def.done ? 'win' : 'idle' }), 90);
+    this.showcase.set(p - 1, def, { state: def.done ? 'win' : 'idle', debounce: true });
   }
   arcadeStart() {
     this.playInterlude();
@@ -184,11 +187,23 @@ class App {
     const t0 = performance.now();
     let arenaProgress=0,parts=0;
     const loading=()=>{ if (request===this.matchRequest) this.ui.loading(arenaProgress*.38+Math.min(parts/9,.99)*.56); };
-    const [,visuals]=await Promise.all([
-      this.arena.load(arena,p=>{ arenaProgress=p; loading(); }),
-      loadFighters([p1,p2],n=>{ parts=n; loading(); }),
-      this.audio.loadVoices(p1.id),this.audio.loadVoices(p2.id),
-    ]);
+    let visuals;
+    try {
+      [,visuals]=await Promise.all([
+        this.arena.load(arena,p=>{ arenaProgress=p; loading(); }),
+        loadFighters([p1,p2],n=>{ parts=n; loading(); }),
+        this.audio.loadVoices(p1.id),this.audio.loadVoices(p2.id),
+      ]);
+    } catch (error) {
+      if (request!==this.matchRequest) return;
+      console.error('Could not load match',error);
+      this.showcase.stop();
+      const card=this.ui.card('<h2>Could not load this match</h2><p></p><ul class="menu"></ul>', 'error');
+      card.querySelector('p').textContent=error.message ?? String(error);
+      this.screen=this.ui.menu(card.querySelector('ul'),[{label:'Return to title'}],()=>this.toTitle());
+      this.emit('matchLoadError',{p1:p1.id,p2:p2.id,arena:arena.id});
+      return;
+    }
     if (request!==this.matchRequest) { visuals.dispose(); return; }
     this.ui.loading(1);
     // fighters that were not cached from select come in now, from the match's own loaded assets
@@ -326,4 +341,4 @@ if (q.get('p1') && q.get('p2')) {
     training: q.get('training') ? (q.get('training') === 'rage' ? 'rage' : true) : undefined });
 } else if (!q.has('tour')) app.toTitle();
 // ?tour: the SS3-style attract tour (js/tour.js) drives the game in this page (demo.html forwards here)
-if (q.has('tour')) import('./tour.js?v=tour2').catch(e => console.error('tour failed to load', e));
+if (q.has('tour')) import('./tour.js?v=011').catch(e => console.error('tour failed to load', e));

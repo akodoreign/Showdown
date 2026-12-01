@@ -28,7 +28,7 @@ const versions=([actor,costume])=>({body:hash(`art/True3d/${actor}/combat-body.g
     if(filters.includes('--arena-bout')){
       // Separate native-camera evidence: preserve the scene, HUD and opposing fighter.
       const p=await page();
-      await p.goto(url+'/index.html?p1=mitsue&p1Outfit=default&p2=natsuko&p2Outfit=miko&cpu=&timer=0&arena=kakita_garden');
+      await p.goto(url+'/index.html?fighters=live&p1=mitsue&p1Outfit=default&p2=natsuko&p2Outfit=miko&cpu=&timer=0&arena=kakita_garden');
       await p.waitForFunction(()=>window.RokuganShowdown?.app?.match,null,{timeout:180000});
       await p.evaluate(()=>{
         const app=window.RokuganShowdown.app,m=app.match;app.loop=()=>{};
@@ -66,7 +66,7 @@ const versions=([actor,costume])=>({body:hash(`art/True3d/${actor}/combat-body.g
       return;
     }
     const menu=await page();
-    await menu.goto(url+'/index.html');
+    await menu.goto(url+'/index.html?fighters=live');
     await menu.getByText('Versus CPU',{exact:true}).dispatchEvent('click');
     await menu.locator('.cell').filter({hasText:'Gendo'}).dispatchEvent('click');
     await menu.locator('.p1 .outfit-cycle').dispatchEvent('click');
@@ -89,7 +89,7 @@ const versions=([actor,costume])=>({body:hash(`art/True3d/${actor}/combat-body.g
       const pair=[selected[k],selected[k+1] ?? selected[k]];
       const inputs=pair.map(versions);
       const p=await page(), params=new URLSearchParams({p1:pair[0][0],p1Outfit:pair[0][1],p2:pair[1][0],p2Outfit:pair[1][1],cpu:'',timer:'0',arena:'kakita_garden'});
-      await p.goto(url+'/index.html?'+params);
+      await p.goto(url+'/index.html?fighters=live&'+params);
       await p.waitForFunction(()=>window.RokuganShowdown?.app?.match,null,{timeout:180000});
       if (!k) await p.screenshot({path:path.join(out,'match.png')});
       const result=await p.evaluate(async pair=>{

@@ -1,8 +1,7 @@
 // A match: two fighters, rounds, hit resolution, projectiles, supers, disarms, camera and events.
 import * as THREE from 'three';
 import { Fighter, STAGE_HALF } from './fighter.js';
-import { FighterSprite } from './sprites.js';
-import { LiveFighter } from './live-fighter.js';
+import { createFighterVisual } from './live-fighter.js';
 import { CommandReader } from './input.js';
 import { AI } from './ai.js';
 import { attackMaterial, guardSound, impactSound, releaseSound } from './audio.js';
@@ -17,7 +16,7 @@ export class Match {
     Object.assign(this, ctx);   // scene, camera, fx, audio, hud, input, events
     this.time = 0;
     this.f = [new Fighter(opts.p1, 1, this), new Fighter(opts.p2, 2, this)];
-    this.sprites = this.f.map((f,i) => this.visuals?.views[i] ? new LiveFighter(f,this.scene,this.visuals.views[i]) : new FighterSprite(f,this.scene));
+    this.sprites = this.f.map((f,i) => createFighterVisual(f,this.scene,this.visuals.views[i]));
     this.readers = [new CommandReader(), new CommandReader()];
     this.ai = [opts.cpu?.[1] ? new AI(this, 0, opts.difficulty) : null, opts.cpu?.[2] ? new AI(this, 1, opts.difficulty) : null];
     this.projectiles = []; this.pillars = []; this.drops = [];
@@ -261,12 +260,12 @@ export class Match {
     def.dmgTaken = (def.dmgTaken ?? 0) + dmg;
     const after = def.dmgTaken / (def.maxHp * 1.6);
     if (spr) {
-      if (Math.floor(after * 4) > Math.floor(before * 4)) {
+      if (!spr.usesGarmentLayers && Math.floor(after * 4) > Math.floor(before * 4)) {
         spr.burst(12, 1.3);
         if (hasPlates) this.audio.sfx('break', 3, .57);
       }
-      else if (heavy) spr.burst(4, 1);
-      if (dmg>0 && (heavy || m.name==='crHeavy' || m.name==='jHeavy' || m.name==='throw')) spr.wearDamage?.();
+      else if (heavy && !spr.usesGarmentLayers) spr.burst(4, 1);
+      if (dmg>0 && (heavy || m.name==='crHeavy' || m.name==='jHeavy' || m.name==='throw')) spr.wearDamage?.(undefined, proj?.sourceMove ?? m);
     }
     this.hitstop = Math.max(this.hitstop, (m.stop ?? 8) + (heavy ? 6 : 0) + (counterHit ? 4 : 0));
     if (heavy) { this.shake(heavy && m.super ? 14 : 8); this.hud.flash(m.super ? 0.7 : 0.35); }
@@ -315,7 +314,7 @@ export class Match {
     def.mf = 3;
     const dmg = m.counterDmg * def.dmgMul() / att.def.stats.defense;
     att.hp = Math.max(0, att.hp - dmg); att.flash = 6; att.move = null;
-    if (dmg>0) this.sprites[att.side-1].wearDamage?.();
+    if (dmg>0) this.sprites[att.side-1].wearDamage?.(undefined, m);
     this.fx.blood(att.x, att.y + 1.2, def.facing, 30);
     if (att.hp <= 0) return this.ko(def, att, m);
     att.state = 'knockdown'; att.sf = 0; att.vy = 5 / 60; att.vx = def.facing * 3 / 60;
@@ -398,7 +397,7 @@ export class Match {
       const speed = pick(P.speed, s) / 60;
       const y = P.ground ? 0.35 : (owner.y + 1.2 * owner.scale) + (count > 1 ? (i - (count - 1) / 2) * P.spread : 0);
       const p = {
-        owner, x: owner.x + owner.facing * 0.6, y, vx: owner.facing * speed, vy: P.arc ? 5.5 / 60 : 0,
+        owner, sourceMove: owner.move, x: owner.x + owner.facing * 0.6, y, vx: owner.facing * speed, vy: P.arc ? 5.5 / 60 : 0,
         kind: P.kind, dmg: P.dmg, hits: P.hits ?? 1, hitCount: 0, cd: 0, life: (P.life ?? 1.5) * 60, size: P.size ?? 0.3,
         ground: !!P.ground, low: !!P.low, arc: !!P.arc, effect: P.effect, color: P.color, super: isSuper, returnWeapon,
         move: { name: P.kind, dmg: P.dmg, hits: P.hits ?? 1, guard: P.low ? 'low' : 'mid', hs: 20, bs: 14, push: 1, stop: isSuper ? 12 : 8, knock: isSuper || P.dmg >= 90, special: true, super: isSuper, def: { color: P.color } },
@@ -470,7 +469,7 @@ export class Match {
     if (Math.abs(o.x - f.x) > (sp.range ?? 1) || !o.grounded || o.invuln > 0 || ['knockdown', 'down', 'getup', 'ko'].includes(o.state)) return;
     const dmg = sp.dmg * f.dmgMul() / o.def.stats.defense;
     o.hp = Math.max(0, o.hp - dmg); o.flash = 6;
-    if (dmg>0) this.sprites[o.side-1].wearDamage?.();
+    if (dmg>0) this.sprites[o.side-1].wearDamage?.(undefined, f.move);
     if (sp.drain) f.heal(dmg * sp.drain);
     this.popup(o, sp.name, sp.color ?? 0xffffff);
     this.fx.sparks(o.x, 1.2, sp.color ?? 0xffffff, 40, 8); this.audio.sfx('slam'); this.shake(10); this.hitstop = 12;

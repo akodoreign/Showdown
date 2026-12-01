@@ -2,7 +2,7 @@
 import { ROSTER, UNIVERSAL } from './roster.js';
 import { ARENAS } from './arena.js';
 import { DEFAULT_KEYS, padLabel } from './input.js';
-import { outfitsFor } from './live-fighter.js';
+import { liveMode, outfitsFor } from './live-fighter.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -36,7 +36,7 @@ export class UI {
   menu(ul, items, onPick) {
     let i = 0;
     const pick = () => { this.app.audio.sfx('select'); onPick(items[i]); };
-    const render = () => { ul.innerHTML = ''; items.forEach((it, k) => { const li = el('li', k === i ? 'on' : '', it.label); li.onclick = () => { i = k; render(); pick(); }; li.onmouseenter = () => { i = k; render(); }; ul.appendChild(li); }); };
+    const render = () => { ul.innerHTML = ''; items.forEach((it, k) => { const li = el('li', k === i ? 'on' : '', it.label); li.onclick = () => { i = k; pick(); }; li.onmouseenter = () => { ul.children[i].classList.remove('on'); i = k; li.classList.add('on'); }; ul.appendChild(li); }); };
     render();
     return {
       nav: (m) => {
@@ -51,7 +51,7 @@ export class UI {
   select({ players, cpuSide, title }, done) {
     const s = this.screen('select');
     s.innerHTML = `<h2>${title}</h2><div class="sel-wrap"><div class="pv p1"></div><div class="grid"></div><div class="pv p2"></div></div>
-      <div class="hint">Move: stick / arrows · Outfit: Q / ] / R3 · Confirm and colour: A, C, D or Start · Back: B</div>`;
+      <div class="hint">Move: stick / arrows · ${liveMode ? 'Outfit: Q / ] / R3 · ' : ''}Confirm and colour: A, C, D or Start · Back: B</div>`;
     const grid = $('.grid', s);
     const cells = ROSTER.map((r, i) => {
       const c = el('div', 'cell' + (r.boss ? ' boss' : ''), `<img src="${bust(r.id)}"><span>${r.name.includes(' the ') ? r.name.split(' ')[0] : r.name.split(' ').slice(-1)[0]}</span>`);
@@ -61,7 +61,7 @@ export class UI {
         if (!p) return;
         const changed=st[p].i!==i;
         st[p].i=i;
-        if (changed && outfitsFor(r.id).length) paint(); else confirm(p);
+        if (changed) paint(); else confirm(p);
       };
       grid.appendChild(c); return c;
     });
@@ -76,13 +76,13 @@ export class UI {
     };
     const preview = (p) => {
       const r = ROSTER[st[p].i]; const pv = $('.pv.p' + p, s);
-      pv.innerHTML = `<img class="big" src="${bust(r.id, st[p].done ? 'determined' : 'neutral')}" onerror="this.src='${bust(r.id)}'">
-        <div class="nm">${r.name}</div><div class="tt">${r.title} · <span style="color:${r.color}">${r.clan}</span></div>
+      pv.innerHTML = `<div class="big preview-status" role="status">Loading ${r.name}…</div>
+        <div class="pv-info"><div class="nm">${r.name}</div><div class="tt">${r.title} · <span style="color:${r.color}">${r.clan}</span></div>
         <div class="wp">Weapon: ${r.weapon === 'fists' ? 'bare hands (kiho)' : r.weapon}</div>
         <div class="outfit-slot"></div>
         <div class="colours">${PAL_KEYS[p].map((k, n) => `<button type="button" class="sw${st[p].done && (st[p].pal ?? 0) === n ? ' on' : ''}" data-n="${n}" style="--sw:${n ? `hsl(${PAL_HUE[n]},55%,58%)` : r.color}" ${st[p].done ? 'disabled' : ''}><i></i>${k}</button>`).join('')}<span>colour</span></div>
         <ol class="moves">${r.specials.map(sp => `<li><b>${sp.name}</b><i>${inputText(sp.input, sp.btn)}</i></li>`).join('')}
-        <li class="sup"><b>${r.super.name}</b><i>Rage: C + D</i></li></ol>`;
+        <li class="sup"><b>${r.super.name}</b><i>Rage: C + D</i></li></ol></div>`;
       pv.classList.toggle('done', st[p].done);
       pv.querySelectorAll('.colours .sw').forEach(b => b.onclick = () => { if (!st[p].done) { st[p].pal = +b.dataset.n; confirm(p); } });
       const options=outfitsFor(r.id);
@@ -144,12 +144,17 @@ export class UI {
   selectTarget(s) {
     const pv = [1, 2].map(p => $('.pv.p' + p, s)), nm = pv.map(e => e && $('.nm', e));
     if (!pv[0] || !nm[0]) return;
-    const r = pv.map(e => e.getBoundingClientRect()), top = r[0].top + 6, bottom = nm[0].getBoundingClientRect().top - 4;
-    this.app.showcase?.setTarget({ top, bottom, cx: r.map(x => x.left + x.width / 2) });
+    const r = pv.map(e => e.getBoundingClientRect()), top = r[0].top + 6;
+    const bottom = Math.min(...nm.filter(Boolean).map(e => e.getBoundingClientRect().top)) - 4;
+    this.app.showcase?.setTarget({ top, bottom, width: r[0].width - 16, cx: r.map(x => x.left + x.width / 2) });
   }
   markLive(live) {
     live.forEach((on, i) => { for (const el of this.root.querySelectorAll(`.pv.p${i + 1}, .vs .side.${i ? 'r' : 'l'}`)) el.classList.toggle('live', on); });
     const sel = $('.screen.select', this.root); if (sel) requestAnimationFrame(() => this.selectTarget(sel));
+  }
+  previewError(i) {
+    const status = $(`.pv.p${i + 1} .preview-status`, this.root);
+    if (status) status.textContent = 'Fighter preview unavailable';
   }
   card(html, cls) { const s = this.screen('card ' + cls); s.innerHTML = `<div class="cardtext">${html}</div>`; return s; }
 

@@ -20,7 +20,8 @@ async function run() {
     });
     page.on('pageerror',err=>console.error('page:',err.message));
     page.on('console',m=>{if (m.type()==='warning' && /fallback|unavailable/i.test(m.text())) console.error(m.text());});
-    await page.goto(url);
+    const liveURL=new URL(url); liveURL.searchParams.set('fighters','live');
+    await page.goto(liveURL.href);
     await page.waitForFunction(()=>window.RokuganShowdown?.app);
     const roster=await page.evaluate(()=>window.RokuganShowdown.roster.map(x=>x.id));
     const ids=requested.length?requested:roster;

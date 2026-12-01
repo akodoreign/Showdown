@@ -2,4 +2,4 @@
 <html lang="en"><head><meta charset="utf-8"><title>Showdown Attract Tour</title>
 <meta http-equiv="refresh" content="0; url=index.html?tour">
 <style>html,body{background:#000}</style></head>
-<body><script>location.replace('index.html?tour' + (location.search.includes('quick') ? '&quick' : ''));</script></body></html>
+<body><script>const q = new URLSearchParams(location.search); q.set('tour', ''); location.replace('index.html?' + q);</script></body></html>

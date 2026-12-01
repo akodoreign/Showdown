@@ -7,15 +7,17 @@ the same keyboard or on controllers, take on the CPU, or learn your moves in the
 ## Play
 
 **Windows x64:** download the Windows ZIP from [Releases](https://github.com/akodoreign/Showdown/releases),
-extract the **entire** ZIP to one folder, and open **Rokugan Showdown.exe**. The download includes the renderer,
-fighters, stages and audio; no browser, Python installation or internet connection is needed to play. The EXE
-is unsigned. A SHA-256 checksum is provided alongside the download.
+extract the **entire** ZIP to one folder, and open **Rokugan Showdown.exe**. The Rust launcher uses the
+Microsoft Edge WebView2 Runtime on Windows. The fighters, stages and audio are local; no Python, Node.js or
+internet connection is needed to play once the runtime is installed. Open **Play Demo.bat** in the extracted
+folder for the offline attract tour. The EXE is unsigned. A SHA-256 checksum is provided alongside the download.
 
 **From source:** download and extract the [game source ZIP](https://github.com/akodoreign/Showdown/archive/refs/heads/main.zip),
 or clone this repository. On Windows with Python 3 installed, double-click `Play Showdown.bat`.
 On macOS or Linux, run `python3 tools/serve.py` in the extracted folder and open
 [the game](http://127.0.0.1:8765/index.html) in a browser with WebGL enabled.
-Keep the server running while you play; opening `index.html` directly will not load the 3D models.
+Open [the attract demo](http://127.0.0.1:8765/demo.html) on the same server to watch the CPU tour.
+Keep the server running while you play; opening `index.html` directly will not load the fighters.
 You do not need Traveler installed.
 
 ## Fighters
@@ -69,15 +71,23 @@ farther-reaching.
 Controllers are assigned in order of connection. You can reassign them under **Controls**. Hits make the
 controller rumble.
 
-## Live 3D fighters
+## Fighter models
 
-Matches load the two selected fighters' combat bodies, fitted outfits and weapons. Landed heavy hits progress
+By default, fights, character select and the [attract demo](demo.html) use the same pre-rendered 3D fighters.
+Their shading and costumes are baked into the fight frames. Character lighting lifts those frames without
+brightening the arena. Heavy hits detach pieces of the outer garment, revealing the matching covered body
+underneath. The last stage shows the authored wraps; the head and weapon stay with the fighter.
+Knockdowns now carry the fighters backward into a grounded fall and a kneeling recovery. Walks,
+strikes, guards and casts use the existing art and follow combat timing, including hitstop.
+Use `?sprites=2d` for the older cut-out artwork.
+
+For the v0.010 live combat bodies and interchangeable wardrobe, open `index.html?fighters=live`.
+In this mode, landed heavy hits progress
 each fighter's clothes from intact to torn, shredded and finally opaque wraps. Damage carries between rounds;
 both fighters are down to wraps at the end of round two. A blocked heavy or a light hit does not tear clothing.
 
 In character select, click **Outfit** below the fighter portrait or press Q for player one, ] for player two, or
-R3 on a controller. Alternate outfits are available to their assigned wearers. Add `?sprites=2d` to the game URL
-to use the 2D sprite renderer.
+R3 on a controller. Alternate outfits are available to their assigned wearers.
 
 [See the 15 fighters in their default outfits](tools/playtest/wardrobe-evidence/lineup-roster.webp) ·
 [Field outfits](tools/playtest/wardrobe-evidence/lineup-field.webp) ·
@@ -96,6 +106,7 @@ There are four difficulty levels.
 
 | Asset | Pipeline |
 |---|---|
+| Default fighters | `tools/render3d.py` renders the original meshes to the fight atlases in `assets/sprites3d/`. Menus read their idle and victory frames directly. |
 | Live 3D fighters | Hunyuan3D originals, combat bodies, fitted outfits and equipment GLBs in `art/True3d/`. `tools/export_live_rig.py` exports the poses; `tools/build_combat_bodies.py` and `tools/tailor_patterns.py` build the playable meshes. |
 | 10 arenas | SDXL concept dioramas (`tools/gen_arena_refs.py`), cut out of their backgrounds (`tools/key_refs.py`), then turned into textured GLBs by Hunyuan3D 2.0 (`C:\AI\comfy-3d\queue.py`) → `assets/arenas/` |
 | Fighter sprites | ComfyUI SDXL with IPAdapter PLUS locked to one baseline per fighter (made from their bust), plus ControlNet Union OpenPose and a weapon line from `tools/rig2d.py`. BiRefNet cuts each frame out of its background. Built with `tools/gen_sprites.py` → `assets/sprites/` |
@@ -117,14 +128,11 @@ for the optional hooks into Traveler.
 
 ## Building the Windows download
 
-On Windows x64, with Git, Node.js 22.12+ and Python 3.12+, run the following from the repository root.
-The first build needs internet access to obtain the pinned packager and Electron runtime. The build reads
-only committed game files and writes a portable ZIP plus a SHA-256 checksum. Pass `--commit <revision>`
-to select a revision other than `HEAD`.
+Follow the [Rust desktop build instructions](desktop/README.md) to set up the Windows toolchain.
+The packager reads the committed game files and writes a portable ZIP plus a SHA-256 checksum:
 
 ```powershell
-npm ci --prefix desktop
-python tools\build_windows.py ..\Showdown-Windows-x64.zip
+python tools\build_windows.py --commit HEAD Rokugan-Showdown.011-Windows-x64.zip
 ```
 
 ## Support

@@ -1,0 +1,159 @@
+import { GRAV } from './fighter.js';
+
+const unit = t => Math.max(0, Math.min(1, t));
+const ease = t => { t = unit(t); return t * t * (3 - 2 * t); };
+const quarterTurn = Math.PI / 2;
+const casts = new Set(['buff', 'heal', 'breath', 'pillar', 'song', 'shout', 'teleport']);
+const kicks = new Set(['kick', 'jKick', 'crKick', 'throw']);
+const contacts = new WeakMap();
+let probe;
+
+// Crops include the weapon and transparent corners. When rolling, support the *visible*
+// outline, not the plane's bottom-left corner. Sample each used crop only once per sheet.
+function floorLift(fr, t, meta, roll, sy) {
+  let edge = contacts.get(t);
+  if (!edge) {
+    if (!probe) {
+      const c = document.createElement('canvas'); c.width = c.height = 64;
+      probe = c.getContext('2d', { willReadFrequently: true });
+    }
+    const [ox, oy, w, h] = fr.crop, im = t.image;
+    probe.clearRect(0, 0, 64, 64);
+    probe.drawImage(im, Math.round(t.offset.x * im.width), Math.round((1 - t.offset.y - t.repeat.y) * im.height),
+      w, h, 0, 0, 64, 64);
+    const rgba = probe.getImageData(0, 0, 64, 64).data;
+    edge = [];
+    for (let x = 0; x < 64; x++) for (let y = 63; y >= 0; y--) {
+      if (rgba[(y * 64 + x) * 4 + 3] < 48) continue;
+      edge.push((ox + (x + .5) * w / 64) / meta.size - meta.anchor[0],
+        meta.anchor[1] - (oy + (y + 1) * h / 64) / meta.size);
+      break;
+    }
+    contacts.set(t, edge);
+  }
+  const s = Math.sin(roll), c = Math.cos(roll) * sy;
+  let bottom = Infinity;
+  for (let i = 0; i < edge.length; i += 2) bottom = Math.min(bottom, s * edge[i] + c * edge[i + 1]);
+  return edge.length ? -bottom : 0;
+}
+
+export class AtlasMotion {
+  sample(f, tr, nWalk) {
+    const { state, sf } = f, changed = state !== this.state || sf < this.tick;
+    if (changed) {
+      this.state = state;
+      if (state !== 'walk' && state !== 'dash') this.stride = .25;
+    }
+    const ticks = changed ? 0 : sf - this.tick;
+    this.tick = sf;
+    this.roll = this.shift = this.floor = 0; this.sy = 1;
+    if (state === 'idle' || state === 'walk' || state === 'crouch') {
+      // One reversible path: stand -> lower the hips -> close the low guard.
+      const target = state === 'crouch' ? (f.intent.x < 0 ? 2 : 1) : 0;
+      const step = (changed ? 1 : ticks) / 4, prev = this.duck ?? 0;
+      this.duck = prev + Math.max(-step, Math.min(step, target - prev));
+      if (this.duck > 1) return tr('crouch', 'cblock', this.duck - 1);
+      if (this.duck > 0) return tr('idle', 'crouch', this.duck);
+    } else this.duck = 0;
+
+    if (state === 'knockdown' || state === 'down' || state === 'ko' || state === 'getup') {
+      this.floor = 1;
+      if (state === 'knockdown') {
+        // The arc may start on the ground or in midair. Time the turn to *this*
+        // landing, including launches and KO slow motion, rather than render calls.
+        const remaining = (f.vy + Math.sqrt(f.vy * f.vy - 2 * GRAV * f.y)) / -GRAV;
+        const p = unit(sf / Math.max(1, sf + remaining));
+        this.roll = .16 + (quarterTurn - .16) * p * (.42 + .58 * p);
+        if (p < .24) return tr('hit', 'idle', p / .24);
+        if (p < .52) return tr('idle', 'jump', (p - .24) / .28);
+        if (p < .80) return tr('jump', 'idle', (p - .52) / .28);
+        return tr('idle', 'hit', (p - .80) / .20);
+      }
+      if (state !== 'getup') {
+        // A small settling rock, then dead still; a KO never starts the rise.
+        this.roll = quarterTurn - .075 * Math.sin(Math.PI * unit(sf / 7));
+        return 'hit';
+      }
+      this.roll = quarterTurn * (1 - ease((sf - 2) / 13));
+      if (sf < 3) return tr('hit', 'idle', sf / 3);
+      if (sf < 10) return tr('idle', 'crouch', (sf - 3) / 7);
+      if (sf < 15) return 'crouch';
+      return tr('crouch', 'idle', (sf - 15) / 7);
+    }
+    if (state === 'hitstun' || state === 'stunned' || state === 'blockstun') {
+      const guard = state === 'blockstun', low = guard && f.crouchGuard;
+      const rest = low ? 'crouch' : 'idle', key = guard ? (low ? 'cblock' : 'block') : 'hit';
+      const release = ease(1 - f.stun / (guard ? 5 : 7));
+      if (low) this.duck = 2 - release;
+      const impulse = (1 - release) * (.58 + .42 * (1 - ease((sf - 2) / 8)));
+      this.roll = (guard ? .065 : .255) * impulse;
+      this.shift = (guard ? -.025 : -.085) * impulse;
+      this.sy = 1 - (guard ? .082 : .045) * impulse;
+      return release ? tr(key, rest, release) : tr(rest, key, .72 + .28 * ease(sf / 2));
+    }
+    if (state === 'attack' && f.move) {
+      if (f.move.crouch) this.duck = 1;
+      return this.attack(f, tr);
+    }
+    if (state === 'walk' || state === 'dash') {
+      const dash = state === 'dash';
+      // Stride by signed simulation travel. Reversing unwinds the same cycle;
+      // a held frame or hitstop cannot advance the feet.
+      this.stride = ((this.stride ?? .25) + ticks * f.vx * f.facing / (dash ? 1.65 : 1.22)) % 1;
+      this.roll = dash ? -.16 * ease((sf + 1) / 4) * ease((16 - sf) / 4) : f.intent.x < 0 ? .045 : -.035;
+      this.sy = dash ? .96 : 1;
+      return `walk~${String(Math.floor(((this.stride + 1) % 1) * nWalk)).padStart(2, '0')}`;
+    }
+    if (state === 'backstep') {
+      const tuck = Math.min(ease((sf + 1) / 4), ease(f.y / .13));
+      this.roll = .14 * tuck;
+      return tr('idle', 'jump', tuck);
+    }
+    return null;
+  }
+
+  attack(f, tr) {
+    const m = f.move, tick = f.mf;
+    const bare = f.disarmed && m.normal && !kicks.has(m.name);
+    const [wind, strike] = bare ? ['grab_w', 'grab_s'] : m.frames;
+    const base = m.air ? 'jump' : m.crouch && !bare ? 'crouch' : 'idle';
+    const cast = casts.has(m.type) || (m.type === 'projectile' && ['cast', 'palm'].includes(m.def?.anim));
+    const quick = bare || f.def.weapon === 'fists' || m.name === 'light';
+    // Effects fire on startup; melee first connects on the following simulation tick.
+    const contact = m.startup + (cast || m.type === 'projectile' || m.type === 'grab' ? 0 : 1);
+    const draw = Math.max(1, Math.floor(contact * (cast ? .7 : quick ? .45 : .62)));
+    const end = m.startup + m.active;
+    const leaping = m.leap && !f.grounded && tick > m.startup;
+    const release = leaping ? 0 : ease((tick - end) / Math.max(1, m.total - end - 1));
+    const gather = ease(tick / draw);
+    let drive = ease((tick - draw) / Math.max(1, contact - draw));
+    if (m.counter || (m.leap && tick <= m.startup)) drive = 0;
+    if (leaping) drive = ease(1 - (f.vy - .02) / .11);
+    const load = gather * (1 - drive) * (1 - release), follow = drive * (1 - release);
+    this.roll = (cast ? .05 : quick ? .055 : .12) * load - (cast ? .055 : quick ? .09 : .145) * follow;
+    this.sy = 1 - load * (cast ? .075 : .048) + follow * (cast ? .028 : .012);
+    this.shift = (cast ? .018 : quick ? .043 : .078) * follow;
+    if (m.counter) return tr(base, wind, gather * (1 - release));
+    if (tick <= draw && wind !== strike) return tr(base, wind, gather);
+    if (tick < contact || leaping) return tr(wind === strike ? base : wind, strike, drive);
+    if (m.type === 'rush' && m.hits > 2 && tick <= end) {
+      const beat = (tick - contact) % (m.hitInterval ?? 4);
+      return tr(strike, wind, .65 * Math.sin(Math.PI * beat / (m.hitInterval ?? 4)));
+    }
+    const rest = (m.rise || m.leap) && !f.grounded ? 'jump' : base;
+    return tr(strike, rest, release);
+  }
+
+  place(sprite, fr) {
+    const { f, W } = sprite, roll = this.roll, scale = W / sprite.meta0.metersPerFrame;
+    const visibleLayer = sprite.garmentStage === 3 && fr?.b ? fr.b : fr?.t;
+    const lift = this.floor && visibleLayer ? W * floorLift(fr, visibleLayer, sprite.sheet.meta, roll, this.sy) : 0;
+    const turn = this.floor ? Math.sin(roll) : 0;
+    sprite.group.position.set(f.x + f.facing * scale * (this.shift + .64 * turn), f.y + lift, f.side === 1 ? .02 : -.02);
+    sprite.pivot.rotation.z = f.facing * roll;
+    sprite.pivot.scale.set(f.facing, this.sy, 1);
+    const s = Math.max(.35, 1 - f.y * .35);
+    sprite.shadow.position.set(f.x + f.facing * scale * (.08 - .32 * turn), .02, .05);
+    sprite.shadow.scale.set(s * (1 + .85 * turn), s, 1);
+  }
+}

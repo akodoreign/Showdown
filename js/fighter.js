@@ -277,7 +277,7 @@ export class Fighter {
   begin(m) {
     m.total = m.startup + m.active + m.recovery;
     this.move = m; this.mf = 0; this.state = 'attack'; this.sf = 0; this.hitCount = 0; this.lastHitF = -99;
-    this.hitDone = false;
+    this.hitDone = false; this.hitDoneFrame = -1;
     if (!m.air) this.vx = 0;
     if (!m.special && !m.super) this.game.audio.voice(this.def.id, m.heavy ? 'heavy' : 'attack', this.side, m.heavy ? 0.85 : 0.4);
   }

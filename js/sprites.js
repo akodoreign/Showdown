@@ -1,51 +1,41 @@
 // HD-2D fighter sprites on billboard planes: cut-out atlases (tools/cutout.py) with in-between frames, or the
 // older one-image-per-frame sheets.
 import * as THREE from 'three';
+import { AtlasMotion } from './atlas-motion.js';
 
 const loader = new THREE.TextureLoader();
-const sheets = new Map();
-
 const SPRITE_MODE = new URLSearchParams(location.search).get('sprites');   // '2d' = cut-outs only
 
-async function fetchMeta(dir) {
-  try { const r = await fetch(`${dir}/meta.json`); return r.ok ? await r.json() : null; } catch { return null; }
-}
-
-export async function loadSheet(id) {
-  if (sheets.has(id)) return sheets.get(id);
-  const p = (async () => {
-    // the 3D fighter (tools/render3d.py) when it exists, else the cut-outs (tools/cutout.py)
-    let dir = `assets/sprites3d/${id}`;
-    let meta = SPRITE_MODE === '2d' ? null : await fetchMeta(dir);
-    if (!meta) { dir = `assets/sprites/${id}`; meta = await fetchMeta(dir); }   // no 3D set yet: the cut-outs
-    const tex = {};
-    if (meta?.atlas) {
-      // atlases: every frame is a cropped view of a shared page texture; a 3D set adds base pages (the underwear +
-      // wraps layer) with the same layout, revealed where clothes tear
-      const loadPages = (list) => Promise.all((list ?? []).map(u => new Promise((res) => loader.load(`${dir}/${u}`,
-        (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; res(t); }, undefined, () => res(null)))));
-      const [pages, bases] = await Promise.all([loadPages(meta.pages), loadPages(meta.basePages)]);
-      for (const [name, [pg, x, y, w, h, ox, oy]] of Object.entries(meta.frames)) {
-        const page = pages[pg]; if (!page) continue;
-        const [PW, PH] = meta.pageSize[pg];
-        const view = (src) => { const t = src.clone(); t.repeat.set(w / PW, h / PH); t.offset.set(x / PW, 1 - (y + h) / PH); return t; };
-        tex[name] = { t: view(page), b: bases[pg] ? view(bases[pg]) : null, crop: [ox, oy, w, h] };
-      }
-    } else if (meta) {
-      await Promise.all(meta.frames.map(f => new Promise((res) => {
-        loader.load(`assets/sprites/${id}/${f}.webp`, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; tex[f] = { t, crop: null }; res(); }, undefined, () => res());
-      })));
-    }
-    return { meta, tex };
-  })();
-  sheets.set(id, p);
-  return p;
+export async function loadSheet(id, preview = false) {
+  const dir = `assets/${SPRITE_MODE === '2d' ? 'sprites' : 'sprites3d'}/${id}`;
+  const response = await fetch(`${dir}/meta.json`);
+  if (!response.ok) throw new Error(`${dir}/meta.json: ${response.status}`);
+  const meta = await response.json(), tex = {};
+  const frames = Object.entries(meta.frames).filter(([name]) =>
+    !preview || ['idle', 'idle2', 'victory'].includes(name) || name.startsWith('idle~'));
+  const used = new Set(frames.map(([, frame]) => frame[0]));
+  const loadPages = files => Promise.all((files ?? []).map(async (file, i) => {
+    if (!used.has(i)) return null;
+    const t = await loader.loadAsync(`${dir}/${file}`);
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    return t;
+  }));
+  const [pages, bases] = await Promise.all([loadPages(meta.pages), loadPages(preview ? [] : meta.basePages)]);
+  for (const [name, [pg, x, y, w, h, ox, oy]] of frames) {
+    const [PW, PH] = meta.pageSize[pg];
+    const view = src => { const t = src.clone(); t.repeat.set(w / PW, h / PH); t.offset.set(x / PW, 1 - (y + h) / PH); return t; };
+    tex[name] = { t: view(pages[pg]), b: bases[pg] ? view(bases[pg]) : null, crop: [ox, oy, w, h] };
+  }
+  return { meta, tex, dispose() {
+    for (const { t, b } of Object.values(tex)) { t.dispose(); b?.dispose(); }
+    for (const t of [...pages, ...bases]) t?.dispose();
+  } };
 }
 
 const pad2 = (i) => String(i).padStart(2, '0');
 const DAMAGE_GLSL = `
 uniform float uDmg; uniform vec4 uOffRep; uniform vec4 uCrop; uniform vec2 uTexel; uniform float uHue; uniform float uSize;
-uniform sampler2D uBase; uniform float uHasBase;
+uniform sampler2D uBase; uniform float uHasBase; uniform float uGarmentStage;
 vec3 hueTurn(vec3 c, float a) {          // YIQ hue rotation
   float Y = dot(c, vec3(0.299, 0.587, 0.114)), I = dot(c, vec3(0.596, -0.274, -0.322)), Q = dot(c, vec3(0.211, -0.523, 0.312));
   float ca = cos(a), sa = sin(a); float I2 = I * ca - Q * sa, Q2 = I * sa + Q * ca;
@@ -56,6 +46,15 @@ float dn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(dh(i), dh(i + vec2(1, 0)), f.x), mix(dh(i + vec2(0, 1)), dh(i + vec2(1, 1)), f.x), f.y); }
 `;
 const DAMAGE_FRAG = `#include <map_fragment>
+  if (uHasBase > 0.5 && uGarmentStage > 0.0) {
+    // Both layers use the same pose, weapon, crop and UVs, including pixels outside the coat.
+    vec2 uv = (vMapUv - uOffRep.xy) / uOffRep.zw;
+    vec2 p = (uCrop.xy + vec2(uv.x, 1.0 - uv.y) * uCrop.zw) / uSize;
+    float seam = p.y + (p.x - 0.42) * 0.6 + 0.055 * dn(p * 41.0);
+    if (uGarmentStage > 2.5 || seam > (uGarmentStage < 1.5 ? 0.78 : 0.57)) {
+      diffuseColor = vec4(diffuse, opacity) * texture2D(uBase, vMapUv);
+    }
+  }
   // alternate palette: clothes, armor and hair turn; skin tones and greys stay
   if (abs(uHue) > 0.001) {
     vec3 c = diffuseColor.rgb;
@@ -68,7 +67,7 @@ const DAMAGE_FRAG = `#include <map_fragment>
     float amt = smoothstep(0.08, 0.22, sat) * (1.0 - skin);
     diffuseColor.rgb = mix(c, clamp(hueTurn(c, uHue), 0.0, 1.0), amt);
   }
-  if (uDmg > 0.01) {
+  if (uDmg > 0.01 && uHasBase < 0.5) {
     // where in the fighter's frame this pixel is (stable across the atlas), for noise that belongs to the body
     vec2 local = (vMapUv - uOffRep.xy) / uOffRep.zw;
     vec2 fp = uCrop.xy + vec2(local.x, 1.0 - local.y) * uCrop.zw;
@@ -87,10 +86,6 @@ const DAMAGE_FRAG = `#include <map_fragment>
     if (fy > 0.47 && aMin > 0.5 && hole < th) {
       float band = 0.86 + 0.14 * smoothstep(0.2, 0.8, abs(sin((fp.y + fp.x * 0.35) * 0.34)));
       vec3 wrap = vec3(0.93, 0.89, 0.80) * band * (0.9 + 0.1 * dn(fp / 3.0));
-      if (uHasBase > 0.5) {                       // the rendered underwear + wraps layer of a 3D fighter
-        vec4 b = texture2D(uBase, vMapUv);
-        if (b.a > 0.5) wrap = b.rgb;
-      }
       diffuseColor.rgb = mix(vec3(0.16, 0.11, 0.09), wrap, smoothstep(th - 0.0, th - 0.06, hole));
     }
     // grime
@@ -101,34 +96,27 @@ const DAMAGE_FRAG = `#include <map_fragment>
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.04, 0.04), cut * 0.85);
   }`;
 
-function fallbackTexture(def) {
-  // A painted card from the bust, used until a fighter's sprite frames exist.
-  const c = document.createElement('canvas'); c.width = c.height = 512;
-  const g = c.getContext('2d');
-  g.fillStyle = def.color; g.globalAlpha = 0.9;
-  g.beginPath(); g.ellipse(215, 300, 70, 160, 0, 0, Math.PI * 2); g.fill();
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const img = new Image(); img.src = `assets/busts/${def.id}/neutral.png`;
-  img.onload = () => { g.globalAlpha = 1; g.drawImage(img, 135, 120, 160, 234); t.needsUpdate = true; };
-  return t;
-}
-
 export class FighterSprite {
-  constructor(fighter, scene) {
+  constructor(fighter, scene, sheet) {
     this.f = fighter;
     const def = fighter.def;
     this.group = new THREE.Group();
     scene.add(this.group);
-    this.sheet = null;
+    this.sheet = sheet;
+    this.motion = SPRITE_MODE !== '2d' && sheet.meta?.render === 'true3d' ? new AtlasMotion() : null;
     const meta = { size: 512, anchor: [0.42, 0.908], metersPerFrame: 3.4133 };
     const W = meta.metersPerFrame * (def.scale ?? 1);
     this.W = W;
     this.meta0 = meta;
     const geo = new THREE.PlaneGeometry(1, 1);
-    this.mat = new THREE.MeshBasicMaterial({ map: fallbackTexture(def), transparent: true, alphaTest: 0.08, depthWrite: true, side: THREE.DoubleSide });
+    this.mat = new THREE.MeshBasicMaterial({ map: sheet.tex.idle.t, transparent: true, alphaTest: 0.08, depthWrite: true, side: THREE.DoubleSide });
     // battle damage (user: clothes tearing, armor bits flying off over the two rounds): torn edges, grime and cuts
     this.u = { uBase: { value: null }, uHasBase: { value: 0 }, uHue: { value: [0, 2.35, -2.2, 1.15][def.palette ?? 0] ?? 0 }, uSize: { value: 512 }, uDmg: { value: 0 }, uOffRep: { value: new THREE.Vector4(0, 0, 1, 1) }, uCrop: { value: new THREE.Vector4(0, 0, 512, 512) },
       uTexel: { value: new THREE.Vector2(1 / 4096, 1 / 4096) } };
+    this.u.uGarmentStage = { value: 0 };
+    this.garmentStage = 0;
+    this.usesGarmentLayers = !!sheet.tex.idle.b;
+    this.tornBy = new WeakSet();
     this.mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, this.u);
       sh.fragmentShader = sh.fragmentShader.replace('void main() {', `${DAMAGE_GLSL}\nvoid main() {`)
@@ -156,17 +144,25 @@ export class FighterSprite {
     gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); sg.fillStyle = gr; sg.fillRect(0, 0, 64, 64);
     this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
     this.shadow.rotation.x = -Math.PI / 2; this.shadow.renderOrder = 1; scene.add(this.shadow);
-    loadSheet(def.id).then(s => { this.sheet = s; });
+    this.update(0);
   }
   setTint(c) { this.tint = c; }
+  wearDamage(stage = this.garmentStage + 1, strike) {
+    if (!this.usesGarmentLayers || stage <= this.garmentStage || this.garmentStage === 3) return;
+    if (strike && this.tornBy.has(strike)) return;
+    if (strike) this.tornBy.add(strike);
+    this.garmentStage = Math.min(3, stage);
+    this.u.uGarmentStage.value = this.garmentStage;
+    this.burst(4, 1.15);
+  }
   update(time) {
     const f = this.f;
-    // lying down: the generated 'down' pose is unreliable, so the hit frame is tipped over at the feet
+    // Older sheets fall back to tipping the hit frame; the 3D atlas resolves the whole fall below.
     const lying = f.frame === 'down';
     const key = lying ? 'hit' : f.frame;
     const tx = this.sheet?.tex;
     const fr = tx && (tx[this.resolve(key, time)] || tx[key] || tx.idle || tx['idle~00']);
-    if (fr && this.mat.map !== fr.t) {
+    if (fr && this.frameEntry !== fr) {
       const first = !this.mat.map?.isTexture || this.mat.map.image !== fr.t.image;
       this.mat.map = fr.t; if (first) this.mat.needsUpdate = true;
       this.place(this.mesh, fr.crop);
@@ -181,33 +177,42 @@ export class FighterSprite {
     const lost = (f.dmgTaken ?? 0) / (f.maxHp * 1.6);
     this.u.uDmg.value = Math.min(0.9, lost);
     this.updateDebris();
-    const tilt = lying ? Math.min(1, (this.lieT = (this.lieT ?? 0) + 0.12)) : (this.lieT = 0);
-    this.pivot.rotation.z = f.facing * 1.42 * tilt;
-    this.group.position.set(f.x - f.facing * 0.25 * tilt, f.y + 0.16 * tilt, f.side === 1 ? 0.02 : -0.02);
-    this.pivot.scale.x = f.facing;
+    if (this.motion) this.motion.place(this, fr);
+    else {
+      const tilt = lying ? Math.min(1, (this.lieT = (this.lieT ?? 0) + 0.12)) : (this.lieT = 0);
+      this.pivot.rotation.z = f.facing * 1.42 * tilt;
+      this.group.position.set(f.x - f.facing * 0.25 * tilt, f.y + 0.16 * tilt, f.side === 1 ? 0.02 : -0.02);
+      this.pivot.scale.x = f.facing;
+      const m = f.move;
+      this.pivot.scale.y = m && f.state === 'attack' && f.mf > m.startup && f.mf < m.startup + 4 ? 1.04 : 1;
+      this.shadow.position.set(f.x + 0.08 * f.facing, 0.02, 0.05);
+      const s = Math.max(0.35, 1 - f.y * 0.35);
+      this.shadow.scale.set(s, s, 1);
+    }
     // hit flash / rage tint / invuln flicker
     const flash = f.flash > 0 ? 1 : 0;
     const rage = f.raging ? 0.25 + 0.15 * Math.sin(time * 18) : 0;
     this.mat.color.setRGB(1 + flash * 2, 1 - rage * 0.6 + flash * 2, 1 - rage * 0.7 + flash * 2);
+    // The atlas already has directional shading. Lift only the fighter, in linear light.
+    if (SPRITE_MODE !== '2d') this.mat.color.multiplyScalar(1.35);
     if (this.tint) this.mat.color.multiply(this.tint);
-    this.mesh.visible = !(f.state === 'getup' && Math.floor(time * 30) % 2) && !f.hidden;
-    // squash on heavy strikes
-    const m = f.move;
-    const k = m && f.state === 'attack' && f.mf > m.startup && f.mf < m.startup + 4 ? 1.04 : 1;
-    this.pivot.scale.y = k;
-    this.shadow.position.set(f.x + 0.08 * f.facing, 0.02, 0.05);
-    const s = Math.max(0.35, 1 - f.y * 0.35);
-    this.shadow.scale.set(s, s, 1);
+    const shimmer = f.state === 'getup' && Math.floor(this.motion ? f.sf / 2 : time * 30) % 2;
+    if (this.motion && shimmer) this.mat.color.multiplyScalar(1.13);
+    this.mesh.visible = !f.hidden && (!!this.motion || !shimmer);
     // after-images
     const on = f.afterimage > 0;
+    let matrix;
+    if (this.motion) { this.mesh.updateWorldMatrix(true, false); matrix = this.mesh.matrixWorld.clone(); }
     for (let i = 0; i < this.ghosts.length; i++) {
       const g = this.ghosts[i];
-      g.hist.unshift({ x: f.x, y: f.y, map: this.mat.map, sx: f.facing, crop: this.frameEntry?.crop ?? null });
+      g.hist.unshift({ x: f.x, y: f.y, map: this.mat.map, sx: f.facing, crop: this.frameEntry?.crop ?? null, matrix });
       if (g.hist.length > (i + 1) * 3) g.hist.length = (i + 1) * 3;
       const h = g.hist[g.hist.length - 1];
       g.m.visible = on;
       if (on && h) {
-        this.place(g.m, h.crop, h.sx); g.m.position.x += h.x; g.m.position.y += h.y; g.m.position.z = -0.05 - i * 0.01;
+        if (h.matrix) h.matrix.decompose(g.m.position, g.m.quaternion, g.m.scale);
+        else { this.place(g.m, h.crop, h.sx); g.m.position.x += h.x; g.m.position.y += h.y; }
+        g.m.position.z = -0.05 - i * 0.01;
         if (g.m.material.map !== h.map) { g.m.material.map = h.map; g.m.material.needsUpdate = true; }
         g.m.material.opacity = 0.32 - i * 0.07;
       }
@@ -221,15 +226,29 @@ export class FighterSprite {
     const PW = fr.t.image.width, PH = fr.t.image.height;
     for (let i = 0; i < n; i++) {
       const pw = 26 + Math.random() * 34, ph = 22 + Math.random() * 30;                 // piece size, frame px
-      const lx = w * (0.2 + Math.random() * 0.6) - pw / 2, ly = h * (0.15 + Math.random() * 0.65) - ph / 2;
+      const lx = Math.max(0, Math.min(w-pw, w * (0.2 + Math.random() * 0.6) - pw / 2));
+      // Take the released fragment from the clothing band, never a face above the garment.
+      const band = [0, .81, .65, .56][this.garmentStage];
+      const ly = fr.b ? Math.max(0, Math.min(h-ph, (band + Math.random()*.06)*S - oy)) : h * (0.15 + Math.random() * 0.65) - ph / 2;
       const t = fr.t.clone();
       t.repeat.set(pw / PW, ph / PH);
       t.offset.set(fr.t.offset.x + lx / PW, fr.t.offset.y + (h - ly - ph) / PH);
       const m = new THREE.Mesh(new THREE.PlaneGeometry(pw / S * W, ph / S * W),
         new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, depthWrite: false }));
+      if (fr.b) m.material.onBeforeCompile = shader => {
+        shader.uniforms.uCovered = { value: fr.b };
+        shader.fragmentShader = 'uniform sampler2D uCovered;\n' + shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+          vec4 under = texture2D(uCovered, vMapUv);
+          if (under.a > 0.5 && distance(sampledDiffuseColor.rgb, under.rgb) < 0.12) discard;`);
+      };
       const f = this.f;
-      m.position.set(f.x + ((ox + lx + pw / 2) / S - A[0]) * W * f.facing, f.y + (A[1] - (oy + ly + ph / 2) / S) * W, 0.15);
-      m.scale.x = f.facing; m.renderOrder = 3;
+      if (fr.b) {
+        this.mesh.localToWorld(m.position.set((lx + pw/2)/w - .5, .5 - (ly + ph/2)/h, 0));
+        m.rotation.z = this.pivot.rotation.z;
+      } else {
+        m.position.set(f.x + ((ox + lx + pw/2)/S - A[0])*W*f.facing, f.y + (A[1] - (oy + ly + ph/2)/S)*W, 0);
+      }
+      m.position.z = .15; m.scale.x = f.facing; m.renderOrder = 3;
       this.scene.add(m);
       const dir = -f.facing;
       this.debris.push({ m, vx: dir * (1.5 + Math.random() * 3) * power, vy: (2 + Math.random() * 3.5) * power,
@@ -243,7 +262,7 @@ export class FighterSprite {
       if (d.m.position.y <= 0.03) { d.vx *= 0.85; d.vy = Math.abs(d.vy) * 0.25; d.spin *= 0.7; }
       d.m.rotation.z += d.spin * dt; d.life -= dt;
       d.m.material.opacity = Math.min(1, d.life * 2);
-      if (d.life <= 0) { this.scene.remove(d.m); d.m.geometry.dispose(); d.m.material.dispose(); }
+      if (d.life <= 0) { this.scene.remove(d.m); d.m.geometry.dispose(); d.m.material.map.dispose(); d.m.material.dispose(); }
     }
     this.debris = this.debris.filter(d => d.life > 0);
   }
@@ -268,6 +287,11 @@ export class FighterSprite {
       if (tex[`${b}>${a}~${N - i}`]) return `${b}>${a}~${N - i}`;
       return p < 0.5 ? a : b;
     };
+    const directed = this.motion?.sample(f, tr, m.nWalk);
+    if (directed != null) {
+      this.cur = key; this.trans = null;
+      return tex[directed] ? directed : key;
+    }
     let out = key;
     if ((f.state === 'idle' || f.state === 'intro') && (key === 'idle' || key === 'idle2')) {
       out = `idle~${pad2(Math.floor(((time * 0.75 + f.side * 0.37) % 1) * m.nIdle))}`;
@@ -297,9 +321,12 @@ export class FighterSprite {
     return tex[out] ? out : key;
   }
 
-  dispose(scene) {
-    for (const d of this.debris) scene.remove(d.m);
+  dispose() {
+    const scene = this.scene;
+    for (const { m } of this.debris) { scene.remove(m); m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); }
     scene.remove(this.group); scene.remove(this.shadow);
-    for (const g of this.ghosts) scene.remove(g.m);
+    this.mesh.geometry.dispose(); this.mat.dispose();
+    this.shadow.geometry.dispose(); this.shadow.material.map.dispose(); this.shadow.material.dispose();
+    for (const { m } of this.ghosts) { scene.remove(m); m.material.dispose(); }
   }
 }
