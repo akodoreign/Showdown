@@ -73,55 +73,21 @@ controller rumble.
 
 ## Fighter models
 
-By default, fights, character select and the [attract demo](demo.html) use the same pre-rendered 3D fighters.
-Their shading and costumes are baked into the fight frames. Character lighting lifts those frames without
-brightening the arena. Heavy hits detach pieces of the outer garment, revealing the matching covered body
-underneath. Detached pieces come from the newly torn area of the current pose, and motion trails
-retain the outfit damage from the frame they echo. The last stage shows the authored wraps.
-Knockdowns now carry the fighters backward into a grounded fall and a kneeling recovery. Walks,
-strikes, guards and casts use the existing art and follow combat timing, including hitstop.
-Jumps extend on takeoff, tuck at the apex, and bend the knees on landing. The landing pose
-also follows an aerial attack and never delays the next input.
-Dashes lean into the run and brace at the end; backsteps tuck in the air and bend on
-touchdown. Neither animation changes movement distance or recovery timing.
-Multi-hit rushes shift weight between swings, show the strike on contact, and settle
-after the final swing without adding attack frames.
-Counters brace while the window is open. An untriggered stance unwinds, while a
-successful counter shows the strike through hitstop and plants before returning to idle.
-Hiruma uses her own heavy strike when the spin pose is missing from her partial atlas.
-Grounded attacks use the fighter's own poses and different weight shifts for punches,
-staff strikes, spear thrusts, club swings, and blade cuts. Tamotsu uses his yumi like
-a staff for close-range attacks and draws it upright to shoot.
-Idle head and hand movement follows simulation ticks, so it pauses through hitstop.
-Blocks show the closed guard on contact. Rush supers use their move-specific
-stances when the atlas has them, and keep the fighter's original super poses otherwise.
-Knockdowns tuck before impact and settle on the floor. Wake-up rolls into a braced
-crouch before standing, without changing recovery or invulnerability.
-Ide Tamotsu's Horse-Archer's Shot uses his own upright yumi in a draw, hold and release sequence.
-The nocked arrow disappears on the same tick the projectile spawns. After repacking Tamotsu's
-original atlas, run `python tools/archery_shot.py` to regenerate the paired archery pages.
+Fights, character select and the [attract demo](demo.html) load the original
+`art/True3d/<id>/<id>_base.glb` for every one of the 15 fighters, including Natsuko and Rensei.
+The original model files and textures are unchanged. `js/live-skin.js` binds their surfaces to
+the fighter-specific 3D joints in `js/showdown-rig.json`; the live animator drives combat poses.
+Each fighter's own weapon GLBs are mounted using `weapons/fit.json`, including offhand equipment,
+scabbards, Tamotsu's bow and nocked arrow. Yosai and Akuro fight bare-handed.
 
-Hiruma Natsuko is playable with her corrected face, all combat key poses, both clothing layers and
-the full idle and walk cycles. Her recovered atlas contains 201 of 525 frames; missing transition
-frames use the nearest available pose. Her select confirmation keeps her face visible without
-changing her victory pose in a match. Kakita Rensei has only three recovered poses and is select-preview only.
-The attract tour opens with Hida versus Mitsue; if a later bout cannot load, it identifies the failed bout
-and continues. It does not substitute a different character. The Windows packager rejects incomplete atlases.
+There are no atlas fighters, alternate combat bodies, replacement clothing meshes or sprite fallbacks.
+Original models keep their own appearance throughout the fight; the former clothing-tear and costume
+layers are not applied. Missing models, rigs or weapons report a load error instead of substituting art.
+Old `?fighters=live` and `?sprites=2d` links use this same True3D renderer.
 
-Old links with `?fighters=live` or `?sprites=2d` now use the same fight atlases as the default game.
-Mitsue, Tamotsu, and Sachiko's lower garments taper as their legs come together and
-keep their original clearance on wide strikes. Sachiko’s ready stance drops the
-front hem and covers the rear boot shaft while leaving the sole exposed. Mitsue
-has a closer sash and sleeves, with her short ponytail resting over the shirt.
-To regenerate a fit from a fresh,
-unmodified atlas pack, run
-`python -X utf8 tools/fit_atlas_hem.py <output-dir> --actor <id> --bake`.
-Install the generated `hem_*.webp` patches, any `hair_*.webp` patches, and
-`meta.json` alongside the original pages. The patches keep the original atlas
-and covered-body pages and frame coordinates in place.
-Landed heavy hits progress
-each fighter's clothes from intact to torn, shredded and finally opaque wraps. Damage carries between rounds;
-both fighters are down to wraps at the end of round two. A blocked heavy or a light hit does not tear clothing.
+With the source server running, verify the full roster with system Chrome:
+`python tools/playtest/true3d_fighters.py http://127.0.0.1:8765`.
+This requires the Python `playwright` package; an optional second argument saves match screenshots.
 
 Historical wardrobe references: [Roster](tools/playtest/wardrobe-evidence/lineup-roster.webp) ·
 [Field outfits](tools/playtest/wardrobe-evidence/lineup-field.webp) ·
@@ -140,14 +106,14 @@ There are four difficulty levels.
 
 | Asset | Pipeline |
 |---|---|
-| Default fighters | `tools/render3d.py` renders the original meshes to the fight atlases in `assets/sprites3d/`. Menus read their idle and victory frames directly. |
-| Fighter source art | Hunyuan3D originals, body, outfit and equipment GLBs in `art/True3d/`, retained for authoring. |
+| Default fighters | Original `art/True3d/<id>/<id>_base.glb` files, rigged and animated directly in the engine by `js/live-skin.js` and `js/live-fighter.js`. |
+| Fighter source art | Hunyuan3D originals and weapon GLBs in `art/True3d/`. Separate outfit references remain authoring-only, not in-game meshes. |
 | 10 arenas | SDXL concept dioramas (`tools/gen_arena_refs.py`), cut out of their backgrounds (`tools/key_refs.py`), then turned into textured GLBs by Hunyuan3D 2.0 (`C:\AI\comfy-3d\queue.py`) → `assets/arenas/` |
-| Fighter sprites | ComfyUI SDXL with IPAdapter PLUS locked to one baseline per fighter (made from their bust), plus ControlNet Union OpenPose and a weapon line from `tools/rig2d.py`. BiRefNet cuts each frame out of its background. Built with `tools/gen_sprites.py` → `assets/sprites/` |
+| Historical fighter sprites | ComfyUI SDXL with IPAdapter PLUS and ControlNet Union OpenPose. `assets/sprites/` remains authoring reference data, not a runtime fighter source. |
 | 10 soundtracks | `tools/gen_showdown_music.py`, one original theme per arena with no tune reused. It uses the RPG's instrument library read-only and is checked with the RPG's `music_census.py` layer checker → `assets/music/` |
 | Portraits | The RPG's dialogue busts, copied to `assets/busts/` |
 
-To regenerate the sprites:
+To regenerate the historical authoring sprites (not used by the game):
 
 ```
 python tools/gen_sprites.py baseline <id>

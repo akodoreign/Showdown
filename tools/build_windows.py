@@ -18,8 +18,7 @@ EXE = "Rokugan Showdown.exe"
 GAME_PATHS = (
     "index.html", "demo.html", "js", "css", "vendor", "assets", "README.md", "CREDITS.md",
     "LICENSE-Traveler.txt", "tools/foley/SOURCES.md",
-    "art/True3d/clothing-roster.json", "art/True3d/special-outfits-roster.json",
-    "art/True3d/tailoring", ":(glob)art/True3d/*/combat-body.glb",
+    "art/True3d/roster-receipt.json", ":(glob)art/True3d/*/*_base.glb",
     ":(glob)art/True3d/*/weapons/**",
 )
 
@@ -28,41 +27,37 @@ def git(*args):
     return subprocess.check_output(["git", "-C", str(ROOT), *args])
 
 
-def check_fighter_atlases(sha, actors):
-    tracked = set(git("ls-tree", "-r", "--name-only", "-z", sha, "--", "assets/sprites3d").decode().split("\0"))
+def check_fighter_models(sha, fighters):
+    tracked = set(git("ls-tree", "-r", "--name-only", "-z", sha, "--", "art/True3d", "js").decode().split("\0"))
+    rig = json.loads(git("show", f"{sha}:js/showdown-rig.json"))
     missing = []
-    for actor in actors:
-        prefix = f"assets/sprites3d/{actor}/"
-        manifest = prefix + "meta.json"
+    for fighter in fighters:
+        actor = fighter["id"]
+        model = "art/True3d/" + fighter["file"]
+        if model not in tracked:
+            missing.append(model)
+        if actor not in rig["figures"]:
+            missing.append(f"js/showdown-rig.json:figures.{actor}")
+        prefix = f"art/True3d/{actor}/weapons/"
+        manifest = prefix + "fit.json"
         if manifest not in tracked:
             missing.append(manifest)
             continue
-        meta = json.loads(git("show", f"{sha}:{manifest}"))
-        pages, bases = meta.get("pages", []), meta.get("basePages", [])
-        if not pages or len(bases) != len(pages) or "idle" not in meta.get("frames", {}):
-            raise ValueError(f"{manifest}: incomplete outfit, covered-body or idle frames in {sha}")
-        # Both sets of artwork are generated from the same fighter-specific combat pose list.
-        pose_list = json.loads(git("show", f"{sha}:assets/sprites/{actor}/meta.json"))["frames"]
-        missing_poses = pose_list.keys() - meta["frames"].keys()
-        if missing_poses:
-            raise ValueError(f"{manifest}: missing {len(missing_poses)} combat poses, including {min(missing_poses)}")
-        fit_pages = [fit["page"] for key in ("hemFit", "baseFit") for fit in meta.get(key, []) if fit]
-        missing.extend(prefix + p for p in pages + bases + fit_pages if prefix + p not in tracked)
+        equipment = json.loads(git("show", f"{sha}:{manifest}"))
+        if equipment["roster_weapon"] != "fists" and not any(
+            item["role"] == "primary" and item["kind"] == equipment["roster_weapon"]
+            for item in equipment["assets"]
+        ):
+            raise ValueError(f"{manifest}: missing primary weapon")
+        missing.extend(prefix + item["file"] for item in equipment["assets"] if prefix + item["file"] not in tracked)
     if missing:
-        raise ValueError(f"Missing committed fighter art in {sha}: " + ", ".join(missing))
+        raise ValueError(f"Missing committed True3D fighter assets in {sha}: " + ", ".join(missing))
 
 
 def game_paths(sha):
-    paths = list(GAME_PATHS)
-    for roster, group, fields in [
-        ("clothing-roster.json", "fighters", ("file", "fit")),
-        ("special-outfits-roster.json", "costumes", ("outfit", "fit_receipt")),
-    ]:
-        rows = json.loads(git("show", f"{sha}:art/True3d/{roster}"))[group]
-        if group == "fighters":
-            check_fighter_atlases(sha, [row["id"] for row in rows])
-        paths.extend("art/True3d/" + row[field] for row in rows for field in fields)
-    return paths
+    roster = json.loads(git("show", f"{sha}:art/True3d/roster-receipt.json"))
+    check_fighter_models(sha, roster["fighters"])
+    return list(GAME_PATHS)
 
 
 def compile_launcher(sha, work):

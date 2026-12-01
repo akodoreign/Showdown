@@ -21,7 +21,10 @@ index.html?p1=natsuko&p2=akuro&arena=plains_of_thunder&cpu=2&difficulty=3&rounds
 | `timer` | Seconds per round; 0 means no timer | 60 |
 | `return` | When the player picks **Continue**, the page goes to this URL with `showdown_winner=<id>` and `showdown_player_won=1/0` appended | — |
 
-Atlas costumes are baked in; `outfits(id)` returns an empty list. Legacy `fighters=live` and `sprites=2d` links use the same atlases. Matches start intact, carry garment damage between rounds, and reach the covered layer by the end of round two. Garment damage does not change stats or weapon actions.
+All fighters use their original True3D models with live 3D rigs and attached weapons.
+`outfits(id)` returns an empty list; legacy outfit options resolve to the original model.
+Legacy `fighters=live` and `sprites=2d` links use this same renderer. No atlas, replacement
+clothing or garment-damage layer is loaded.
 
 A Traveler event could open the page from a duel or boss trigger and read `showdown_player_won` back on return.
 
@@ -31,9 +34,9 @@ A Traveler event could open the page from a duel or boss trigger and read `showd
 const RS = window.RokuganShowdown;          // iframe: frame.contentWindow.RokuganShowdown
 RS.roster;                                   // [{id, name, clan, weapon, boss}]
 RS.arenas;                                   // [{id, name}]
-await RS.outfits('rensei');                   // [{id, name, item}]
+await RS.outfits('rensei');                   // []
 RS.start({ p1: 'rensei', p2: 'yasurugi', arena: 'kakita_garden', cpu: { 2: true }, difficulty: 3,
-           p1Outfit: 'kabuki', rounds: 2, timer: 60, allowRetry: true,
+           rounds: 2, timer: 60, allowRetry: true,
            onReturn: (res) => { /* {winner, playerWon, p1, p2} */ } });
 const off = RS.on('matchEnd', (d) => console.log(d)); // returns an unsubscribe function
 RS.on('*', (type, data) => {});              // every event
@@ -79,11 +82,10 @@ The game posts every event to `window.parent` and `window.opener` as `{ source: 
 
 - `js/roster.js`: names, stats, the 5 moves per fighter, and the RPG skill each move comes from. The weapon key
   matches the RPG's weapon families: yari, katana, tanto, tetsubo, yumi and bo.
-- `art/True3d/`: live base, outfit, and equipment GLBs with fit receipts and the wearer-specific costume catalog.
-  `js/showdown-rig.json` supplies their bind positions and combat poses.
-- `assets/sprites3d/<id>/meta.json`: pre-rendered 3D fight frames. `pages` are outfit textures and `basePages`
-  are the aligned covered-body textures. Frames share a root `anchor` and a width of `metersPerFrame` meters.
-  `assets/sprites/<id>/` holds historical cut-outs, not used by the game.
+- `art/True3d/<id>/<id>_base.glb`: original fighter model and textures, indexed by `roster-receipt.json`.
+  `js/showdown-rig.json` supplies the bind positions and combat poses used by the live 3D skin.
+- `art/True3d/<id>/weapons/fit.json`: weapon files, hand sockets, grip anchors and carry transforms.
+  Separate clothing files and `assets/sprites/<id>/` cut-outs are authoring references, not runtime fighters.
 - `assets/arenas/<id>.glb`: Hunyuan3D dioramas. `js/arena.js` sets their rotation, sky, fog, light and particles.
 - `assets/music/<id>.ogg`: one looping theme per arena, with seamless loops.
 

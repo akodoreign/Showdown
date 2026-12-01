@@ -69,17 +69,7 @@ export class Showcase {
     const f = new Fighter(def, i + 1, this.game);
     const lf = createFighterVisual(f, this.scene, view);
     // Include the weapon and victory pose; a fighter's face must stay inside its panel when confirmed.
-    let height = 1.8, halfWidth = .45;
-    if (view.sheet) {
-      const { meta, tex } = view.sheet, scale = lf.W / meta.size;
-      const ax = meta.anchor[0] * meta.size, ay = meta.anchor[1] * meta.size;
-      for (const [k, frame] of Object.entries(tex)) {
-        if (!(k.startsWith('idle~') || ['idle','idle2','victory'].includes(k))) continue;
-        const [x,y,w] = frame.crop;
-        height = Math.max(height, (ay - y) * scale);
-        halfWidth = Math.max(halfWidth, (ax - x) * scale, (x + w - ax) * scale);
-      }
-    }
+    const height = view.rig.height * Math.abs(lf.root.scale.y), halfWidth = .65;
     this.slots[i] = { lf, f, key, height, halfWidth };
     this.game.f[i] = f;
     this.pose(i, state);
@@ -89,7 +79,7 @@ export class Showcase {
   }
   pose(i, state) {
     const s = this.slots[i]; if (!s) return;
-    s.f.state = this.mode === 'select' && state === 'win' && s.lf.sheet?.meta.selectConfirm === 'idle' ? 'idle' : state;
+    s.f.state = state;
     s.f.sf = 0;
   }
   clear(i) {

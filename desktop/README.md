@@ -15,10 +15,9 @@ python tools\build_windows.py --commit HEAD Rokugan-Showdown.011-Windows-x64.zip
 Get-FileHash .\Rokugan-Showdown.011-Windows-x64.zip -Algorithm SHA256
 ```
 
-Both the Rust source **and** game files come from the specified commit, not local edits. Git writes the selected assets directly to a ZIP without staging an extra copy of the game; the package includes the original sprite atlases, optional live bodies, wardrobe, weapons, demo and credits. The packager records the full SHA and Cargo version in `game\build.json`, checks the ZIP's CRCs and the 2 GiB limit, writes a `.zip.sha256` sidecar, and refuses to overwrite an existing output. Set `CARGO_TARGET_DIR` to an absolute directory to reuse compiled dependencies between releases.
+Both the Rust source **and** game files come from the specified commit, not local edits. Git writes the selected assets directly to a ZIP without staging an extra copy of the game; the package includes the original True3D fighter models, live rigs, weapons, demo and credits, without alternate bodies or clothing meshes. The packager records the full SHA and Cargo version in `game\build.json`, checks the ZIP's CRCs and the 2 GiB limit, writes a `.zip.sha256` sidecar, and refuses to overwrite an existing output. Set `CARGO_TARGET_DIR` to an absolute directory to reuse compiled dependencies between releases.
 
-Packaging fails before compilation if a roster member lacks a committed combat atlas manifest or a referenced
-outfit or covered-body page. Partial preview packs are not combat atlases.
+Packaging fails before compilation if a roster member lacks an original True3D model, rig or referenced weapon.
 
 ## Developer checks
 

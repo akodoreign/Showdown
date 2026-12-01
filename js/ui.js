@@ -2,7 +2,7 @@
 import { ROSTER, UNIVERSAL } from './roster.js';
 import { ARENAS } from './arena.js';
 import { DEFAULT_KEYS, padLabel } from './input.js';
-import { liveMode, outfitsFor } from './live-fighter.js';
+import { outfitsFor } from './live-fighter.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -51,7 +51,7 @@ export class UI {
   select({ players, cpuSide, title }, done) {
     const s = this.screen('select');
     s.innerHTML = `<h2>${title}</h2><div class="sel-wrap"><div class="pv p1"></div><div class="grid"></div><div class="pv p2"></div></div>
-      <div class="hint">Move: stick / arrows · ${liveMode ? 'Outfit: Q / ] / R3 · ' : ''}Confirm and colour: A, C, D or Start · Back: B</div>`;
+      <div class="hint">Move: stick / arrows · Confirm and colour: A, C, D or Start · Back: B</div>`;
     const grid = $('.grid', s);
     const cells = ROSTER.map((r, i) => {
       const c = el('div', 'cell' + (r.boss ? ' boss' : ''), `<img src="${bust(r.id)}"><span>${r.name.includes(' the ') ? r.name.split(' ')[0] : r.name.split(' ').slice(-1)[0]}</span>`);

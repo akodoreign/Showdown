@@ -261,10 +261,10 @@ export class Match {
     const after = def.dmgTaken / (def.maxHp * 1.6);
     if (spr) {
       if (!spr.usesGarmentLayers && Math.floor(after * 4) > Math.floor(before * 4)) {
-        spr.burst(12, 1.3);
+        spr.burst?.(12, 1.3);
         if (hasPlates) this.audio.sfx('break', 3, .57);
       }
-      else if (heavy && !spr.usesGarmentLayers) spr.burst(4, 1);
+      else if (heavy && !spr.usesGarmentLayers) spr.burst?.(4, 1);
       if (dmg>0 && (heavy || m.name==='crHeavy' || m.name==='jHeavy' || m.name==='throw')) spr.wearDamage?.(undefined, proj?.sourceMove ?? m);
     }
     this.hitstop = Math.max(this.hitstop, (m.stop ?? 8) + (heavy ? 6 : 0) + (counterHit ? 4 : 0));

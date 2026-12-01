@@ -1,19 +1,16 @@
-// Live fighter meshes, independently fitted gear, and equipment breakaway.
+// Original True3D fighter surfaces, skinned in 3D with socket-mounted weapons.
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js';
-import { FighterSprite, loadSheet } from './sprites.js';
 import { LiveSkin } from './live-skin.js';
 import { combatScale } from './body-scale.js';
 import { samplePose, retarget, weaponRotation, solveArm } from './fighter-pose.js';
 import { Animator } from './anim/animator.js';
 import { WeaponGuard, MeshGuard } from './anim/weapon-guard.js';
-import { accessories, mountPattern, dressStage } from './tailoring.js';
 
 const ART = 'art/True3d/';
 const loader = new GLTFLoader();
-let manifests, wardrobe = [];
-// Keep the legacy renderer as an authoring reference, not a player-selectable mode.
-export const liveMode = false;
+let manifests;
+export const liveMode = true;
 
 async function readJSON(path) {
   const result = await fetch(path);
@@ -23,23 +20,17 @@ async function readJSON(path) {
 
 function indices() {
   manifests ??= Promise.all([
-    readJSON(ART+'clothing-roster.json'),
-    readJSON(ART+'special-outfits-roster.json'),
+    readJSON(ART+'roster-receipt.json'),
     readJSON('js/showdown-rig.json'),
-    readJSON(ART+'tailoring/catalog.json'),
-  ]).then(([clothing,special,rig,patterns])=>{
-      wardrobe = [...special.costumes,...patterns.filter(row=>row.costume==='field')];
-      return {clothing:clothing.fighters,rig,patterns};
-    }).catch(error=>{ manifests=null; throw error; });
+  ]).then(([roster,rig])=>({fighters:roster.fighters,rig}))
+    .catch(error=>{ manifests=null; throw error; });
   return manifests;
 }
 
-export const loadWardrobe = () => liveMode ? indices().catch(()=>null) : null;
-export const outfitsFor = actor => wardrobe.filter(x=>x.actor===actor);
-export function selectOutfit(actor, value) {
-  if (!value || value==='default') return 'default';
-  return outfitsFor(actor).find(row=>row.costume===value || row.item_reference===value)?.costume ?? 'default';
-}
+// Costumes are part of the original model; no replacement clothing is mounted.
+export const loadWardrobe = () => indices();
+export const outfitsFor = () => [];
+export const selectOutfit = () => 'default';
 
 function disposeSources(scenes) {
   const geometries=new Set(), materials=new Set(), textures=new Set(), images=new Set();
@@ -58,12 +49,11 @@ function disposeSources(scenes) {
 }
 
 export function createFighterVisual(fighter, scene, view) {
-  return view.sheet ? new FighterSprite(fighter, scene, view.sheet) : new LiveFighter(fighter, scene, view);
+  return new LiveFighter(fighter, scene, view);
 }
 
-export async function loadFighters(defs, onProgress, preview = false) {
+export async function loadFighters(defs, onProgress) {
   const requests=new Map(), owned=new Set();
-  const sheets=new Map();
   let loaded=0;
   const getScene=path=>{
     if (!requests.has(path)) requests.set(path,loader.loadAsync(ART+path).then(({scene})=>{
@@ -73,39 +63,35 @@ export async function loadFighters(defs, onProgress, preview = false) {
     }));
     return requests.get(path);
   };
-  let index;
-  if (liveMode) {
-    try { index=await indices(); }
-    catch (error) { console.warn('Live fighter index unavailable',error); }
+  const index=await indices();
+  const pending=defs.map(async def=>{
+    const key=def.id;
+    const source=index.fighters.find(row=>row.id===key);
+    const rig=index.rig.figures[key];
+    if (!source || !rig) throw new Error(`Missing True3D model or rig for ${key}`);
+    const [body,equipment]=await Promise.all([
+      getScene(source.file),readJSON(ART+`${key}/weapons/fit.json`),
+    ]);
+    if (def.weapon!=='fists' && !equipment.assets.some(item=>item.role==='primary' && item.kind===def.weapon))
+      throw new Error(`Missing ${def.weapon} weapon for ${key}`);
+    const gear=await Promise.all(equipment.assets.map(async item=>({...item,source:await getScene(`${key}/weapons/${item.file}`)})));
+    return {body,gear,source:ART+source.file,rig,bank:index.rig.poses,classes:index.rig.classes};
+  });
+  let views;
+  try {
+    views=await Promise.all(pending);
+  } catch (error) {
+    // Other model requests may still be in flight when one fighter fails.
+    await Promise.allSettled(pending);
+    await Promise.allSettled(requests.values());
+    disposeSources(owned);
+    throw error;
   }
-  const views=await Promise.all(defs.map(async def=>{
-    if (index) try {
-      const key=def.id;
-      const costume=outfitsFor(key).find(row=>row.costume===def.costume);
-      const standard=index.clothing.find(row=>row.id===key);
-      const loadOutfit=costume?.outfit ?? standard.file;
-      const info=costume?.fit_receipt ?? standard.fit;
-      const pattern=index.patterns.find(p=>p.actor===key && p.costume===(costume?.costume ?? 'default'));
-      const bareAccessories=key==='mitsue' && !costume;
-      const [body,outfit,fit,equipment,cloth]=await Promise.all([
-        getScene(`${key}/combat-body.glb`),bareAccessories?null:getScene(loadOutfit),bareAccessories?{parts:{}}:readJSON(ART+info),
-        readJSON(ART+`${key}/weapons/fit.json`),getScene(pattern.pattern),
-      ]);
-      const gear=await Promise.all(equipment.assets.map(async item=>({...item,source:await getScene(`${key}/weapons/${item.file}`)})));
-      return {body,outfit:outfit?accessories(outfit,fit,costume?.costume==='field'):new THREE.Group(),cloth,fit,gear,
-        rig:index.rig.figures[key],bank:index.rig.poses,classes:index.rig.classes};
-    } catch (error) { console.warn('Using sprite fallback for '+def.id,error); }
-    if (!sheets.has(def.id)) sheets.set(def.id,loadSheet(def.id,preview));
-    const sheet=await sheets.get(def.id);
-    onProgress?.(++loaded);
-    return {sheet};
-  }));
   let disposed=false;
   return {views,dispose() {
     if (disposed) return;
     disposed=true;
-    for (const sheet of new Set(views.map(v=>v.sheet))) sheet?.dispose();
-    Promise.allSettled(requests.values()).then(()=>disposeSources(owned));
+    disposeSources(owned);
   }};
 }
 
@@ -159,31 +145,20 @@ export class LiveFighter {
     this.model=new THREE.Group();
     // Bind with identity ancestors before moving the fighter to the arena.
     this.root.add(this.model);
-    const ribbon=assets.outfit.getObjectByName('kagura_silk_ribbon');
-    this.skin=new LiveSkin(assets.rig,this.model,ribbon);
+    this.skin=new LiveSkin(assets.rig,this.model);
     this.materials=new Map();
-    const remap=(m,spec)=>{
-      const colorway=!!spec && spec.material!=='leather';
-      const key=m.uuid+(colorway?'costume':'body');
+    const remap=m=>{
+      const key=m.uuid;
       if (this.materials.has(key)) return this.materials.get(key).mat;
       const mat=m.clone();
       mat.roughness=Math.max(.32,mat.roughness ?? .7);
-      // The base body GLBs leave metallicFactor unset (glTF default 1), which rendered skin as dark tinted metal;
-      // skin is dielectric, with a fill that brings the face back to the original texture (measured vs the raw GLB).
-      if (!spec) mat.metalness=0;
-      if (spec) neutralFill(mat,colorway ? .38 : .47);
-      if (colorway) this.tintPalette(mat);
-      if (spec?.material==='tailoring') {
-        mat.emissive.copy(mat.color).multiplyScalar(.48);
-        mat.bumpMap=mat.map;mat.bumpScale=.0006;
-      }
+      // These GLBs leave metallicFactor unset (glTF defaults to metal); skin is dielectric.
+      mat.metalness=0;
+      this.tintPalette(mat);
       this.materials.set(key,{mat,emissive:mat.emissive?.clone()});
       return mat;
     };
     this.skin.bind(assets.body,null,remap);
-    this.skin.bind(assets.outfit,assets.fit,remap);
-    this.pattern=mountPattern(this.skin,assets.cloth,remap);
-    this.garmentStage=0;
     this.items=new Map(assets.gear.map(x=>[x.kind,x]));
     this.primary=assets.gear.find(x=>x.role==='primary');
     this.primaryMesh=this.mount(this.primary);
@@ -207,15 +182,6 @@ export class LiveFighter {
     this.heldRotation=new THREE.Quaternion();
     this.look=new THREE.Quaternion();
     this.carryPath=this.carry ? new THREE.Matrix4().set(...this.carry.display_transform.flat()) : null;
-    this.stageProps=[];
-    const parts=assets.fit.sections ?? assets.fit.breakaway_sections;
-    for (const [section,node] of this.skin.sections) {
-      if (parts?.[section]?.children.some(name=>assets.fit.parts[name]?.region==='stage_prop')) this.stageProps.push(node);
-    }
-    this.breakable=[...this.skin.sections.entries()].filter(([name])=>
-      name.includes('_waist_plate_') || name.includes('_upper_arm_plate_') ||
-      name.endsWith('_forearm_plate') || name.startsWith('chest_plate_'));
-    this.debris=[];
     this.ready=false;
     this.shadow=makeShadow(scene);
     scene.add(this.root);
@@ -229,16 +195,20 @@ export class LiveFighter {
     mat.color.lerp(color,.35);
   }
 
-  wearDamage(n=this.garmentStage+1) {
-    if (n>this.garmentStage) dressStage(this,Math.min(3,n));
-  }
-
   mount(item) {
     if (!item) return null;
     const object=item.source.clone(true);
-    object.traverse(o=>{ if (o.isMesh) neutralFill(o.material,.32); });
+    object.traverse(o=>{
+      if (!o.isMesh) return;
+      o.material=Array.isArray(o.material) ? o.material.map(m=>remap(m)) : remap(o.material);
+    });
     this.model.add(object);
     return object;
+    function remap(source) {
+      const material=source.clone();
+      neutralFill(material,.32);
+      return material;
+    }
   }
 
   setupBow() {
@@ -294,8 +264,7 @@ export class LiveFighter {
       const space=THREE.MathUtils.smoothstep(Math.abs(f.x-opponent.x),.62,1.65);
       p={...p,wa:THREE.MathUtils.lerp(13,p.wa,space)};
     }
-    const nativeProps=this.stageProps.length && (f.state==='intro' || f.state==='win');
-    const armed=!!this.primary && !f.disarmed && !nativeProps;
+    const armed=!!this.primary && !f.disarmed;
     const draw=this.drawAmount(attack);
     // place the actor first: falls backward pitch the body about its own hip axis (lands flat on the back),
     // other falls tip it along the lane
@@ -320,7 +289,6 @@ export class LiveFighter {
     const roundStart=f.state==='intro' && f.sf<=1;   // a new round starts in its pose, no blend from the last one
     this.skin.apply(pose,this.ready && !roundStart ? .48 : 1);
     this.keepArmsOut(pose);
-    this.skin.waveRibbon(time,nativeProps?1:.6);
     this.ready=true;
     this.root.visible=!f.hidden && !(f.state==='getup' && f.invuln>0 && Math.floor(time*24)%2);
     this.shadow.position.x=f.x;
@@ -332,7 +300,6 @@ export class LiveFighter {
       if (emissive) mat.emissive.copy(emissive).addScalar(flash ? .48 : 0);
       if (emissive && rage>0) mat.emissive.r+=rage;
     }
-    for (const prop of this.stageProps) prop.visible=!!nativeProps;
     this.follow(this.sheathMesh,this.stow,'pelvis');
     this.root.updateMatrixWorld(true);
     if (this.sheathMesh) this.sheathGuard.clear(this.sheathMesh,this.skin.bones,this.model.matrixWorld,false);
@@ -361,7 +328,6 @@ export class LiveFighter {
       this.secondaryMesh.visible=armed;
     }
     this.updateBow();
-    this.animateDebris();
   }
 
   // Iai draw path: while the blade is still in the saya it runs from the hand through the saya mouth (it slides out
@@ -479,47 +445,13 @@ export class LiveFighter {
     return holder;
   }
 
-  burst(amount) {
-    if (amount<12) return;
-    const sections=this.breakable.filter(([,g])=>g.visible);
-    const limit=Math.min(2,sections.length);
-    this.root.updateMatrixWorld(true);
-    for (let k=0;k<limit;k++) {
-      const [name,body]=sections[Math.floor((k+.45)*sections.length/limit)];
-      body.visible=false;
-      for (const object of body.children) {
-        const idx=object.geometry.getAttribute('skinIndex').getX(0);
-        const bone=this.skin.skeleton.bones[idx];
-        const bones=this.skin.skeleton.boneInverses[idx];
-        const from=bone.matrixWorld.clone().multiply(bones);
-        const mesh=new THREE.Mesh(object.geometry,object.material);
-        mesh.name='loose:'+name;
-        from.decompose(mesh.position,mesh.quaternion,mesh.scale);
-        this.scene.add(mesh);
-        this.debris.push({mesh,t:0,dx:-this.f.facing*(.035+k*.03),dy:.083+k*.019});
-      }
-    }
-  }
-
-  animateDebris() {
-    this.debris=this.debris.filter(debris=>{
-      debris.mesh.position.x+=debris.dx;
-      debris.mesh.position.y+=debris.dy;
-      debris.mesh.position.z+=.011;
-      debris.mesh.rotateY(.16);
-      debris.dy-=.005;
-      if (++debris.t<42) return true;
-      this.scene.remove(debris.mesh);
-      return false;
-    });
-  }
-
   dispose() {
-    this.scene.remove(this.root,this.shadow,...this.debris.map(d=>d.mesh));
+    this.scene.remove(this.root,this.shadow);
     this.shadow.geometry.dispose();
     this.shadow.material.dispose();
     this.skin.dispose();
-    for (const mesh of this.pattern) mesh.geometry.dispose();
+    for (const object of [this.primaryMesh,this.secondaryMesh,this.sheathMesh,this.carryMesh,this.nocked])
+      object?.traverse(o=>{ if (o.isMesh) for (const m of Array.isArray(o.material)?o.material:[o.material]) m.dispose(); });
     if (this.flexString) {
       this.flexString[0].geometry.dispose();
       this.flexString[0].material.dispose();
