@@ -8,5 +8,5 @@ Headless playtests with system Chrome (`npm i playwright-core` in any folder, th
 Pass `--arena-bout` instead of outfit filters to capture Mitsue versus Miko, both players together with the normal arena camera and HUD at each stage. These four screenshots follow actual in-range heavy inputs; this mode does not overwrite the roster report.
 
 `python review_wardrobe.py <output-dir> [--source <original mitsue-tailored-v41 directory>] [--previous-miko <earlier live Miko card>]` checks all 41 rows and the recorded body/scale/rig/pose/garment/fabric/runtime SHA-256s against the working tree. It generates roster, field and special lineups, matched-pose Mitsue comparisons and silhouette spans, and optionally a before/after of Miko's rear kick. Use an HTTP server serving this same checkout.
-- `node desktop.js "<extracted Rokugan Showdown.exe>" <commit SHA>` launches the Windows download with a fresh
-  profile and checks that two real 3D fighters load in a match without HTTP requests.
+- `node desktop.js "<extracted Rokugan Showdown.exe>" <commit SHA>` launches the Rust/WebView2 game with temporary
+  profiles and checks the offline default sprites, live wardrobe match and demo. See `desktop/README.md`.

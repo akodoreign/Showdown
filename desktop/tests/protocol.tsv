@@ -1,0 +1,12 @@
+GET	showdown://game/index.html	index.html
+GET	showdown://game/demo.html?quick	demo.html
+HEAD	showdown://game/assets/sprites3d/sachiko/atlas_0.webp	assets/sprites3d/sachiko/atlas_0.webp
+GET	showdown://game/outfit%20set/blue.glb	outfit set/blue.glb
+GET	showdown://game/css%2Fstyle.css	css/style.css
+GET	showdown://other/index.html	403
+POST	showdown://game/index.html	403
+GET	showdown://game/js//main.js	404
+GET	showdown://game/a%G0	400
+GET	showdown://game/%FF	400
+GET	showdown://game/a%5Cb	404
+HEAD	showdown://game/a%3Ab	404

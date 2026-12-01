@@ -1,20 +1,22 @@
 """Package a committed Showdown revision as an offline Windows x64 game."""
 import argparse
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import tarfile
 import tempfile
+import tomllib
 import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGER = ROOT / "desktop/node_modules/@electron/packager/bin/electron-packager.mjs"
+TARGET = "x86_64-pc-windows-gnu"
+EXE = "Rokugan Showdown.exe"
 GAME_PATHS = (
-    "index.html", "js", "css", "vendor", "assets", "README.md", "CREDITS.md",
+    "index.html", "demo.html", "js", "css", "vendor", "assets", "README.md", "CREDITS.md",
     "LICENSE-Traveler.txt", "tools/foley/SOURCES.md",
     "art/True3d/clothing-roster.json", "art/True3d/special-outfits-roster.json",
     "art/True3d/tailoring", ":(glob)art/True3d/*/combat-body.glb",
@@ -37,11 +39,33 @@ def game_paths(sha):
     return paths
 
 
+def compile_launcher(sha, work):
+    source = work / "desktop"
+    with tarfile.open(fileobj=io.BytesIO(git("archive", sha, "--", "desktop/src", "desktop/Cargo.toml",
+                                             "desktop/Cargo.lock", "desktop/build.rs"))) as tar:
+        # Cargo's freshness check uses mtimes. Never restore an old commit timestamp over a newer cached build.
+        tar.extractall(work, filter=lambda entry, dest: tarfile.data_filter(entry, dest).replace(mtime=None))
+    pkg = tomllib.loads((source / "Cargo.toml").read_text(encoding="utf-8"))["package"]
+    output = subprocess.run(
+        ["cargo", "rustc", "--release", "--locked", "--target", TARGET, "--bin", pkg["name"],
+         "--message-format=json-render-diagnostics", "--", "-C", "link-arg=-Wl,--no-insert-timestamp"],
+        cwd=source, stdout=subprocess.PIPE, check=True,
+    )
+    exe = loader = None
+    for line in output.stdout.splitlines():
+        event = json.loads(line)
+        if event["reason"] == "compiler-artifact" and event["target"]["name"] == pkg["name"] and event["executable"]:
+            exe = Path(event["executable"])
+        if event["reason"] == "build-script-executed" and "#webview2-com-sys@" in event["package_id"]:
+            loader = Path(event["out_dir"]) / "x64/WebView2Loader.dll"
+    if not exe or not exe.is_file() or not loader or not loader.is_file():
+        raise RuntimeError("Cargo did not produce both the Windows launcher and the matching x64 WebView2 loader")
+    return pkg["version"], exe, loader
+
+
 def build(commit, output):
     if os.name != "nt":
-        raise SystemExit("Build on Windows with Node.js 22.12+ and Python 3.12+.")
-    if not PACKAGER.is_file():
-        raise SystemExit(r"Install the pinned packager first: npm ci --prefix desktop")
+        raise SystemExit("Build on Windows x64 with Rust/MinGW-w64 and Python 3.12+ (see desktop/README.md).")
     if output.suffix.lower() != ".zip":
         raise SystemExit("Specify an output .zip file")
     checksum = output.with_name(output.name + ".sha256")
@@ -49,57 +73,37 @@ def build(commit, output):
         raise SystemExit("Output already exists; choose a fresh name.")
     sha = git("rev-parse", "--verify", "--end-of-options", commit + "^{commit}").decode().strip()
     output.parent.mkdir(exist_ok=True, parents=True)
-    # Keep deeply nested outfit filenames below MAX_PATH on stock Windows installations.
-    with tempfile.TemporaryDirectory(prefix="rs-") as tmp:
-        work = Path(tmp)
-        source = work / "app"
-        game = source / "game"
-        game.mkdir(parents=True)
-        # A Git archive, not a copy of the working directory: ignore WIP and source-art staging.
-        expected = {}
-        with subprocess.Popen(["git", "-C", str(ROOT), "archive", sha, "--", *game_paths(sha)],
-                              stdout=subprocess.PIPE) as archive:
-            with tarfile.open(fileobj=archive.stdout, mode="r|") as tar:
-                for member in tar:
-                    if member.isfile():
-                        expected["resources/app/game/" + member.name] = member.size
-                    tar.extract(member, game, filter="data")
-            archive.stdout.close()
-            if archive.wait():
-                raise RuntimeError("Could not export the requested revision")
-        for name in ("main.cjs", "package.json"):
-            (source / name).write_bytes(git("show", f"{sha}:desktop/{name}"))
-        pkg = json.loads((source / "package.json").read_bytes())
-        (game / "build.json").write_text(json.dumps({"commit": sha, "version": pkg["version"]}) + "\n")
-        unpacked = work / "bundle"
-        subprocess.run(["node", str(PACKAGER), str(source), pkg["productName"],
-                        "--platform=win32", "--arch=x64", "--no-prune", "--no-asar",
-                        "--electron-version=" + pkg["config"]["electronVersion"],
-                        "--app-version=" + pkg["version"], "--out=" + str(unpacked)], check=True)
-        directory, = unpacked.iterdir()
-        if not (directory / (pkg["productName"] + ".exe")).is_file():
-            raise RuntimeError("Packager did not produce the game executable")
-        bundle = work / output.name
-        def raise_walk_error(error):
-            raise error
-
-        with zipfile.ZipFile(bundle, "x", zipfile.ZIP_DEFLATED, compresslevel=6) as result:
-            for root, dirs, filenames in directory.walk(on_error=raise_walk_error):
-                dirs.sort()
-                for name in sorted(filenames):
-                    entry = root / name
-                    result.write(entry, entry.relative_to(directory))
-            for name, size in expected.items():
-                if result.getinfo(name).file_size != size:
-                    raise RuntimeError(f"Packaged asset differs in size from Git: {name}")
+    with tempfile.TemporaryDirectory(prefix="rs-") as tmp, tempfile.TemporaryDirectory(dir=output.parent) as stage:
+        version, exe, loader = compile_launcher(sha, Path(tmp))
+        # Git streams committed game files directly into the final ZIP. No duplicate game tree on disk.
+        bundle = Path(stage) / output.name
+        subprocess.run(["git", "-C", str(ROOT), "archive", "--format=zip", "-6", "--prefix=game/",
+                        "-o", str(bundle), sha, "--", *game_paths(sha)], check=True)
+        with zipfile.ZipFile(bundle, "a") as result:
+            stamp = result.getinfo("game/demo.html").date_time
+            result.getinfo("game/index.html")
+            for name, content in (
+                (EXE, exe.read_bytes()),
+                ("WebView2Loader.dll", loader.read_bytes()),
+                ("Desktop README.md", git("show", f"{sha}:desktop/README.md")),
+                ("Play Demo.bat", f'@start "" "%~dp0{EXE}" --demo\r\n'.encode("ascii")),
+                ("game/build.json", (json.dumps({"commit": sha, "version": version}) + "\n").encode()),
+            ):
+                if name in result.NameToInfo:
+                    raise RuntimeError(f"Unexpected duplicate ZIP member: {name}")
+                result.writestr(zipfile.ZipInfo(name, stamp), content, compress_type=zipfile.ZIP_DEFLATED)
         if bundle.stat().st_size >= 2 * 1024**3:
             raise RuntimeError("Archive exceeds the GitHub single-asset size limit")
+        with zipfile.ZipFile(bundle) as result:
+            corrupt = result.testzip()
+            if corrupt:
+                raise RuntimeError(f"ZIP CRC check failed for {corrupt}")
         with bundle.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        checksum_tmp = work / checksum.name
+        checksum_tmp = Path(stage) / checksum.name
         checksum_tmp.write_text(f"{digest}  {output.name}\n", encoding="ascii")
-        shutil.move(bundle, output)
-        shutil.move(checksum_tmp, checksum)
+        bundle.rename(output)
+        checksum_tmp.rename(checksum)
         print(f"{output.name}: {output.stat().st_size:,} bytes; commit {sha}; sha256 {digest}")
 
 
