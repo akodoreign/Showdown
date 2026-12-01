@@ -95,6 +95,8 @@ a staff for close-range attacks and draws it upright to shoot.
 Idle head and hand movement follows simulation ticks, so it pauses through hitstop.
 Blocks show the closed guard on contact. Rush supers use their move-specific
 stances when the atlas has them, and keep the fighter's original super poses otherwise.
+Knockdowns tuck before impact and settle on the floor. Wake-up rolls into a braced
+crouch before standing, without changing recovery or invulnerability.
 Ide Tamotsu's Horse-Archer's Shot uses his own upright yumi in a draw, hold and release sequence.
 The nocked arrow disappears on the same tick the projectile spawns. After repacking Tamotsu's
 original atlas, run `python tools/archery_shot.py` to regenerate the paired archery pages.

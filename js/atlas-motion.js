@@ -91,22 +91,32 @@ export class AtlasMotion {
         // landing, including launches and KO slow motion, rather than render calls.
         const remaining = (f.vy + Math.sqrt(f.vy * f.vy - 2 * GRAV * f.y)) / -GRAV;
         const p = unit(sf / Math.max(1, sf + remaining));
-        this.roll = .16 + (quarterTurn - .16) * p * (.42 + .58 * p);
-        if (p < .24) return tr('hit', 'idle', p / .24);
-        if (p < .52) return tr('idle', 'jump', (p - .24) / .28);
-        if (p < .80) return tr('jump', 'idle', (p - .52) / .28);
-        return tr('idle', 'hit', (p - .80) / .20);
+        const tip = .28 * ease(p / .45) + .72 * ease((p - .26) / .74);
+        const tuck = ease((p - .18) / .36) * (1 - ease((p - .60) / .40));
+        this.roll = .16 + (quarterTurn - .16) * tip;
+        this.sy = 1 - .09 * tuck;
+        if (p <= .12) return 'hit';
+        if (p < .32) return tr('hit', 'idle', ease((p - .12) / .20));
+        if (p < .56) return tr('idle', 'jump', ease((p - .32) / .24));
+        if (p < .78) return tr('jump', 'idle', ease((p - .56) / .22));
+        return tr('idle', 'hit', ease((p - .78) / .22));
       }
       if (state !== 'getup') {
         // A small settling rock, then dead still; a KO never starts the rise.
-        this.roll = quarterTurn - .075 * Math.sin(Math.PI * unit(sf / 7));
+        const settle = Math.sin(Math.PI * unit(sf / 7));
+        this.roll = quarterTurn - .075 * settle;
+        this.sy = 1 - .055 * settle;
         return 'hit';
       }
-      this.roll = quarterTurn * (1 - ease((sf - 2) / 13));
-      if (sf < 3) return tr('hit', 'idle', sf / 3);
-      if (sf < 10) return tr('idle', 'crouch', (sf - 3) / 7);
-      if (sf < 15) return 'crouch';
-      return tr('crouch', 'idle', (sf - 15) / 7);
+      // Roll up onto the crouched base before straightening; don't stand by rotating the hit pose alone.
+      const gather = ease(sf / 6), brace = ease((sf - 6) / 7), stand = ease((sf - 15) / 7);
+      this.roll = quarterTurn * (1 - .28 * gather - .72 * brace);
+      this.sy = 1 - (.07 * gather + .045 * brace) * (1 - stand);
+      this.shift = .045 * brace * (1 - stand);
+      this.floor = 1 - stand;
+      if (sf < 6) return tr('hit', 'idle', gather);
+      if (sf < 13) return tr('idle', 'crouch', brace);
+      return tr('crouch', 'idle', stand);
     }
     if (state === 'hitstun' || state === 'stunned' || state === 'blockstun') {
       const guard = state === 'blockstun', low = guard && f.crouchGuard;
@@ -252,7 +262,7 @@ export class AtlasMotion {
   place(sprite, fr) {
     const { f, W } = sprite, roll = this.roll, scale = W / sprite.meta0.metersPerFrame;
     const visibleLayer = sprite.garmentStage === 3 && fr?.b ? fr.b : fr?.t;
-    const lift = this.floor && visibleLayer ? W * floorLift(fr, visibleLayer, sprite.sheet.meta, roll, this.sy) : 0;
+    const lift = this.floor && visibleLayer ? this.floor * W * floorLift(fr, visibleLayer, sprite.sheet.meta, roll, this.sy) : 0;
     const turn = this.floor ? Math.sin(roll) : 0;
     sprite.group.position.set(f.x + f.facing * scale * (this.shift + .64 * turn), f.y + lift, f.side === 1 ? .02 : -.02);
     sprite.pivot.rotation.z = f.facing * roll;
