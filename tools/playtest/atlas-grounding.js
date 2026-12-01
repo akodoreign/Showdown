@@ -29,13 +29,36 @@ const { chromium } = require('playwright-core');
         return min;
       }
       return m.sprites.map((s, side) => {
-        m.f.forEach((f,i) => { f.reset(i ? .42 : -.42); f.toNeutral(); f.hitDoneFrame = null; });
+        const reset = spacing => m.f.forEach((f,i) => { f.reset(i ? spacing : -spacing); f.toNeutral(); f.hitDoneFrame = null; });
         const f = s.f, attacker = m.f[1-side];
         const step = (def = {}, att = {}) => {
           const inputs = [{ x: 0, ...def }, { x: 0, ...att }];
           m.readHumans = () => side ? [inputs[1], inputs[0]] : inputs;
           m.step();
         };
+        // No strike, strike in recovery at touchdown, and strike still active at touchdown.
+        for (const attackTick of [0, 26, 33]) {
+          reset(4);
+          step({ up: true, x: 1 });
+          let apex = false, struck = false;
+          for (let tick = 1; tick < 60 && !f.grounded; tick++) {
+            if (Math.abs(f.vy) < .005) apex = s.frameEntry === s.sheet.tex.jump;
+            step(tick === attackTick ? { btn: 'A' } : {});
+            if (f.isActive() && s.frameEntry === s.sheet.tex.j_attack) struck = true;
+          }
+          const landed = attackTick === 33 ? s.sheet.tex.j_attack : s.sheet.tex.crouch;
+          if (!f.grounded || !apex || !!attackTick !== struck || s.frameEntry !== landed)
+            throw Error(`${f.def.id}: missing jump, strike or landing pose`);
+          m.hitstop = 3;
+          for (let n = 0; n < 3; n++) {
+            step();
+            if (s.frameEntry !== landed) throw Error('landing advanced in hitstop');
+          }
+          step();
+          step({ btn: 'A' });
+          if (f.move?.name !== 'light') throw Error('landing animation delayed ground attack');
+        }
+        reset(.42);
         step({}, { btn: 'A' });
         while (attacker.mf < attacker.move.startup) step();
         step({ up: true }); // airborne light hit knocks down without tearing the outfit

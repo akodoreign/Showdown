@@ -56,6 +56,22 @@ export class AtlasMotion {
       if (this.duck > 0) return tr('idle', 'crouch', this.duck);
     } else this.duck = 0;
 
+    if (state === 'jump' || (state === 'attack' && f.move?.air && f.grounded)) {
+      // Height, rather than time since entering 'jump': an air attack can end halfway down.
+      const rising = f.vy > 0;
+      const tuck = ease(rising ? f.y / .65 : (f.y - .18) / .72);
+      this.roll = -.10 * Math.sign(f.vx * f.facing) * tuck;
+      this.sy = 1 + .055 * (1 - tuck) * ease(f.y / .18);
+      if (!rising && f.y < .18) {
+        this.duck = 1 - ease(f.y / .18);
+        // Physics can touch down on a live strike frame; show the hit before the knees settle.
+        if (state === 'attack' && f.mf > f.move.startup && f.mf <= f.move.startup + f.move.active)
+          return this.attack(f, tr);
+        return tr('idle', 'crouch', this.duck);
+      }
+      return tr('idle', 'jump', tuck);
+    }
+
     if (state === 'knockdown' || state === 'down' || state === 'ko' || state === 'getup') {
       this.floor = 1;
       if (state === 'knockdown') {

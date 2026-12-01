@@ -80,6 +80,8 @@ underneath. Detached pieces come from the newly torn area of the current pose, a
 retain the outfit damage from the frame they echo. The last stage shows the authored wraps.
 Knockdowns now carry the fighters backward into a grounded fall and a kneeling recovery. Walks,
 strikes, guards and casts use the existing art and follow combat timing, including hitstop.
+Jumps extend on takeoff, tuck at the apex, and bend the knees on landing. The landing pose
+also follows an aerial attack and never delays the next input.
 Use `?sprites=2d` for the older cut-out artwork.
 
 Hiruma Natsuko is playable with her corrected face, all combat key poses, both clothing layers and
