@@ -28,6 +28,24 @@ def git(*args):
     return subprocess.check_output(["git", "-C", str(ROOT), *args])
 
 
+def check_fighter_atlases(sha, actors):
+    tracked = set(git("ls-tree", "-r", "--name-only", "-z", sha, "--", "assets/sprites3d").decode().split("\0"))
+    missing = []
+    for actor in actors:
+        prefix = f"assets/sprites3d/{actor}/"
+        manifest = prefix + "meta.json"
+        if manifest not in tracked:
+            missing.append(manifest)
+            continue
+        meta = json.loads(git("show", f"{sha}:{manifest}"))
+        pages, bases = meta.get("pages", []), meta.get("basePages", [])
+        if not pages or len(bases) != len(pages) or "idle" not in meta.get("frames", {}):
+            raise ValueError(f"{manifest}: incomplete outfit, covered-body or idle frames in {sha}")
+        missing.extend(prefix + p for p in pages + bases if prefix + p not in tracked)
+    if missing:
+        raise ValueError(f"Missing committed fighter art in {sha}: " + ", ".join(missing))
+
+
 def game_paths(sha):
     paths = list(GAME_PATHS)
     for roster, group, fields in [
@@ -35,6 +53,8 @@ def game_paths(sha):
         ("special-outfits-roster.json", "costumes", ("outfit", "fit_receipt")),
     ]:
         rows = json.loads(git("show", f"{sha}:art/True3d/{roster}"))[group]
+        if group == "fighters":
+            check_fighter_atlases(sha, [row["id"] for row in rows])
         paths.extend("art/True3d/" + row[field] for row in rows for field in fields)
     return paths
 
@@ -72,13 +92,14 @@ def build(commit, output):
     if output.exists() or checksum.exists():
         raise SystemExit("Output already exists; choose a fresh name.")
     sha = git("rev-parse", "--verify", "--end-of-options", commit + "^{commit}").decode().strip()
+    paths = game_paths(sha)
     output.parent.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(prefix="rs-") as tmp, tempfile.TemporaryDirectory(dir=output.parent) as stage:
         version, exe, loader = compile_launcher(sha, Path(tmp))
         # Git streams committed game files directly into the final ZIP. No duplicate game tree on disk.
         bundle = Path(stage) / output.name
         subprocess.run(["git", "-C", str(ROOT), "archive", "--format=zip", "-6", "--prefix=game/",
-                        "-o", str(bundle), sha, "--", *game_paths(sha)], check=True)
+                        "-o", str(bundle), sha, "--", *paths], check=True)
         with zipfile.ZipFile(bundle, "a") as result:
             stamp = result.getinfo("game/demo.html").date_time
             result.getinfo("game/index.html")
