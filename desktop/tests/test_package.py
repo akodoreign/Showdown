@@ -22,11 +22,15 @@ class PackageTest(unittest.TestCase):
     def test_incomplete_committed_atlas(self):
         names = "assets/sprites3d/natsuko/meta.json\0assets/sprites3d/natsuko/atlas_0.webp\0"
         meta = {"pages": ["atlas_0.webp"], "basePages": ["base_0.webp"], "frames": {"idle": [0]}}
-        with patch.object(pack, "git", side_effect=[names.encode(), json.dumps(meta).encode()]):
+        manifest = json.dumps(meta).encode()
+        with patch.object(pack, "git", side_effect=[names.encode(), manifest, manifest]):
             with self.assertRaises(ValueError) as error:
                 pack.check_fighter_atlases("abcdef", ["natsuko", "rensei"])
         self.assertIn("assets/sprites3d/natsuko/base_0.webp", str(error.exception))
         self.assertIn("assets/sprites3d/rensei/meta.json", str(error.exception))
+        with patch.object(pack, "git", side_effect=[names.encode(), manifest, b'{"frames":{"idle":[],"heavy_s":[]}}']):
+            with self.assertRaisesRegex(ValueError, "missing 1 combat poses, including heavy_s"):
+                pack.check_fighter_atlases("abcdef", ["natsuko"])
 
     def test_committed_game_and_launcher(self):
         with tempfile.TemporaryDirectory(prefix="rs-fixture-") as tmp:

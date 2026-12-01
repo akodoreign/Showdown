@@ -41,6 +41,11 @@ def check_fighter_atlases(sha, actors):
         pages, bases = meta.get("pages", []), meta.get("basePages", [])
         if not pages or len(bases) != len(pages) or "idle" not in meta.get("frames", {}):
             raise ValueError(f"{manifest}: incomplete outfit, covered-body or idle frames in {sha}")
+        # Both sets of artwork are generated from the same fighter-specific combat pose list.
+        pose_list = json.loads(git("show", f"{sha}:assets/sprites/{actor}/meta.json"))["frames"]
+        missing_poses = pose_list.keys() - meta["frames"].keys()
+        if missing_poses:
+            raise ValueError(f"{manifest}: missing {len(missing_poses)} combat poses, including {min(missing_poses)}")
         missing.extend(prefix + p for p in pages + bases if prefix + p not in tracked)
     if missing:
         raise ValueError(f"Missing committed fighter art in {sha}: " + ", ".join(missing))

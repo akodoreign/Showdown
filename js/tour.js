@@ -14,8 +14,8 @@ bar.innerHTML = '<b id="t" style="color:#e8b84a">Attract tour</b><small id="d" r
   + '<button id="next" disabled style="background:#2a1d14;color:#f4ecdc;border:1px solid #6a4a2a;padding:4px 10px;cursor:pointer">Next ▶</button>';
 document.body.appendChild(bar);
 const T = document.getElementById('t'), D = document.getElementById('d');
-const PAIRS = [['natsuko','sachiko'], ['rensei','yasurugi'], ['gendo','haruki'], ['mitsue','tamotsu'], ['shizue','shogen'],
-  ['sayo','chihaya'], ['yosai','akuro'], ['katsuo','rensei'], ['sachiko','mitsue'], ['tamotsu','katsuo']];
+const PAIRS = [['sachiko','mitsue'], ['rensei','yasurugi'], ['gendo','haruki'], ['mitsue','tamotsu'], ['shizue','shogen'],
+  ['sayo','chihaya'], ['yosai','akuro'], ['katsuo','rensei'], ['natsuko','sachiko'], ['tamotsu','katsuo']];
 const SEGS = ['Title', 'Character select', 'Stage select', 'VS + CPU match', 'Arcade: final opponent', 'Arcade: ending', 'Training Dojo'];
 let loop = 0, seg = 0, token = 0;
 const QUICK = new URLSearchParams(location.search).has('quick');   // ?quick: one short round per match (for checking the tour)
@@ -37,6 +37,11 @@ async function until(fn, tk, ms = 60000) { const t0 = performance.now(); while (
 function caption(extra = '') {
   T.textContent = `${seg + 1} / ${SEGS.length}  ${SEGS[seg]}`;
   D.textContent = `loop ${loop + 1}` + (extra ? ' · ' + extra : '');
+}
+async function skipMissingBout(pair, tk) {
+  caption(pair + ' · could not load; continuing to the next bout');
+  await sleep(3500, tk);
+  seg = SEGS.length - 1;
 }
 // move a select cursor from index `from` to `to` (15 cells, wrapping), one press at a time so it reads
 async function walk(from, to, right, left, tk) {
@@ -78,7 +83,9 @@ async function run(tk) {
       caption(pair + ' · Master CPUs');
       let ended = false; const off = RS().on('matchEnd', () => { ended = true; });
       try {
-        app().startMatch({ p1, p2, arena, cpu: { 1: true, 2: true }, difficulty: 4, rounds: QUICK ? 1 : 2, timer: QUICK ? 15 : 60, mode: 'versus' });
+        const started = await app().startMatch({ p1, p2, arena, cpu: { 1: true, 2: true }, difficulty: 4, rounds: QUICK ? 1 : 2, timer: QUICK ? 15 : 60, mode: 'versus' });
+        if (tk !== token) throw new Skip();
+        if (!started) return skipMissingBout(pair, tk);
         await until(() => ended, tk, 200000);
         await sleep(5000, tk);                                       // victory quote, results
       } finally { off(); }
@@ -94,7 +101,9 @@ async function run(tk) {
     }
     case 'Training Dojo': {
       caption(p1 + ' · input history and frame data');
-      await app().startMatch({ p1, p2, arena, cpu: {}, training: true, difficulty: 2, mode: 'training' });
+      const started = await app().startMatch({ p1, p2, arena, cpu: {}, training: true, difficulty: 2, mode: 'training' });
+      if (tk !== token) throw new Skip();
+      if (!started) return skipMissingBout(pair, tk);
       await until(() => app().match?.phase === 'fight', tk, 30000);
       const m = app().match; m.f[1].x = m.f[0].x + 1.3;
       const qcf = ['KeyS', 'KeyD'];

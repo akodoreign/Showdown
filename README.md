@@ -81,6 +81,10 @@ Knockdowns now carry the fighters backward into a grounded fall and a kneeling r
 strikes, guards and casts use the existing art and follow combat timing, including hitstop.
 Use `?sprites=2d` for the older cut-out artwork.
 
+In this source revision, Natsuko and Rensei have original select previews but incomplete combat atlases.
+The attract tour opens with Hida versus Mitsue; if a later bout cannot load, it identifies the failed bout
+and continues. It does not substitute a different character. The Windows packager rejects incomplete atlases.
+
 For the v0.010 live combat bodies and interchangeable wardrobe, open `index.html?fighters=live`.
 In this mode, landed heavy hits progress
 each fighter's clothes from intact to torn, shredded and finally opaque wraps. Damage carries between rounds;

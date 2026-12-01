@@ -220,6 +220,7 @@ class App {
     this.ui.hud.show(this.match);
     this.resultsShown = false;
     this.emit('matchStart', { p1: p1.id, p2: p2.id, arena: arena.id, mode: o.mode ?? 'versus' });
+    return true;
   }
   endMatch() {
     this.matchRequest=(this.matchRequest ?? 0)+1;

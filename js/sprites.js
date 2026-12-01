@@ -7,8 +7,13 @@ const loader = new THREE.TextureLoader();
 const SPRITE_MODE = new URLSearchParams(location.search).get('sprites');   // '2d' = cut-outs only
 
 export async function loadSheet(id, preview = false) {
-  const dir = `assets/${SPRITE_MODE === '2d' ? 'sprites' : 'sprites3d'}/${id}`;
-  const response = await fetch(`${dir}/meta.json`);
+  let dir = `assets/${SPRITE_MODE === '2d' ? 'sprites' : 'sprites3d'}/${id}`;
+  let response = await fetch(`${dir}/meta.json`);
+  if (preview && SPRITE_MODE !== '2d' && response.status === 404) {
+    // An original idle render can be shown in select before the complete combat atlas exists.
+    dir += '/partial';
+    response = await fetch(`${dir}/meta.json`);
+  }
   if (!response.ok) throw new Error(`${dir}/meta.json: ${response.status}`);
   const meta = await response.json(), tex = {};
   const frames = Object.entries(meta.frames).filter(([name]) =>
