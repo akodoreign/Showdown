@@ -17,7 +17,7 @@ export async function loadSheet(id, preview = false) {
   if (!response.ok) throw new Error(`${dir}/meta.json: ${response.status}`);
   const meta = await response.json(), tex = {};
   const frames = Object.entries(meta.frames).filter(([name]) =>
-    !preview || ['idle', 'idle2', 'victory'].includes(name) || name.startsWith('idle~'));
+    !preview || ['idle', 'idle2', meta.selectConfirm ?? 'victory'].includes(name) || name.startsWith('idle~'));
   const used = new Set(frames.map(([, frame]) => frame[0]));
   const loadPages = files => Promise.all((files ?? []).map(async (file, i) => {
     if (!used.has(i)) return null;
@@ -286,10 +286,19 @@ export class FighterSprite {
     if (!m?.atlas || !tex) return key;
     const N = m.nTrans;
     const tr = (a, b, p) => {
-      const i = Math.round(Math.max(0, Math.min(1, p)) * N);
-      if (i <= 0) return a; if (i >= N) return b;
-      if (tex[`${a}>${b}~${i}`]) return `${a}>${b}~${i}`;
-      if (tex[`${b}>${a}~${N - i}`]) return `${b}>${a}~${N - i}`;
+      if (a === b || p <= 0) return a;
+      if (p >= 1) return b;
+      const t = p * N;
+      let left = Math.floor(t), right = left + 1;
+      // Some recovered transitions have real intermediate poses but not every tick.
+      while (left >= 0 && right <= N) {
+        const i = right - t <= t - left ? right++ : left--;
+        if (i === 0) return a;
+        if (i === N) return b;
+        const forward = `${a}>${b}~${i}`, reverse = `${b}>${a}~${N - i}`;
+        if (tex[forward]) return forward;
+        if (tex[reverse]) return reverse;
+      }
       return p < 0.5 ? a : b;
     };
     const directed = this.motion?.sample(f, tr, m.nWalk);

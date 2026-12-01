@@ -307,6 +307,8 @@ def cmd_pack(cid):
             "anchor": [rig2d.FRAME_ROOT[0] / S, rig2d.FRAME_ROOT[1] / S], "metersPerFrame": S / rig2d.PPM,
             "nTrans": N_TRANS, "nIdle": N_IDLE, "nWalk": N_WALK, "frames": frames,
             "layers": ["outfit", "base"], "basePages": out["base"], "render": "true3d"}
+    if cid == "natsuko":
+        meta["selectConfirm"] = "idle"  # her victory spear and sleeve cover her face
     (dst / "meta.json").write_text(json.dumps(meta))
     log("packed", cid, len(frames), "frames on", npage, "pages x 2 layers ->", dst)
 

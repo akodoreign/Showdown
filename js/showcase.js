@@ -87,7 +87,11 @@ export class Showcase {
     this.trim();
     this.onChange?.();
   }
-  pose(i, state) { const s = this.slots[i]; if (s) { s.f.state = state; s.f.sf = 0; } }
+  pose(i, state) {
+    const s = this.slots[i]; if (!s) return;
+    s.f.state = this.mode === 'select' && state === 'win' && s.lf.sheet?.meta.selectConfirm === 'idle' ? 'idle' : state;
+    s.f.sf = 0;
+  }
   clear(i) {
     this.tokens[i]++;
     this.wanted[i] = null;

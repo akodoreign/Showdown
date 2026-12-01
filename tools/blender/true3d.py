@@ -38,6 +38,7 @@ from mathutils.bvhtree import BVHTree
 from bpy_extras.object_utils import world_to_camera_view
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.append(str(Path(__file__).resolve().parents[1]))
 import fighter3d as f3                                    # noqa: E402  (shared helpers: lift, heat proxy, camera, cel)
 
 SIDES = ("L", "R")
@@ -85,6 +86,44 @@ def pack_images():
             img.pack()
 
 
+def correct_hiruma_face(body, scale, reference):
+    import hiruma_face
+    mesh = body.data
+    co = np.empty(len(mesh.vertices) * 3, np.float32)
+    mesh.vertices.foreach_get("co", co)
+    fixed = hiruma_face.correct_surface(co.reshape(-1, 3)[:, [1, 2, 0]] / scale)
+    mesh.vertices.foreach_set("co", np.ascontiguousarray(fixed[:, [2, 0, 1]] * scale).ravel())
+    pixels, weight = hiruma_face.reference_projection(fixed)
+    image = bpy.data.images.load(str(reference), check_existing=True)
+    uv = (pixels + .5) / list(image.size)
+    uv[:, 1] = 1 - uv[:, 1]
+    vert = np.empty(len(mesh.loops), np.int32)
+    mesh.loops.foreach_get("vertex_index", vert)
+    original_uv = mesh.uv_layers.active.name
+    ref_uv = mesh.uv_layers.new(name="Hiruma face reference")
+    ref_uv.data.foreach_set("uv", uv[vert].astype(np.float32).ravel())
+    mesh.uv_layers.active = mesh.uv_layers[original_uv]
+    mesh.uv_layers.active.active_render = True
+    attr = mesh.attributes.new("hiruma_face_weight", "FLOAT", "POINT")
+    attr.data.foreach_set("value", weight.astype(np.float32))
+    for mat in mesh.materials:
+        nodes, links = mat.node_tree.nodes, mat.node_tree.links
+        out = next(n for n in nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output)
+        original = out.inputs["Surface"].links[0].from_socket
+        coord = nodes.new("ShaderNodeUVMap"); coord.uv_map = ref_uv.name
+        tex = nodes.new("ShaderNodeTexImage"); tex.image = image
+        links.new(coord.outputs["UV"], tex.inputs["Vector"])
+        strength = nodes.new("ShaderNodeAttribute"); strength.attribute_name = attr.name
+        mask = nodes.new("ShaderNodeMath"); mask.operation = "MULTIPLY"
+        links.new(strength.outputs["Fac"], mask.inputs[0]); links.new(tex.outputs["Alpha"], mask.inputs[1])
+        # The approved facial illustration already contains the eye and nose shading.
+        ink = nodes.new("ShaderNodeEmission"); links.new(tex.outputs["Color"], ink.inputs["Color"])
+        blend = nodes.new("ShaderNodeMixShader")
+        links.new(mask.outputs[0], blend.inputs[0]); links.new(original, blend.inputs[1])
+        links.new(ink.outputs[0], blend.inputs[2]); links.new(blend.outputs[0], out.inputs["Surface"])
+    mesh.update()
+
+
 # ---------------------------------------------------------------------------------------------- stage 1: prep
 def prep(src, work, scale):
     work.mkdir(parents=True, exist_ok=True)
@@ -94,6 +133,8 @@ def prep(src, work, scale):
     S = Matrix.Scale(scale, 4)
     body = join(import_meshes(src / f"{cid}_base.glb"), "body")
     body.data.transform(S @ W)
+    if cid == "natsuko":
+        correct_hiruma_face(body, scale, src / "reference-queue-square.png")
     body["layer"] = "body"
     for p in body.data.polygons:
         p.use_smooth = True

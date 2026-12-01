@@ -81,7 +81,10 @@ Knockdowns now carry the fighters backward into a grounded fall and a kneeling r
 strikes, guards and casts use the existing art and follow combat timing, including hitstop.
 Use `?sprites=2d` for the older cut-out artwork.
 
-In this source revision, Natsuko and Rensei have original select previews but incomplete combat atlases.
+Hiruma Natsuko is playable with her corrected face, all combat key poses, both clothing layers and
+the full idle and walk cycles. Her recovered atlas contains 201 of 525 frames; missing transition
+frames use the nearest available pose. Her select confirmation keeps her face visible without
+changing her victory pose in a match. Kakita Rensei has only three recovered poses and is select-preview only.
 The attract tour opens with Hida versus Mitsue; if a later bout cannot load, it identifies the failed bout
 and continues. It does not substitute a different character. The Windows packager rejects incomplete atlases.
 
