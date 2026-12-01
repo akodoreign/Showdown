@@ -1,0 +1,220 @@
+{
+  "fighter": "Isawa Haruki",
+  "height_cm": 170,
+  "file": "haruki_layered_outfit.glb",
+  "design": "Phoenix flame-orange sleeves and lower robe over a blue wrap",
+  "coordinates": "+Y up, +Z front, meters, ground at Y=0",
+  "base_sha256": "c9180add492784e3bb0d9232b1e12b64cda25698adc36aca2595835b9fa3abe2",
+  "texture_px": [
+    4096,
+    4096
+  ],
+  "triangles": 196410,
+  "parts": {
+    "wrap_top": {
+      "region": "wrap_top",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 43228,
+      "reference": [
+        "cross-wrap silhouette"
+      ]
+    },
+    "collar_binding": {
+      "region": "collar",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 3856,
+      "reference": []
+    },
+    "under_lapel": {
+      "region": "collar",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 1972,
+      "reference": []
+    },
+    "outer_lapel": {
+      "region": "collar",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 1972,
+      "reference": []
+    },
+    "lower_robe": {
+      "region": "lower_robe",
+      "section": "lower_robe",
+      "material": "cloth",
+      "triangles": 77196,
+      "reference": [
+        "full-length pleated fabric"
+      ]
+    },
+    "hem_binding": {
+      "region": "lower_robe",
+      "section": "lower_robe",
+      "material": "cloth",
+      "triangles": 6172,
+      "reference": []
+    },
+    "left_sleeve": {
+      "region": "sleeves",
+      "section": "left_sleeve",
+      "material": "cloth",
+      "triangles": 14956,
+      "reference": [
+        "sleeve cut and lining"
+      ]
+    },
+    "left_sleeve_binding": {
+      "region": "sleeves",
+      "section": "left_sleeve",
+      "material": "cloth",
+      "triangles": 2376,
+      "reference": []
+    },
+    "right_sleeve": {
+      "region": "sleeves",
+      "section": "right_sleeve",
+      "material": "cloth",
+      "triangles": 14956,
+      "reference": [
+        "sleeve cut and lining"
+      ]
+    },
+    "right_sleeve_binding": {
+      "region": "sleeves",
+      "section": "right_sleeve",
+      "material": "cloth",
+      "triangles": 2376,
+      "reference": []
+    },
+    "obi": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 14664,
+      "reference": [
+        "sash width, weave and dye"
+      ]
+    },
+    "obi_binding_1": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 3856,
+      "reference": []
+    },
+    "obi_binding_2": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 3856,
+      "reference": []
+    },
+    "left_obi_tie": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 1556,
+      "reference": []
+    },
+    "right_obi_tie": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 1556,
+      "reference": []
+    },
+    "obi_knot": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 1862,
+      "reference": []
+    }
+  },
+  "breakaway_sections": {
+    "jacket": {
+      "node": "section_jacket",
+      "children": [
+        "wrap_top",
+        "collar_binding",
+        "under_lapel",
+        "outer_lapel"
+      ],
+      "pivot_m": [
+        -0.0001,
+        1.3316,
+        -0.01819
+      ]
+    },
+    "lower_robe": {
+      "node": "section_lower_robe",
+      "children": [
+        "lower_robe",
+        "hem_binding"
+      ],
+      "pivot_m": [
+        0.00012,
+        1.0047,
+        0.01484
+      ]
+    },
+    "left_sleeve": {
+      "node": "section_left_sleeve",
+      "children": [
+        "left_sleeve",
+        "left_sleeve_binding"
+      ],
+      "pivot_m": [
+        -0.12084,
+        1.31084,
+        -0.02882
+      ]
+    },
+    "right_sleeve": {
+      "node": "section_right_sleeve",
+      "children": [
+        "right_sleeve",
+        "right_sleeve_binding"
+      ],
+      "pivot_m": [
+        0.12095,
+        1.31087,
+        -0.02818
+      ]
+    },
+    "obi": {
+      "node": "section_obi",
+      "children": [
+        "obi",
+        "obi_binding_1",
+        "obi_binding_2",
+        "left_obi_tie",
+        "right_obi_tie",
+        "obi_knot"
+      ],
+      "pivot_m": [
+        0.00025,
+        1.0489,
+        0.02372
+      ]
+    }
+  },
+  "mesh_sha256": "a549c866a0d666273db4057eda51413d130411931a00c82b81b7ade391eb9681",
+  "reference": {
+    "haruki_outfit_7.png": "8fc3a96e0f5754ceed1a6657935b61e75f9bbea49f2b975d1429aa5228f972ac",
+    "haruki_outfit_77.png": "025a35dbe9b72b2ca6fbcc5a7d7a9f834057793809f7daa46b4be101f8bb9e8b"
+  },
+  "rest_sleeve_profile": {
+    "left_sleeve": {
+      "samples": 13703,
+      "estimate_mm_p01": 16.05
+    },
+    "right_sleeve": {
+      "samples": 11833,
+      "estimate_mm_p01": 16.62
+    }
+  }
+}

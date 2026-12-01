@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showdown Sound Room</title>
+<style>
+  :root { --bg: #120c0a; --panel: #1e1512; --ink: #f4ecdc; --dim: #b9ab92; --gold: #e8b84a; --red: #c0272d; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-family: "Yu Mincho", serif; color: var(--gold); margin: 0 0 4px; }
+  p.sub { color: var(--dim); margin: 0 0 20px; }
+  h2 { font-size: 16px; color: var(--gold); margin: 28px 0 10px; letter-spacing: .05em; }
+  .track { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--panel);
+    border: 1px solid #3a2a20; border-radius: 6px; margin-bottom: 8px; cursor: pointer; }
+  .track:hover { border-color: var(--gold); }
+  .track.on { border-color: var(--red); box-shadow: 0 0 0 1px var(--red) inset; }
+  .track b { min-width: 0; flex: 1; }
+  .track span { color: var(--dim); font-size: 13px; }
+  .btn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--gold); color: #1a1008; font-size: 14px; cursor: pointer; flex: none; }
+  .on .btn { background: var(--red); color: #fff; }
+  audio { width: 100%; margin-top: 8px; }
+  .sfx { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sfx button { background: var(--panel); color: var(--ink); border: 1px solid #3a2a20; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+  .sfx button:hover { border-color: var(--gold); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sound Room</h1>
+  <p class="sub">Preview Showdown’s music, voices, and sound effects. Music tracks loop.</p>
+  <h2>MUSIC</h2>
+  <div id="tracks"></div>
+  <audio id="player" controls loop></audio>
+  <h2>VOICES <span style="color:var(--dim);font-weight:normal">(fighters appear here as their voices finish)</span></h2>
+  <div style="margin-bottom:8px"><label><input type="radio" name="lang" value="ja" checked> 日本語 Japanese</label>
+    <label style="margin-left:12px"><input type="radio" name="lang" value="en"> English</label></div>
+  <div id="voices"></div>
+  <h2>SOUND EFFECTS <span style="color:var(--dim);font-weight:normal">(a random take each click)</span></h2>
+  <div class="sfx" id="sfx"></div>
+</main>
+<script>
+const TRACKS = [
+  ['banners_at_dawn', 'Banners at Dawn', 'Title screen'],
+  ['sakura_interlude', 'Under Falling Petals', 'Character select and between matches'],
+  ['kaiu_wall', 'Iron on the Wall', 'The Kaiu Wall'],
+  ['kakita_garden', 'Petals on the Blade', 'Kakita Dueling Garden'],
+  ['dragon_monastery', 'The Thousand Steps', 'Mountain Monastery'],
+  ['lion_ford', 'Banners at the Ford', 'The Ford Camp'],
+  ['phoenix_temple', 'Five Elements Burning', 'Temple of the Sacred Flame'],
+  ['scorpion_rooftops', 'Masks Over Ryoko Owari', 'Rooftops of Ryoko Owari'],
+  ['unicorn_steppe', 'Hoofbeats from the West', 'Steppe Camp'],
+  ['river_bridge', "The Wave-Woman's Crossing", 'Herb-Village Bridge'],
+  ['squid_shrine', 'Shanty of the White Squid', 'The White Squid Shrine'],
+  ['plains_of_thunder', 'Where the Roads End', 'Plains of Thunder'],
+];
+const player = document.getElementById('player');
+const list = document.getElementById('tracks');
+let current = null;
+for (const [id, title, arena] of TRACKS) {
+  const row = document.createElement('div');
+  row.className = 'track';
+  row.innerHTML = `<button class="btn" aria-label="Play ${title}">▶</button><b>${title}</b><span>${arena}</span>`;
+  row.onclick = () => {
+    if (current === row && !player.paused) { player.pause(); return; }
+    document.querySelectorAll('.track').forEach(r => { r.classList.remove('on'); r.querySelector('.btn').textContent = '▶'; });
+    if (current !== row) { player.src = `assets/music/${id}.ogg?v=${Date.now()}`; current = row; }
+    player.play();
+  };
+  list.appendChild(row);
+}
+player.onplay = () => { if (current) { current.classList.add('on'); current.querySelector('.btn').textContent = '❚❚'; } };
+player.onpause = () => { if (current) { current.classList.remove('on'); current.querySelector('.btn').textContent = '▶'; } };
+const IDS = ['natsuko','rensei','gendo','shizue','haruki','mitsue','tamotsu','sayo','yosai','sachiko','yasurugi','shogen','akuro','chihaya','katsuo'];
+let voiceClip = null;
+async function drawVoices() {
+  const lang = document.querySelector('input[name=lang]:checked').value;
+  const box = document.getElementById('voices'); box.innerHTML = '';
+  for (const id of IDS) {
+    let meta; try { meta = await (await fetch(`assets/voice/${lang}/${id}/voice.json?v=${Date.now()}`)).json(); } catch { continue; }
+    const row = document.createElement('div'); row.className = 'sfx'; row.style.margin = '0 0 8px';
+    row.innerHTML = `<b style="min-width:80px;color:var(--gold)">${id}</b>`;
+    for (const [line, n] of Object.entries(meta)) for (let k = 0; k < n; k++) {
+      const b = document.createElement('button'); b.textContent = n > 1 ? `${line} ${k + 1}` : line;
+      b.onclick = () => { voiceClip?.pause(); voiceClip = new Audio(`assets/voice/${lang}/${id}/${line}_${k}.ogg`); voiceClip.play(); };
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  }
+}
+document.querySelectorAll('input[name=lang]').forEach(r => r.onchange = drawVoices);
+drawVoices();
+fetch('assets/sfx/sfx.json').then(r => r.json()).then(meta => {
+  const box = document.getElementById('sfx');
+  for (const [name, n] of Object.entries(meta)) {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.onclick = () => new Audio(`assets/sfx/${name}_${Math.floor(Math.random() * n)}.ogg`).play();
+    box.appendChild(b);
+  }
+}).catch(() => {});
+</script>
+</body>
+</html>

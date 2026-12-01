@@ -1,0 +1,1916 @@
+[
+ {
+  "id": "natsuko",
+  "name": "Hiruma Natsuko",
+  "title": "Scout of the Kaiu Wall",
+  "clan": "Crab",
+  "mon": "蟹",
+  "color": "#c0272d",
+  "weapon": "yari",
+  "home": "kaiu_wall",
+  "scale": 0.95,
+  "build": 0.95,
+  "stats": {
+   "hp": 1000,
+   "walk": 2.6,
+   "power": 1,
+   "defense": 1
+  },
+  "look": {
+   "skin": 13208152,
+   "hair": 3810325,
+   "hairStyle": "ponytail",
+   "headband": 13904426,
+   "top": 2047859,
+   "inner": 15262420,
+   "hakama": 2107450,
+   "sash": 1710618,
+   "armor": {
+    "do": 2830134,
+    "sode": 2830134,
+    "kusazuri": 2830134,
+    "lace": 12592941,
+    "studs": true
+   },
+   "extras": [
+    "mapcase"
+   ]
+  },
+  "specials": [
+   {
+    "id": "spearthrow",
+    "name": "Hiruma Spear Throw",
+    "input": "236",
+    "btn": "S",
+    "type": "projectile",
+    "anim": "throw",
+    "startup": 14,
+    "recovery": 22,
+    "returnWeapon": true,
+    "proj": {
+     "kind": "spear",
+     "speed": [
+      11,
+      14,
+      17
+     ],
+     "dmg": 95,
+     "hits": 1,
+     "life": 1.2,
+     "size": 0.35,
+     "color": 12634320
+    }
+   },
+   {
+    "id": "razor",
+    "name": "Razor's Edge",
+    "input": "214",
+    "btn": "S",
+    "type": "counter",
+    "anim": "evade",
+    "startup": 3,
+    "window": 26,
+    "recovery": 14,
+    "dmg": 110,
+    "counterAnim": "spin"
+   },
+   {
+    "id": "yarileap",
+    "name": "Striking as Wind (Yari Leap)",
+    "input": "623",
+    "btn": "S",
+    "type": "rising",
+    "anim": "rising",
+    "startup": 5,
+    "active": 12,
+    "recovery": 20,
+    "dmg": 105,
+    "hits": 2,
+    "vy": 9,
+    "vx": 2,
+    "invuln": 6
+   },
+   {
+    "id": "trollbreaker",
+    "name": "Troll-Breaker",
+    "input": "22",
+    "btn": "S",
+    "type": "grab",
+    "anim": "grab",
+    "startup": 6,
+    "recovery": 26,
+    "range": 1,
+    "dmg": 150
+   }
+  ],
+  "super": {
+   "id": "veil",
+   "name": "Veil of Spirits — Twin Whirl",
+   "type": "rush",
+   "anim": "spin",
+   "startup": 12,
+   "active": 30,
+   "recovery": 24,
+   "dist": 4.5,
+   "dmg": 330,
+   "hits": 6,
+   "invuln": 14,
+   "color": 8964351
+  },
+  "quotes": [
+   "The Wall stands. So do I.",
+   "You fought like a goblin in a hat. Respectfully.",
+   "Get up when you are ready. I will be scouting."
+  ]
+ },
+ {
+  "id": "rensei",
+  "name": "Kakita Rensei",
+  "title": "Duelist of the Kakita Academy",
+  "clan": "Crane",
+  "mon": "鶴",
+  "color": "#7fb4dc",
+  "weapon": "katana",
+  "home": "kakita_garden",
+  "scale": 0.97,
+  "build": 0.88,
+  "stats": {
+   "hp": 950,
+   "walk": 2.7,
+   "power": 1.05,
+   "defense": 0.95
+  },
+  "look": {
+   "skin": 15981771,
+   "hair": 15659509,
+   "hairStyle": "tiedhigh",
+   "top": 11127782,
+   "inner": 16777215,
+   "hakama": 6127528,
+   "sash": 2899546,
+   "hilt": 9051421,
+   "extras": [
+    "fan"
+   ]
+  },
+  "specials": [
+   {
+    "id": "focus",
+    "name": "Iaijutsu: Focus",
+    "input": "22",
+    "btn": "S",
+    "type": "buff",
+    "anim": "sheathe",
+    "startup": 8,
+    "recovery": 16,
+    "buff": {
+     "kind": "focus",
+     "dur": 12,
+     "stacks": 3
+    },
+    "color": 12574975
+   },
+   {
+    "id": "iaistrike",
+    "name": "Iaijutsu: Strike",
+    "input": "236",
+    "btn": "S",
+    "type": "rush",
+    "anim": "iai",
+    "startup": 10,
+    "active": 8,
+    "recovery": 22,
+    "dist": [
+     2.4,
+     3.2,
+     4
+    ],
+    "dmg": 120,
+    "hits": 1,
+    "through": true,
+    "color": 14676735,
+    "usesFocus": true
+   },
+   {
+    "id": "thrown_tanto",
+    "name": "Thrown Tanto",
+    "input": "214",
+    "btn": "S",
+    "type": "projectile",
+    "anim": "throw",
+    "startup": 10,
+    "recovery": 18,
+    "proj": {
+     "kind": "tanto",
+     "speed": [
+      13,
+      16,
+      19
+     ],
+     "dmg": 60,
+     "life": 1,
+     "size": 0.25,
+     "color": 14739182
+    }
+   },
+   {
+    "id": "falcon",
+    "name": "Watchful Falcon",
+    "input": "623",
+    "btn": "S",
+    "type": "rising",
+    "anim": "rising",
+    "startup": 4,
+    "active": 10,
+    "recovery": 22,
+    "dmg": 100,
+    "hits": 1,
+    "vy": 10,
+    "vx": 1.2,
+    "invuln": 7
+   }
+  ],
+  "super": {
+   "id": "nothought",
+   "name": "Strike with No Thought",
+   "type": "rush",
+   "anim": "iai",
+   "startup": 16,
+   "active": 10,
+   "recovery": 30,
+   "dist": 7,
+   "dmg": 360,
+   "hits": 1,
+   "through": true,
+   "invuln": 20,
+   "color": 16777215
+  },
+  "quotes": [
+   "Father would call that adequate. I call it enough.",
+   "One cut. I practised the other nine hundred.",
+   "Please, keep the fan. I have a spare."
+  ]
+ },
+ {
+  "id": "gendo",
+  "name": "Kitsuki Gendo",
+  "title": "Magistrate of the Dragon",
+  "clan": "Dragon",
+  "mon": "龍",
+  "color": "#3f8f5a",
+  "weapon": "bo",
+  "offhand": "jitte",
+  "oneHand": false,
+  "home": "dragon_monastery",
+  "scale": 1,
+  "build": 0.95,
+  "stats": {
+   "hp": 1000,
+   "walk": 2.4,
+   "power": 1,
+   "defense": 1
+  },
+  "look": {
+   "skin": 15123618,
+   "hair": 1382684,
+   "hairStyle": "messy",
+   "streak": 10132122,
+   "glasses": 13214778,
+   "top": 2054714,
+   "inner": 7113274,
+   "hakama": 2767407,
+   "sash": 13937978,
+   "trim": 13937978,
+   "hilt": 2236962
+  },
+  "specials": [
+   {
+    "id": "deduce",
+    "name": "Deduce",
+    "input": "22",
+    "btn": "S",
+    "type": "buff",
+    "anim": "study",
+    "startup": 10,
+    "recovery": 14,
+    "buff": {
+     "kind": "deduce",
+     "dur": 7,
+     "mag": 1.3
+    },
+    "color": 16769674
+   },
+   {
+    "id": "niten",
+    "name": "Niten Flurry",
+    "input": "236",
+    "btn": "S",
+    "type": "rush",
+    "anim": "flurry",
+    "startup": 8,
+    "active": 18,
+    "recovery": 18,
+    "dist": [
+     0.8,
+     1.2,
+     1.6
+    ],
+    "dmg": 110,
+    "hits": 4,
+    "color": 13172696
+   },
+   {
+    "id": "interrogate",
+    "name": "Interrogate",
+    "input": "214",
+    "btn": "S",
+    "type": "shout",
+    "anim": "point",
+    "startup": 12,
+    "recovery": 20,
+    "range": 2.2,
+    "dmg": 30,
+    "stun": 50,
+    "text": "SHAKEN",
+    "color": 16769674
+   },
+   {
+    "id": "thunder",
+    "name": "Thunder and Steel",
+    "input": "623",
+    "btn": "S",
+    "type": "rising",
+    "anim": "rising",
+    "startup": 5,
+    "active": 10,
+    "recovery": 22,
+    "dmg": 100,
+    "hits": 2,
+    "vy": 8.5,
+    "vx": 1.5,
+    "invuln": 6
+   }
+  ],
+  "super": {
+   "id": "river",
+   "name": "Victory of the River",
+   "type": "rush",
+   "anim": "flurry",
+   "startup": 14,
+   "active": 34,
+   "recovery": 24,
+   "dist": 3.5,
+   "dmg": 320,
+   "hits": 8,
+   "invuln": 16,
+   "color": 10420164
+  },
+  "quotes": [
+   "The evidence was conclusive. So was the sword.",
+   "Statistically, you should have blocked.",
+   "I will note your cooperation in my report."
+  ]
+ },
+ {
+  "id": "shizue",
+  "name": "Akodo Shizue",
+  "title": "Tactician of the Lion",
+  "clan": "Lion",
+  "mon": "獅",
+  "color": "#e8b416",
+  "weapon": "katana",
+  "home": "lion_ford",
+  "scale": 1.02,
+  "build": 1,
+  "stats": {
+   "hp": 1050,
+   "walk": 2.5,
+   "power": 1.05,
+   "defense": 1
+  },
+  "look": {
+   "skin": 15782584,
+   "hair": 4861212,
+   "hairStyle": "bob",
+   "headband": 13904426,
+   "headbandBow": true,
+   "top": 15250454,
+   "inner": 16777215,
+   "hakama": 3811858,
+   "sash": 1776411,
+   "armor": {
+    "do": 1776411,
+    "sode": 15250454,
+    "kusazuri": 1776411,
+    "lace": 13937978,
+    "trim": 15250454
+   },
+   "hilt": 1776411
+  },
+  "specials": [
+   {
+    "id": "command",
+    "name": "Command",
+    "input": "22",
+    "btn": "S",
+    "type": "buff",
+    "anim": "command",
+    "startup": 8,
+    "recovery": 14,
+    "buff": {
+     "kind": "speed",
+     "dur": 7,
+     "mag": 1.35
+    },
+    "color": 16765770
+   },
+   {
+    "id": "lioncharge",
+    "name": "Lion's Charge",
+    "input": "236",
+    "btn": "S",
+    "type": "rush",
+    "anim": "thrust",
+    "startup": 12,
+    "active": 14,
+    "recovery": 20,
+    "dist": [
+     2.5,
+     3.5,
+     4.5
+    ],
+    "dmg": 125,
+    "hits": 1,
+    "armor": true,
+    "color": 16765770
+   },
+   {
+    "id": "soulroar",
+    "name": "The Soul's Roar",
+    "input": "214",
+    "btn": "S",
+    "type": "shout",
+    "anim": "roar",
+    "startup": 14,
+    "recovery": 22,
+    "range": 2.4,
+    "dmg": 60,
+    "stun": 34,
+    "push": 3,
+    "text": "ROAR",
+    "color": 16760896
+   },
+   {
+    "id": "strikefire",
+    "name": "Striking as Fire",
+    "input": "623",
+    "btn": "S",
+    "type": "rising",
+    "anim": "rising",
+    "startup": 5,
+    "active": 10,
+    "recovery": 22,
+    "dmg": 105,
+    "hits": 1,
+    "vy": 9,
+    "vx": 1.5,
+    "invuln": 6,
+    "color": 16747056
+   }
+  ],
+  "super": {
+   "id": "finallesson",
+   "name": "Akodo's Final Lesson",
+   "type": "rush",
+   "anim": "heavy",
+   "startup": 14,
+   "active": 22,
+   "recovery": 26,
+   "dist": 4,
+   "dmg": 340,
+   "hits": 3,
+   "invuln": 16,
+   "armor": true,
+   "color": 16765770
+  },
+  "quotes": [
+   "Three moves ahead. You were on the first.",
+   "A good game. Shall we play go next?",
+   "Honor made that blade heavier. Thank you for the lesson."
+  ]
+ },
+ {
+  "id": "haruki",
+  "name": "Isawa Haruki",
+  "title": "Shugenja of the Phoenix",
+  "clan": "Phoenix",
+  "mon": "鳳",
+  "color": "#e8781e",
+  "weapon": "bo",
+  "home": "phoenix_temple",
+  "scale": 0.98,
+  "build": 0.9,
+  "stats": {
+   "hp": 920,
+   "walk": 2.4,
+   "power": 0.95,
+   "defense": 0.95
+  },
+  "look": {
+   "skin": 15253916,
+   "hair": 5913125,
+   "hairStyle": "messy",
+   "cord": true,
+   "top": 15235102,
+   "inner": 3099242,
+   "hakama": 11883034,
+   "sash": 3099242,
+   "trim": 15777872
+  },
+  "specials": [
+   {
+    "id": "osanowo",
+    "name": "The Fury of Osano-wo",
+    "input": "236",
+    "btn": "S",
+    "type": "projectile",
+    "anim": "cast",
+    "startup": 13,
+    "recovery": 22,
+    "proj": {
+     "kind": "fire",
+     "speed": [
+      6,
+      8.5,
+      11
+     ],
+     "dmg": 85,
+     "life": 2.2,
+     "size": 0.45,
+     "color": 16738842
+    }
+   },
+   {
+    "id": "bowater",
+    "name": "Bo of Water",
+    "input": "214",
+    "btn": "S",
+    "type": "projectile",
+    "anim": "slam",
+    "startup": 14,
+    "recovery": 22,
+    "proj": {
+     "kind": "wave",
+     "speed": [
+      5,
+      6.5,
+      8
+     ],
+     "dmg": 80,
+     "life": 2,
+     "size": 0.5,
+     "ground": true,
+     "low": true,
+     "color": 3842303
+    }
+   },
+   {
+    "id": "tempest",
+    "name": "Tempest of Air",
+    "input": "623",
+    "btn": "S",
+    "type": "rising",
+    "anim": "spinup",
+    "startup": 6,
+    "active": 16,
+    "recovery": 22,
+    "dmg": 95,
+    "hits": 3,
+    "vy": 8,
+    "vx": 0.6,
+    "invuln": 8,
+    "color": 14217471
+   },
+   {
+    "id": "innerpeace",
+    "name": "Path to Inner Peace",
+    "input": "22",
+    "btn": "S",
+    "type": "heal",
+    "anim": "pray",
+    "startup": 30,
+    "recovery": 16,
+    "amount": 0.08,
+    "color": 8378623
+   }
+  ],
+  "super": {
+   "id": "voidbolt",
+   "name": "Void Bolt",
+   "type": "projectile",
+   "anim": "cast",
+   "startup": 20,
+   "recovery": 30,
+   "proj": {
+    "kind": "void",
+    "speed": 12,
+    "dmg": 330,
+    "hits": 5,
+    "life": 2,
+    "size": 0.9,
+    "color": 11831551
+   }
+  },
+  "quotes": [
+   "Fire, Air, Earth, Water... and one more for luck.",
+   "I counted the elements twice. You were outnumbered.",
+   "Please let me heal that. I insist. Professionally."
+  ]
+ },
+ {
+  "id": "mitsue",
+  "name": "Shosuro Mitsue",
+  "title": "Shinobi of Many Faces",
+  "clan": "Scorpion",
+  "mon": "蠍",
+  "color": "#b81f26",
+  "weapon": "tanto",
+  "home": "scorpion_rooftops",
+  "scale": 0.96,
+  "build": 0.86,
+  "stats": {
+   "hp": 900,
+   "walk": 2.9,
+   "power": 0.95,
+   "defense": 0.92
+  },
+  "look": {
+   "skin": 15914692,
+   "hair": 1184792,
+   "hairStyle": "long",
+   "top": 12066598,
+   "inner": 7999252,
+   "hakama": 1842204,
+   "sash": 1842204,
+   "trim": 13937978,
+   "scarf": 10096662,
+   "eyes": 12587024
+  },
+  "specials": [
+   {
+    "id": "shuriken",
+    "name": "Shuriken Fan",
+    "input": "236",
+    "btn": "S",
+    "type": "projectile",
+    "anim": "throw",
+    "startup": 9,
+    "recovery": 18,
+    "proj": {
+     "kind": "shuriken",
+     "speed": [
+      12,
+      14,
+      16
+     ],
+     "dmg": 30,
+     "life": 1.2,
+     "size": 0.18,
+     "count": 3,
+     "spread": 0.32,
+     "color": 13620442
+    }
+   },
+   {
+    "id": "metsubishi",
+    "name": "Metsubishi",
+    "input": "214",
+    "btn": "S",
+    "type": "projectile",
+    "anim": "throw",
+    "startup": 11,
+    "recovery": 20,
+    "proj": {
+     "kind": "powder",
+     "speed": [
+      4,
+      5,
+      6
+     ],
+     "dmg": 20,
+     "life": 0.9,
+     "size": 0.8,
+     "color": 14209208,
+     "effect": {
+      "blind": 3.5
+     }
+    }
+   },
+   {
+    "id": "poisonededge",
+    "name": "Poisoned Edge",
+    "input": "623",
+    "btn": "S",
+    "type": "rush",
+    "anim": "lunge",
+    "startup": 8,
+    "active": 10,
+    "recovery": 18,
+    "dist": [
+     2,
+     2.8,
+     3.6
+    ],
+    "dmg": 70,
+    "hits": 1,
+    "color": 9109338,
+    "effect": {
+     "poison": 5
+    }
+   },
+   {
+    "id": "vanish",
+    "name": "Vanish",
+    "input": "22",
+    "btn": "S",
+    "type": "teleport",
+    "anim": "vanish",
+    "startup": 8,
+    "recovery": 10,
+    "to": "behind",
+    "color": 6950944
+   }
+  ],
+  "super": {
+   "id": "nosoul",
+   "name": "The Shadow Has No Soul",
+   "type": "rush",
+   "anim": "flurry",
+   "startup": 10,
+   "active": 30,
+   "recovery": 22,
+   "dist": 5,
+   "dmg": 320,
+   "hits": 10,
+   "through": true,
+   "invuln": 16,
+   "color": 16728144
+  },
+  "quotes": [
+   "Which face did you lose to? Pick one.",
+   "Smile. Someone is always watching.",
+   "Your secrets were in your left sleeve. Were."
+  ]
+ },
+ {
+  "id": "tamotsu",
+  "name": "Ide Tamotsu",
+  "title": "Emissary of the Unicorn",
+  "clan": "Unicorn",
+  "mon": "麒",
+  "color": "#7e43b8",
+  "weapon": "yumi",
+  "home": "unicorn_steppe",
+  "scale": 1,
+  "build": 1.18,
+  "stats": {
+   "hp": 1080,
+   "walk": 2.2,
+   "power": 0.95,
+   "defense": 1.05
+  },
+  "look": {
+   "skin": 13802092,
+   "hair": 4860440,
+   "hairStyle": "topknot",
+   "beard": 3809812,
+   "top": 6172556,
+   "inner": 15128240,
+   "hakama": 3874394,
+   "sash": 13937978,
+   "fur": 15657696,
+   "trim": 13937978,
+   "extras": [
+    "quiver"
+   ]
+  },
+  "specials": [
+   {
+    "id": "horsearcher",
+    "name": "Horse-Archer's Shot",
+    "input": "236",
+    "btn": "S",
+    "type": "projectile",
+    "anim": "draw",
+    "startup": 14,
+    "recovery": 18,
+    "proj": {
+     "kind": "arrow",
+     "speed": [
+      14,
+      18,
+      22
+     ],
+     "dmg": 75,
+     "life": 1.4,
+     "size": 0.3,
+     "color": 16777215
+    }
+   },
+   {
+    "id": "bartercoin",
+    "name": "Barter Coin",
+    "input": "214",
+    "btn": "S",
+    "type": "projectile",
+    "anim": "throw",
+    "startup": 10,
+    "recovery": 16,
+    "proj": {
+     "kind": "coin",
+     "speed": [
+      8,
+      10,
+      12
+     ],
+     "dmg": 25,
+     "life": 1.4,
+     "size": 0.2,
+     "arc": true,
+     "color": 16765770,
+     "effect": {
+      "stun": 45,
+      "text": "BRIBED"
+     }
+    }
+   },
+   {
+    "id": "wordspeace",
+    "name": "Words of Peace",
+    "input": "22",
+    "btn": "S",
+    "type": "shout",
+    "anim": "openarms",
+    "startup": 14,
+    "recovery": 18,
+    "range": 3,
+    "dmg": 0,
+    "debuff": {
+     "atkdown": 6
+    },
+    "text": "PEACE",
+    "color": 16771488
+   },
+   {
+    "id": "veilmoves",
+    "name": "When the Veil Moves",
+    "input": "623",
+    "btn": "S",
+    "type": "counter",
+    "anim": "evade",
+    "startup": 3,
+    "window": 24,
+    "recovery": 16,
+    "dmg": 100,
+    "counterAnim": "heavy"
+   }
+  ],
+  "super": {
+   "id": "kirin",
+   "name": "Song of the Ki-Rin",
+   "type": "song",
+   "anim": "openarms",
+   "startup": 18,
+   "recovery": 30,
+   "heal": 0.15,
+   "proj": {
+    "kind": "notes",
+    "speed": 9,
+    "dmg": 260,
+    "hits": 5,
+    "life": 1.8,
+    "size": 1,
+    "color": 16769126
+   }
+  },
+  "quotes": [
+   "Fair trade: your pride for my lesson.",
+   "Persimmon says you owe him an apple.",
+   "Come, the next round of sake is on me. Literally, I will pour it on you."
+  ]
+ },
+ {
+  "id": "sayo",
+  "name": "Sayo",
+  "title": "Wave-Woman Herbalist",
+  "clan": "Ronin",
+  "mon": "浪",
+  "color": "#9ac23a",
+  "weapon": "katana",
+  "home": "river_bridge",
+  "scale": 0.9,
+  "build": 0.85,
+  "stats": {
+   "hp": 930,
+   "walk": 2.85,
+   "power": 0.98,
+   "defense": 0.95
+  },
+  "look": {
+   "skin": 14263417,
+   "hair": 4861725,
+   "hairStyle": "long",
+   "hat": 14270602,
+   "top": 10250824,
+   "inner": 15260864,
+   "hakama": 7030320,
+   "sash": 10142266,
+   "hilt": 5917242,
+   "extras": [
+    "basket"
+   ]
+  },
+  "specials": [
+   {
+    "id": "windtech",
+    "name": "The Wind Technique",
+    "input": "236",
+    "btn": "S",
+    "type": "rush",
+    "anim": "lunge",
+    "startup": 8,
+    "active": 10,
+    "recovery": 20,
+    "dist": [
+     2.2,
+     3,
+     3.8
+    ],
+    "dmg": 95,
+    "hits": 1,
+    "color": 14221232
+   },
+   {
+    "id": "bitterroot",
+    "name": "Bitter Root",
+    "input": "214",
+    "btn": "S",
+    "type": "projectile",
+    "anim": "lob",
+    "startup": 12,
+    "recovery": 18,
+    "proj": {
+     "kind": "pouch",
+     "speed": [
+      4,
+      6,
+      8
+     ],
+     "dmg": 50,
+     "life": 2,
+     "size": 0.25,
+     "arc": true,
+     "color": 8038442,
+     "effect": {
+      "poison": 5
+     }
+    }
+   },
+   {
+    "id": "fielddressing",
+    "name": "Field Dressing",
+    "input": "22",
+    "btn": "S",
+    "type": "heal",
+    "anim": "remedy",
+    "startup": 24,
+    "recovery": 14,
+    "amount": 0.09,
+    "color": 10551184
+   },
+   {
+    "id": "wolfsbite",
+    "name": "Wolf's Bite",
+    "input": "623",
+    "btn": "S",
+    "type": "counter",
+    "anim": "evade",
+    "startup": 3,
+    "window": 22,
+    "recovery": 16,
+    "dmg": 105,
+    "counterAnim": "heavy"
+   }
+  ],
+  "super": {
+   "id": "dashed",
+   "name": "Dashed upon the Stones",
+   "type": "rush",
+   "anim": "flurry",
+   "startup": 12,
+   "active": 26,
+   "recovery": 24,
+   "dist": 4.5,
+   "dmg": 320,
+   "hits": 6,
+   "invuln": 16,
+   "color": 14221232
+  },
+  "quotes": [
+   "Chew this. It tastes awful. That means it works.",
+   "Samurai always forget to watch the ground.",
+   "I borrowed this sword. I will borrow your dignity too."
+  ]
+ },
+ {
+  "id": "yosai",
+  "name": "Togashi Yosai",
+  "title": "Tattooed Monk of the Dragon",
+  "clan": "Dragon",
+  "mon": "刺",
+  "color": "#1f5fb0",
+  "weapon": "fists",
+  "home": "dragon_monastery",
+  "scale": 1.04,
+  "build": 1.05,
+  "stats": {
+   "hp": 1020,
+   "walk": 2.6,
+   "power": 1.05,
+   "defense": 1
+  },
+  "look": {
+   "skin": 12089932,
+   "hair": null,
+   "hairStyle": "bald",
+   "tattoo": 2056112,
+   "top": 2051983,
+   "inner": "skin",
+   "hakama": 1522282,
+   "sash": 992064,
+   "trim": 6988000,
+   "openChest": true
+  },
+  "specials": [
+   {
+    "id": "dragonbreath",
+    "name": "Dragon's Breath",
+    "input": "236",
+    "btn": "S",
+    "type": "breath",
+    "anim": "breath",
+    "startup": 12,
+    "active": 30,
+    "recovery": 20,
+    "range": 2.8,
+    "dmg": 120,
+    "hits": 6,
+    "selfDmg": 25,
+    "color": 16742938
+   },
+   {
+    "id": "arrowroot",
+    "name": "Arrowroot",
+    "input": "22",
+    "btn": "S",
+    "type": "heal",
+    "anim": "pray",
+    "startup": 22,
+    "recovery": 12,
+    "amount": 0.05,
+    "regen": 0.06,
+    "color": 8378623
+   },
+   {
+    "id": "firefist",
+    "name": "Fire Fist",
+    "input": "623",
+    "btn": "S",
+    "type": "rising",
+    "anim": "uppercut",
+    "startup": 4,
+    "active": 12,
+    "recovery": 22,
+    "dmg": 105,
+    "hits": 2,
+    "vy": 9.5,
+    "vx": 1.6,
+    "invuln": 7,
+    "color": 16742938
+   },
+   {
+    "id": "raven",
+    "name": "Raven Tattoo",
+    "input": "214",
+    "btn": "S",
+    "type": "projectile",
+    "anim": "palm",
+    "startup": 12,
+    "recovery": 18,
+    "proj": {
+     "kind": "raven",
+     "speed": [
+      8,
+      10,
+      12
+     ],
+     "dmg": 75,
+     "life": 1.8,
+     "size": 0.4,
+     "color": 2767466
+    }
+   }
+  ],
+  "super": {
+   "id": "tattoodragon",
+   "name": "Breath of the Fire Dragon",
+   "type": "breath",
+   "anim": "breath",
+   "startup": 20,
+   "active": 50,
+   "recovery": 26,
+   "range": 6.5,
+   "dmg": 340,
+   "hits": 10,
+   "invuln": 22,
+   "dragon": true,
+   "color": 16734736
+  },
+  "quotes": [
+   "Excellent. If I die, tell them I was taller.",
+   "The Fortunes tried again. Tally: Fortunes 0, Yosai 41.",
+   "My tattoos breathe fire. My jokes merely smoulder."
+  ]
+ },
+ {
+  "id": "sachiko",
+  "name": "Hida Sachiko",
+  "title": "Veteran of the Wall",
+  "clan": "Crab",
+  "mon": "蟹",
+  "color": "#2142a8",
+  "weapon": "tetsubo",
+  "home": "kaiu_wall",
+  "scale": 1,
+  "build": 1.22,
+  "stats": {
+   "hp": 1150,
+   "walk": 2.1,
+   "power": 1.12,
+   "defense": 1.08
+  },
+  "look": {
+   "skin": 13208926,
+   "hair": 4860696,
+   "hairStyle": "bob",
+   "headband": 13904426,
+   "top": 1847146,
+   "inner": 15262420,
+   "hakama": 1713232,
+   "sash": 12723243,
+   "armor": {
+    "do": 2179752,
+    "sode": 2179752,
+    "kusazuri": 2179752,
+    "lace": 12723243,
+    "heavy": true,
+    "studs": true
+   },
+   "extras": [
+    "gourd"
+   ]
+  },
+  "specials": [
+   {
+    "id": "mountain",
+    "name": "The Mountain Does Not Move",
+    "input": "22",
+    "btn": "S",
+    "type": "buff",
+    "anim": "command",
+    "startup": 10,
+    "recovery": 14,
+    "buff": {
+     "kind": "armor",
+     "dur": 6,
+     "mag": 0.5
+    },
+    "color": 8036607
+   },
+   {
+    "id": "shards",
+    "name": "Shards of Earth",
+    "input": "236",
+    "btn": "S",
+    "type": "projectile",
+    "anim": "slam",
+    "startup": 18,
+    "recovery": 24,
+    "proj": {
+     "kind": "quake",
+     "speed": [
+      6,
+      7.5,
+      9
+     ],
+     "dmg": 95,
+     "life": 1.6,
+     "size": 0.6,
+     "ground": true,
+     "low": true,
+     "color": 10123866
+    }
+   },
+   {
+    "id": "pincers",
+    "name": "Two Pincers, One Mind",
+    "input": "214",
+    "btn": "S",
+    "type": "rush",
+    "anim": "heavy",
+    "startup": 14,
+    "active": 14,
+    "recovery": 24,
+    "dist": [
+     2,
+     2.8,
+     3.6
+    ],
+    "dmg": 140,
+    "hits": 2,
+    "armor": true,
+    "color": 8036607
+   },
+   {
+    "id": "tetsubocrush",
+    "name": "Tetsubo Crush",
+    "input": "623",
+    "btn": "S",
+    "type": "rising",
+    "anim": "rising",
+    "startup": 7,
+    "active": 12,
+    "recovery": 26,
+    "dmg": 120,
+    "hits": 1,
+    "vy": 7,
+    "vx": 1,
+    "invuln": 6,
+    "guardBreak": true
+   }
+  ],
+  "super": {
+   "id": "notfall",
+   "name": "The Mountain Does Not Fall",
+   "type": "leap",
+   "anim": "slam",
+   "startup": 16,
+   "active": 12,
+   "recovery": 30,
+   "dist": 5,
+   "dmg": 360,
+   "hits": 1,
+   "invuln": 20,
+   "color": 10139903
+  },
+  "quotes": [
+   "HA! Did you feel that? The Wall felt that.",
+   "Sake first, questions later. Or never.",
+   "Nice hat. I would have smashed it too."
+  ]
+ },
+ {
+  "id": "yasurugi",
+  "name": "Kakita Yasurugi",
+  "title": "The Silent Blade",
+  "clan": "Crane",
+  "mon": "鶴",
+  "boss": true,
+  "color": "#6f7f96",
+  "weapon": "katana",
+  "home": "kakita_garden",
+  "scale": 1,
+  "build": 0.92,
+  "stats": {
+   "hp": 1000,
+   "walk": 2.6,
+   "power": 1.08,
+   "defense": 0.98
+  },
+  "look": {
+   "skin": 15059373,
+   "hair": 7037530,
+   "hairStyle": "ponytail",
+   "top": 7307158,
+   "inner": 14212582,
+   "hakama": 2962496,
+   "sash": 1711912,
+   "hilt": 1711912
+  },
+  "specials": [
+   {
+    "id": "wayofcrane",
+    "name": "Way of the Crane",
+    "input": "236",
+    "btn": "S",
+    "type": "rush",
+    "anim": "iai",
+    "startup": 7,
+    "active": 8,
+    "recovery": 22,
+    "dist": [
+     2.6,
+     3.4,
+     4.2
+    ],
+    "dmg": 115,
+    "hits": 1,
+    "through": true,
+    "color": 15266047
+   },
+   {
+    "id": "firststance",
+    "name": "Kakita's First Stance",
+    "input": "214",
+    "btn": "S",
+    "type": "counter",
+    "anim": "sheathe",
+    "startup": 2,
+    "window": 28,
+    "recovery": 16,
+    "dmg": 130,
+    "counterAnim": "iai"
+   },
+   {
+    "id": "victorywind",
+    "name": "Victory of the Wind",
+    "input": "623",
+    "btn": "S",
+    "type": "rising",
+    "anim": "rising",
+    "startup": 4,
+    "active": 10,
+    "recovery": 22,
+    "dmg": 100,
+    "hits": 1,
+    "vy": 10,
+    "vx": 1,
+    "invuln": 7
+   },
+   {
+    "id": "heavens",
+    "name": "Standing on the Heavens",
+    "input": "22",
+    "btn": "S",
+    "type": "projectile",
+    "anim": "heavy",
+    "startup": 16,
+    "recovery": 22,
+    "proj": {
+     "kind": "crescent",
+     "speed": [
+      8,
+      10,
+      12
+     ],
+     "dmg": 85,
+     "life": 1.6,
+     "size": 0.7,
+     "color": 14674175
+    }
+   }
+  ],
+  "super": {
+   "id": "onestrike",
+   "name": "One Strike Blade",
+   "type": "rush",
+   "anim": "iai",
+   "startup": 22,
+   "active": 8,
+   "recovery": 34,
+   "dist": 7.5,
+   "dmg": 400,
+   "hits": 1,
+   "through": true,
+   "invuln": 26,
+   "unblockable": true,
+   "color": 16777215
+  },
+  "quotes": [
+   "...",
+   "(He sheathes the blade without a word.)",
+   "Again. When you are worthy of silence."
+  ]
+ },
+ {
+  "id": "shogen",
+  "name": "Akodo Shogen",
+  "title": "Old Lion of Kaze-no-Tani",
+  "clan": "Lion",
+  "mon": "獅",
+  "boss": true,
+  "color": "#8f1f1a",
+  "weapon": "katana",
+  "home": "lion_ford",
+  "scale": 1,
+  "build": 1.05,
+  "stats": {
+   "hp": 1080,
+   "walk": 2.3,
+   "power": 1.12,
+   "defense": 1.02
+  },
+  "look": {
+   "skin": 13212274,
+   "hair": 13684944,
+   "hairStyle": "wild",
+   "beard": 14211288,
+   "top": 1842204,
+   "inner": 15262420,
+   "hakama": 2759188,
+   "sash": 13937978,
+   "armor": {
+    "do": 9379610,
+    "sode": 9379610,
+    "kusazuri": 9379610,
+    "lace": 13937978,
+    "trim": 13937978,
+    "studs": true
+   },
+   "hilt": 1842204
+  },
+  "specials": [
+   {
+    "id": "furywithoutend",
+    "name": "Fury Without End",
+    "input": "236",
+    "btn": "S",
+    "type": "rush",
+    "anim": "flurry",
+    "startup": 10,
+    "active": 22,
+    "recovery": 22,
+    "dist": [
+     1,
+     1.5,
+     2
+    ],
+    "dmg": 135,
+    "hits": 5,
+    "color": 16740416
+   },
+   {
+    "id": "soulsroar",
+    "name": "The Soul's Roar",
+    "input": "214",
+    "btn": "S",
+    "type": "shout",
+    "anim": "roar",
+    "startup": 12,
+    "recovery": 22,
+    "range": 2.6,
+    "dmg": 50,
+    "stun": 40,
+    "push": 3.5,
+    "text": "ROAR",
+    "color": 16751168
+   },
+   {
+    "id": "matsuvengeance",
+    "name": "Matsu's Vengeance",
+    "input": "22",
+    "btn": "S",
+    "type": "rush",
+    "anim": "heavy",
+    "startup": 18,
+    "active": 8,
+    "recovery": 26,
+    "dist": [
+     1.5,
+     2,
+     2.5
+    ],
+    "dmg": 150,
+    "hits": 1,
+    "guardBreak": true,
+    "color": 16765770
+   },
+   {
+    "id": "strikingfire",
+    "name": "Striking as Fire",
+    "input": "623",
+    "btn": "S",
+    "type": "rising",
+    "anim": "rising",
+    "startup": 5,
+    "active": 10,
+    "recovery": 24,
+    "dmg": 110,
+    "hits": 1,
+    "vy": 8.5,
+    "vx": 1.2,
+    "invuln": 6,
+    "color": 16740416
+   }
+  ],
+  "super": {
+   "id": "readfield",
+   "name": "Read the Field",
+   "type": "rush",
+   "anim": "flurry",
+   "startup": 14,
+   "active": 30,
+   "recovery": 26,
+   "dist": 4,
+   "dmg": 350,
+   "hits": 7,
+   "invuln": 16,
+   "color": 16756800
+  },
+  "quotes": [
+   "Toturi remembers. So will you.",
+   "Deliver the message knowing what it says. Then you may learn.",
+   "Hah! The mountain was worth climbing down for."
+  ]
+ },
+ {
+  "id": "akuro",
+  "name": "Togashi Akuro",
+  "title": "The Tattooed Traitor",
+  "clan": "Dragon",
+  "mon": "刺",
+  "boss": true,
+  "color": "#1e3d28",
+  "weapon": "fists",
+  "home": "plains_of_thunder",
+  "scale": 1.05,
+  "build": 1.05,
+  "stats": {
+   "hp": 1120,
+   "walk": 2.7,
+   "power": 1.12,
+   "defense": 1.05
+  },
+  "look": {
+   "skin": 14067580,
+   "hair": 1315860,
+   "hairStyle": "shaggy",
+   "tattoo": 2760522,
+   "top": 1981736,
+   "inner": 990996,
+   "hakama": 1320986,
+   "sash": 13937978,
+   "trim": 13937978,
+   "armTattoo": true
+  },
+  "specials": [
+   {
+    "id": "crabtattoo",
+    "name": "Crab Tattoo",
+    "input": "22",
+    "btn": "S",
+    "type": "buff",
+    "anim": "command",
+    "startup": 10,
+    "recovery": 12,
+    "buff": {
+     "kind": "armor",
+     "dur": 5,
+     "mag": 0.35
+    },
+    "color": 16734794
+   },
+   {
+    "id": "wasptattoo",
+    "name": "Wasp Tattoo",
+    "input": "214",
+    "btn": "S",
+    "type": "buff",
+    "anim": "command",
+    "startup": 8,
+    "recovery": 10,
+    "buff": {
+     "kind": "speed",
+     "dur": 6,
+     "mag": 1.4
+    },
+    "color": 16764992
+   },
+   {
+    "id": "tigertattoo",
+    "name": "Tiger Tattoo",
+    "input": "236",
+    "btn": "S",
+    "type": "leap",
+    "anim": "pounce",
+    "startup": 8,
+    "active": 14,
+    "recovery": 20,
+    "dist": [
+     2.5,
+     3.5,
+     4.5
+    ],
+    "dmg": 115,
+    "hits": 2,
+    "color": 16751152
+   },
+   {
+    "id": "voidfist",
+    "name": "Void Fist",
+    "input": "623",
+    "btn": "S",
+    "type": "rising",
+    "anim": "uppercut",
+    "startup": 4,
+    "active": 12,
+    "recovery": 22,
+    "dmg": 110,
+    "hits": 2,
+    "vy": 9.5,
+    "vx": 1.4,
+    "invuln": 7,
+    "color": 10119935
+   }
+  ],
+  "super": {
+   "id": "kharmic",
+   "name": "Kharmic Strike",
+   "type": "rush",
+   "anim": "flurry",
+   "startup": 12,
+   "active": 30,
+   "recovery": 26,
+   "dist": 4,
+   "dmg": 360,
+   "hits": 9,
+   "invuln": 16,
+   "color": 10119935
+  },
+  "quotes": [
+   "History is ink. I am the hand.",
+   "You cannot wound what wears the Crab.",
+   "Run home, little traveler. Tell them Akuro was here first."
+  ]
+ },
+ {
+  "id": "chihaya",
+  "name": "Chihaya the Quick",
+  "title": "Pirate of the White Squid",
+  "clan": "Pirate",
+  "mon": "速",
+  "boss": true,
+  "color": "#c22b2b",
+  "weapon": "kodachi",
+  "home": "squid_shrine",
+  "scale": 0.92,
+  "build": 0.84,
+  "stats": {
+   "hp": 900,
+   "walk": 3.1,
+   "power": 0.95,
+   "defense": 0.92
+  },
+  "look": {
+   "skin": 15850696,
+   "hair": 1381914,
+   "hairStyle": "ponytail",
+   "top": 15722975,
+   "inner": 12725035,
+   "hakama": 2763316,
+   "sash": 12725035,
+   "hilt": 12725035,
+   "extras": [
+    "charm"
+   ]
+  },
+  "specials": [
+   {
+    "id": "galerush",
+    "name": "Gale Rush",
+    "input": "236",
+    "btn": "S",
+    "type": "rush",
+    "anim": "flurry",
+    "startup": 6,
+    "active": 16,
+    "recovery": 18,
+    "dist": [
+     2.5,
+     3.2,
+     4
+    ],
+    "dmg": 90,
+    "hits": 4,
+    "through": true,
+    "color": 16777215
+   },
+   {
+    "id": "piratecharm",
+    "name": "Pirate Charm",
+    "input": "22",
+    "btn": "S",
+    "type": "buff",
+    "anim": "charm",
+    "startup": 8,
+    "recovery": 10,
+    "buff": {
+     "kind": "evade",
+     "dur": 6,
+     "mag": 0.45
+    },
+    "color": 16765770
+   },
+   {
+    "id": "thrownet",
+    "name": "Throw Net",
+    "input": "214",
+    "btn": "S",
+    "type": "projectile",
+    "anim": "throw",
+    "startup": 12,
+    "recovery": 20,
+    "proj": {
+     "kind": "net",
+     "speed": [
+      7,
+      8.5,
+      10
+     ],
+     "dmg": 30,
+     "life": 1.3,
+     "size": 0.6,
+     "color": 13154448,
+     "effect": {
+      "pull": true,
+      "stun": 30
+     }
+    }
+   },
+   {
+    "id": "sprayflip",
+    "name": "Spray Flip",
+    "input": "623",
+    "btn": "S",
+    "type": "rising",
+    "anim": "flip",
+    "startup": 4,
+    "active": 12,
+    "recovery": 20,
+    "dmg": 95,
+    "hits": 2,
+    "vy": 10,
+    "vx": 2,
+    "invuln": 7,
+    "color": 10148095
+   }
+  ],
+  "super": {
+   "id": "quick",
+   "name": "Quicker than Rumor",
+   "type": "rush",
+   "anim": "flurry",
+   "startup": 8,
+   "active": 34,
+   "recovery": 22,
+   "dist": 6,
+   "dmg": 310,
+   "hits": 12,
+   "through": true,
+   "invuln": 16,
+   "color": 16777215
+  },
+  "quotes": [
+   "Too slow! Even the charm was fake and you still missed.",
+   "Tell Tadanobu the letters are mine now.",
+   "The sea keeps what it catches. So do I."
+  ]
+ },
+ {
+  "id": "katsuo",
+  "name": "Katsuo the White Brother",
+  "title": "Maho-tsukai of the Squid Shrine",
+  "clan": "Pirate",
+  "mon": "血",
+  "boss": true,
+  "color": "#e8e4da",
+  "weapon": "nodachi",
+  "home": "squid_shrine",
+  "scale": 1.06,
+  "build": 0.98,
+  "stats": {
+   "hp": 1060,
+   "walk": 2.3,
+   "power": 1.1,
+   "defense": 1
+  },
+  "look": {
+   "skin": 12883050,
+   "hair": 1052688,
+   "hairStyle": "long",
+   "top": 15526628,
+   "inner": 14209732,
+   "hakama": 12104356,
+   "sash": 7999504,
+   "trim": 7999504,
+   "hilt": 7999504,
+   "eyes": 6949386
+  },
+  "specials": [
+   {
+    "id": "bloodink",
+    "name": "Blood-ink Brush",
+    "input": "236",
+    "btn": "S",
+    "type": "projectile",
+    "anim": "cast",
+    "startup": 12,
+    "recovery": 20,
+    "selfDmg": 0.03,
+    "proj": {
+     "kind": "blood",
+     "speed": [
+      7,
+      9,
+      11
+     ],
+     "dmg": 95,
+     "life": 2,
+     "size": 0.4,
+     "color": 11538458,
+     "effect": {
+      "poison": 3
+     }
+    }
+   },
+   {
+    "id": "drainblood",
+    "name": "Drain Blood",
+    "input": "623",
+    "btn": "S",
+    "type": "grab",
+    "anim": "grab",
+    "startup": 8,
+    "recovery": 26,
+    "range": 1.1,
+    "dmg": 120,
+    "drain": 0.6,
+    "color": 11538458
+   },
+   {
+    "id": "fakecharm",
+    "name": "Fake Charm",
+    "input": "22",
+    "btn": "S",
+    "type": "buff",
+    "anim": "charm",
+    "startup": 8,
+    "recovery": 12,
+    "buff": {
+     "kind": "atk",
+     "dur": 7,
+     "mag": 1.3
+    },
+    "color": 16728144
+   },
+   {
+    "id": "taint",
+    "name": "Command the Taint",
+    "input": "214",
+    "btn": "S",
+    "type": "pillar",
+    "anim": "cast",
+    "startup": 16,
+    "recovery": 22,
+    "delay": 26,
+    "dmg": 95,
+    "kind": "taint",
+    "selfDmg": 0.03,
+    "color": 8006399
+   }
+  ],
+  "super": {
+   "id": "tide",
+   "name": "Tide of the White Squid",
+   "type": "projectile",
+   "anim": "heavy",
+   "startup": 18,
+   "recovery": 30,
+   "proj": {
+    "kind": "tide",
+    "speed": 9,
+    "dmg": 340,
+    "hits": 6,
+    "life": 2.2,
+    "size": 1.3,
+    "ground": true,
+    "color": 12587040
+   }
+  },
+  "quotes": [
+   "Every charm I give is a lie. Every wound is honest.",
+   "Your blood writes a lovely character.",
+   "The Squid Shrine thanks you for your offering."
+  ]
+ }
+]

@@ -1,0 +1,17 @@
+# Python / tool caches
+__pycache__/
+*.pyc
+
+# Blender backups and logs
+*.blend1
+*.log
+
+# Regenerable Blender frame renders (6.9 GiB). The packed atlases live in
+# assets/sprites3d; rebuild frames with `python tools/render3d.py build <id>`.
+art/render3d/
+
+# OS / editor noise
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

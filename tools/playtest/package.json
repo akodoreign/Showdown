@@ -1,0 +1,6 @@
+{
+  "name": "rokugan-showdown-playtest",
+  "private": true,
+  "description": "Headless Chrome playtests: shot.js (screenshots) and soak.js (CPU vs CPU, every fighter). Run npm install here first.",
+  "dependencies": { "playwright-core": "^1.48.0" }
+}

@@ -1,0 +1,131 @@
+{
+  "fighters": [
+    {
+      "id": "yosai",
+      "weapon": "fists",
+      "equipment": []
+    },
+    {
+      "id": "natsuko",
+      "weapon": "yari",
+      "fit": "natsuko/weapons/fit.json",
+      "equipment": [
+        "natsuko/weapons/natsuko_yari.glb"
+      ]
+    },
+    {
+      "id": "sachiko",
+      "weapon": "tetsubo",
+      "fit": "sachiko/weapons/fit.json",
+      "equipment": [
+        "sachiko/weapons/sachiko_tetsubo.glb"
+      ]
+    },
+    {
+      "id": "sayo",
+      "weapon": "katana",
+      "fit": "sayo/weapons/fit.json",
+      "equipment": [
+        "sayo/weapons/sayo_katana.glb",
+        "sayo/weapons/sayo_saya.glb"
+      ]
+    },
+    {
+      "id": "tamotsu",
+      "weapon": "yumi",
+      "fit": "tamotsu/weapons/fit.json",
+      "equipment": [
+        "tamotsu/weapons/tamotsu_yumi.glb",
+        "tamotsu/weapons/tamotsu_arrow.glb",
+        "tamotsu/weapons/tamotsu_quiver.glb"
+      ]
+    },
+    {
+      "id": "rensei",
+      "weapon": "katana",
+      "fit": "rensei/weapons/fit.json",
+      "equipment": [
+        "rensei/weapons/rensei_katana.glb",
+        "rensei/weapons/rensei_saya.glb",
+        "rensei/weapons/rensei_tanto.glb"
+      ]
+    },
+    {
+      "id": "gendo",
+      "weapon": "bo",
+      "fit": "gendo/weapons/fit.json",
+      "equipment": [
+        "gendo/weapons/gendo_bo.glb",
+        "gendo/weapons/gendo_jitte.glb"
+      ]
+    },
+    {
+      "id": "shizue",
+      "weapon": "katana",
+      "fit": "shizue/weapons/fit.json",
+      "equipment": [
+        "shizue/weapons/shizue_katana.glb",
+        "shizue/weapons/shizue_saya.glb"
+      ]
+    },
+    {
+      "id": "haruki",
+      "weapon": "bo",
+      "fit": "haruki/weapons/fit.json",
+      "equipment": [
+        "haruki/weapons/haruki_bo.glb"
+      ]
+    },
+    {
+      "id": "mitsue",
+      "weapon": "tanto",
+      "fit": "mitsue/weapons/fit.json",
+      "equipment": [
+        "mitsue/weapons/mitsue_tanto.glb",
+        "mitsue/weapons/mitsue_saya.glb",
+        "mitsue/weapons/mitsue_shuriken.glb"
+      ]
+    },
+    {
+      "id": "yasurugi",
+      "weapon": "katana",
+      "fit": "yasurugi/weapons/fit.json",
+      "equipment": [
+        "yasurugi/weapons/yasurugi_katana.glb",
+        "yasurugi/weapons/yasurugi_saya.glb"
+      ]
+    },
+    {
+      "id": "shogen",
+      "weapon": "katana",
+      "fit": "shogen/weapons/fit.json",
+      "equipment": [
+        "shogen/weapons/shogen_katana.glb",
+        "shogen/weapons/shogen_saya.glb"
+      ]
+    },
+    {
+      "id": "akuro",
+      "weapon": "fists",
+      "equipment": []
+    },
+    {
+      "id": "chihaya",
+      "weapon": "kodachi",
+      "fit": "chihaya/weapons/fit.json",
+      "equipment": [
+        "chihaya/weapons/chihaya_kodachi.glb",
+        "chihaya/weapons/chihaya_saya.glb"
+      ]
+    },
+    {
+      "id": "katsuo",
+      "weapon": "nodachi",
+      "fit": "katsuo/weapons/fit.json",
+      "equipment": [
+        "katsuo/weapons/katsuo_nodachi.glb"
+      ]
+    }
+  ],
+  "glb_count": 25
+}

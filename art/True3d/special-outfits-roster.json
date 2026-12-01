@@ -1,0 +1,121 @@
+{
+  "costumes": [
+    {
+      "name": "Hiruma’s Miko Attire",
+      "actor": "natsuko",
+      "costume": "miko",
+      "item_reference": "A209",
+      "fit_receipt": "natsuko/special-outfits/miko/delivery.json",
+      "outfit": "natsuko/special-outfits/miko/natsuko_miko_layered.glb"
+    },
+    {
+      "name": "Shinobi",
+      "actor": "mitsue",
+      "costume": "shinobi",
+      "item_reference": "A180",
+      "fit_receipt": "mitsue/special-outfits/shinobi/delivery.json",
+      "outfit": "mitsue/special-outfits/shinobi/mitsue_shinobi_layered.glb"
+    },
+    {
+      "name": "Teahouse Maid",
+      "actor": "mitsue",
+      "costume": "maid",
+      "item_reference": "A181",
+      "fit_receipt": "mitsue/special-outfits/maid/delivery.json",
+      "outfit": "mitsue/special-outfits/maid/mitsue_maid_layered.glb"
+    },
+    {
+      "name": "Fox Household",
+      "actor": "mitsue",
+      "costume": "fox",
+      "item_reference": "A182",
+      "fit_receipt": "mitsue/special-outfits/fox/delivery.json",
+      "outfit": "mitsue/special-outfits/fox/mitsue_fox_layered.glb"
+    },
+    {
+      "name": "Scorpion Soldier",
+      "actor": "mitsue",
+      "costume": "soldier",
+      "item_reference": "A183",
+      "fit_receipt": "mitsue/special-outfits/soldier/delivery.json",
+      "outfit": "mitsue/special-outfits/soldier/mitsue_soldier_layered.glb"
+    },
+    {
+      "name": "Castle Records Clerk",
+      "actor": "mitsue",
+      "costume": "clerk",
+      "item_reference": "A189",
+      "fit_receipt": "mitsue/special-outfits/clerk/delivery.json",
+      "outfit": "mitsue/special-outfits/clerk/mitsue_clerk_layered.glb"
+    },
+    {
+      "name": "Mountain Pilgrim",
+      "actor": "mitsue",
+      "costume": "pilgrim",
+      "item_reference": "A190",
+      "fit_receipt": "mitsue/special-outfits/pilgrim/delivery.json",
+      "outfit": "mitsue/special-outfits/pilgrim/mitsue_pilgrim_layered.glb"
+    },
+    {
+      "name": "Shinobi II",
+      "actor": "mitsue",
+      "costume": "shinobi_r",
+      "item_reference": "A184",
+      "fit_receipt": "mitsue/special-outfits/shinobi_r/delivery.json",
+      "outfit": "mitsue/special-outfits/shinobi_r/mitsue_shinobi_r_layered.glb"
+    },
+    {
+      "name": "Teahouse Maid II",
+      "actor": "mitsue",
+      "costume": "maid_r",
+      "item_reference": "A185",
+      "fit_receipt": "mitsue/special-outfits/maid_r/delivery.json",
+      "outfit": "mitsue/special-outfits/maid_r/mitsue_maid_r_layered.glb"
+    },
+    {
+      "name": "Fox Household II",
+      "actor": "mitsue",
+      "costume": "fox_r",
+      "item_reference": "A186",
+      "fit_receipt": "mitsue/special-outfits/fox_r/delivery.json",
+      "outfit": "mitsue/special-outfits/fox_r/mitsue_fox_r_layered.glb"
+    },
+    {
+      "name": "Scorpion Soldier II",
+      "actor": "mitsue",
+      "costume": "soldier_r",
+      "item_reference": "A187",
+      "fit_receipt": "mitsue/special-outfits/soldier_r/delivery.json",
+      "outfit": "mitsue/special-outfits/soldier_r/mitsue_soldier_r_layered.glb"
+    },
+    {
+      "name": "Castle Records Clerk II",
+      "actor": "mitsue",
+      "costume": "clerk_r",
+      "item_reference": "A191",
+      "fit_receipt": "mitsue/special-outfits/clerk_r/delivery.json",
+      "outfit": "mitsue/special-outfits/clerk_r/mitsue_clerk_r_layered.glb"
+    },
+    {
+      "name": "Mountain Pilgrim II",
+      "actor": "mitsue",
+      "costume": "pilgrim_r",
+      "item_reference": "A192",
+      "fit_receipt": "mitsue/special-outfits/pilgrim_r/delivery.json",
+      "outfit": "mitsue/special-outfits/pilgrim_r/mitsue_pilgrim_r_layered.glb"
+    },
+    {
+      "name": "Kakita’s Kabuki Costume",
+      "actor": "rensei",
+      "costume": "kabuki",
+      "item_reference": "A210",
+      "fit_receipt": "rensei/special-outfits/kabuki/delivery.json",
+      "outfit": "rensei/special-outfits/kabuki/rensei_kabuki_layered.glb"
+    }
+  ],
+  "previews": [
+    "Showdown-4K-Shosuro-costumes.png",
+    "Showdown-4K-Shosuro-costumes-three-quarter.png",
+    "Showdown-4K-stage-outfits.png"
+  ]
+}

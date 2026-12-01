@@ -1,0 +1,9 @@
+{
+  "id": "yosai",
+  "fighter": "Togashi Yosai",
+  "roster_weapon": "fists",
+  "height_m": 1.88,
+  "base_sha256": "05f73c94c2645442809ffb53586506a1a3d7cf17542b3201cb1b6909e03f3bb1",
+  "units": "+Y toward tip, +Z faces front, meters; marked hand grips at origin",
+  "assets": []
+}

@@ -1,0 +1,34 @@
+{
+  "height_m": 1.83,
+  "width_m": 1.0389,
+  "depth_m": 0.2976,
+  "triangles": 100000,
+  "texture_dimensions": [
+    [
+      4096,
+      4096
+    ]
+  ],
+  "glb_sha256": "4bcde68d765a782ae3bd1d0254e20c54dfd137856b5b8729a54624e14b7f6834",
+  "hunyuan": {
+    "prompt_id": "4308c2e0-a9f9-4010-9f20-2feb18fdf600",
+    "reference_sha256": "015fce5548083972aed5f79ed7d4b0edd61739a5f733e5535b19d30588c0b73a",
+    "submitted": "2026-11-29T21:43:39.165302+00:00",
+    "settings": {
+      "octree": 512,
+      "max_triangles": 100000,
+      "texture": 4096,
+      "raster_view": 1024
+    }
+  },
+  "source_glb": {
+    "filename": "natsuko_base_00001_.glb",
+    "subfolder": "showdown3d\\true3d_level_front_square_20261129",
+    "type": "output"
+  },
+  "raw_sha256": "60176582dfa0eb81f493c13019e972ffec102e1301ca9deadedde7f443f245c2",
+  "up": "+Y",
+  "front": "+Z",
+  "normalized_hunyuan_sha256": "0fb289816ccfe9ca3ee303d94bf8df91647a247f56ca334431f89adf5b55b206",
+  "material_pass": "Approved front reference projected onto visible front UVs"
+}

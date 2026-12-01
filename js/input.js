@@ -1,0 +1,162 @@
+// Input: keyboard + Xbox / PlayStation (DualSense, DualShock) pads via the Gamepad API "standard" mapping.
+// Produces per-player raw states, then a CommandReader turns them into fighter intents (motions, buttons, dashes).
+
+export const BUTTONS = ['A', 'B', 'C', 'D'];       // light slash, medium slash, heavy slash, kick
+
+export const DEFAULT_KEYS = {
+  1: { up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'],
+       A: ['KeyJ'], B: ['KeyK'], C: ['KeyL'], D: ['Semicolon', 'KeyU'], start: ['Escape', 'Enter'] },
+  2: { up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'],
+       A: ['Numpad1', 'Comma'], B: ['Numpad2', 'Period'], C: ['Numpad3', 'Slash'], D: ['Numpad0', 'ShiftRight'], start: ['NumpadEnter', 'Backspace'] },
+};
+
+// Standard mapping indices. Xbox: A=0 B=1 X=2 Y=3 LB=4 RB=5 LT=6 RT=7 View=8 Menu=9.
+// PlayStation: Cross=0 Circle=1 Square=2 Triangle=3 L1=4 R1=5 L2=6 R2=7 Create=8 Options=9.
+export const DEFAULT_PAD = { A: [2], B: [3], C: [1, 5], D: [0, 4], CD: [7], start: [9], back: [8] };
+
+const PAD_LABELS = {
+  xbox: { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'View', 9: 'Menu' },
+  ps: { 0: '✕', 1: '○', 2: '□', 3: '△', 4: 'L1', 5: 'R1', 6: 'L2', 7: 'R2', 8: 'Create', 9: 'Options' },
+};
+
+export function padFamily(id = '') {
+  const s = id.toLowerCase();
+  if (s.includes('054c') || s.includes('dualsense') || s.includes('dualshock') || s.includes('playstation') || s.includes('wireless controller')) return 'ps';
+  return 'xbox';
+}
+export function padLabel(family, idx) { return (PAD_LABELS[family] || PAD_LABELS.xbox)[idx] ?? '#' + idx; }
+
+function loadJSON(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }
+function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } }
+
+export class Input {
+  constructor() {
+    this.keys = new Set();
+    this.keymap = loadJSON('rs_keys', DEFAULT_KEYS);
+    this.padmap = loadJSON('rs_pad', DEFAULT_PAD);
+    this.padOwner = loadJSON('rs_padowner', {});      // gamepad index -> player number
+    this.prev = { 1: blank(), 2: blank() };
+    this.cur = { 1: blank(), 2: blank() };
+    this.anyPressedCb = null;
+    addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      this.keys.add(e.code);
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+    });
+    addEventListener('keyup', (e) => this.keys.delete(e.code));
+    addEventListener('blur', () => this.keys.clear());
+    addEventListener('gamepadconnected', (e) => {
+      if (this.padOwner[e.gamepad.index] == null) {
+        const used = new Set(Object.values(this.padOwner));
+        this.padOwner[e.gamepad.index] = used.has(1) ? 2 : 1;
+      }
+      this.onPad?.(e.gamepad, this.padOwner[e.gamepad.index]);
+    });
+  }
+
+  pads() { return [...(navigator.getGamepads?.() || [])].filter(Boolean); }
+  padFor(player) { return this.pads().find(p => this.padOwner[p.index] === player); }
+  assignPad(index, player) { this.padOwner[index] = player; saveJSON('rs_padowner', this.padOwner); }
+  saveKeys() { saveJSON('rs_keys', this.keymap); }
+  savePad() { saveJSON('rs_pad', this.padmap); }
+
+  poll() {
+    for (const p of [1, 2]) {
+      this.prev[p] = this.cur[p];
+      const s = blank();
+      const km = this.keymap[p];
+      const k = (name) => (km[name] || []).some(c => this.keys.has(c));
+      s.up = k('up'); s.down = k('down'); s.left = k('left'); s.right = k('right');
+      for (const b of BUTTONS) s[b] = k(b);
+      s.start = k('start');
+      s.costume = this.keys.has(p===1?'KeyQ':'BracketRight');
+      for (const pad of this.pads()) {
+        if (this.padOwner[pad.index] !== p) continue;
+        const ax = pad.axes, bt = pad.buttons;
+        const pr = (i) => !!bt[i]?.pressed;
+        s.up ||= ax[1] < -0.5 || pr(12); s.down ||= ax[1] > 0.5 || pr(13);
+        s.left ||= ax[0] < -0.5 || pr(14); s.right ||= ax[0] > 0.5 || pr(15);
+        for (const b of BUTTONS) s[b] ||= (this.padmap[b] || []).some(pr);
+        if ((this.padmap.CD || []).some(pr)) { s.C = true; s.D = true; }
+        s.start ||= (this.padmap.start || []).some(pr);
+        s.back ||= (this.padmap.back || []).some(pr);
+        s.costume ||= pr(11);
+        s.padFamily = padFamily(pad.id);
+      }
+      this.cur[p] = s;
+    }
+  }
+  pressed(p, name) { return this.cur[p][name] && !this.prev[p][name]; }
+  held(p, name) { return this.cur[p][name]; }
+  // menu navigation from either player
+  menu() {
+    const r = { up: false, down: false, left: false, right: false, ok: false, back: false, start: false, costume: false };
+    for (const p of [1, 2]) {
+      r.up ||= this.pressed(p, 'up'); r.down ||= this.pressed(p, 'down');
+      r.left ||= this.pressed(p, 'left'); r.right ||= this.pressed(p, 'right');
+      r.ok ||= this.pressed(p, 'A') || this.pressed(p, 'C');
+      r.back ||= this.pressed(p, 'B') || this.pressed(p, 'back');
+      r.start ||= this.pressed(p, 'start');
+      r.costume ||= this.pressed(p,'costume');
+    }
+    return r;
+  }
+  menuFor(p) {
+    return { up: this.pressed(p, 'up'), down: this.pressed(p, 'down'), left: this.pressed(p, 'left'), right: this.pressed(p, 'right'),
+      ok: this.pressed(p, 'A') || this.pressed(p, 'C'), back: this.pressed(p, 'B') || this.pressed(p, 'back'), start: this.pressed(p, 'start'),
+      costume:this.pressed(p,'costume'),
+      palette: this.pressed(p, 'A') ? 0 : this.pressed(p, 'C') ? 1 : this.pressed(p, 'D') ? 2 : this.pressed(p, 'start') ? 3 : -1 };
+  }
+  rumble(p, strength = 0.6, ms = 120) {
+    const pad = this.padFor(p);
+    try { pad?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: strength, weakMagnitude: strength * 0.6 }); } catch { /* unsupported */ }
+  }
+}
+function blank() { return { up: false, down: false, left: false, right: false, A: false, B: false, C: false, D: false, start: false, back: false }; }
+
+// --------------------------------------------------------------- command reader (motions, buffer, dashes)
+// lenient motions: a diagonal can start or end a quarter circle (1236, 2369), the down-down may be made from the
+// down diagonals, and the dragon punch accepts the 6-2-3 and 6-1-3 slips
+const MOTIONS = [
+  ['623', [[6], [2, 1], [3, 6]]],
+  ['236', [[2, 1], [3], [6, 9]]],
+  ['214', [[2, 3], [1], [4, 7]]],
+  ['22', [[2, 1, 3], [5, 4, 6, 8, 7, 9], [2, 1, 3]]],
+];
+export class CommandReader {
+  constructor() { this.hist = []; this.frame = 0; this.lastDir = 5; this.tap = { 6: -99, 4: -99 }; this.prevDirX = 0; }
+  // raw: held state; facing: 1 (right) or -1. Returns an intent.
+  read(raw, pressed, facing) {
+    this.frame++;
+    const fx = (raw.right ? 1 : 0) - (raw.left ? 1 : 0);
+    const x = fx * facing;
+    const y = raw.up ? 1 : raw.down ? -1 : 0;
+    const dir = 5 + x + y * 3;            // numpad notation relative to facing
+    if (dir !== this.lastDir) { this.hist.push([dir, this.frame]); if (this.hist.length > 32) this.hist.shift(); this.lastDir = dir; }
+    const it = { x, up: y > 0, down: y < 0, dir, btn: null, strength: 0, motion: null, dash: 0, superReq: false };
+    // dashes: 6 5 6 / 4 5 4 within 14 frames
+    if (x !== 0 && this.prevDirX !== x) {
+      const k = x > 0 ? 6 : 4;
+      if (this.frame - this.tap[k] < 14 && y === 0) it.dash = x;
+      this.tap[k] = this.frame;
+    }
+    this.prevDirX = x;
+    const pr = BUTTONS.filter(b => pressed[b]);
+    if (pr.length) {
+      if ((pressed.C && raw.D) || (pressed.D && raw.C)) it.superReq = true;
+      const b = pr.includes('C') ? 'C' : pr.includes('B') ? 'B' : pr.includes('A') ? 'A' : 'D';
+      it.btn = b; it.strength = { A: 0, B: 1, C: 2, D: 1 }[b];
+      it.motion = this.match(24);
+    }
+    return it;
+  }
+  match(win) {
+    const recent = this.hist.filter(([, f]) => this.frame - f <= win).map(([d]) => d);
+    for (const [name, steps] of MOTIONS) {
+      let i = 0;
+      for (const d of recent) if (steps[i].includes(d) && ++i === steps.length) break;
+      if (i === steps.length) { this.hist.length = 0; return name; }
+    }
+    return null;
+  }
+}

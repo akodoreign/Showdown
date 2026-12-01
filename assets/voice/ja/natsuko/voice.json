@@ -1,0 +1,14 @@
+{
+ "attack": 4,
+ "heavy": 2,
+ "hurt": 3,
+ "ko": 2,
+ "intro": 2,
+ "rage": 1,
+ "special0": 1,
+ "special1": 1,
+ "special2": 1,
+ "special3": 1,
+ "super": 1,
+ "win": 1
+}

@@ -1,0 +1,386 @@
+{
+  "fighter": "Sayo",
+  "height_cm": 162,
+  "file": "sayo_layered_outfit.glb",
+  "design": "Rose field robe with a jade skirt, layered apron, straw hat, and herb satchel",
+  "coordinates": "+Y up, +Z front, meters, ground at Y=0",
+  "base_sha256": "ff723c89157a310978cf80cd8ed32b3eae9424c1b49a983c2af46008e6bb52be",
+  "texture_px": [
+    4096,
+    4096
+  ],
+  "triangles": 261212,
+  "parts": {
+    "wrap_top": {
+      "region": "wrap_top",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 43228,
+      "reference": [
+        "cross-wrap silhouette"
+      ]
+    },
+    "collar_binding": {
+      "region": "collar",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 3856,
+      "reference": []
+    },
+    "under_lapel": {
+      "region": "collar",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 1972,
+      "reference": []
+    },
+    "outer_lapel": {
+      "region": "collar",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 1972,
+      "reference": []
+    },
+    "lower_robe": {
+      "region": "lower_robe",
+      "section": "lower_robe",
+      "material": "cloth",
+      "triangles": 77196,
+      "reference": [
+        "full-length pleated fabric"
+      ]
+    },
+    "hem_binding": {
+      "region": "lower_robe",
+      "section": "lower_robe",
+      "material": "cloth",
+      "triangles": 6172,
+      "reference": []
+    },
+    "left_sleeve": {
+      "region": "sleeves",
+      "section": "left_sleeve",
+      "material": "cloth",
+      "triangles": 14956,
+      "reference": [
+        "sleeve cut and lining"
+      ]
+    },
+    "left_sleeve_binding": {
+      "region": "sleeves",
+      "section": "left_sleeve",
+      "material": "cloth",
+      "triangles": 2376,
+      "reference": []
+    },
+    "right_sleeve": {
+      "region": "sleeves",
+      "section": "right_sleeve",
+      "material": "cloth",
+      "triangles": 14956,
+      "reference": [
+        "sleeve cut and lining"
+      ]
+    },
+    "right_sleeve_binding": {
+      "region": "sleeves",
+      "section": "right_sleeve",
+      "material": "cloth",
+      "triangles": 2376,
+      "reference": []
+    },
+    "obi": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 14664,
+      "reference": [
+        "sash width, weave and dye"
+      ]
+    },
+    "obi_binding_1": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 3856,
+      "reference": []
+    },
+    "obi_binding_2": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 3856,
+      "reference": []
+    },
+    "left_obi_tie": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 1556,
+      "reference": []
+    },
+    "right_obi_tie": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 1556,
+      "reference": []
+    },
+    "obi_knot": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 1862,
+      "reference": []
+    },
+    "left_sole": {
+      "region": "footwear",
+      "section": "left_footwear",
+      "material": "leather",
+      "triangles": 2588,
+      "reference": []
+    },
+    "left_foot_tie_0": {
+      "region": "footwear",
+      "section": "left_footwear",
+      "material": "leather",
+      "triangles": 1316,
+      "reference": []
+    },
+    "left_foot_tie_1": {
+      "region": "footwear",
+      "section": "left_footwear",
+      "material": "leather",
+      "triangles": 1316,
+      "reference": []
+    },
+    "right_sole": {
+      "region": "footwear",
+      "section": "right_footwear",
+      "material": "leather",
+      "triangles": 2588,
+      "reference": []
+    },
+    "right_foot_tie_0": {
+      "region": "footwear",
+      "section": "right_footwear",
+      "material": "leather",
+      "triangles": 1316,
+      "reference": []
+    },
+    "right_foot_tie_1": {
+      "region": "footwear",
+      "section": "right_footwear",
+      "material": "leather",
+      "triangles": 1316,
+      "reference": []
+    },
+    "front_apron": {
+      "region": "front_apron",
+      "section": "front_apron",
+      "material": "cloth",
+      "triangles": 18864,
+      "reference": [
+        "separate front apron"
+      ]
+    },
+    "apron_binding": {
+      "region": "front_apron",
+      "section": "front_apron",
+      "material": "cloth",
+      "triangles": 1420,
+      "reference": []
+    },
+    "straw_hat": {
+      "region": "hat",
+      "section": "straw_hat",
+      "material": "leather",
+      "triangles": 24468,
+      "reference": [
+        "woven broad brim and hanging ties"
+      ]
+    },
+    "hat_brim": {
+      "region": "hat",
+      "section": "straw_hat",
+      "material": "leather",
+      "triangles": 2572,
+      "reference": []
+    },
+    "hat_tie_-1": {
+      "region": "hat",
+      "section": "straw_hat",
+      "material": "cloth",
+      "triangles": 1088,
+      "reference": []
+    },
+    "hat_tie_1": {
+      "region": "hat",
+      "section": "straw_hat",
+      "material": "cloth",
+      "triangles": 1088,
+      "reference": []
+    },
+    "herb_satchel": {
+      "region": "satchel",
+      "section": "herb_satchel",
+      "material": "leather",
+      "triangles": 3186,
+      "reference": []
+    },
+    "satchel_flap": {
+      "region": "satchel",
+      "section": "herb_satchel",
+      "material": "leather",
+      "triangles": 1676,
+      "reference": []
+    }
+  },
+  "breakaway_sections": {
+    "jacket": {
+      "node": "section_jacket",
+      "children": [
+        "wrap_top",
+        "collar_binding",
+        "under_lapel",
+        "outer_lapel"
+      ],
+      "pivot_m": [
+        0.00021,
+        1.24796,
+        0.01972
+      ]
+    },
+    "lower_robe": {
+      "node": "section_lower_robe",
+      "children": [
+        "lower_robe",
+        "hem_binding"
+      ],
+      "pivot_m": [
+        0.00022,
+        0.9639,
+        0.02181
+      ]
+    },
+    "left_sleeve": {
+      "node": "section_left_sleeve",
+      "children": [
+        "left_sleeve",
+        "left_sleeve_binding"
+      ],
+      "pivot_m": [
+        -0.13503,
+        1.22637,
+        0.01792
+      ]
+    },
+    "right_sleeve": {
+      "node": "section_right_sleeve",
+      "children": [
+        "right_sleeve",
+        "right_sleeve_binding"
+      ],
+      "pivot_m": [
+        0.13867,
+        1.22624,
+        0.01223
+      ]
+    },
+    "obi": {
+      "node": "section_obi",
+      "children": [
+        "obi",
+        "obi_binding_1",
+        "obi_binding_2",
+        "left_obi_tie",
+        "right_obi_tie",
+        "obi_knot"
+      ],
+      "pivot_m": [
+        0.00016,
+        1.00602,
+        0.02071
+      ]
+    },
+    "left_footwear": {
+      "node": "section_left_footwear",
+      "children": [
+        "left_sole",
+        "left_foot_tie_0",
+        "left_foot_tie_1"
+      ],
+      "pivot_m": [
+        -0.1274,
+        0.01134,
+        0.0983
+      ]
+    },
+    "right_footwear": {
+      "node": "section_right_footwear",
+      "children": [
+        "right_sole",
+        "right_foot_tie_0",
+        "right_foot_tie_1"
+      ],
+      "pivot_m": [
+        0.12737,
+        0.01134,
+        0.0984
+      ]
+    },
+    "front_apron": {
+      "node": "section_front_apron",
+      "children": [
+        "front_apron",
+        "apron_binding"
+      ],
+      "pivot_m": [
+        0.00033,
+        0.90072,
+        0.24355
+      ]
+    },
+    "straw_hat": {
+      "node": "section_straw_hat",
+      "children": [
+        "straw_hat",
+        "hat_brim",
+        "hat_tie_-1",
+        "hat_tie_1"
+      ],
+      "pivot_m": [
+        -0.00148,
+        1.67858,
+        0.04628
+      ]
+    },
+    "herb_satchel": {
+      "node": "section_herb_satchel",
+      "children": [
+        "herb_satchel",
+        "satchel_flap"
+      ],
+      "pivot_m": [
+        0.19077,
+        0.90072,
+        0.2479
+      ]
+    }
+  },
+  "mesh_sha256": "f88ae536fbf42a9754497334be2505e6d9f8229ef5ffa09ca13d6ec39ea17e01",
+  "reference": {
+    "sayo_outfit_7.png": "72371a1f587ad5dda5980b15a31615fd8d0eb3dcdf66eedd3d95878b58758b81",
+    "sayo_outfit_77.png": "93cc4230edd69c814b24d4a95e98c0c86e7b25fd8ccea1d02e3af3724da87dff"
+  },
+  "rest_sleeve_profile": {
+    "left_sleeve": {
+      "samples": 15187,
+      "estimate_mm_p01": 13.72
+    },
+    "right_sleeve": {
+      "samples": 13955,
+      "estimate_mm_p01": 13.53
+    }
+  }
+}

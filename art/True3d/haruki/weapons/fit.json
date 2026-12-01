@@ -1,0 +1,90 @@
+{
+  "id": "haruki",
+  "fighter": "Isawa Haruki",
+  "roster_weapon": "bo",
+  "height_m": 1.7,
+  "base_sha256": "c9180add492784e3bb0d9232b1e12b64cda25698adc36aca2595835b9fa3abe2",
+  "units": "+Y toward tip, +Z faces front, meters; marked hand grips at origin",
+  "assets": [
+    {
+      "file": "haruki_bo.glb",
+      "sha256": "77865398c67841d5f790da0ad58e623f6000928739a5fa0ac7a5fa067fb6d401",
+      "triangles": 2976,
+      "aabb_m": [
+        [
+          -0.02484,
+          -0.66,
+          -0.02484
+        ],
+        [
+          0.02484,
+          1.14,
+          0.02484
+        ]
+      ],
+      "texture_px": [
+        2048,
+        2048
+      ],
+      "anchors_m": {
+        "primary_grip": [
+          0,
+          0,
+          0
+        ],
+        "support_grip": [
+          0,
+          0.27,
+          0
+        ],
+        "tip": [
+          0,
+          1.14,
+          0
+        ]
+      },
+      "kind": "bo",
+      "role": "primary",
+      "socket": "hand_R",
+      "display_transform": [
+        [
+          0.9089657,
+          -0.3970001,
+          -0.12717,
+          -0.4362451
+        ],
+        [
+          0.4168708,
+          0.8656386,
+          0.2772879,
+          0.7985955
+        ],
+        [
+          0.0,
+          -0.3050586,
+          0.9523336,
+          0.022444
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "clothing_sha256": "a549c866a0d666273db4057eda51413d130411931a00c82b81b7ade391eb9681",
+  "reference_palm_m": {
+    "R": [
+      -0.436245,
+      0.798595,
+      0.003124
+    ],
+    "L": [
+      0.432565,
+      0.789033,
+      0.002537
+    ]
+  }
+}

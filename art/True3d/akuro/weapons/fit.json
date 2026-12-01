@@ -1,0 +1,9 @@
+{
+  "id": "akuro",
+  "fighter": "Togashi Akuro",
+  "roster_weapon": "fists",
+  "height_m": 1.77,
+  "base_sha256": "ba44dff2ca70ecda3470ec47f258dde4b96c3ac51e0bdda6e41157d7c2972755",
+  "units": "+Y toward tip, +Z faces front, meters; marked hand grips at origin",
+  "assets": []
+}

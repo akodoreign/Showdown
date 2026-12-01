@@ -1,0 +1,1737 @@
+{
+  "actor": "mitsue",
+  "costume": "soldier_r",
+  "name": "Scorpion Soldier II",
+  "game_item": "A187",
+  "height_m": 1.67,
+  "base_sha256": "ae53113a4cd3d31296e01df5f0fa93b9e02f02d0fb7dc839046b1eab6b676cfc",
+  "pattern_sha256": "0fb778b6ece7053935610e1a3b76be99a18c0b2cbd5c3b6b2d5c2a9729959ae6",
+  "texture_px": [
+    4096,
+    4096
+  ],
+  "fit_reference": {
+    "width_px": 1024,
+    "scale_px_per_m": 552.0,
+    "origin_x_px": 512.0,
+    "floor_px": 942,
+    "garment_bounds_m": [
+      [
+        -0.359674,
+        -0.00501,
+        -0.2656
+      ],
+      [
+        0.360571,
+        1.332035,
+        0.228559
+      ]
+    ]
+  },
+  "parts": {
+    "wrap_top": {
+      "region": "wrap_top",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 43228,
+      "reference": [
+        "cross-wrap silhouette"
+      ]
+    },
+    "collar_binding": {
+      "region": "collar",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 3856,
+      "reference": []
+    },
+    "under_lapel": {
+      "region": "collar",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 1972,
+      "reference": []
+    },
+    "outer_lapel": {
+      "region": "collar",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 1972,
+      "reference": []
+    },
+    "lower_robe": {
+      "region": "lower_robe",
+      "section": "lower_robe",
+      "material": "cloth",
+      "triangles": 77196,
+      "reference": [
+        "full-length pleated fabric"
+      ]
+    },
+    "hem_binding": {
+      "region": "lower_robe",
+      "section": "lower_robe",
+      "material": "cloth",
+      "triangles": 6172,
+      "reference": []
+    },
+    "left_sleeve": {
+      "region": "sleeves",
+      "section": "left_sleeve",
+      "material": "cloth",
+      "triangles": 28424,
+      "reference": []
+    },
+    "left_cuff_binding": {
+      "region": "sleeves",
+      "section": "left_sleeve",
+      "material": "cloth",
+      "triangles": 2056,
+      "reference": []
+    },
+    "left_forearm_wrap": {
+      "region": "forearms",
+      "section": "left_forearm_wrap",
+      "material": "leather",
+      "triangles": 9472,
+      "reference": []
+    },
+    "right_sleeve": {
+      "region": "sleeves",
+      "section": "right_sleeve",
+      "material": "cloth",
+      "triangles": 28424,
+      "reference": []
+    },
+    "right_cuff_binding": {
+      "region": "sleeves",
+      "section": "right_sleeve",
+      "material": "cloth",
+      "triangles": 2056,
+      "reference": []
+    },
+    "right_forearm_wrap": {
+      "region": "forearms",
+      "section": "right_forearm_wrap",
+      "material": "leather",
+      "triangles": 9472,
+      "reference": []
+    },
+    "obi": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 14664,
+      "reference": [
+        "sash width, weave and dye"
+      ]
+    },
+    "obi_binding_1": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 3856,
+      "reference": []
+    },
+    "obi_binding_2": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 3856,
+      "reference": []
+    },
+    "left_obi_tie": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 1556,
+      "reference": []
+    },
+    "right_obi_tie": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 1556,
+      "reference": []
+    },
+    "obi_knot": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 1862,
+      "reference": []
+    },
+    "left_soft_boot": {
+      "region": "footwear",
+      "section": "left_footwear",
+      "material": "leather",
+      "triangles": 11660,
+      "reference": []
+    },
+    "left_sole": {
+      "region": "footwear",
+      "section": "left_footwear",
+      "material": "leather",
+      "triangles": 2588,
+      "reference": []
+    },
+    "left_foot_tie_0": {
+      "region": "footwear",
+      "section": "left_footwear",
+      "material": "leather",
+      "triangles": 1316,
+      "reference": []
+    },
+    "left_foot_tie_1": {
+      "region": "footwear",
+      "section": "left_footwear",
+      "material": "leather",
+      "triangles": 1316,
+      "reference": []
+    },
+    "right_soft_boot": {
+      "region": "footwear",
+      "section": "right_footwear",
+      "material": "leather",
+      "triangles": 11660,
+      "reference": []
+    },
+    "right_sole": {
+      "region": "footwear",
+      "section": "right_footwear",
+      "material": "leather",
+      "triangles": 2588,
+      "reference": []
+    },
+    "right_foot_tie_0": {
+      "region": "footwear",
+      "section": "right_footwear",
+      "material": "leather",
+      "triangles": 1316,
+      "reference": []
+    },
+    "right_foot_tie_1": {
+      "region": "footwear",
+      "section": "right_footwear",
+      "material": "leather",
+      "triangles": 1316,
+      "reference": []
+    },
+    "chest_plate_1": {
+      "region": "chest_plate",
+      "section": "chest_plate_1",
+      "material": "plate",
+      "triangles": 4976,
+      "reference": [
+        "shaped lacquered torso lames"
+      ]
+    },
+    "chest_plate_1_edge": {
+      "region": "chest_plate",
+      "section": "chest_plate_1",
+      "material": "plate",
+      "triangles": 992,
+      "reference": []
+    },
+    "chest_plate_1_rivet_1": {
+      "region": "hardware",
+      "section": "chest_plate_1",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "chest_plate_1_rivet_2": {
+      "region": "hardware",
+      "section": "chest_plate_1",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "chest_plate_2": {
+      "region": "chest_plate",
+      "section": "chest_plate_2",
+      "material": "plate",
+      "triangles": 4976,
+      "reference": [
+        "shaped lacquered torso lames"
+      ]
+    },
+    "chest_plate_2_edge": {
+      "region": "chest_plate",
+      "section": "chest_plate_2",
+      "material": "plate",
+      "triangles": 992,
+      "reference": []
+    },
+    "chest_plate_2_rivet_1": {
+      "region": "hardware",
+      "section": "chest_plate_2",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "chest_plate_2_rivet_2": {
+      "region": "hardware",
+      "section": "chest_plate_2",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "chest_plate_3": {
+      "region": "chest_plate",
+      "section": "chest_plate_3",
+      "material": "plate",
+      "triangles": 4976,
+      "reference": [
+        "shaped lacquered torso lames"
+      ]
+    },
+    "chest_plate_3_edge": {
+      "region": "chest_plate",
+      "section": "chest_plate_3",
+      "material": "plate",
+      "triangles": 992,
+      "reference": []
+    },
+    "chest_plate_3_rivet_1": {
+      "region": "hardware",
+      "section": "chest_plate_3",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "chest_plate_3_rivet_2": {
+      "region": "hardware",
+      "section": "chest_plate_3",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "back_plate_1": {
+      "region": "back_plate",
+      "section": "back_plate_1",
+      "material": "plate",
+      "triangles": 4976,
+      "reference": [
+        "shaped lacquered torso lames"
+      ]
+    },
+    "back_plate_1_edge": {
+      "region": "back_plate",
+      "section": "back_plate_1",
+      "material": "plate",
+      "triangles": 992,
+      "reference": []
+    },
+    "back_plate_1_rivet_1": {
+      "region": "hardware",
+      "section": "back_plate_1",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "back_plate_1_rivet_2": {
+      "region": "hardware",
+      "section": "back_plate_1",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "back_plate_2": {
+      "region": "back_plate",
+      "section": "back_plate_2",
+      "material": "plate",
+      "triangles": 4976,
+      "reference": [
+        "shaped lacquered torso lames"
+      ]
+    },
+    "back_plate_2_edge": {
+      "region": "back_plate",
+      "section": "back_plate_2",
+      "material": "plate",
+      "triangles": 992,
+      "reference": []
+    },
+    "back_plate_2_rivet_1": {
+      "region": "hardware",
+      "section": "back_plate_2",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "back_plate_2_rivet_2": {
+      "region": "hardware",
+      "section": "back_plate_2",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "back_plate_3": {
+      "region": "back_plate",
+      "section": "back_plate_3",
+      "material": "plate",
+      "triangles": 4976,
+      "reference": [
+        "shaped lacquered torso lames"
+      ]
+    },
+    "back_plate_3_edge": {
+      "region": "back_plate",
+      "section": "back_plate_3",
+      "material": "plate",
+      "triangles": 992,
+      "reference": []
+    },
+    "back_plate_3_rivet_1": {
+      "region": "hardware",
+      "section": "back_plate_3",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "back_plate_3_rivet_2": {
+      "region": "hardware",
+      "section": "back_plate_3",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "left_upper_arm_plate_1": {
+      "region": "arm_armor",
+      "section": "left_upper_arm_plate_1",
+      "material": "plate",
+      "triangles": 4388,
+      "reference": [
+        "overlapping arm plates"
+      ]
+    },
+    "left_upper_arm_edge_1": {
+      "region": "arm_armor",
+      "section": "left_upper_arm_plate_1",
+      "material": "plate",
+      "triangles": 972,
+      "reference": []
+    },
+    "left_upper_arm_plate_1_rivet_1": {
+      "region": "hardware",
+      "section": "left_upper_arm_plate_1",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "left_upper_arm_plate_1_rivet_2": {
+      "region": "hardware",
+      "section": "left_upper_arm_plate_1",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "left_upper_arm_plate_1_rivet_3": {
+      "region": "hardware",
+      "section": "left_upper_arm_plate_1",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "left_upper_arm_plate_2": {
+      "region": "arm_armor",
+      "section": "left_upper_arm_plate_2",
+      "material": "plate",
+      "triangles": 4388,
+      "reference": [
+        "overlapping arm plates"
+      ]
+    },
+    "left_upper_arm_edge_2": {
+      "region": "arm_armor",
+      "section": "left_upper_arm_plate_2",
+      "material": "plate",
+      "triangles": 972,
+      "reference": []
+    },
+    "left_upper_arm_plate_2_rivet_1": {
+      "region": "hardware",
+      "section": "left_upper_arm_plate_2",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "left_upper_arm_plate_2_rivet_2": {
+      "region": "hardware",
+      "section": "left_upper_arm_plate_2",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "left_upper_arm_plate_2_rivet_3": {
+      "region": "hardware",
+      "section": "left_upper_arm_plate_2",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "left_upper_arm_plate_3": {
+      "region": "arm_armor",
+      "section": "left_upper_arm_plate_3",
+      "material": "plate",
+      "triangles": 4388,
+      "reference": [
+        "overlapping arm plates"
+      ]
+    },
+    "left_upper_arm_edge_3": {
+      "region": "arm_armor",
+      "section": "left_upper_arm_plate_3",
+      "material": "plate",
+      "triangles": 972,
+      "reference": []
+    },
+    "left_upper_arm_plate_3_rivet_1": {
+      "region": "hardware",
+      "section": "left_upper_arm_plate_3",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "left_upper_arm_plate_3_rivet_2": {
+      "region": "hardware",
+      "section": "left_upper_arm_plate_3",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "left_upper_arm_plate_3_rivet_3": {
+      "region": "hardware",
+      "section": "left_upper_arm_plate_3",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "right_upper_arm_plate_1": {
+      "region": "arm_armor",
+      "section": "right_upper_arm_plate_1",
+      "material": "plate",
+      "triangles": 4388,
+      "reference": [
+        "overlapping arm plates"
+      ]
+    },
+    "right_upper_arm_edge_1": {
+      "region": "arm_armor",
+      "section": "right_upper_arm_plate_1",
+      "material": "plate",
+      "triangles": 972,
+      "reference": []
+    },
+    "right_upper_arm_plate_1_rivet_1": {
+      "region": "hardware",
+      "section": "right_upper_arm_plate_1",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "right_upper_arm_plate_1_rivet_2": {
+      "region": "hardware",
+      "section": "right_upper_arm_plate_1",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "right_upper_arm_plate_1_rivet_3": {
+      "region": "hardware",
+      "section": "right_upper_arm_plate_1",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "right_upper_arm_plate_2": {
+      "region": "arm_armor",
+      "section": "right_upper_arm_plate_2",
+      "material": "plate",
+      "triangles": 4388,
+      "reference": [
+        "overlapping arm plates"
+      ]
+    },
+    "right_upper_arm_edge_2": {
+      "region": "arm_armor",
+      "section": "right_upper_arm_plate_2",
+      "material": "plate",
+      "triangles": 972,
+      "reference": []
+    },
+    "right_upper_arm_plate_2_rivet_1": {
+      "region": "hardware",
+      "section": "right_upper_arm_plate_2",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "right_upper_arm_plate_2_rivet_2": {
+      "region": "hardware",
+      "section": "right_upper_arm_plate_2",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "right_upper_arm_plate_2_rivet_3": {
+      "region": "hardware",
+      "section": "right_upper_arm_plate_2",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "right_upper_arm_plate_3": {
+      "region": "arm_armor",
+      "section": "right_upper_arm_plate_3",
+      "material": "plate",
+      "triangles": 4388,
+      "reference": [
+        "overlapping arm plates"
+      ]
+    },
+    "right_upper_arm_edge_3": {
+      "region": "arm_armor",
+      "section": "right_upper_arm_plate_3",
+      "material": "plate",
+      "triangles": 972,
+      "reference": []
+    },
+    "right_upper_arm_plate_3_rivet_1": {
+      "region": "hardware",
+      "section": "right_upper_arm_plate_3",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "right_upper_arm_plate_3_rivet_2": {
+      "region": "hardware",
+      "section": "right_upper_arm_plate_3",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "right_upper_arm_plate_3_rivet_3": {
+      "region": "hardware",
+      "section": "right_upper_arm_plate_3",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "left_front_waist_plate_1": {
+      "region": "waist_armor",
+      "section": "left_front_waist_plate_1",
+      "material": "plate",
+      "triangles": 4388,
+      "reference": [
+        "overlapping hip plates"
+      ]
+    },
+    "left_front_waist_edge_1": {
+      "region": "waist_armor",
+      "section": "left_front_waist_plate_1",
+      "material": "plate",
+      "triangles": 972,
+      "reference": []
+    },
+    "left_front_waist_plate_1_rivet_1": {
+      "region": "hardware",
+      "section": "left_front_waist_plate_1",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "left_front_waist_plate_1_rivet_2": {
+      "region": "hardware",
+      "section": "left_front_waist_plate_1",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "left_front_waist_plate_2": {
+      "region": "waist_armor",
+      "section": "left_front_waist_plate_2",
+      "material": "plate",
+      "triangles": 4388,
+      "reference": [
+        "overlapping hip plates"
+      ]
+    },
+    "left_front_waist_edge_2": {
+      "region": "waist_armor",
+      "section": "left_front_waist_plate_2",
+      "material": "plate",
+      "triangles": 972,
+      "reference": []
+    },
+    "left_front_waist_plate_2_rivet_1": {
+      "region": "hardware",
+      "section": "left_front_waist_plate_2",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "left_front_waist_plate_2_rivet_2": {
+      "region": "hardware",
+      "section": "left_front_waist_plate_2",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "left_front_waist_plate_3": {
+      "region": "waist_armor",
+      "section": "left_front_waist_plate_3",
+      "material": "plate",
+      "triangles": 4388,
+      "reference": [
+        "overlapping hip plates"
+      ]
+    },
+    "left_front_waist_edge_3": {
+      "region": "waist_armor",
+      "section": "left_front_waist_plate_3",
+      "material": "plate",
+      "triangles": 972,
+      "reference": []
+    },
+    "left_front_waist_plate_3_rivet_1": {
+      "region": "hardware",
+      "section": "left_front_waist_plate_3",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "left_front_waist_plate_3_rivet_2": {
+      "region": "hardware",
+      "section": "left_front_waist_plate_3",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "right_front_waist_plate_1": {
+      "region": "waist_armor",
+      "section": "right_front_waist_plate_1",
+      "material": "plate",
+      "triangles": 4388,
+      "reference": [
+        "overlapping hip plates"
+      ]
+    },
+    "right_front_waist_edge_1": {
+      "region": "waist_armor",
+      "section": "right_front_waist_plate_1",
+      "material": "plate",
+      "triangles": 972,
+      "reference": []
+    },
+    "right_front_waist_plate_1_rivet_1": {
+      "region": "hardware",
+      "section": "right_front_waist_plate_1",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "right_front_waist_plate_1_rivet_2": {
+      "region": "hardware",
+      "section": "right_front_waist_plate_1",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "right_front_waist_plate_2": {
+      "region": "waist_armor",
+      "section": "right_front_waist_plate_2",
+      "material": "plate",
+      "triangles": 4388,
+      "reference": [
+        "overlapping hip plates"
+      ]
+    },
+    "right_front_waist_edge_2": {
+      "region": "waist_armor",
+      "section": "right_front_waist_plate_2",
+      "material": "plate",
+      "triangles": 972,
+      "reference": []
+    },
+    "right_front_waist_plate_2_rivet_1": {
+      "region": "hardware",
+      "section": "right_front_waist_plate_2",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "right_front_waist_plate_2_rivet_2": {
+      "region": "hardware",
+      "section": "right_front_waist_plate_2",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "right_front_waist_plate_3": {
+      "region": "waist_armor",
+      "section": "right_front_waist_plate_3",
+      "material": "plate",
+      "triangles": 4388,
+      "reference": [
+        "overlapping hip plates"
+      ]
+    },
+    "right_front_waist_edge_3": {
+      "region": "waist_armor",
+      "section": "right_front_waist_plate_3",
+      "material": "plate",
+      "triangles": 972,
+      "reference": []
+    },
+    "right_front_waist_plate_3_rivet_1": {
+      "region": "hardware",
+      "section": "right_front_waist_plate_3",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "right_front_waist_plate_3_rivet_2": {
+      "region": "hardware",
+      "section": "right_front_waist_plate_3",
+      "material": "plate",
+      "triangles": 360,
+      "reference": []
+    },
+    "left_rear_waist_plate_1": {
+      "region": "waist_armor",
+      "section": "left_rear_waist_plate_1",
+      "material": "plate",
+      "triangles": 4388,
+      "reference": [
+        "overlapping hip plates"
+      ]
+    },
+    "left_rear_waist_edge_1": {
+      "region": "waist_armor",
+      "section": "left_rear_waist_plate_1",
+      "material": "plate",
+      "triangles": 972,
+      "reference": []
+    },
+    "left_rear_waist_plate_2": {
+      "region": "waist_armor",
+      "section": "left_rear_waist_plate_2",
+      "material": "plate",
+      "triangles": 4388,
+      "reference": [
+        "overlapping hip plates"
+      ]
+    },
+    "left_rear_waist_edge_2": {
+      "region": "waist_armor",
+      "section": "left_rear_waist_plate_2",
+      "material": "plate",
+      "triangles": 972,
+      "reference": []
+    },
+    "left_rear_waist_plate_3": {
+      "region": "waist_armor",
+      "section": "left_rear_waist_plate_3",
+      "material": "plate",
+      "triangles": 4388,
+      "reference": [
+        "overlapping hip plates"
+      ]
+    },
+    "left_rear_waist_edge_3": {
+      "region": "waist_armor",
+      "section": "left_rear_waist_plate_3",
+      "material": "plate",
+      "triangles": 972,
+      "reference": []
+    },
+    "right_rear_waist_plate_1": {
+      "region": "waist_armor",
+      "section": "right_rear_waist_plate_1",
+      "material": "plate",
+      "triangles": 4388,
+      "reference": [
+        "overlapping hip plates"
+      ]
+    },
+    "right_rear_waist_edge_1": {
+      "region": "waist_armor",
+      "section": "right_rear_waist_plate_1",
+      "material": "plate",
+      "triangles": 972,
+      "reference": []
+    },
+    "right_rear_waist_plate_2": {
+      "region": "waist_armor",
+      "section": "right_rear_waist_plate_2",
+      "material": "plate",
+      "triangles": 4388,
+      "reference": [
+        "overlapping hip plates"
+      ]
+    },
+    "right_rear_waist_edge_2": {
+      "region": "waist_armor",
+      "section": "right_rear_waist_plate_2",
+      "material": "plate",
+      "triangles": 972,
+      "reference": []
+    },
+    "right_rear_waist_plate_3": {
+      "region": "waist_armor",
+      "section": "right_rear_waist_plate_3",
+      "material": "plate",
+      "triangles": 4388,
+      "reference": [
+        "overlapping hip plates"
+      ]
+    },
+    "right_rear_waist_edge_3": {
+      "region": "waist_armor",
+      "section": "right_rear_waist_plate_3",
+      "material": "plate",
+      "triangles": 972,
+      "reference": []
+    },
+    "scorpion_kabuto": {
+      "region": "headpiece",
+      "section": "scorpion_kabuto",
+      "material": "plate",
+      "triangles": 28616,
+      "reference": []
+    },
+    "scorpion_kabuto_edge": {
+      "region": "headpiece",
+      "section": "scorpion_kabuto",
+      "material": "plate",
+      "triangles": 2156,
+      "reference": []
+    },
+    "kabuto_brow_visor": {
+      "region": "headpiece",
+      "section": "kabuto_brow_visor",
+      "material": "plate",
+      "triangles": 5640,
+      "reference": []
+    },
+    "kabuto_lame_1": {
+      "region": "headpiece",
+      "section": "kabuto_lame_1",
+      "material": "plate",
+      "triangles": 6456,
+      "reference": []
+    },
+    "kabuto_lame_1_edging": {
+      "region": "headpiece",
+      "section": "kabuto_lame_1",
+      "material": "plate",
+      "triangles": 1136,
+      "reference": []
+    },
+    "kabuto_lame_2": {
+      "region": "headpiece",
+      "section": "kabuto_lame_2",
+      "material": "plate",
+      "triangles": 6456,
+      "reference": []
+    },
+    "kabuto_lame_2_edging": {
+      "region": "headpiece",
+      "section": "kabuto_lame_2",
+      "material": "plate",
+      "triangles": 1136,
+      "reference": []
+    },
+    "kabuto_lame_3": {
+      "region": "headpiece",
+      "section": "kabuto_lame_3",
+      "material": "plate",
+      "triangles": 6456,
+      "reference": []
+    },
+    "kabuto_lame_3_edging": {
+      "region": "headpiece",
+      "section": "kabuto_lame_3",
+      "material": "plate",
+      "triangles": 1136,
+      "reference": []
+    },
+    "helmet_chin_cord_-1": {
+      "region": "headpiece",
+      "section": "helmet_chin_cord_-1",
+      "material": "cloth",
+      "triangles": 2936,
+      "reference": []
+    },
+    "helmet_chin_cord_1": {
+      "region": "headpiece",
+      "section": "helmet_chin_cord_1",
+      "material": "cloth",
+      "triangles": 2936,
+      "reference": []
+    },
+    "soldier_eye_mask_left": {
+      "region": "headpiece",
+      "section": "soldier_eye_mask",
+      "material": "plate",
+      "triangles": 9308,
+      "reference": []
+    },
+    "soldier_eye_mask_left_edge": {
+      "region": "headpiece",
+      "section": "soldier_eye_mask",
+      "material": "plate",
+      "triangles": 1160,
+      "reference": []
+    },
+    "soldier_eye_mask_right": {
+      "region": "headpiece",
+      "section": "soldier_eye_mask",
+      "material": "plate",
+      "triangles": 9308,
+      "reference": []
+    },
+    "soldier_eye_mask_right_edge": {
+      "region": "headpiece",
+      "section": "soldier_eye_mask",
+      "material": "plate",
+      "triangles": 1160,
+      "reference": []
+    },
+    "soldier_eye_mask_bridge": {
+      "region": "headpiece",
+      "section": "soldier_eye_mask",
+      "material": "plate",
+      "triangles": 932,
+      "reference": []
+    }
+  },
+  "sections": {
+    "jacket": {
+      "node": "section_jacket",
+      "children": [
+        "wrap_top",
+        "collar_binding",
+        "under_lapel",
+        "outer_lapel"
+      ],
+      "pivot_m": [
+        -0.000214,
+        1.299749,
+        -0.000848
+      ]
+    },
+    "lower_robe": {
+      "node": "section_lower_robe",
+      "children": [
+        "lower_robe",
+        "hem_binding"
+      ],
+      "pivot_m": [
+        -0.00076,
+        1.01202,
+        -0.015443
+      ]
+    },
+    "left_sleeve": {
+      "node": "section_left_sleeve",
+      "children": [
+        "left_sleeve",
+        "left_cuff_binding"
+      ],
+      "pivot_m": [
+        -0.115367,
+        1.280273,
+        0.014602
+      ]
+    },
+    "left_forearm_wrap": {
+      "node": "section_left_forearm_wrap",
+      "children": [
+        "left_forearm_wrap"
+      ],
+      "pivot_m": [
+        -0.270963,
+        0.989964,
+        -0.00821
+      ]
+    },
+    "right_sleeve": {
+      "node": "section_right_sleeve",
+      "children": [
+        "right_sleeve",
+        "right_cuff_binding"
+      ],
+      "pivot_m": [
+        0.114905,
+        1.280233,
+        0.014515
+      ]
+    },
+    "right_forearm_wrap": {
+      "node": "section_right_forearm_wrap",
+      "children": [
+        "right_forearm_wrap"
+      ],
+      "pivot_m": [
+        0.271508,
+        0.990152,
+        -0.008175
+      ]
+    },
+    "obi": {
+      "node": "section_obi",
+      "children": [
+        "obi",
+        "obi_binding_1",
+        "obi_binding_2",
+        "left_obi_tie",
+        "right_obi_tie",
+        "obi_knot"
+      ],
+      "pivot_m": [
+        -0.00052,
+        1.05544,
+        -0.014808
+      ]
+    },
+    "left_footwear": {
+      "node": "section_left_footwear",
+      "children": [
+        "left_soft_boot",
+        "left_sole",
+        "left_foot_tie_0",
+        "left_foot_tie_1"
+      ],
+      "pivot_m": [
+        -0.11327,
+        0.14028,
+        -0.018454
+      ]
+    },
+    "right_footwear": {
+      "node": "section_right_footwear",
+      "children": [
+        "right_soft_boot",
+        "right_sole",
+        "right_foot_tie_0",
+        "right_foot_tie_1"
+      ],
+      "pivot_m": [
+        0.113801,
+        0.14028,
+        -0.018707
+      ]
+    },
+    "chest_plate_1": {
+      "node": "section_chest_plate_1",
+      "children": [
+        "chest_plate_1",
+        "chest_plate_1_edge",
+        "chest_plate_1_rivet_1",
+        "chest_plate_1_rivet_2"
+      ],
+      "pivot_m": [
+        -0.000375,
+        1.152947,
+        0.129375
+      ]
+    },
+    "chest_plate_2": {
+      "node": "section_chest_plate_2",
+      "children": [
+        "chest_plate_2",
+        "chest_plate_2_edge",
+        "chest_plate_2_rivet_1",
+        "chest_plate_2_rivet_2"
+      ],
+      "pivot_m": [
+        -0.000548,
+        1.116763,
+        0.119431
+      ]
+    },
+    "chest_plate_3": {
+      "node": "section_chest_plate_3",
+      "children": [
+        "chest_plate_3",
+        "chest_plate_3_edge",
+        "chest_plate_3_rivet_1",
+        "chest_plate_3_rivet_2"
+      ],
+      "pivot_m": [
+        -0.000694,
+        1.08058,
+        0.124837
+      ]
+    },
+    "back_plate_1": {
+      "node": "section_back_plate_1",
+      "children": [
+        "back_plate_1",
+        "back_plate_1_edge",
+        "back_plate_1_rivet_1",
+        "back_plate_1_rivet_2"
+      ],
+      "pivot_m": [
+        2.5e-05,
+        1.152946,
+        -0.133083
+      ]
+    },
+    "back_plate_2": {
+      "node": "section_back_plate_2",
+      "children": [
+        "back_plate_2",
+        "back_plate_2_edge",
+        "back_plate_2_rivet_1",
+        "back_plate_2_rivet_2"
+      ],
+      "pivot_m": [
+        3.2e-05,
+        1.116763,
+        -0.143574
+      ]
+    },
+    "back_plate_3": {
+      "node": "section_back_plate_3",
+      "children": [
+        "back_plate_3",
+        "back_plate_3_edge",
+        "back_plate_3_rivet_1",
+        "back_plate_3_rivet_2"
+      ],
+      "pivot_m": [
+        -0.000148,
+        1.08058,
+        -0.152947
+      ]
+    },
+    "left_upper_arm_plate_1": {
+      "node": "section_left_upper_arm_plate_1",
+      "children": [
+        "left_upper_arm_plate_1",
+        "left_upper_arm_edge_1",
+        "left_upper_arm_plate_1_rivet_1",
+        "left_upper_arm_plate_1_rivet_2",
+        "left_upper_arm_plate_1_rivet_3"
+      ],
+      "pivot_m": [
+        -0.149892,
+        1.290686,
+        0.110429
+      ]
+    },
+    "left_upper_arm_plate_2": {
+      "node": "section_left_upper_arm_plate_2",
+      "children": [
+        "left_upper_arm_plate_2",
+        "left_upper_arm_edge_2",
+        "left_upper_arm_plate_2_rivet_1",
+        "left_upper_arm_plate_2_rivet_2",
+        "left_upper_arm_plate_2_rivet_3"
+      ],
+      "pivot_m": [
+        -0.187385,
+        1.197235,
+        0.110434
+      ]
+    },
+    "left_upper_arm_plate_3": {
+      "node": "section_left_upper_arm_plate_3",
+      "children": [
+        "left_upper_arm_plate_3",
+        "left_upper_arm_edge_3",
+        "left_upper_arm_plate_3_rivet_1",
+        "left_upper_arm_plate_3_rivet_2",
+        "left_upper_arm_plate_3_rivet_3"
+      ],
+      "pivot_m": [
+        -0.226244,
+        1.095895,
+        0.024671
+      ]
+    },
+    "right_upper_arm_plate_1": {
+      "node": "section_right_upper_arm_plate_1",
+      "children": [
+        "right_upper_arm_plate_1",
+        "right_upper_arm_edge_1",
+        "right_upper_arm_plate_1_rivet_1",
+        "right_upper_arm_plate_1_rivet_2",
+        "right_upper_arm_plate_1_rivet_3"
+      ],
+      "pivot_m": [
+        0.147914,
+        1.293538,
+        0.110989
+      ]
+    },
+    "right_upper_arm_plate_2": {
+      "node": "section_right_upper_arm_plate_2",
+      "children": [
+        "right_upper_arm_plate_2",
+        "right_upper_arm_edge_2",
+        "right_upper_arm_plate_2_rivet_1",
+        "right_upper_arm_plate_2_rivet_2",
+        "right_upper_arm_plate_2_rivet_3"
+      ],
+      "pivot_m": [
+        0.187749,
+        1.196533,
+        0.112702
+      ]
+    },
+    "right_upper_arm_plate_3": {
+      "node": "section_right_upper_arm_plate_3",
+      "children": [
+        "right_upper_arm_plate_3",
+        "right_upper_arm_edge_3",
+        "right_upper_arm_plate_3_rivet_1",
+        "right_upper_arm_plate_3_rivet_2",
+        "right_upper_arm_plate_3_rivet_3"
+      ],
+      "pivot_m": [
+        0.227449,
+        1.097225,
+        0.026933
+      ]
+    },
+    "left_front_waist_plate_1": {
+      "node": "section_left_front_waist_plate_1",
+      "children": [
+        "left_front_waist_plate_1",
+        "left_front_waist_edge_1",
+        "left_front_waist_plate_1_rivet_1",
+        "left_front_waist_plate_1_rivet_2"
+      ],
+      "pivot_m": [
+        0.154398,
+        1.019899,
+        0.131516
+      ]
+    },
+    "left_front_waist_plate_2": {
+      "node": "section_left_front_waist_plate_2",
+      "children": [
+        "left_front_waist_plate_2",
+        "left_front_waist_edge_2",
+        "left_front_waist_plate_2_rivet_1",
+        "left_front_waist_plate_2_rivet_2"
+      ],
+      "pivot_m": [
+        0.163331,
+        0.960084,
+        0.139612
+      ]
+    },
+    "left_front_waist_plate_3": {
+      "node": "section_left_front_waist_plate_3",
+      "children": [
+        "left_front_waist_plate_3",
+        "left_front_waist_edge_3",
+        "left_front_waist_plate_3_rivet_1",
+        "left_front_waist_plate_3_rivet_2"
+      ],
+      "pivot_m": [
+        0.175168,
+        0.900279,
+        0.153488
+      ]
+    },
+    "right_front_waist_plate_1": {
+      "node": "section_right_front_waist_plate_1",
+      "children": [
+        "right_front_waist_plate_1",
+        "right_front_waist_edge_1",
+        "right_front_waist_plate_1_rivet_1",
+        "right_front_waist_plate_1_rivet_2"
+      ],
+      "pivot_m": [
+        -0.15576,
+        1.019899,
+        0.131516
+      ]
+    },
+    "right_front_waist_plate_2": {
+      "node": "section_right_front_waist_plate_2",
+      "children": [
+        "right_front_waist_plate_2",
+        "right_front_waist_edge_2",
+        "right_front_waist_plate_2_rivet_1",
+        "right_front_waist_plate_2_rivet_2"
+      ],
+      "pivot_m": [
+        -0.164689,
+        0.960084,
+        0.139617
+      ]
+    },
+    "right_front_waist_plate_3": {
+      "node": "section_right_front_waist_plate_3",
+      "children": [
+        "right_front_waist_plate_3",
+        "right_front_waist_edge_3",
+        "right_front_waist_plate_3_rivet_1",
+        "right_front_waist_plate_3_rivet_2"
+      ],
+      "pivot_m": [
+        -0.176514,
+        0.900279,
+        0.153498
+      ]
+    },
+    "left_rear_waist_plate_1": {
+      "node": "section_left_rear_waist_plate_1",
+      "children": [
+        "left_rear_waist_plate_1",
+        "left_rear_waist_edge_1"
+      ],
+      "pivot_m": [
+        0.191935,
+        1.019899,
+        -0.17432
+      ]
+    },
+    "left_rear_waist_plate_2": {
+      "node": "section_left_rear_waist_plate_2",
+      "children": [
+        "left_rear_waist_plate_2",
+        "left_rear_waist_edge_2"
+      ],
+      "pivot_m": [
+        0.201055,
+        0.960084,
+        -0.175083
+      ]
+    },
+    "left_rear_waist_plate_3": {
+      "node": "section_left_rear_waist_plate_3",
+      "children": [
+        "left_rear_waist_plate_3",
+        "left_rear_waist_edge_3"
+      ],
+      "pivot_m": [
+        0.208096,
+        0.900279,
+        -0.175707
+      ]
+    },
+    "right_rear_waist_plate_1": {
+      "node": "section_right_rear_waist_plate_1",
+      "children": [
+        "right_rear_waist_plate_1",
+        "right_rear_waist_edge_1"
+      ],
+      "pivot_m": [
+        -0.192532,
+        1.019899,
+        -0.173716
+      ]
+    },
+    "right_rear_waist_plate_2": {
+      "node": "section_right_rear_waist_plate_2",
+      "children": [
+        "right_rear_waist_plate_2",
+        "right_rear_waist_edge_2"
+      ],
+      "pivot_m": [
+        -0.201275,
+        0.960084,
+        -0.174276
+      ]
+    },
+    "right_rear_waist_plate_3": {
+      "node": "section_right_rear_waist_plate_3",
+      "children": [
+        "right_rear_waist_plate_3",
+        "right_rear_waist_edge_3"
+      ],
+      "pivot_m": [
+        -0.208197,
+        0.900279,
+        -0.174928
+      ]
+    },
+    "scorpion_kabuto": {
+      "node": "section_scorpion_kabuto",
+      "children": [
+        "scorpion_kabuto",
+        "scorpion_kabuto_edge"
+      ],
+      "pivot_m": [
+        -0.000346,
+        1.715087,
+        0.004291
+      ]
+    },
+    "kabuto_brow_visor": {
+      "node": "section_kabuto_brow_visor",
+      "children": [
+        "kabuto_brow_visor"
+      ],
+      "pivot_m": [
+        -0.000346,
+        1.548146,
+        0.090319
+      ]
+    },
+    "kabuto_lame_1": {
+      "node": "section_kabuto_lame_1",
+      "children": [
+        "kabuto_lame_1",
+        "kabuto_lame_1_edging"
+      ],
+      "pivot_m": [
+        -0.000346,
+        1.54544,
+        -0.018384
+      ]
+    },
+    "kabuto_lame_2": {
+      "node": "section_kabuto_lame_2",
+      "children": [
+        "kabuto_lame_2",
+        "kabuto_lame_2_edging"
+      ],
+      "pivot_m": [
+        -0.000346,
+        1.51705,
+        -0.025274
+      ]
+    },
+    "kabuto_lame_3": {
+      "node": "section_kabuto_lame_3",
+      "children": [
+        "kabuto_lame_3",
+        "kabuto_lame_3_edging"
+      ],
+      "pivot_m": [
+        -0.000346,
+        1.48866,
+        -0.032165
+      ]
+    },
+    "helmet_chin_cord_-1": {
+      "node": "section_helmet_chin_cord_-1",
+      "children": [
+        "helmet_chin_cord_-1"
+      ],
+      "pivot_m": [
+        -0.120586,
+        1.55143,
+        0.077777
+      ]
+    },
+    "helmet_chin_cord_1": {
+      "node": "section_helmet_chin_cord_1",
+      "children": [
+        "helmet_chin_cord_1"
+      ],
+      "pivot_m": [
+        0.119894,
+        1.55143,
+        0.077777
+      ]
+    },
+    "soldier_eye_mask": {
+      "node": "section_soldier_eye_mask",
+      "children": [
+        "soldier_eye_mask_left",
+        "soldier_eye_mask_left_edge",
+        "soldier_eye_mask_right",
+        "soldier_eye_mask_right_edge",
+        "soldier_eye_mask_bridge"
+      ],
+      "pivot_m": [
+        -0.040426,
+        1.484473,
+        0.110618
+      ]
+    }
+  },
+  "outfit_file": "mitsue_soldier_r_layered.glb",
+  "sha256": "72396f4dd8bc1e4de052ca7d9aab226bdac7695873bc92d1f7902c0c5455b8dc",
+  "triangles": 509746,
+  "source_triangles": 100000,
+  "source": {
+    "prompt_id": "17b7e87a-ab59-4fa5-91d7-449ba6b7246e",
+    "reference_sha256": "ae7f0c79a84102955ae491c8c58aa78ad86501191f4fd77abf996b5b955cad04",
+    "settings": {
+      "octree": 512,
+      "max_triangles": 100000,
+      "texture": 4096,
+      "raster_view": 1024
+    },
+    "submitted_utc": "2026-11-29T23:31:36.136240+00:00",
+    "source": {
+      "filename": "soldier_r_ae7f0c79a_00001_.glb",
+      "subfolder": "showdown3d\\true3d_specials_20261129",
+      "type": "output"
+    },
+    "sha256": "098a73a9678292005da0dae8a96693f0b6191f1f52592d377688e35cb53b5ae8"
+  },
+  "generated_relief": [
+    {
+      "part": "right_foot_tie_1",
+      "vertices": 660,
+      "accepted": 298,
+      "rms_relief_mm": 0.536
+    },
+    {
+      "part": "right_foot_tie_0",
+      "vertices": 660,
+      "accepted": 322,
+      "rms_relief_mm": 0.524
+    },
+    {
+      "part": "right_sole",
+      "vertices": 1296,
+      "accepted": 595,
+      "rms_relief_mm": 0.633
+    },
+    {
+      "part": "right_soft_boot",
+      "vertices": 5832,
+      "accepted": 2758,
+      "rms_relief_mm": 0.465
+    },
+    {
+      "part": "left_foot_tie_1",
+      "vertices": 660,
+      "accepted": 311,
+      "rms_relief_mm": 0.499
+    },
+    {
+      "part": "left_foot_tie_0",
+      "vertices": 660,
+      "accepted": 295,
+      "rms_relief_mm": 0.455
+    },
+    {
+      "part": "left_sole",
+      "vertices": 1296,
+      "accepted": 640,
+      "rms_relief_mm": 0.673
+    },
+    {
+      "part": "left_soft_boot",
+      "vertices": 5832,
+      "accepted": 2793,
+      "rms_relief_mm": 0.444
+    },
+    {
+      "part": "obi_knot",
+      "vertices": 1000,
+      "accepted": 896,
+      "rms_relief_mm": 0.469
+    },
+    {
+      "part": "right_obi_tie",
+      "vertices": 780,
+      "accepted": 408,
+      "rms_relief_mm": 0.561
+    },
+    {
+      "part": "left_obi_tie",
+      "vertices": 780,
+      "accepted": 420,
+      "rms_relief_mm": 0.713
+    },
+    {
+      "part": "obi_binding_2",
+      "vertices": 1930,
+      "accepted": 1203,
+      "rms_relief_mm": 0.73
+    },
+    {
+      "part": "obi_binding_1",
+      "vertices": 1930,
+      "accepted": 1474,
+      "rms_relief_mm": 0.567
+    },
+    {
+      "part": "obi",
+      "vertices": 7334,
+      "accepted": 5236,
+      "rms_relief_mm": 0.566
+    },
+    {
+      "part": "right_forearm_wrap",
+      "vertices": 4738,
+      "accepted": 2193,
+      "rms_relief_mm": 0.401
+    },
+    {
+      "part": "right_cuff_binding",
+      "vertices": 1030,
+      "accepted": 578,
+      "rms_relief_mm": 0.595
+    },
+    {
+      "part": "right_sleeve",
+      "vertices": 14214,
+      "accepted": 7234,
+      "rms_relief_mm": 0.467
+    },
+    {
+      "part": "left_forearm_wrap",
+      "vertices": 4738,
+      "accepted": 2312,
+      "rms_relief_mm": 0.392
+    },
+    {
+      "part": "left_cuff_binding",
+      "vertices": 1030,
+      "accepted": 553,
+      "rms_relief_mm": 0.565
+    },
+    {
+      "part": "left_sleeve",
+      "vertices": 14214,
+      "accepted": 6708,
+      "rms_relief_mm": 0.454
+    },
+    {
+      "part": "hem_binding",
+      "vertices": 3088,
+      "accepted": 2482,
+      "rms_relief_mm": 0.797
+    },
+    {
+      "part": "lower_robe",
+      "vertices": 38600,
+      "accepted": 30028,
+      "rms_relief_mm": 0.722
+    },
+    {
+      "part": "outer_lapel",
+      "vertices": 988,
+      "accepted": 700,
+      "rms_relief_mm": 0.631
+    },
+    {
+      "part": "under_lapel",
+      "vertices": 988,
+      "accepted": 655,
+      "rms_relief_mm": 0.664
+    },
+    {
+      "part": "collar_binding",
+      "vertices": 1930,
+      "accepted": 948,
+      "rms_relief_mm": 0.532
+    },
+    {
+      "part": "wrap_top",
+      "vertices": 21616,
+      "accepted": 15534,
+      "rms_relief_mm": 0.57
+    }
+  ],
+  "generated_fit": "Fitted modular topology with bounded surface relief and texture detail from the local Hunyuan garment source.",
+  "headpiece_fit": "Separate modeled accessory geometry fitted directly to the new base.",
+  "verification_pose": "Neutral straight-ahead A-pose"
+}

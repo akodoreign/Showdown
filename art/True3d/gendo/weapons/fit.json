@@ -1,0 +1,152 @@
+{
+  "id": "gendo",
+  "fighter": "Kitsuki Gendo",
+  "roster_weapon": "bo",
+  "height_m": 1.72,
+  "base_sha256": "052a78806addea7db13aff56b6edad54a600a41d0eb3cd9239b38c800fc705b9",
+  "units": "+Y toward tip, +Z faces front, meters; marked hand grips at origin",
+  "assets": [
+    {
+      "file": "gendo_bo.glb",
+      "sha256": "f87bb70eeb99351ef5c8c7e1c176d14931c34ee2f0a68d1b12caab43f63abc69",
+      "triangles": 2976,
+      "aabb_m": [
+        [
+          -0.021832,
+          -0.66,
+          -0.021832
+        ],
+        [
+          0.021832,
+          1.14,
+          0.021832
+        ]
+      ],
+      "texture_px": [
+        2048,
+        2048
+      ],
+      "anchors_m": {
+        "primary_grip": [
+          0,
+          0,
+          0
+        ],
+        "support_grip": [
+          0,
+          0.27,
+          0
+        ],
+        "tip": [
+          0,
+          1.14,
+          0
+        ]
+      },
+      "kind": "bo",
+      "role": "primary",
+      "socket": "hand_R",
+      "display_transform": [
+        [
+          0.9089657,
+          -0.3970001,
+          -0.12717,
+          -0.4566643
+        ],
+        [
+          0.4168708,
+          0.8656386,
+          0.2772879,
+          0.8308214
+        ],
+        [
+          0.0,
+          -0.3050586,
+          0.9523336,
+          0.0107713
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "file": "gendo_jitte.glb",
+      "sha256": "f6163a67707e9f0993c0d574516b8c50ce0617351c4cc6c8ffba2909ff03512d",
+      "triangles": 9130,
+      "aabb_m": [
+        [
+          -0.025831,
+          -0.064097,
+          -0.023797
+        ],
+        [
+          0.030394,
+          0.382,
+          0.023797
+        ]
+      ],
+      "texture_px": [
+        2048,
+        2048
+      ],
+      "anchors_m": {
+        "primary_grip": [
+          0,
+          0,
+          0
+        ],
+        "tip": [
+          0,
+          0.382,
+          0
+        ]
+      },
+      "kind": "jitte",
+      "role": "offhand",
+      "socket": "hand_L",
+      "display_transform": [
+        [
+          0.9130889,
+          0.4077605,
+          0.0,
+          0.4568416
+        ],
+        [
+          -0.4077605,
+          0.9130889,
+          0.0,
+          0.8348745
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0110493
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "clothing_sha256": "ca1be825e9da526dcd5fd3c257c737d630eeb59fb9a934592b05e7751522236c",
+  "reference_palm_m": {
+    "R": [
+      -0.456664,
+      0.830821,
+      -0.00621
+    ],
+    "L": [
+      0.456842,
+      0.834875,
+      -0.006036
+    ]
+  }
+}

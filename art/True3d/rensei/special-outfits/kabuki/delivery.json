@@ -1,0 +1,669 @@
+{
+  "actor": "rensei",
+  "costume": "kabuki",
+  "name": "Kakita’s Kabuki Costume",
+  "game_item": "A210",
+  "height_m": 1.69,
+  "base_sha256": "67afd7f2a1711f5816bf8dee769dbbe9bc62945dee59832bfe59b986f78fbff0",
+  "pattern_sha256": "dd1318758114e36ead6044e5dcfd9c868b606b517a4737a00e2742d769ca8042",
+  "texture_px": [
+    4096,
+    4096
+  ],
+  "fit_reference": {
+    "width_px": 1024,
+    "scale_px_per_m": 552.0,
+    "origin_x_px": 512.0,
+    "floor_px": 942,
+    "garment_bounds_m": [
+      [
+        -0.37633,
+        -0.00507,
+        -0.170525
+      ],
+      [
+        0.375528,
+        1.336462,
+        0.280643
+      ]
+    ]
+  },
+  "parts": {
+    "wrap_top": {
+      "region": "wrap_top",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 43228,
+      "reference": [
+        "cross-wrap silhouette"
+      ]
+    },
+    "collar_binding": {
+      "region": "collar",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 3856,
+      "reference": []
+    },
+    "under_lapel": {
+      "region": "collar",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 1972,
+      "reference": []
+    },
+    "outer_lapel": {
+      "region": "collar",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 1972,
+      "reference": []
+    },
+    "hakama_waist_yoke": {
+      "region": "hakama",
+      "section": "hakama_waist_yoke",
+      "material": "cloth",
+      "triangles": 45544,
+      "reference": []
+    },
+    "left_hakama_leg": {
+      "region": "hakama",
+      "section": "left_hakama_leg",
+      "material": "cloth",
+      "triangles": 48756,
+      "reference": []
+    },
+    "left_hakama_leg_hem": {
+      "region": "hakama",
+      "section": "left_hakama_leg",
+      "material": "cloth",
+      "triangles": 1836,
+      "reference": []
+    },
+    "right_hakama_leg": {
+      "region": "hakama",
+      "section": "right_hakama_leg",
+      "material": "cloth",
+      "triangles": 48756,
+      "reference": []
+    },
+    "right_hakama_leg_hem": {
+      "region": "hakama",
+      "section": "right_hakama_leg",
+      "material": "cloth",
+      "triangles": 1836,
+      "reference": []
+    },
+    "left_sleeve": {
+      "region": "sleeves",
+      "section": "left_sleeve",
+      "material": "cloth",
+      "triangles": 28424,
+      "reference": []
+    },
+    "left_cuff_binding": {
+      "region": "sleeves",
+      "section": "left_sleeve",
+      "material": "cloth",
+      "triangles": 2056,
+      "reference": []
+    },
+    "right_sleeve": {
+      "region": "sleeves",
+      "section": "right_sleeve",
+      "material": "cloth",
+      "triangles": 28424,
+      "reference": []
+    },
+    "right_cuff_binding": {
+      "region": "sleeves",
+      "section": "right_sleeve",
+      "material": "cloth",
+      "triangles": 2056,
+      "reference": []
+    },
+    "ceremonial_obi": {
+      "region": "obi",
+      "section": "ceremonial_obi",
+      "material": "cloth",
+      "triangles": 16208,
+      "reference": []
+    },
+    "obi_sewn_edge": {
+      "region": "obi",
+      "section": "ceremonial_obi",
+      "material": "cloth",
+      "triangles": 3084,
+      "reference": []
+    },
+    "obi_tie_-1": {
+      "region": "ties",
+      "section": "obi_tie_-1",
+      "material": "cloth",
+      "triangles": 2936,
+      "reference": []
+    },
+    "obi_tie_1": {
+      "region": "ties",
+      "section": "obi_tie_1",
+      "material": "cloth",
+      "triangles": 2936,
+      "reference": []
+    },
+    "left_sole": {
+      "region": "footwear",
+      "section": "left_footwear",
+      "material": "leather",
+      "triangles": 2588,
+      "reference": []
+    },
+    "left_foot_tie_0": {
+      "region": "footwear",
+      "section": "left_footwear",
+      "material": "leather",
+      "triangles": 1316,
+      "reference": []
+    },
+    "left_foot_tie_1": {
+      "region": "footwear",
+      "section": "left_footwear",
+      "material": "leather",
+      "triangles": 1316,
+      "reference": []
+    },
+    "right_sole": {
+      "region": "footwear",
+      "section": "right_footwear",
+      "material": "leather",
+      "triangles": 2588,
+      "reference": []
+    },
+    "right_foot_tie_0": {
+      "region": "footwear",
+      "section": "right_footwear",
+      "material": "leather",
+      "triangles": 1316,
+      "reference": []
+    },
+    "right_foot_tie_1": {
+      "region": "footwear",
+      "section": "right_footwear",
+      "material": "leather",
+      "triangles": 1316,
+      "reference": []
+    },
+    "stage_streamer_-1": {
+      "region": "ties",
+      "section": "stage_streamer_-1",
+      "material": "cloth",
+      "triangles": 3416,
+      "reference": []
+    },
+    "stage_streamer_1": {
+      "region": "ties",
+      "section": "stage_streamer_1",
+      "material": "cloth",
+      "triangles": 3416,
+      "reference": []
+    },
+    "kabuki_ivory_brow": {
+      "region": "headpiece",
+      "section": "kabuki_stage_mask",
+      "material": "plate",
+      "triangles": 11312,
+      "reference": []
+    },
+    "kabuki_ivory_cheeks_and_chin": {
+      "region": "headpiece",
+      "section": "kabuki_stage_mask",
+      "material": "plate",
+      "triangles": 11312,
+      "reference": []
+    },
+    "kabuki_nose_bridge": {
+      "region": "headpiece",
+      "section": "kabuki_stage_mask",
+      "material": "plate",
+      "triangles": 11312,
+      "reference": []
+    },
+    "kabuki_temple_-1": {
+      "region": "headpiece",
+      "section": "kabuki_stage_mask",
+      "material": "plate",
+      "triangles": 11312,
+      "reference": []
+    },
+    "kabuki_indigo_brow_-1": {
+      "region": "headpiece",
+      "section": "kabuki_stage_mask",
+      "material": "plate",
+      "triangles": 11312,
+      "reference": []
+    },
+    "kabuki_indigo_cheek_-1": {
+      "region": "headpiece",
+      "section": "kabuki_stage_mask",
+      "material": "plate",
+      "triangles": 11312,
+      "reference": []
+    },
+    "kabuki_temple_1": {
+      "region": "headpiece",
+      "section": "kabuki_stage_mask",
+      "material": "plate",
+      "triangles": 11312,
+      "reference": []
+    },
+    "kabuki_indigo_brow_1": {
+      "region": "headpiece",
+      "section": "kabuki_stage_mask",
+      "material": "plate",
+      "triangles": 11312,
+      "reference": []
+    },
+    "kabuki_indigo_cheek_1": {
+      "region": "headpiece",
+      "section": "kabuki_stage_mask",
+      "material": "plate",
+      "triangles": 11312,
+      "reference": []
+    },
+    "kabuki_painted_mouth": {
+      "region": "headpiece",
+      "section": "kabuki_stage_mask",
+      "material": "plate",
+      "triangles": 11312,
+      "reference": []
+    },
+    "kabuki_white_wig_-1": {
+      "region": "headpiece",
+      "section": "kabuki_white_wig_-1",
+      "material": "cloth",
+      "triangles": 11436,
+      "reference": []
+    },
+    "kabuki_white_wig_1": {
+      "region": "headpiece",
+      "section": "kabuki_white_wig_1",
+      "material": "cloth",
+      "triangles": 11436,
+      "reference": []
+    }
+  },
+  "sections": {
+    "jacket": {
+      "node": "section_jacket",
+      "children": [
+        "wrap_top",
+        "collar_binding",
+        "under_lapel",
+        "outer_lapel"
+      ],
+      "pivot_m": [
+        0.000582,
+        1.322075,
+        -0.00232
+      ]
+    },
+    "hakama_waist_yoke": {
+      "node": "section_hakama_waist_yoke",
+      "children": [
+        "hakama_waist_yoke"
+      ],
+      "pivot_m": [
+        0.001166,
+        1.02752,
+        0.028033
+      ]
+    },
+    "left_hakama_leg": {
+      "node": "section_left_hakama_leg",
+      "children": [
+        "left_hakama_leg",
+        "left_hakama_leg_hem"
+      ],
+      "pivot_m": [
+        -0.092649,
+        0.968683,
+        0.031127
+      ]
+    },
+    "right_hakama_leg": {
+      "node": "section_right_hakama_leg",
+      "children": [
+        "right_hakama_leg",
+        "right_hakama_leg_hem"
+      ],
+      "pivot_m": [
+        0.092522,
+        0.968683,
+        0.031144
+      ]
+    },
+    "left_sleeve": {
+      "node": "section_left_sleeve",
+      "children": [
+        "left_sleeve",
+        "left_cuff_binding"
+      ],
+      "pivot_m": [
+        -0.099886,
+        1.296478,
+        -0.027321
+      ]
+    },
+    "right_sleeve": {
+      "node": "section_right_sleeve",
+      "children": [
+        "right_sleeve",
+        "right_cuff_binding"
+      ],
+      "pivot_m": [
+        0.099709,
+        1.296479,
+        -0.025902
+      ]
+    },
+    "ceremonial_obi": {
+      "node": "section_ceremonial_obi",
+      "children": [
+        "ceremonial_obi",
+        "obi_sewn_edge"
+      ],
+      "pivot_m": [
+        0.001186,
+        1.04442,
+        0.028774
+      ]
+    },
+    "obi_tie_-1": {
+      "node": "section_obi_tie_-1",
+      "children": [
+        "obi_tie_-1"
+      ],
+      "pivot_m": [
+        -0.019094,
+        0.98865,
+        0.186512
+      ]
+    },
+    "obi_tie_1": {
+      "node": "section_obi_tie_1",
+      "children": [
+        "obi_tie_1"
+      ],
+      "pivot_m": [
+        0.021466,
+        0.98865,
+        0.186512
+      ]
+    },
+    "left_footwear": {
+      "node": "section_left_footwear",
+      "children": [
+        "left_sole",
+        "left_foot_tie_0",
+        "left_foot_tie_1"
+      ],
+      "pivot_m": [
+        -0.133139,
+        0.01183,
+        0.027714
+      ]
+    },
+    "right_footwear": {
+      "node": "section_right_footwear",
+      "children": [
+        "right_sole",
+        "right_foot_tie_0",
+        "right_foot_tie_1"
+      ],
+      "pivot_m": [
+        0.132849,
+        0.01183,
+        0.027579
+      ]
+    },
+    "stage_streamer_-1": {
+      "node": "section_stage_streamer_-1",
+      "children": [
+        "stage_streamer_-1"
+      ],
+      "pivot_m": [
+        -0.086045,
+        0.98527,
+        0.151147
+      ]
+    },
+    "stage_streamer_1": {
+      "node": "section_stage_streamer_1",
+      "children": [
+        "stage_streamer_1"
+      ],
+      "pivot_m": [
+        0.088418,
+        0.98527,
+        0.151149
+      ]
+    },
+    "kabuki_stage_mask": {
+      "node": "section_kabuki_stage_mask",
+      "children": [
+        "kabuki_ivory_brow",
+        "kabuki_ivory_cheeks_and_chin",
+        "kabuki_nose_bridge",
+        "kabuki_temple_-1",
+        "kabuki_indigo_brow_-1",
+        "kabuki_indigo_cheek_-1",
+        "kabuki_temple_1",
+        "kabuki_indigo_brow_1",
+        "kabuki_indigo_cheek_1",
+        "kabuki_painted_mouth"
+      ],
+      "pivot_m": [
+        0.009468,
+        1.444221,
+        0.108526
+      ]
+    },
+    "kabuki_white_wig_-1": {
+      "node": "section_kabuki_white_wig_-1",
+      "children": [
+        "kabuki_white_wig_-1"
+      ],
+      "pivot_m": [
+        -0.080485,
+        1.595113,
+        -0.051674
+      ]
+    },
+    "kabuki_white_wig_1": {
+      "node": "section_kabuki_white_wig_1",
+      "children": [
+        "kabuki_white_wig_1"
+      ],
+      "pivot_m": [
+        0.09942,
+        1.595113,
+        -0.051674
+      ]
+    }
+  },
+  "outfit_file": "rensei_kabuki_layered.glb",
+  "sha256": "db72b052fba541fc01a4009107416c9ab158b37c311217d56ebf133d33557a20",
+  "triangles": 437144,
+  "source_triangles": 100000,
+  "source": {
+    "prompt_id": "accf450f-48a7-4f5d-82c0-f141bcc348d3",
+    "reference_sha256": "a57e09a3ab8a85e0782c037c5321aa318d4ee0cd14b0ea41a3f54233a44c361e",
+    "settings": {
+      "octree": 512,
+      "max_triangles": 100000,
+      "texture": 4096,
+      "raster_view": 1024
+    },
+    "submitted_utc": "2026-11-29T23:31:36.452629+00:00",
+    "source": {
+      "filename": "kabuki_a57e09a3a_00001_.glb",
+      "subfolder": "showdown3d\\true3d_specials_20261129",
+      "type": "output"
+    },
+    "sha256": "9fb3d67ecc819619ab6c588303767f3e708349a5c223c4261742ac90e2142ac5"
+  },
+  "generated_relief": [
+    {
+      "part": "stage_streamer_1",
+      "vertices": 1710,
+      "accepted": 800,
+      "rms_relief_mm": 0.409
+    },
+    {
+      "part": "stage_streamer_-1",
+      "vertices": 1710,
+      "accepted": 1036,
+      "rms_relief_mm": 0.539
+    },
+    {
+      "part": "right_foot_tie_1",
+      "vertices": 660,
+      "accepted": 310,
+      "rms_relief_mm": 0.388
+    },
+    {
+      "part": "right_foot_tie_0",
+      "vertices": 660,
+      "accepted": 318,
+      "rms_relief_mm": 0.406
+    },
+    {
+      "part": "right_sole",
+      "vertices": 1296,
+      "accepted": 639,
+      "rms_relief_mm": 0.535
+    },
+    {
+      "part": "left_foot_tie_1",
+      "vertices": 660,
+      "accepted": 318,
+      "rms_relief_mm": 0.42
+    },
+    {
+      "part": "left_foot_tie_0",
+      "vertices": 660,
+      "accepted": 312,
+      "rms_relief_mm": 0.402
+    },
+    {
+      "part": "left_sole",
+      "vertices": 1296,
+      "accepted": 623,
+      "rms_relief_mm": 0.571
+    },
+    {
+      "part": "obi_tie_1",
+      "vertices": 1470,
+      "accepted": 799,
+      "rms_relief_mm": 0.485
+    },
+    {
+      "part": "obi_tie_-1",
+      "vertices": 1470,
+      "accepted": 848,
+      "rms_relief_mm": 0.461
+    },
+    {
+      "part": "obi_sewn_edge",
+      "vertices": 1544,
+      "accepted": 864,
+      "rms_relief_mm": 0.65
+    },
+    {
+      "part": "ceremonial_obi",
+      "vertices": 8106,
+      "accepted": 4099,
+      "rms_relief_mm": 0.471
+    },
+    {
+      "part": "right_cuff_binding",
+      "vertices": 1030,
+      "accepted": 465,
+      "rms_relief_mm": 0.64
+    },
+    {
+      "part": "right_sleeve",
+      "vertices": 14214,
+      "accepted": 7888,
+      "rms_relief_mm": 0.473
+    },
+    {
+      "part": "left_cuff_binding",
+      "vertices": 1030,
+      "accepted": 443,
+      "rms_relief_mm": 0.569
+    },
+    {
+      "part": "left_sleeve",
+      "vertices": 14214,
+      "accepted": 7622,
+      "rms_relief_mm": 0.447
+    },
+    {
+      "part": "right_hakama_leg_hem",
+      "vertices": 920,
+      "accepted": 354,
+      "rms_relief_mm": 0.465
+    },
+    {
+      "part": "right_hakama_leg",
+      "vertices": 24380,
+      "accepted": 10644,
+      "rms_relief_mm": 0.58
+    },
+    {
+      "part": "left_hakama_leg_hem",
+      "vertices": 920,
+      "accepted": 371,
+      "rms_relief_mm": 0.551
+    },
+    {
+      "part": "left_hakama_leg",
+      "vertices": 24380,
+      "accepted": 10502,
+      "rms_relief_mm": 0.588
+    },
+    {
+      "part": "hakama_waist_yoke",
+      "vertices": 22774,
+      "accepted": 10413,
+      "rms_relief_mm": 0.486
+    },
+    {
+      "part": "outer_lapel",
+      "vertices": 988,
+      "accepted": 511,
+      "rms_relief_mm": 0.466
+    },
+    {
+      "part": "under_lapel",
+      "vertices": 988,
+      "accepted": 416,
+      "rms_relief_mm": 0.391
+    },
+    {
+      "part": "collar_binding",
+      "vertices": 1930,
+      "accepted": 919,
+      "rms_relief_mm": 0.568
+    },
+    {
+      "part": "wrap_top",
+      "vertices": 21616,
+      "accepted": 11953,
+      "rms_relief_mm": 0.475
+    }
+  ],
+  "generated_fit": "Fitted modular topology with bounded surface relief and texture detail from the local Hunyuan garment source.",
+  "headpiece_fit": "Separate modeled accessory geometry fitted directly to the new base.",
+  "verification_pose": "Neutral straight-ahead A-pose"
+}

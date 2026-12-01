@@ -1,0 +1,95 @@
+{
+  "id": "katsuo",
+  "fighter": "Katsuo the White Brother",
+  "roster_weapon": "nodachi",
+  "height_m": 1.78,
+  "base_sha256": "edaf0f832134715497d86ac01c025e631109c5cff66cc5cef355910f917adf2b",
+  "units": "+Y toward tip, +Z faces front, meters; marked hand grips at origin",
+  "assets": [
+    {
+      "file": "katsuo_nodachi.glb",
+      "sha256": "11cd7f552dc50b8a01b8423f0b8ee30b4eddde12285a2487a9b47d22d0ac6f65",
+      "triangles": 17142,
+      "aabb_m": [
+        [
+          -0.055728,
+          -0.188,
+          -0.047926
+        ],
+        [
+          0.065271,
+          1.192,
+          0.047926
+        ]
+      ],
+      "texture_px": [
+        2048,
+        2048
+      ],
+      "anchors_m": {
+        "primary_grip": [
+          0,
+          0,
+          0
+        ],
+        "blade_base": [
+          0,
+          0.09599999999999997,
+          0
+        ],
+        "tip": [
+          0.059,
+          1.192,
+          0
+        ],
+        "support_grip": [
+          0,
+          -0.138,
+          0
+        ]
+      },
+      "kind": "nodachi",
+      "role": "primary",
+      "socket": "hand_R",
+      "display_transform": [
+        [
+          0.8577087,
+          -0.514136,
+          0.0,
+          -0.4180794
+        ],
+        [
+          0.514136,
+          0.8577087,
+          0.0,
+          0.8668565
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0647574
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "clothing_sha256": "ee6c51d8ca828fb3edd13483e79832098a4bc2c3121d0e597db7b72485aeecd0",
+  "reference_palm_m": {
+    "R": [
+      -0.418079,
+      0.866856,
+      0.045437
+    ],
+    "L": [
+      0.421974,
+      0.86589,
+      0.047427
+    ]
+  }
+}

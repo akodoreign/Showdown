@@ -1,0 +1,815 @@
+{
+  "actor": "mitsue",
+  "costume": "fox_r",
+  "name": "Fox Household II",
+  "game_item": "A186",
+  "height_m": 1.67,
+  "base_sha256": "ae53113a4cd3d31296e01df5f0fa93b9e02f02d0fb7dc839046b1eab6b676cfc",
+  "pattern_sha256": "a9eb067ac8ab67555adc0a62024817104bc20c7bc65b56937bb9dc965e0eafb3",
+  "texture_px": [
+    4096,
+    4096
+  ],
+  "fit_reference": {
+    "width_px": 1024,
+    "scale_px_per_m": 552.0,
+    "origin_x_px": 512.0,
+    "floor_px": 942,
+    "garment_bounds_m": [
+      [
+        -0.372223,
+        -0.00501,
+        -0.264522
+      ],
+      [
+        0.37231,
+        1.323567,
+        0.225131
+      ]
+    ]
+  },
+  "parts": {
+    "wrap_top": {
+      "region": "wrap_top",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 43228,
+      "reference": [
+        "cross-wrap silhouette"
+      ]
+    },
+    "collar_binding": {
+      "region": "collar",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 3856,
+      "reference": []
+    },
+    "under_lapel": {
+      "region": "collar",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 1972,
+      "reference": []
+    },
+    "outer_lapel": {
+      "region": "collar",
+      "section": "jacket",
+      "material": "cloth",
+      "triangles": 1972,
+      "reference": []
+    },
+    "lower_robe": {
+      "region": "lower_robe",
+      "section": "lower_robe",
+      "material": "cloth",
+      "triangles": 77196,
+      "reference": [
+        "full-length pleated fabric"
+      ]
+    },
+    "hem_binding": {
+      "region": "lower_robe",
+      "section": "lower_robe",
+      "material": "cloth",
+      "triangles": 6172,
+      "reference": []
+    },
+    "left_sleeve": {
+      "region": "sleeves",
+      "section": "left_sleeve",
+      "material": "cloth",
+      "triangles": 28424,
+      "reference": []
+    },
+    "left_cuff_binding": {
+      "region": "sleeves",
+      "section": "left_sleeve",
+      "material": "cloth",
+      "triangles": 2056,
+      "reference": []
+    },
+    "left_forearm_wrap": {
+      "region": "forearms",
+      "section": "left_forearm_wrap",
+      "material": "leather",
+      "triangles": 9472,
+      "reference": []
+    },
+    "left_reinforced_guard": {
+      "region": "armor",
+      "section": "left_reinforced_guard",
+      "material": "plate",
+      "triangles": 3252,
+      "reference": []
+    },
+    "right_sleeve": {
+      "region": "sleeves",
+      "section": "right_sleeve",
+      "material": "cloth",
+      "triangles": 28424,
+      "reference": []
+    },
+    "right_cuff_binding": {
+      "region": "sleeves",
+      "section": "right_sleeve",
+      "material": "cloth",
+      "triangles": 2056,
+      "reference": []
+    },
+    "right_forearm_wrap": {
+      "region": "forearms",
+      "section": "right_forearm_wrap",
+      "material": "leather",
+      "triangles": 9472,
+      "reference": []
+    },
+    "right_reinforced_guard": {
+      "region": "armor",
+      "section": "right_reinforced_guard",
+      "material": "plate",
+      "triangles": 3252,
+      "reference": []
+    },
+    "obi": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 14664,
+      "reference": [
+        "sash width, weave and dye"
+      ]
+    },
+    "obi_binding_1": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 3856,
+      "reference": []
+    },
+    "obi_binding_2": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 3856,
+      "reference": []
+    },
+    "left_obi_tie": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 1556,
+      "reference": []
+    },
+    "right_obi_tie": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 1556,
+      "reference": []
+    },
+    "obi_knot": {
+      "region": "obi",
+      "section": "obi",
+      "material": "cloth",
+      "triangles": 1862,
+      "reference": []
+    },
+    "left_soft_boot": {
+      "region": "footwear",
+      "section": "left_footwear",
+      "material": "leather",
+      "triangles": 11660,
+      "reference": []
+    },
+    "left_sole": {
+      "region": "footwear",
+      "section": "left_footwear",
+      "material": "leather",
+      "triangles": 2588,
+      "reference": []
+    },
+    "left_foot_tie_0": {
+      "region": "footwear",
+      "section": "left_footwear",
+      "material": "leather",
+      "triangles": 1316,
+      "reference": []
+    },
+    "left_foot_tie_1": {
+      "region": "footwear",
+      "section": "left_footwear",
+      "material": "leather",
+      "triangles": 1316,
+      "reference": []
+    },
+    "right_soft_boot": {
+      "region": "footwear",
+      "section": "right_footwear",
+      "material": "leather",
+      "triangles": 11660,
+      "reference": []
+    },
+    "right_sole": {
+      "region": "footwear",
+      "section": "right_footwear",
+      "material": "leather",
+      "triangles": 2588,
+      "reference": []
+    },
+    "right_foot_tie_0": {
+      "region": "footwear",
+      "section": "right_footwear",
+      "material": "leather",
+      "triangles": 1316,
+      "reference": []
+    },
+    "right_foot_tie_1": {
+      "region": "footwear",
+      "section": "right_footwear",
+      "material": "leather",
+      "triangles": 1316,
+      "reference": []
+    },
+    "overrobe_panel_-1": {
+      "region": "overrobe",
+      "section": "overrobe_panel_-1",
+      "material": "cloth",
+      "triangles": 13448,
+      "reference": []
+    },
+    "gold_fox_panel_edge_-1_0": {
+      "region": "overrobe",
+      "section": "overrobe_panel_-1",
+      "material": "cloth",
+      "triangles": 908,
+      "reference": []
+    },
+    "gold_fox_panel_edge_-1_1": {
+      "region": "overrobe",
+      "section": "overrobe_panel_-1",
+      "material": "cloth",
+      "triangles": 908,
+      "reference": []
+    },
+    "overrobe_panel_1": {
+      "region": "overrobe",
+      "section": "overrobe_panel_1",
+      "material": "cloth",
+      "triangles": 13448,
+      "reference": []
+    },
+    "gold_fox_panel_edge_1_0": {
+      "region": "overrobe",
+      "section": "overrobe_panel_1",
+      "material": "cloth",
+      "triangles": 908,
+      "reference": []
+    },
+    "gold_fox_panel_edge_1_1": {
+      "region": "overrobe",
+      "section": "overrobe_panel_1",
+      "material": "cloth",
+      "triangles": 908,
+      "reference": []
+    },
+    "fox_tail": {
+      "region": "tail",
+      "section": "fox_tail",
+      "material": "cloth",
+      "triangles": 16496,
+      "reference": []
+    },
+    "fox_tail_cream_tip": {
+      "region": "tail",
+      "section": "fox_tail",
+      "material": "cloth",
+      "triangles": 8096,
+      "reference": []
+    },
+    "fox_ear_left": {
+      "region": "headpiece",
+      "section": "fox_ear_left",
+      "material": "cloth",
+      "triangles": 8316,
+      "reference": []
+    },
+    "fox_ear_left_lining": {
+      "region": "headpiece",
+      "section": "fox_ear_left",
+      "material": "cloth",
+      "triangles": 3252,
+      "reference": []
+    },
+    "fox_ear_right": {
+      "region": "headpiece",
+      "section": "fox_ear_right",
+      "material": "cloth",
+      "triangles": 8316,
+      "reference": []
+    },
+    "fox_ear_right_lining": {
+      "region": "headpiece",
+      "section": "fox_ear_right",
+      "material": "cloth",
+      "triangles": 3252,
+      "reference": []
+    },
+    "fox_ear_band": {
+      "region": "headpiece",
+      "section": "fox_ear_band",
+      "material": "cloth",
+      "triangles": 28616,
+      "reference": []
+    },
+    "fox_ear_band_edge": {
+      "region": "headpiece",
+      "section": "fox_ear_band",
+      "material": "cloth",
+      "triangles": 2156,
+      "reference": []
+    },
+    "fox_eye_mask_left": {
+      "region": "headpiece",
+      "section": "fox_eye_mask",
+      "material": "plate",
+      "triangles": 9308,
+      "reference": []
+    },
+    "fox_eye_mask_left_edge": {
+      "region": "headpiece",
+      "section": "fox_eye_mask",
+      "material": "plate",
+      "triangles": 1160,
+      "reference": []
+    },
+    "fox_eye_mask_right": {
+      "region": "headpiece",
+      "section": "fox_eye_mask",
+      "material": "plate",
+      "triangles": 9308,
+      "reference": []
+    },
+    "fox_eye_mask_right_edge": {
+      "region": "headpiece",
+      "section": "fox_eye_mask",
+      "material": "plate",
+      "triangles": 1160,
+      "reference": []
+    },
+    "fox_eye_mask_bridge": {
+      "region": "headpiece",
+      "section": "fox_eye_mask",
+      "material": "plate",
+      "triangles": 932,
+      "reference": []
+    }
+  },
+  "sections": {
+    "jacket": {
+      "node": "section_jacket",
+      "children": [
+        "wrap_top",
+        "collar_binding",
+        "under_lapel",
+        "outer_lapel"
+      ],
+      "pivot_m": [
+        -7.4e-05,
+        1.298079,
+        -0.000496
+      ]
+    },
+    "lower_robe": {
+      "node": "section_lower_robe",
+      "children": [
+        "lower_robe",
+        "hem_binding"
+      ],
+      "pivot_m": [
+        -0.000502,
+        1.00868,
+        -0.015541
+      ]
+    },
+    "left_sleeve": {
+      "node": "section_left_sleeve",
+      "children": [
+        "left_sleeve",
+        "left_cuff_binding"
+      ],
+      "pivot_m": [
+        -0.115566,
+        1.278649,
+        0.015126
+      ]
+    },
+    "left_forearm_wrap": {
+      "node": "section_left_forearm_wrap",
+      "children": [
+        "left_forearm_wrap"
+      ],
+      "pivot_m": [
+        -0.27136,
+        0.989665,
+        -0.00814
+      ]
+    },
+    "left_reinforced_guard": {
+      "node": "section_left_reinforced_guard",
+      "children": [
+        "left_reinforced_guard"
+      ],
+      "pivot_m": [
+        -0.274328,
+        0.982423,
+        0.046067
+      ]
+    },
+    "right_sleeve": {
+      "node": "section_right_sleeve",
+      "children": [
+        "right_sleeve",
+        "right_cuff_binding"
+      ],
+      "pivot_m": [
+        0.115516,
+        1.278576,
+        0.014964
+      ]
+    },
+    "right_forearm_wrap": {
+      "node": "section_right_forearm_wrap",
+      "children": [
+        "right_forearm_wrap"
+      ],
+      "pivot_m": [
+        0.271638,
+        0.989733,
+        -0.008131
+      ]
+    },
+    "right_reinforced_guard": {
+      "node": "section_right_reinforced_guard",
+      "children": [
+        "right_reinforced_guard"
+      ],
+      "pivot_m": [
+        0.274842,
+        0.982359,
+        0.045613
+      ]
+    },
+    "obi": {
+      "node": "section_obi",
+      "children": [
+        "obi",
+        "obi_binding_1",
+        "obi_binding_2",
+        "left_obi_tie",
+        "right_obi_tie",
+        "obi_knot"
+      ],
+      "pivot_m": [
+        -0.000381,
+        1.0521,
+        -0.014981
+      ]
+    },
+    "left_footwear": {
+      "node": "section_left_footwear",
+      "children": [
+        "left_soft_boot",
+        "left_sole",
+        "left_foot_tie_0",
+        "left_foot_tie_1"
+      ],
+      "pivot_m": [
+        -0.11327,
+        0.14028,
+        -0.018454
+      ]
+    },
+    "right_footwear": {
+      "node": "section_right_footwear",
+      "children": [
+        "right_soft_boot",
+        "right_sole",
+        "right_foot_tie_0",
+        "right_foot_tie_1"
+      ],
+      "pivot_m": [
+        0.113801,
+        0.14028,
+        -0.018707
+      ]
+    },
+    "overrobe_panel_-1": {
+      "node": "section_overrobe_panel_-1",
+      "children": [
+        "overrobe_panel_-1",
+        "gold_fox_panel_edge_-1_0",
+        "gold_fox_panel_edge_-1_1"
+      ],
+      "pivot_m": [
+        -0.084966,
+        0.96526,
+        0.157052
+      ]
+    },
+    "overrobe_panel_1": {
+      "node": "section_overrobe_panel_1",
+      "children": [
+        "overrobe_panel_1",
+        "gold_fox_panel_edge_1_0",
+        "gold_fox_panel_edge_1_1"
+      ],
+      "pivot_m": [
+        0.084036,
+        0.96526,
+        0.157059
+      ]
+    },
+    "fox_tail": {
+      "node": "section_fox_tail",
+      "children": [
+        "fox_tail",
+        "fox_tail_cream_tip"
+      ],
+      "pivot_m": [
+        -0.000463,
+        0.970259,
+        -0.184552
+      ]
+    },
+    "fox_ear_left": {
+      "node": "section_fox_ear_left",
+      "children": [
+        "fox_ear_left",
+        "fox_ear_left_lining"
+      ],
+      "pivot_m": [
+        -0.080506,
+        1.626426,
+        0.042245
+      ]
+    },
+    "fox_ear_right": {
+      "node": "section_fox_ear_right",
+      "children": [
+        "fox_ear_right",
+        "fox_ear_right_lining"
+      ],
+      "pivot_m": [
+        0.079814,
+        1.626426,
+        0.042245
+      ]
+    },
+    "fox_ear_band": {
+      "node": "section_fox_ear_band",
+      "children": [
+        "fox_ear_band",
+        "fox_ear_band_edge"
+      ],
+      "pivot_m": [
+        -0.000346,
+        1.674931,
+        0.017653
+      ]
+    },
+    "fox_eye_mask": {
+      "node": "section_fox_eye_mask",
+      "children": [
+        "fox_eye_mask_left",
+        "fox_eye_mask_left_edge",
+        "fox_eye_mask_right",
+        "fox_eye_mask_right_edge",
+        "fox_eye_mask_bridge"
+      ],
+      "pivot_m": [
+        -0.040426,
+        1.484473,
+        0.110618
+      ]
+    }
+  },
+  "outfit_file": "mitsue_fox_r_layered.glb",
+  "sha256": "9c2fabce3fdf15f90066e0f2a4860ead4ea771d31b2b9964e9bde1407d231797",
+  "triangles": 412810,
+  "source_triangles": 100000,
+  "source": {
+    "prompt_id": "97b258f2-a6bf-4f30-ba7c-79dbbe02cc6b",
+    "reference_sha256": "abeb91840f5cee5a5d9ea58b117021227af57dd93e577d0af7062da4b0f09756",
+    "settings": {
+      "octree": 512,
+      "max_triangles": 100000,
+      "texture": 4096,
+      "raster_view": 1024
+    },
+    "submitted_utc": "2026-11-29T23:31:02.982358+00:00",
+    "source": {
+      "filename": "fox_r_abeb91840_00001_.glb",
+      "subfolder": "showdown3d\\true3d_specials_20261129",
+      "type": "output"
+    },
+    "sha256": "f101828a4c6fe8c4e19c31fe05c1a02781953b500a868aeb8be970d85424adb8"
+  },
+  "generated_relief": [
+    {
+      "part": "gold_fox_panel_edge_1_1",
+      "vertices": 456,
+      "accepted": 234,
+      "rms_relief_mm": 0.512
+    },
+    {
+      "part": "gold_fox_panel_edge_1_0",
+      "vertices": 456,
+      "accepted": 341,
+      "rms_relief_mm": 0.783
+    },
+    {
+      "part": "overrobe_panel_1",
+      "vertices": 6726,
+      "accepted": 4293,
+      "rms_relief_mm": 0.549
+    },
+    {
+      "part": "gold_fox_panel_edge_-1_1",
+      "vertices": 456,
+      "accepted": 322,
+      "rms_relief_mm": 0.786
+    },
+    {
+      "part": "gold_fox_panel_edge_-1_0",
+      "vertices": 456,
+      "accepted": 244,
+      "rms_relief_mm": 0.472
+    },
+    {
+      "part": "overrobe_panel_-1",
+      "vertices": 6726,
+      "accepted": 3795,
+      "rms_relief_mm": 0.495
+    },
+    {
+      "part": "right_foot_tie_1",
+      "vertices": 660,
+      "accepted": 305,
+      "rms_relief_mm": 0.57
+    },
+    {
+      "part": "right_foot_tie_0",
+      "vertices": 660,
+      "accepted": 329,
+      "rms_relief_mm": 0.675
+    },
+    {
+      "part": "right_sole",
+      "vertices": 1296,
+      "accepted": 625,
+      "rms_relief_mm": 0.721
+    },
+    {
+      "part": "right_soft_boot",
+      "vertices": 5832,
+      "accepted": 2846,
+      "rms_relief_mm": 0.473
+    },
+    {
+      "part": "left_foot_tie_1",
+      "vertices": 660,
+      "accepted": 340,
+      "rms_relief_mm": 0.737
+    },
+    {
+      "part": "left_foot_tie_0",
+      "vertices": 660,
+      "accepted": 295,
+      "rms_relief_mm": 0.45
+    },
+    {
+      "part": "left_sole",
+      "vertices": 1296,
+      "accepted": 618,
+      "rms_relief_mm": 0.729
+    },
+    {
+      "part": "left_soft_boot",
+      "vertices": 5832,
+      "accepted": 2824,
+      "rms_relief_mm": 0.46
+    },
+    {
+      "part": "obi_knot",
+      "vertices": 1000,
+      "accepted": 573,
+      "rms_relief_mm": 0.361
+    },
+    {
+      "part": "right_obi_tie",
+      "vertices": 780,
+      "accepted": 571,
+      "rms_relief_mm": 0.428
+    },
+    {
+      "part": "left_obi_tie",
+      "vertices": 780,
+      "accepted": 472,
+      "rms_relief_mm": 0.446
+    },
+    {
+      "part": "obi_binding_2",
+      "vertices": 1930,
+      "accepted": 1089,
+      "rms_relief_mm": 0.857
+    },
+    {
+      "part": "obi_binding_1",
+      "vertices": 1930,
+      "accepted": 1185,
+      "rms_relief_mm": 0.859
+    },
+    {
+      "part": "obi",
+      "vertices": 7334,
+      "accepted": 4318,
+      "rms_relief_mm": 0.728
+    },
+    {
+      "part": "right_forearm_wrap",
+      "vertices": 4738,
+      "accepted": 2634,
+      "rms_relief_mm": 0.579
+    },
+    {
+      "part": "right_cuff_binding",
+      "vertices": 1030,
+      "accepted": 555,
+      "rms_relief_mm": 0.824
+    },
+    {
+      "part": "right_sleeve",
+      "vertices": 14214,
+      "accepted": 6715,
+      "rms_relief_mm": 0.601
+    },
+    {
+      "part": "left_forearm_wrap",
+      "vertices": 4738,
+      "accepted": 2469,
+      "rms_relief_mm": 0.58
+    },
+    {
+      "part": "left_cuff_binding",
+      "vertices": 1030,
+      "accepted": 504,
+      "rms_relief_mm": 0.754
+    },
+    {
+      "part": "left_sleeve",
+      "vertices": 14214,
+      "accepted": 6523,
+      "rms_relief_mm": 0.633
+    },
+    {
+      "part": "hem_binding",
+      "vertices": 3088,
+      "accepted": 1882,
+      "rms_relief_mm": 0.546
+    },
+    {
+      "part": "lower_robe",
+      "vertices": 38600,
+      "accepted": 24216,
+      "rms_relief_mm": 0.662
+    },
+    {
+      "part": "outer_lapel",
+      "vertices": 988,
+      "accepted": 578,
+      "rms_relief_mm": 0.803
+    },
+    {
+      "part": "under_lapel",
+      "vertices": 988,
+      "accepted": 571,
+      "rms_relief_mm": 1.013
+    },
+    {
+      "part": "collar_binding",
+      "vertices": 1930,
+      "accepted": 985,
+      "rms_relief_mm": 0.984
+    },
+    {
+      "part": "wrap_top",
+      "vertices": 21616,
+      "accepted": 12096,
+      "rms_relief_mm": 0.602
+    }
+  ],
+  "generated_fit": "Fitted modular topology with bounded surface relief and texture detail from the local Hunyuan garment source.",
+  "headpiece_fit": "Separate modeled accessory geometry fitted directly to the new base.",
+  "verification_pose": "Neutral straight-ahead A-pose"
+}

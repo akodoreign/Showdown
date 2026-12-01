@@ -1,0 +1,90 @@
+{
+  "id": "natsuko",
+  "fighter": "Hiruma Natsuko",
+  "roster_weapon": "yari",
+  "height_m": 1.83,
+  "base_sha256": "4bcde68d765a782ae3bd1d0254e20c54dfd137856b5b8729a54624e14b7f6834",
+  "units": "+Y toward tip, +Z faces front, meters; marked hand grips at origin",
+  "assets": [
+    {
+      "file": "natsuko_yari.glb",
+      "sha256": "5270cc5e4cd4de301f63ed17be4a46db3612a1f9bafb5123a992eedc46fcc246",
+      "triangles": 4104,
+      "aabb_m": [
+        [
+          -0.039436,
+          -0.86,
+          -0.0327
+        ],
+        [
+          0.039436,
+          1.24,
+          0.0327
+        ]
+      ],
+      "texture_px": [
+        2048,
+        2048
+      ],
+      "anchors_m": {
+        "primary_grip": [
+          0,
+          0,
+          0
+        ],
+        "support_grip": [
+          0,
+          0.22,
+          0
+        ],
+        "tip": [
+          0,
+          1.2400000000000002,
+          0
+        ]
+      },
+      "kind": "yari",
+      "role": "primary",
+      "socket": "hand_R",
+      "display_transform": [
+        [
+          0.9553365,
+          -0.2755216,
+          -0.1068647,
+          -0.4734103
+        ],
+        [
+          0.2955202,
+          0.8906863,
+          0.3454644,
+          0.8598797
+        ],
+        [
+          0.0,
+          -0.3616154,
+          0.9323273,
+          0.0394403
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "clothing_sha256": "dbc7d8901543499b8944c01b98bb8ba090b9b2714e4863afda3fba39c4685960",
+  "reference_palm_m": {
+    "R": [
+      -0.47341,
+      0.85988,
+      0.024859
+    ],
+    "L": [
+      0.472973,
+      0.866281,
+      0.027181
+    ]
+  }
+}

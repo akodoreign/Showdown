@@ -1,0 +1,34 @@
+{
+  "height_m": 1.72,
+  "width_m": 1.0082,
+  "depth_m": 0.2945,
+  "triangles": 100000,
+  "texture_dimensions": [
+    [
+      4096,
+      4096
+    ]
+  ],
+  "glb_sha256": "052a78806addea7db13aff56b6edad54a600a41d0eb3cd9239b38c800fc705b9",
+  "hunyuan": {
+    "prompt_id": "d7749467-3e95-4eb6-a911-79bb92ab62e1",
+    "reference_sha256": "07c9c3aa131323ea2a02109aaa039ced5803cfc472ead727231521286499dd00",
+    "submitted": "2026-11-29T21:43:40.334640+00:00",
+    "settings": {
+      "octree": 512,
+      "max_triangles": 100000,
+      "texture": 4096,
+      "raster_view": 1024
+    }
+  },
+  "source_glb": {
+    "filename": "gendo_base_00001_.glb",
+    "subfolder": "showdown3d\\true3d_level_front_square_20261129",
+    "type": "output"
+  },
+  "raw_sha256": "f65da48bfc7a3a304d09033dc788766bfe216b255ccf3ffe9fcd901afab0ae31",
+  "up": "+Y",
+  "front": "+Z",
+  "normalized_hunyuan_sha256": "48db9810690df068756e12af2438b6fcb551da196146e8045677f9df413cb912",
+  "material_pass": "Approved front reference projected onto visible front UVs"
+}

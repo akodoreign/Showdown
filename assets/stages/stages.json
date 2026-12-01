@@ -1,0 +1,156 @@
+{
+ "kakita_garden": {
+  "seed": 333,
+  "fit": [
+   84.16225660488462,
+   0.0
+  ],
+  "top": 0.5384,
+  "bot": -0.5616,
+  "layers": {
+   "center": 0.57,
+   "floor": 0.435,
+   "middleFollow": 0.45,
+   "farFollow": 0.12
+  }
+ },
+ "dragon_monastery": {
+  "seed": 444,
+  "fit": [
+   70.76157728668153,
+   0.0
+  ],
+  "top": 0.682,
+  "bot": -0.418,
+  "layers": {
+   "center": 0.55,
+   "floor": 0.4227,
+   "middleFollow": 0.45,
+   "farFollow": 0.12
+  }
+ },
+ "phoenix_temple": {
+  "seed": 222,
+  "fit": [
+   95.7182612931079,
+   -0.04172683134675026
+  ],
+  "top": 0.682,
+  "bot": -0.418,
+  "layers": {
+   "center": 0.46,
+   "floor": 0.2577,
+   "middleFollow": 0.29,
+   "farFollow": 0.15
+  }
+ },
+ "plains_of_thunder": {
+  "seed": 444,
+  "fit": [
+   90.01277791176744,
+   -0.03679203987121582
+  ],
+  "top": 0.5652,
+  "bot": -0.5348,
+  "layers": {
+   "center": 0.55,
+   "floor": 0.433,
+   "middleFollow": 0.45,
+   "farFollow": 0.12
+  }
+ },
+ "river_bridge": {
+  "seed": 222,
+  "fit": [
+   31.016249041257126,
+   0.011149817146360874
+  ],
+  "top": 0.5632,
+  "bot": -0.5368,
+  "layers": {
+   "center": 0.54,
+   "floor": 0.4227,
+   "middleFollow": 0.31,
+   "farFollow": 0.15
+  }
+ },
+ "scorpion_rooftops": {
+  "seed": 222,
+  "fit": [
+   76.8683446245897,
+   0.0
+  ],
+  "top": 0.5633,
+  "bot": -0.5367,
+  "layers": {
+   "center": 0.55,
+   "floor": 0.3351,
+   "middleFollow": 0.31,
+   "farFollow": 0.12,
+   "projectFloor": false,
+   "source": "ryoko_owari_rooftop.png"
+  }
+ },
+ "unicorn_steppe": {
+  "seed": 111,
+  "fit": [
+   49.072597075302625,
+   0.0
+  ],
+  "top": 0.572,
+  "bot": -0.528,
+  "layers": {
+   "center": 0.48,
+   "floor": 0.3402,
+   "middleFollow": 0.43,
+   "farFollow": 0.12
+  }
+ },
+ "kaiu_wall": {
+  "seed": 444,
+  "fit": [
+   89.8925934939894,
+   0.0
+  ],
+  "top": 0.5758,
+  "bot": -0.5242,
+  "layers": {
+   "center": 0.5,
+   "floor": 0.3505,
+   "middleFollow": 0.45,
+   "farFollow": 0.12,
+   "projectFloor": false,
+   "source": "kaiu_wall_battlement.png"
+  }
+ },
+ "lion_ford": {
+  "seed": 666,
+  "fit": [
+   61.91837941894093,
+   0.0
+  ],
+  "top": 0.6682,
+  "bot": -0.4318,
+  "layers": {
+   "center": 0.49,
+   "floor": 0.3144,
+   "middleFollow": 0.36,
+   "farFollow": 0.12
+  }
+ },
+ "squid_shrine": {
+  "seed": 999,
+  "fit": [
+   68.48656424706876,
+   0.0
+  ],
+  "top": 0.682,
+  "bot": -0.418,
+  "layers": {
+   "center": 0.52,
+   "floor": 0.4021,
+   "middleFollow": 0.3,
+   "farFollow": 0.12
+  }
+ }
+}

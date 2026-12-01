@@ -1,0 +1,90 @@
+{
+  "id": "sachiko",
+  "fighter": "Hida Sachiko",
+  "roster_weapon": "tetsubo",
+  "height_m": 1.8,
+  "base_sha256": "4ebaaaefbc47bfe06456180d704a20cdff5788b47f7b17a9d1b9409da400cee1",
+  "units": "+Y toward tip, +Z faces front, meters; marked hand grips at origin",
+  "assets": [
+    {
+      "file": "sachiko_tetsubo.glb",
+      "sha256": "3da390572aa2a284188afadd8a4968924363a4b2a3587cdb9e73b8b44000ddc5",
+      "triangles": 27200,
+      "aabb_m": [
+        [
+          -0.091253,
+          -0.16,
+          -0.091253
+        ],
+        [
+          0.091253,
+          1.3405,
+          0.091253
+        ]
+      ],
+      "texture_px": [
+        2048,
+        2048
+      ],
+      "anchors_m": {
+        "primary_grip": [
+          0,
+          0,
+          0
+        ],
+        "support_grip": [
+          0,
+          0.257,
+          0
+        ],
+        "tip": [
+          0,
+          1.34,
+          0
+        ]
+      },
+      "kind": "tetsubo",
+      "role": "primary",
+      "socket": "hand_R",
+      "display_transform": [
+        [
+          0.8577087,
+          -0.514136,
+          0.0,
+          -0.5271269
+        ],
+        [
+          0.514136,
+          0.8577087,
+          0.0,
+          0.8709217
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0744443
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "clothing_sha256": "8d32813d7c25a8fbe072045ba371708a21ff8cb254d12b2f18c17f95c6dc8c68",
+  "reference_palm_m": {
+    "R": [
+      -0.527127,
+      0.870922,
+      0.055327
+    ],
+    "L": [
+      0.527284,
+      0.882235,
+      0.056527
+    ]
+  }
+}
