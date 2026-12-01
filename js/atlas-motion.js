@@ -5,6 +5,13 @@ const ease = t => { t = unit(t); return t * t * (3 - 2 * t); };
 const quarterTurn = Math.PI / 2;
 const casts = new Set(['buff', 'heal', 'breath', 'pillar', 'song', 'shout', 'teleport']);
 const kicks = new Set(['kick', 'jKick', 'crKick', 'throw']);
+const strikeWeight = {
+  hand: { chamber: .35, lean: .09, reach: .06, settle: .045 },
+  staff: { chamber: .52, lean: .105, reach: .11, settle: .07 },
+  spear: { chamber: .45, lean: .085, reach: .13, settle: .05 },
+  club: { chamber: .68, lean: .19, reach: .073, settle: .095 },
+  blade: { chamber: .56, lean: .125, reach: .08, settle: .06 },
+};
 const contacts = new WeakMap();
 let probe;
 
@@ -178,6 +185,27 @@ export class AtlasMotion {
       this.sy = 1 + .025 * follow - .09 * plant;
       const impact = hasPose && !hasPose(strike) && hasPose('heavy_s') ? 'heavy_s' : strike;
       return tr(impact, base, settle);
+    }
+    if (m.normal && !m.air && !kicks.has(m.name)) {
+      const weapon = f.disarmed ? 'fists' : f.def.weapon;
+      const weight = strikeWeight[weapon === 'fists' ? 'hand'
+        : weapon === 'yumi' || weapon === 'bo' ? 'staff'
+        : weapon === 'yari' ? 'spear' : weapon === 'tetsubo' ? 'club' : 'blade'];
+      const contact = m.startup + 1;
+      const chamber = Math.max(1, Math.round(contact * weight.chamber));
+      const load = ease(tick / chamber);
+      const drive = ease((tick - chamber) / (contact - chamber));
+      const recover = ease((tick - end) / Math.max(1, m.total - end - 1));
+      const recoil = ease((tick - contact) / Math.max(1, m.active));
+      const force = m.heavy ? 1 : wind === strike ? .55 : .8;
+      const pull = load * (1 - drive);
+      const extension = drive * (1 - recover);
+      this.shift = force * (-.04 * pull + weight.reach * extension * (1 - .45 * recoil));
+      this.roll = force * (.085 * pull - weight.lean * extension * (1 - .35 * recoil));
+      this.sy = 1 - force * (.045 * pull + weight.settle * extension * recoil);
+      if (tick <= chamber && wind !== strike) return tr(base, wind, load);
+      if (tick < contact) return tr(wind === strike ? base : wind, strike, drive);
+      return tr(strike, base, recover);
     }
     const cast = casts.has(m.type) || (m.type === 'projectile' && ['cast', 'palm'].includes(m.def?.anim));
     const quick = bare || f.def.weapon === 'fists' || m.name === 'light';

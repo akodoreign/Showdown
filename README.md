@@ -89,6 +89,9 @@ after the final swing without adding attack frames.
 Counters brace while the window is open. An untriggered stance unwinds, while a
 successful counter shows the strike through hitstop and plants before returning to idle.
 Hiruma uses her own heavy strike when the spin pose is missing from her partial atlas.
+Grounded attacks use the fighter's own poses and different weight shifts for punches,
+staff strikes, spear thrusts, club swings, and blade cuts. Tamotsu uses his yumi like
+a staff for close-range attacks and draws it upright to shoot.
 Ide Tamotsu's Horse-Archer's Shot uses his own upright yumi in a draw, hold and release sequence.
 The nocked arrow disappears on the same tick the projectile spawns. After repacking Tamotsu's
 original atlas, run `python tools/archery_shot.py` to regenerate the paired archery pages.
