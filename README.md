@@ -82,6 +82,9 @@ Knockdowns now carry the fighters backward into a grounded fall and a kneeling r
 strikes, guards and casts use the existing art and follow combat timing, including hitstop.
 Jumps extend on takeoff, tuck at the apex, and bend the knees on landing. The landing pose
 also follows an aerial attack and never delays the next input.
+Ide Tamotsu's Horse-Archer's Shot uses his own upright yumi in a draw, hold and release sequence.
+The nocked arrow disappears on the same tick the projectile spawns. After repacking Tamotsu's
+original atlas, run `python tools/archery_shot.py` to regenerate the paired archery pages.
 Use `?sprites=2d` for the older cut-out artwork.
 
 Hiruma Natsuko is playable with her corrected face, all combat key poses, both clothing layers and

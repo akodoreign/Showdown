@@ -130,6 +130,15 @@ export class AtlasMotion {
 
   attack(f, tr) {
     const m = f.move, tick = f.mf;
+    if (f.def.weapon === 'yumi' && m.def?.proj?.kind === 'arrow') {
+      if (tick < m.startup) {
+        const draw = ease(tick / Math.max(1, m.startup - 3));
+        return `bow_draw~${Math.round(8 * draw)}`;
+      }
+      // The projectile appears on startup itself; that frame must no longer carry a nocked arrow.
+      const settle = ease((tick - m.startup) / Math.max(1, m.total - m.startup - 1));
+      return `bow_loose~${Math.round(6 * settle)}`;
+    }
     const bare = f.disarmed && m.normal && !kicks.has(m.name);
     const [wind, strike] = bare ? ['grab_w', 'grab_s'] : m.frames;
     const base = m.air ? 'jump' : m.crouch && !bare ? 'crouch' : 'idle';

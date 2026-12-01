@@ -255,7 +255,7 @@ export class LiveFighter {
   updateBow() {
     if (!this.flexString) return;
     const f=this.f;
-    const drawing=this.primaryMesh.visible && f.state==='attack' && f.move?.def?.proj?.kind==='arrow' && f.mf<=f.move.startup;
+    const drawing=this.primaryMesh.visible && f.state==='attack' && f.move?.def?.proj?.kind==='arrow' && f.mf<f.move.startup;
     if (this.nocked) this.nocked.visible=!!drawing;
     for (const segment of this.fixedString) if (segment) segment.visible=!drawing;
     for (const segment of this.flexString) segment.visible=!!drawing;
