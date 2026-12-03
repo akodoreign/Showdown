@@ -6,6 +6,7 @@ import { bindAxillaryFolds } from './axillary-fold.js';
 import { combatScale, standingHeight } from './body-scale.js';
 import { samplePose, retarget, weaponRotation, solveArm } from './fighter-pose.js';
 import { combatPlayback, loadMotionLibrary } from './anim/humanoid-playback.js';
+import { harukiBoPose } from './anim/haruki-bo.js';
 import { natsukoYariPose } from './anim/natsuko-yari.js';
 import { Animator } from './anim/animator.js';
 import { WeaponGuard, MeshGuard } from './anim/weapon-guard.js';
@@ -510,8 +511,9 @@ export function createFighterVisual(fighter, scene, view) {
       },
     };
     if(view.gendoGear)mountGendoEquipment(visual,scene,view.gendoGear,view.bindScale);
+    let staff;
     if(view.harukiBo) {
-      const staff = mountNativePalmProp(model, view.harukiBo, 'Right', 'Held_Bo', view.bindScale);
+      staff = mountNativePalmProp(model, view.harukiBo, 'Right', 'Held_Bo', view.bindScale);
       visual.syncEquipment = () => { staff.visible = !fighter.disarmed; };
     }
     if(view.tetsubo)visual.syncEquipment=mountTetsubo(model,view.tetsubo,fighter);
@@ -539,7 +541,8 @@ export function createFighterVisual(fighter, scene, view) {
       if (held) visual.dropped = () => dropNativeWeapon(scene, held);
     }
     const playback = combatPlayback(visual, view.motions, visual.update);
-    const play = yari ? natsukoYariPose(model,yari,fighter,playback) :
+    const play = staff ? harukiBoPose(model,staff,fighter,playback) :
+      yari ? natsukoYariPose(model,yari,fighter,playback) :
       fighter.def.id === 'yosai' ? yosaiIdlePose(fighter, model, view.bindScale, playback) : playback;
     visual.update = () => {
       play();

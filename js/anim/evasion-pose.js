@@ -1,7 +1,7 @@
-import {MathUtils,Vector3,Quaternion,Matrix4} from 'three';
+import {MathUtils,Vector3,Quaternion,Matrix4,Mesh} from 'three';
 import {motionAvailable,legacyMotionAvailable,nativeRecord} from './local-motions.js';
 import {bindNativeMotion} from './native-motion.js';
-import {lowestSurface} from './impact-recovery.js';
+import {STAGE_DEPTH} from '../fighter.js';
 
 // Native +Z is forward; a +90 degree yaw maps it to the fight axis and
 // native -X to near (+Z). Facing reflects X only, never the near/far input.
@@ -112,22 +112,110 @@ function equipFit(player,carry,seat){
   };
 }
 
+// Exact support from the skinned surface, not just sole probes: shoulders and
+// the back take weight during inversion. Only the world-Y row is needed; form
+// it once per joint rather than multiplying four matrices for every vertex.
+function floorSampler(mesh){
+  const {position,skinIndex,skinWeight}=mesh.geometry.attributes,{bones,boneInverses}=mesh.skeleton;
+  const rows=new Float64Array(4*bones.length),at=v(),m=new Matrix4(),world=new Matrix4();
+  return ()=>{
+    world.multiplyMatrices(mesh.matrixWorld,mesh.bindMatrixInverse);
+    for(let j=0;j<bones.length;j++){
+      m.multiplyMatrices(world,bones[j].matrixWorld).multiply(boneInverses[j]).multiply(mesh.bindMatrix);
+      const e=m.elements,o=4*j;rows[o]=e[1];rows[o+1]=e[5];rows[o+2]=e[9];rows[o+3]=e[13];
+    }
+    const morph=mesh.morphTargetInfluences?.some(w=>w!==0);
+    let low=Infinity;
+    for(let i=0;i<position.count;i++){
+      if(morph)Mesh.prototype.getVertexPosition.call(mesh,i,at);else at.fromBufferAttribute(position,i);
+      let wy=0;
+      for(let k=0;k<4;k++){
+        const w=skinWeight.getComponent(i,k);if(!w)continue;
+        const o=4*skinIndex.getComponent(i,k);
+        wy+=w*(rows[o]*at.x+rows[o+1]*at.y+rows[o+2]*at.z+rows[o+3]);
+      }
+      low=Math.min(low,wy);
+    }
+    return low;
+  };
+}
+
+// Fit the lateral take to the travel the match actually allows, including a
+// dodge against the far rail. The push foot stays put until the lead foot has
+// cleared it; the lead stays planted while the trailing foot closes the stance.
+function dodgeSteps(player,move,previousZ){
+  const {visual,kickSolver:solver,hips,height}=player,{root,f}=visual,dir=f.evadeDir;
+  const stance=solver.stance(true),feet=stance.feet;
+  const coatLegs=f.def.id==='shogen' ? ['Left','Right'].map(side=>{
+    const [hip,knee]=solver.legs[side].nodes;
+    return {hip,knee,axis:knee.position.clone().normalize(),rest:hip.quaternion.clone()};
+  }) : [];
+  const elapsed=MathUtils.smoothstep(f.sf+1,0,move.travelFrames);
+  const start=f.sf===0 && Math.abs(previousZ-f.z)<=Math.abs(f.vz)+1e-5 ? previousZ :
+    MathUtils.clamp(f.z-dir*move.distance*elapsed,-STAGE_DEPTH,STAGE_DEPTH);
+  const travel=MathUtils.clamp(start+dir*move.distance,-STAGE_DEPTH,STAGE_DEPTH)-start;
+  const lead=dir*(feet.Left.ankle.z-feet.Right.ankle.z)>0?'Left':'Right';
+  return ()=>{
+    const goals={},travelPhase=f.sf/move.travelFrames;
+    root.position.set(f.x,f.y,f.z);root.updateMatrixWorld(true);
+    const shift=p=>{hips.position.copy(hips.parent.worldToLocal(root.localToWorld(p.clone())));hips.updateWorldMatrix(true,true);};
+    const pelvis=root.worldToLocal(hips.getWorldPosition(v()));
+    const dip=Math.sin(Math.PI*MathUtils.clamp(travelPhase/1.35,0,1))**2;
+    pelvis.y=stance.hips.y-.085*height*dip;shift(pelvis);
+    let lower=0;
+    for(const side of ['Left','Right']){
+      const u=side===lead?MathUtils.smoothstep(travelPhase,0,.80):MathUtils.smoothstep(travelPhase,.35,1.30);
+      const goal=feet[side].ankle.clone();goal.z+=start-f.z+travel*u;
+      goal.y+=Math.sin(Math.PI*u)*Math.min(.105*height,.26*Math.abs(travel));goals[side]=goal;
+    }
+    // On the long fitted coat, keep the pelvis above the midpoint of support
+    // rather than dragging the hip ahead of the trailing leg on a depth step.
+    if(coatLegs.length){
+      pelvis.z=stance.hips.z+(goals.Left.z+goals.Right.z-feet.Left.ankle.z-feet.Right.ankle.z)*.5;
+      shift(pelvis);
+    }
+    for(const side of ['Left','Right']){
+      const goal=goals[side];
+      const leg=solver.legs[side],hip=root.worldToLocal(leg.nodes[0].getWorldPosition(v()));
+      const radius=.98*(leg.thigh+leg.shin),d2=(hip.x-goal.x)**2+(hip.z-goal.z)**2;
+      lower=Math.max(lower,hip.y-goal.y-Math.sqrt(Math.max(0,radius*radius-d2)));
+    }
+    pelvis.y-=lower;shift(pelvis);
+    for(const side of ['Left','Right'])solver.solve(side,goals[side],feet[side].toe,0);
+    // Resolve axial twist toward the entered stance on Shogen's hip/thigh seam.
+    // Counter-rotate the knee: the knee pivot, ankle and planted foot stay put.
+    for(const {hip,knee,axis,rest} of coatLegs){
+      const rel=hip.quaternion.clone().invert().multiply(rest);
+      const k=axis.x*rel.x+axis.y*rel.y+axis.z*rel.z;
+      const twist=new Quaternion(axis.x*k,axis.y*k,axis.z*k,rel.w).normalize();
+      hip.quaternion.multiply(twist);knee.quaternion.premultiply(twist.invert());
+    }
+  };
+}
+
 export function evasionPose(player,bank,entries,rules){
   const {visual,bones,hips}=player,{model,root,f}=visual, native=new Map();
   const nodes=[root,model,...bones], opposite=bones.map(b=>player.byName.get(b.name.replace(/^(Left|Right)/,s=>s==='Left'?'Right':'Left')));
   const mirrorAngles=bones.map(b=>b.quaternion.clone());
-  const at=v();
-  let surface;
+  const floor=floorSampler(player.body);
   function seat(){
-    // A tumbling body's support changes from palms to shoulders, back and feet.
-    // Blended skin can extend below both of its nearest joint extrema.
-    surface??=Array.from({length:player.body.geometry.attributes.position.count},(_,i)=>i);
-    root.updateMatrixWorld(true);
-    root.position.y+=f.y-lowestSurface(player.body,surface,at);root.updateMatrixWorld(true);
+    root.updateMatrixWorld(true);root.position.y+=f.y-floor();root.updateMatrixWorld(true);
   }
   const carry=twoHandCarry(player);
-  equipFit(player,carry,seat);
-  let key='',previous=-1,binding;
+  // The shoulder/neck seams on some native skins span widely separated joints.
+  // Keep their own guard as the upper-body reference: the hips still perform
+  // the entire FBX turn, while the donor contributes a smaller local tuck.
+  const stockJoints=bones.filter(b=>/^(Spine|Neck|Head|(?:Left|Right)(?:Shoulder|Arm|ForeArm|Hand))/.test(b.name));
+  const stock=stockJoints.map(b=>b.quaternion.clone());
+  const seamFit=(() => {
+    const rollFit=new Set(['gendo','shizue','haruki','mitsue','sayo','yosai','yasurugi','shogen','akuro','chihaya','katsuo']);
+    return {capture(){stockJoints.forEach((b,i)=>stock[i].copy(b.quaternion));carry?.capture();},
+      sample(){if(f.state==='roll' ? rollFit.has(f.def.id) : f.def.id==='shogen'){
+        stockJoints.forEach((b,i)=>b.quaternion.slerp(stock[i],.85));
+      }carry?.sample();}};
+  })();
+  equipFit(player,seamFit,seat);
+  let key='',previous=-1,binding,step,previousZ;
   function load(rows){
     for(const row of rows)if(takes.has(row.folder)&&motionAvailable(row,f.def.id))
       nativeRecord(row,f.def.id).then(record=>native.set(row.folder,bindNativeMotion(model,record,{travel:false}))).catch(()=>{});
@@ -138,14 +226,20 @@ export function evasionPose(player,bank,entries,rules){
     // Never switch from the public sampler halfway through an action if a
     // request completes mid-move. Repeated renders sample the same frame.
     const id=slug+':'+f.evadeDir;
-    if(id!==key||f.sf<previous){key=id;binding=native.get(slug);}
+    if(id!==key||f.sf<previous){
+      key=id;binding=native.get(slug);step=isRoll?null:dodgeSteps(player,rules.dodge,previousZ);
+    }
     previous=f.sf;
-    const move=rules[f.state],last=Math.max(1,(move.duration??move.frames)-1),phase=MathUtils.clamp(f.sf/last,0,1);
+    const move=rules[f.state],last=Math.max(1,(move.duration??move.frames)-1);
+    // Finish the turn with the simulated travel. The remaining ticks recover
+    // to guard rather than completing a revolution with a stationary body.
+    const phase=isRoll ? .94*MathUtils.smoothstep(f.sf,0,move.travelFrames+2)+
+      .06*MathUtils.smoothstep(f.sf,move.travelFrames,last) : MathUtils.clamp(f.sf/last,0,1);
     const weight=MathUtils.smoothstep(f.sf,0,3)*MathUtils.smoothstep(last-f.sf,0,4);
     if(!weight){carry?.sample();return;}
     if(binding){
       // Trim the run-in and trailing jog. Reverse the same shoulder turn for retreat.
-      const t=isRoll?MathUtils.lerp(.18,1.55,positive?phase:1-phase):binding.clip.duration*phase;
+      const t=isRoll?MathUtils.lerp(.05,1.55,positive?phase:1-phase):binding.clip.duration*phase;
       binding.sample(t);
     }else{
       // The final tucked revolution of Sprint_Roll_and_Flip, without its
@@ -167,9 +261,9 @@ export function evasionPose(player,bank,entries,rules){
     for(let i=0;i<nodes.length;i++){
       const n=nodes[i]; n.quaternion.slerp(saved[i][1],1-weight);n.position.lerp(saved[i][0],1-weight);
     }
-    carry?.sample();
+    step?.();seamFit.sample();
     root.position.x=f.x;root.position.z=f.z??0;
     root.updateMatrixWorld(true);
   }
-  return {load,apply,reset(){key='';}};
+  return {load,apply,get active(){return key!=='';},reset(){key='';previousZ=f.z;}};
 }

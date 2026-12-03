@@ -181,34 +181,30 @@ export function natsukoYariPose(model, spear, f, play) {
     if(throwing && f.mf===move.startup)returnTick=tick;
     const catching=smooth(tick-returnTick,0,7);
     const frameNo=f.mf, event=move?move.startup+1:1;
-    const thrust=move && !throwing ? smooth(frameNo,event*.28,event)*(1-smooth(frameNo,event+move.active-1,move.total-1)):0;
+    // The rear hand stays below the shoulder and advances on the existing
+    // throw clock. The guide releases independently, before the projectile.
+    const aiming=throwing && frameNo<move.startup;
+    const release=aiming?smooth(frameNo,0,move.startup*.62):0;
+    const thrust=aiming ? smooth(frameNo,0,move.startup) : move && !throwing ?
+      smooth(frameNo,event*.28,event)*(1-smooth(frameNo,event+move.active-1,move.total-1)):0;
     const wind=move && !throwing ? smooth(frameNo,0,event*.30)*(1-smooth(frameNo,event*.30,event)):0;
-    const lift=throwing && frameNo<move.startup?smooth(frameNo,0,move.startup*.62):0;
-    const send=throwing && frameNo<move.startup?smooth(frameNo,move.startup*.54,move.startup):0;
     shoulders.copy(point(hands[0].upper,a)).lerp(point(hands[1].upper,e),.5);
     rear.copy(shoulders).add(tmp.set(-.18-.035*wind+.065*thrust,
-      -.27+.015*thrust,.28-.075*wind+.075*thrust));
-    if(lift) {
-      // Wind outside the shoulder, not through the shoulder pivot. Use the
-      // authored torso's turn; the throwing hand leads the guide hand away.
-      const arc=Math.sin(Math.PI*lift), fireArc=Math.sin(Math.PI*send);
-      point(hands[0].upper,tmp).add(socket.set(-.19+.30*send-.10*fireArc,.16+.09*fireArc,-.18+.66*send));
-      rear.lerp(tmp,lift).x-=.20*arc;
-    }
+      -.27+.015*thrust,.28-.075*wind+.075*thrust+.075*release));
     if(catching<1){
       point(hands[0].hand,tmp).add(socket.copy(hands[0].grip).applyQuaternion(relative(hands[0].hand,frame)));
       const outside=rear.x;
       rear.lerp(tmp,1-catching);rear.x=Math.min(rear.x,outside);
     }
-    axis.set(.53-.26*lift,.39-.25*thrust-.29*lift,.88+.09*thrust).normalize();
+    axis.set(.53,.39-.25*thrust,.88+.09*thrust).normalize();
     // Support slides back during extension, forward into its guard station.
-    station.copy(rear);place(hands[0],1,1,(1-thrust)*(1-lift));
+    station.copy(rear);place(hands[0],1,1,1-thrust);
     // One authoritative mount even on release: the free hand never steers it.
     const primary=hands[0];
     point(primary.hand,spear.position).add(socket.copy(primary.grip).applyQuaternion(relative(primary.hand,frame)));
     station.copy(spear.position).addScaledVector(axis,.301-.018*thrust);
-    const support=catching*(1-lift);
-    place(hands[1],smooth(support,0,.70),smooth(support,.70,1),(1-thrust)*(1-lift));
+    const support=catching*(1-release);
+    place(hands[1],smooth(support,0,.70),smooth(support,.70,1),1-thrust);
     spear.position.addScaledVector(axis,.04*spear.scale.x);
     spear.quaternion.setFromUnitVectors(Y,axis);
   };

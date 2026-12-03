@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { test } from 'node:test';
+// Run normally for the installed native records; EVASION_PUBLIC=1 forces manifest 404.
+// EVASION_ACTORS=comma,separated limits the default full-roster CPU sweep.
 const repo = new URL('../../',import.meta.url), three=new URL('vendor/three.module.js',repo).href;
 registerHooks({resolve(s,c,n){return s==='three'?{url:three,shortCircuit:true}:n(s,c);}});
 const realFetch=globalThis.fetch, OriginalRequest=globalThis.Request;
@@ -38,9 +40,10 @@ for(const id of (process.env.EVASION_ACTORS?.split(',')??Object.keys(BY_ID)))tes
     }
     for(const facing of [1,-1])for(const state of ['roll','dodge'])for(const dir of [1,-1]){
       Object.assign(f,{state:'idle',sf:0,facing,x:.3,z:-.2});game.pf++;visual.update();
-      f.state=state;f.evadeDir=dir;const N=rules[state].duration??rules[state].frames;const up=[],depth=[],heading=[],grips=[];
+      f.state=state;f.evadeDir=dir;const N=rules[state].duration??rules[state].frames;const up=[],depth=[],heading=[],grips=[],feet=[];
       const slug=state==='roll'?'downloads--running-dive-roll-b46b9a1f49':`pro-longbow--standing-dodge-${dir>0?'right':'left'}`;
       const row=manifest.find(e=>e.folder===slug);let authored;
+      if(manifest.length)assert.ok(row,`missing installed donor: ${slug}`);
       if(row){assert.ok(motionAvailable(row,id));const record=await nativeRecord(row,id);
         authored=T.AnimationClip.parse(record.clip).tracks.find(t=>t.name==='Hips.quaternion').createInterpolant();}
       for(let i=0;i<N;i++){
@@ -48,25 +51,41 @@ for(const id of (process.env.EVASION_ACTORS?.split(',')??Object.keys(BY_ID)))tes
         visual.update();root.updateMatrixWorld(true);const hips=at('Hips'), axis=at('Head').sub(hips).normalize();
         up.push(axis.y);depth.push(at('LeftFoot').z-at('RightFoot').z);
         heading.push(Math.atan2(axis.x*facing,axis.y));
-        if(process.env.EVASION_FEET && facing===1 && dir===1)console.log('EVDIAG',state,i,...['LeftFoot','RightFoot'].flatMap(n=>[at(n).y.toFixed(2),at(n).z.toFixed(2)]),axis.y.toFixed(2));
+        feet.push(['LeftFoot','RightFoot'].map(n=>at(n).z));
         if(['natsuko','sachiko'].includes(id)){
           const palm=s=>at(s+'Hand').lerp(at(s+'HandMiddle1'),id==='natsuko'?.76:.72);
           grips.push(palm('Left').distanceTo(palm('Right')));
         }
-        if(i>0 && i<N-1){measureGear(state,i,dir,facing);
-          assert.ok(Math.hypot(root.position.x-f.x,root.position.z-f.z)<1e-7,'doubled root travel');
-          if(i%2===0){const low=lowestSurface(body,all,v());assert.ok(Math.abs(low-f.y)<.018,`${id} ${state} ${i} body floor ${low}`);}
-        }
-        if(authored&&i===5){const phase=i/(N-1),t=state==='roll'?T.MathUtils.lerp(.18,1.55,dir>0?phase:1-phase):row.duration*phase;
+        measureGear(state,i,dir,facing);
+        assert.ok(Math.hypot(root.position.x-f.x,root.position.z-f.z)<1e-7,'doubled root travel');
+        const low=lowestSurface(body,all,v());assert.ok(Math.abs(low-f.y)<.001,`${id} ${state} ${i} body floor ${low}`);
+        if(authored&&i===5){const phase=state==='roll'?.94*T.MathUtils.smoothstep(i,0,rules.roll.travelFrames+2):i/(N-1);
+          const t=state==='roll'?T.MathUtils.lerp(.05,1.55,dir>0?phase:1-phase):row.duration*phase;
           assert.ok(model.getObjectByName('Hips').quaternion.angleTo(new T.Quaternion().fromArray(authored.evaluate(t)).normalize())<.002,'wrong native clip or section');}
         if(i===Math.floor(N/2)){const head=at('Head');visual.update();assert.ok(at('Head').distanceTo(head)<1e-6,'fixed-tick pose drift');}
       }
       const arc=heading.slice(1).reduce((sum,a,i)=>sum+Math.atan2(Math.sin(a-heading[i]),Math.cos(a-heading[i])),0);
-      if(process.env.EVASION_TRACE && facing===1)console.log('EVDIAG',id,state,dir,'arc',arc.toFixed(2),'grip range',Math.min(...grips).toFixed(2),Math.max(...grips).toFixed(2));
+      if(process.env.EVASION_TRACE && facing===1)console.log(id,state,dir,'turn radians',arc.toFixed(2),'grip m',grips.length?[Math.min(...grips),Math.max(...grips)]:null);
       if(grips.length)assert.ok(Math.max(...grips.slice(2,-2))<(id==='sachiko'?.31:.42),'support palm left the grip');
-      if(state==='roll'){assert.ok(Math.min(...up)<-.50,`roll never inverted: ${Math.min(...up)}`);assert.ok(dir*arc>Math.PI*1.7,`wrong signed revolution: ${arc}`);}
-      else assert.ok(Math.max(...depth)-Math.min(...depth)>.08,'dodge must articulate the stepping legs');
+      if(state==='roll'){assert.ok(Math.min(...up)<-.50,`roll never inverted: ${Math.min(...up)}`);assert.ok(dir*arc>Math.PI*1.7,`wrong signed revolution: ${arc}`);
+        assert.ok(up[rules.roll.travelFrames+2]>.40,'roll still inverted after travel ended');}
+      else {
+        assert.ok(Math.max(...depth)-Math.min(...depth)>.08,'dodge must articulate the stepping legs');
+        const lead=dir*(feet[0][0]-feet[0][1])>0?0:1,trail=1-lead;
+        assert.ok(Math.abs(feet[3][trail]-feet[0][trail])<.035,`push foot slipped: ${feet[3][trail]-feet[0][trail]}`);
+        assert.ok(Math.abs(feet[12][lead]-feet[9][lead])<.035,'landing foot slid through recovery');
+      }
     }
+    // Wall-bound dodge, interruption and unarmed roll: appearance must return
+    // to its normal owner, without reviving a dropped prop or moving the model.
+    f.z=1.65;f.state='idle';game.pf++;visual.update();
+    const ankle=at('LeftFoot');f.evadeDir=1;f.state='dodge';
+    for(let i=0;i<4;i++){f.sf=i;game.pf++;f.runEvade();visual.update();assert.equal(root.position.z,1.65);}
+    assert.ok(Math.abs(at('LeftFoot').z-ankle.z)<.05,'travel predicted through wall');
+    f.state='roll';f.disarmed=true;f.evadeDir=-1;f.sf=9;game.pf++;visual.update();
+    for(const [prop] of equipped)if(prop.name.startsWith('Held_'))assert.equal(prop.visible,false,'disarm ignored');
+    f.state='idle';f.sf=0;game.pf++;visual.update();
+    assert.ok(at('Head').sub(at('Hips')).normalize().y>.75,'roll leaked into idle');
     assert.ok(!worst || worst.low>=-.006,JSON.stringify(worst));
   }finally{visual.dispose();source.dispose();}
 });

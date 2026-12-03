@@ -867,7 +867,10 @@ export function combatPlayback(visual, bank, updateBase) {
       }
     }
     upperBones.forEach((bone,i)=>priorUpper[i].copy(bone.quaternion));
+    const evadeToIdle=evade.active && f.state==='idle';
     update();
+    // Do not bake an interrupted, inverted torso into the native guard entry.
+    if(evadeToIdle)upperBones.forEach((bone,i)=>priorUpper[i].copy(bone.quaternion));
     playNeutral(f);
     playUpper(f);
     if(!exit)return;

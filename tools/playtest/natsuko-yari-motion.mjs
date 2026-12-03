@@ -73,6 +73,25 @@ function handSamples(skin, side) {
   }
   assert.deepEqual([...new Set(result.map(([,d])=>d))].sort(),['Palm',...digits].sort()); return result;
 }
+// Same native thumb-up calibration as the off-prop bench: measure in upper-
+// arm/forearm coordinates, not reflected world axes or total quaternion angle.
+function rightArmAngles(model) {
+  const bone=n=>model.getObjectByName('Right'+n);
+  const upper=bone('ForeArm').position.clone().normalize(), fore=bone('Hand').position.clone().normalize();
+  const long=bone('HandMiddle1').position.clone().normalize();
+  const thumb=bone('HandThumb1').position.clone().sub(bone('HandPinky1').position).projectOnPlane(long).normalize();
+  const sign=Math.sign(v().crossVectors(long,thumb).z);
+  const align=(a,b)=>new T.Quaternion().setFromUnitVectors(a,b);
+  const signed=(a,b,n)=>round(sign*T.MathUtils.radToDeg(Math.atan2(v().crossVectors(a,b).dot(n),a.dot(b))));
+  const radial=thumb.clone().applyQuaternion(align(long,fore));
+  const lowerQ=bone('ForeArm').quaternion, handQ=bone('Hand').quaternion;
+  const limb=fore.clone().applyQuaternion(lowerQ), hand=long.clone().applyQuaternion(handQ);
+  const neutral=upper.clone().negate().projectOnPlane(limb).normalize();
+  return {elbow:round(T.MathUtils.radToDeg(upper.angleTo(limb))),
+    forearm:signed(neutral,radial.clone().applyQuaternion(lowerQ),limb),
+    wristRoll:signed(radial.clone().applyQuaternion(align(fore,hand)),thumb.clone().applyQuaternion(handQ),hand),
+    wristBend:round(T.MathUtils.radToDeg(fore.angleTo(hand)))};
+}
 function makeProbe(model, a) {
   const held=model.getObjectByName('Held_Yari'), skin=model.getObjectByName('Body_Base');
   assert.ok(held && skin.isSkinnedMesh);
@@ -119,7 +138,7 @@ function makeProbe(model, a) {
     const tip=blade.localToWorld(v(0,blade.geometry.boundingBox.max.y,0));
     const inv=held.matrixWorld.clone().invert().multiply(skin.matrixWorld);
     return {pf:a.game.pf,mf:a.mf,state:a.state,visible:held.visible,forward:round(dir.x*a.facing),rise:round(dir.y),
-      tipForward:round((tip.x-a.x)*a.facing),...Object.fromEntries(sides.map((s,i)=>[s,measure(s,samples[i],mmScale,inv)]))};
+      rightArm:rightArmAngles(model),tipForward:round((tip.x-a.x)*a.facing),...Object.fromEntries(sides.map((s,i)=>[s,measure(s,samples[i],mmScale,inv)]))};
   }};
 }
 
@@ -165,9 +184,10 @@ async function replay(face) {
       for(let i=0;i<15;i++)tick();mark(name+'-return');
     }
     reset(1.42);tick({down:true});tick({down:true,[fw]:true});tick({[fw]:true,A:true});
-    assert.equal(a.move?.name,'spearthrow');let previous=null;
+    assert.equal(a.move?.name,'spearthrow');mark('throw@0');let previous=null;
     for(let i=0;i<80;i++) {
       const p=tick();
+      if(a.move && a.mf<14 && !marks[`throw@${a.mf}`])mark(`throw@${a.mf}`);
       if(a.move && a.mf===13 && !marks.windup)mark('windup');
       if(marks.return){const dt=m.pf-marks.return.pf;if(dt>0 && dt<=8 && !marks[`return+${dt}`])mark(`return+${dt}`);}
       if(p){
@@ -206,6 +226,17 @@ for(const face of [1,-1])test(`Natsuko live yari (${face})`,async t=>{
     assert.deepEqual(inWindow,['light@7','light@8','light@9','medium@11','medium@12','medium@13','medium@14',
       'heavy@18','heavy@19','heavy@20','heavy@21','heavy@22']);
     assert.equal(simHash,simPins[face]);
+  });
+  await t.test('right forearm: guard and each visible throw frame including mf9',()=>{
+    // Project review bands, not anatomical maxima. Never silently pass an
+    // unscored straight elbow, or move the missing forearm roll into the wrist.
+    const errors=[];
+    for(const key of ['throw@9',...Array.from({length:14},(_,i)=>`throw@${i}`).filter(k=>k!=='throw@9'),'guard']){
+      const {elbow,forearm,wristRoll,wristBend}=marks[key].rightArm;
+      if(!(elbow>=20 && elbow<=155 && forearm>=-90 && forearm<=80 && Math.abs(wristRoll)<=20 && wristBend<=35))
+        errors.push(`${key}: forearm ${forearm}°, elbow ${elbow}°, wrist bend ${wristBend}° / roll ${wristRoll}°`);
+    }
+    assert.equal(errors.length,0,errors.join('\n'));
   });
   await t.test('silhouette: guard, forward thrust at active frames, recovery',()=>{
     assert.ok(marks.guard.forward>.35 && marks.guard.rise>0,'guard tip must point up and toward opponent');
