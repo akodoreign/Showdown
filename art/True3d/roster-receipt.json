@@ -1,113 +1,113 @@
 {
   "fighters": [
     {
-      "id": "natsuko",
-      "name": "Hiruma Natsuko",
-      "file": "natsuko/natsuko_base.glb",
-      "bindPose": true,
-      "glb_sha256": "0d8013ce5ec7fde8ae3b27dea87877f23b897509af7edb8b9018ed4ee22a653d",
       "armor": {
         "bone": "RightArm",
         "file": "natsuko/wardrobe/Armor_Shoulder_R.glb"
-      }
+      },
+      "bindPose": true,
+      "file": "natsuko/natsuko_base.glb",
+      "glb_sha256": "e76012e2b8237987b7cdb10c0efce0831ffe34f66e3a3c842d33e0481b7512df",
+      "id": "natsuko",
+      "name": "Hiruma Natsuko"
     },
     {
-      "id": "rensei",
-      "name": "Kakita Rensei",
+      "bindPose": true,
       "file": "rensei/rensei_base.glb",
-      "bindPose": true,
-      "glb_sha256": "360d028984d0097f1cab45480ab2eef199b5729ca23e6d85205686b2c1a1b912"
+      "glb_sha256": "74b8fe53087dbdf3ccd1788ba3f7a391e0311490418e01f9773536b3bc962f0c",
+      "id": "rensei",
+      "name": "Kakita Rensei"
     },
     {
-      "id": "gendo",
-      "name": "Kitsuki Gendo",
+      "bindPose": true,
       "file": "gendo/gendo_base.glb",
-      "bindPose": true,
-      "glb_sha256": "269a48810b77b6c7fadee1a665d06fc7a87d7ee6b4c3f682220e991b2ded9c24"
+      "glb_sha256": "3ae027c8b0c08cdf625f41f989c0d4918e6366da11bd89228c5e4934827e5204",
+      "id": "gendo",
+      "name": "Kitsuki Gendo"
     },
     {
-      "id": "shizue",
-      "name": "Akodo Shizue",
+      "bindPose": true,
       "file": "shizue/shizue_base.glb",
-      "bindPose": true,
-      "glb_sha256": "303c8a6afaae9e2a3e1a1659e3bf79ab24f2aed82c35c26684be6bacf0f778cf"
+      "glb_sha256": "303c8a6afaae9e2a3e1a1659e3bf79ab24f2aed82c35c26684be6bacf0f778cf",
+      "id": "shizue",
+      "name": "Akodo Shizue"
     },
     {
-      "id": "haruki",
-      "name": "Isawa Haruki",
+      "bindPose": true,
       "file": "haruki/haruki_base.glb",
-      "bindPose": true,
-      "glb_sha256": "d1a65cdc16d98bafeb6161ba5c9d3c67fc97bfec3c21d3b5de84fb05ed93c520"
+      "glb_sha256": "d5add07e63f98740e449c8c2ec139800b420c7f44f0123f88a333055e4d4a0fe",
+      "id": "haruki",
+      "name": "Isawa Haruki"
     },
     {
-      "id": "mitsue",
-      "name": "Shosuro Mitsue",
+      "bindPose": true,
       "file": "mitsue/mitsue_base.glb",
-      "bindPose": true,
-      "glb_sha256": "2ad35db6806ba4cf82e7e28c070be723dda3bd53a354e6792def8a961a938246"
+      "glb_sha256": "2ad35db6806ba4cf82e7e28c070be723dda3bd53a354e6792def8a961a938246",
+      "id": "mitsue",
+      "name": "Shosuro Mitsue"
     },
     {
-      "id": "tamotsu",
-      "name": "Ide Tamotsu",
+      "bindPose": true,
       "file": "tamotsu/tamotsu_base.glb",
-      "bindPose": true,
-      "glb_sha256": "0728fb1ffe270e73bd4079bda43bf0172e8aa478ee6b2777a96ac7f2920d19f8"
+      "glb_sha256": "d836d185141f46220e2e863d2983ab313b2c5f15b4eec4571e47648a5c9d9463",
+      "id": "tamotsu",
+      "name": "Ide Tamotsu"
     },
     {
-      "id": "sayo",
-      "name": "Sayo",
+      "bindPose": true,
       "file": "sayo/sayo_base.glb",
-      "bindPose": true,
-      "glb_sha256": "88376fe4780aaadaf87fbdcfafa2ef488bbc29926789de7d4f6d4bac32491a7d"
+      "glb_sha256": "88376fe4780aaadaf87fbdcfafa2ef488bbc29926789de7d4f6d4bac32491a7d",
+      "id": "sayo",
+      "name": "Sayo"
     },
     {
-      "id": "yosai",
-      "name": "Togashi Yosai",
+      "bindPose": true,
       "file": "yosai/yosai_base.glb",
-      "bindPose": true,
-      "glb_sha256": "2d7bccd075822b3817da719b2fab9413b3a3bc5cd51005b3e75efe61ae0d07d4"
+      "glb_sha256": "5d0f4fa7fe3bf5487855277bd077e9099afa7cf03287647cb583cd1f2a09aac2",
+      "id": "yosai",
+      "name": "Togashi Yosai"
     },
     {
-      "id": "sachiko",
-      "name": "Hida Sachiko",
+      "bindPose": true,
       "file": "sachiko/sachiko_base.glb",
-      "bindPose": true,
-      "glb_sha256": "3ee83fa641a53d75e55ef63b423c03cbcc705addd11ca75dd0d015dcc73f06bf"
+      "glb_sha256": "7f400f77004f00d67c438f8382f0d032bca1740107c5103afbac4a29f21bfeb4",
+      "id": "sachiko",
+      "name": "Hida Sachiko"
     },
     {
-      "id": "yasurugi",
-      "name": "Kakita Yasurugi",
+      "bindPose": true,
       "file": "yasurugi/yasurugi_base.glb",
-      "bindPose": true,
-      "glb_sha256": "9649e0511168586f94090bf0f8ed0b8e9cb154121bbb3eaf14e14e4dc3accc4a"
+      "glb_sha256": "2a8d062e2fd43479be4e323cc14c479076e9fe8faa84b1858ae5139aa3d48faf",
+      "id": "yasurugi",
+      "name": "Kakita Yasurugi"
     },
     {
-      "id": "shogen",
-      "name": "Akodo Shogen",
+      "bindPose": true,
       "file": "shogen/shogen_base.glb",
-      "bindPose": true,
-      "glb_sha256": "1bae8fc30cbc69d7cf204341bee909bf25d0201e5785a04ce992b39bd44fbcea"
+      "glb_sha256": "1bae8fc30cbc69d7cf204341bee909bf25d0201e5785a04ce992b39bd44fbcea",
+      "id": "shogen",
+      "name": "Akodo Shogen"
     },
     {
-      "id": "akuro",
-      "name": "Togashi Akuro",
+      "bindPose": true,
       "file": "akuro/akuro_base.glb",
-      "bindPose": true,
-      "glb_sha256": "e93e4909ea9dd80089c9203e994949da687d2a9182d4cb62be7ae6d878266ed4"
+      "glb_sha256": "2ea673cf136a30d4bd0fccc4c572607f19434d1ce29a25365e8eaca3a0c657c4",
+      "id": "akuro",
+      "name": "Togashi Akuro"
     },
     {
-      "id": "chihaya",
-      "name": "Chihaya the Quick",
+      "bindPose": true,
       "file": "chihaya/chihaya_base.glb",
-      "bindPose": true,
-      "glb_sha256": "a91187b3321541575b8b6c97cb71e596c729f128fbd54de9c96ef762a00a3339"
+      "glb_sha256": "1da1c82f57bd9ae2a0f22147feef142e9e9619e43db0ed128f4705d5759d729f",
+      "id": "chihaya",
+      "name": "Chihaya the Quick"
     },
     {
-      "id": "katsuo",
-      "name": "Katsuo the White Brother",
-      "file": "katsuo/katsuo_base.glb",
       "bindPose": true,
-      "glb_sha256": "7ab0f3fc02ffe7bc09d56a3acc2dcf0c5b6ac64cd22a0eca397da580a0966909"
+      "file": "katsuo/katsuo_base.glb",
+      "glb_sha256": "dea9414863a2163181f4fb7eaa36bba94e2e8a94dcb438b45cad3578971ea859",
+      "id": "katsuo",
+      "name": "Katsuo the White Brother"
     }
   ]
 }

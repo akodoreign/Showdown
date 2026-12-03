@@ -1,15 +1,15 @@
 {
-  "height_m": 1.803399920463562,
-  "width_m": 1.7624784708023071,
-  "depth_m": 0.2694568634033203,
-  "triangles": 112976,
+  "height_m": 1.8034000396728516,
+  "width_m": 1.164716362953186,
+  "depth_m": 0.3336290419101715,
+  "triangles": 20000,
   "texture_dimensions": [
     [
-      4096,
-      4096
+      1024,
+      1024
     ]
   ],
-  "glb_sha256": "7ab0f3fc02ffe7bc09d56a3acc2dcf0c5b6ac64cd22a0eca397da580a0966909",
+  "glb_sha256": "dea9414863a2163181f4fb7eaa36bba94e2e8a94dcb438b45cad3578971ea859",
   "up": "+Y",
   "front": "+Z",
   "bones": [
@@ -77,6 +77,6 @@
     "RightToeBase"
   ],
   "mesh": "Body_Base",
-  "material_pass": "Packed exact approved review head, separate original eyes and provisional body materials into one native atlas.",
-  "source_review_glb_sha256": "fba29006d588af80062e5c3c9550a6ba31bdd14d8837e3e584538e814164138c"
+  "source_review_glb_sha256": "718405199f1e4d0f97adf772cbcb80f9c808c9a2cd4bd2d5328726e452cdc175",
+  "material_pass": "Original BIN except positions, material, UVs, index and embedded PNG preserved; no normals added"
 }

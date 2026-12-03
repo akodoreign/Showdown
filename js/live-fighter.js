@@ -430,6 +430,42 @@ function yosaiIdlePose(fighter, model, scale, play) {
   };
 }
 
+// Both Gendo GLBs use a palm-centered origin and +Y toward the tip.
+// Only the bo participates in the existing single-primary drop/pickup flow.
+function mountGendoEquipment(visual, scene, [bo, jitte], scale) {
+  const {model, f} = visual;
+  const mount = (source, side, name) => {
+    const hand = model.getObjectByName(side+'Hand');
+    const digit = name => hand.getObjectByName(side+'Hand'+name+'1').position;
+    const prop = source.clone(true);
+    prop.name = name;
+    prop.position.copy(digit('Middle')).multiplyScalar(.83);
+    const across = digit('Thumb').clone().sub(digit('Pinky')).normalize();
+    prop.quaternion.setFromUnitVectors(Y, across);
+    prop.scale.setScalar(scale);
+    hand.add(prop);
+    return prop;
+  };
+  const staff = mount(bo, 'Right', 'Held_Bo');
+  const truncheon = mount(jitte, 'Left', 'Held_Jitte');
+  visual.syncEquipment = () => { staff.visible = truncheon.visible = !f.disarmed; };
+  visual.dropped = () => {
+    const prop = bo.clone(true);
+    prop.name = 'Dropped_Bo';
+    prop.scale.setScalar(scale);
+    prop.quaternion.copy(weaponDropTilt);
+    const bounds = new THREE.Box3().setFromObject(prop);
+    prop.position.x = -(bounds.min.x + bounds.max.x) / 2;
+    // Match.render settles native drop holders at .11 m. Seat only the visible mesh.
+    prop.position.y = -.11 - bounds.min.y;
+    const holder = new THREE.Group();
+    holder.add(prop);
+    holder.userData.liveWeapon = true;
+    scene.add(holder);
+    return holder;
+  };
+}
+
 export function createFighterVisual(fighter, scene, view) {
   if (view.bindPose) {
     const model = view.body.clone(true);
@@ -468,6 +504,7 @@ export function createFighterVisual(fighter, scene, view) {
         for (const skeleton of skeletons) skeleton.dispose();
       },
     };
+    if(view.gendoGear)mountGendoEquipment(visual,scene,view.gendoGear,view.bindScale);
     if(view.tetsubo)visual.syncEquipment=mountTetsubo(model,view.tetsubo,fighter);
     if(view.katana)visual.syncEquipment=mountNativeBlade(model,view.katana,fighter,view.bindScale,'Held_Katana',view.saya,visual.update.bladeDraw);
     if(view.tanto)visual.syncEquipment=mountNativeBlade(model,view.tanto,fighter,view.bindScale,'Held_Tanto',view.saya,visual.update.bladeDraw);
@@ -535,7 +572,7 @@ export async function loadFighters(defs, onProgress) {
     const key=def.id;
     const source=index.fighters.find(row=>row.id===key);
     if (source?.bindPose) {
-      const [body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken] = await Promise.all([
+      const [body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear] = await Promise.all([
         getScene(source.file), loadMotionLibrary(), source.armor ? getScene(source.armor.file) : null,
         key==='sachiko' && def.weapon==='tetsubo'? getScene('sachiko/weapons/sachiko_tetsubo.glb'):null,
         ['shizue','yasurugi','sayo','shogen'].includes(key) && def.weapon==='katana'? getScene(`${key}/weapons/${key}_katana.glb`):null,
@@ -544,11 +581,14 @@ export async function loadFighters(defs, onProgress) {
         key==='katsuo' && def.weapon==='nodachi'? getScene('katsuo/weapons/katsuo_nodachi.glb'):null,
         key==='chihaya' && def.weapon==='kodachi'? getScene('chihaya/weapons/chihaya_kodachi.glb'):null,
         key==='mitsue' && def.weapon==='tanto'? getScene('mitsue/weapons/mitsue_shuriken.glb'):null,
+        key==='gendo' && def.weapon==='bo' && def.offhand==='jitte'? Promise.all([
+          getScene('gendo/weapons/gendo_bo.glb'), getScene('gendo/weapons/gendo_jitte.glb'),
+        ]):null,
       ]);
       if (!bindScales.has(body)) bindScales.set(body, sizeBindPose(body, standingHeight[key]));
       const geometry = body.getObjectByName('Body_Base').geometry;
       const bounds = geometry.boundingBox;
-      return {body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, equippedWeapon:kodachi?'kodachi':nodachi?'nodachi':tetsubo?'tetsubo':katana?'katana':tanto?'tanto':undefined,bindScale:bindScales.get(body), armorBone:source.armor?.bone, bank:index.rig.poses, classes:index.rig.classes, bindPose:true, floor:bounds.min.y, height:bounds.max.y-bounds.min.y, source:ART+source.file};
+      return {body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, equippedWeapon:gendoGear?'bo':kodachi?'kodachi':nodachi?'nodachi':tetsubo?'tetsubo':katana?'katana':tanto?'tanto':undefined,bindScale:bindScales.get(body), armorBone:source.armor?.bone, bank:index.rig.poses, classes:index.rig.classes, bindPose:true, floor:bounds.min.y, height:bounds.max.y-bounds.min.y, source:ART+source.file};
     }
     if (key==='shizue') throw new Error('Missing verified native model for shizue');
     if (key==='sayo') throw new Error('Missing verified native model for sayo');

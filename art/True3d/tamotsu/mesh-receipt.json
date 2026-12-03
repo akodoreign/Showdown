@@ -1,17 +1,17 @@
 {
-  "height_m": 1.6107430458068848,
-  "width_m": 0.9495857954025269,
-  "depth_m": 0.351186603307724,
-  "triangles": 350000,
-  "texture_dimensions": [
-    [
-      4096,
-      4096
-    ]
-  ],
-  "glb_sha256": "0728fb1ffe270e73bd4079bda43bf0172e8aa478ee6b2777a96ac7f2920d19f8",
+  "mesh": "Body_Base",
+  "glb_sha256": "d836d185141f46220e2e863d2983ab313b2c5f15b4eec4571e47648a5c9d9463",
+  "height_m": 1.9733428359031677,
+  "width_m": 1.2186596393585205,
+  "depth_m": 0.5208183825016022,
+  "runtime_height_m": 1.8288,
   "up": "+Y",
   "front": "+Z",
+  "triangles": 20000,
+  "texture_dimensions": [
+    1024,
+    1024
+  ],
   "bones": [
     "Hips",
     "Spine",
@@ -76,22 +76,11 @@
     "RightFoot",
     "RightToeBase"
   ],
-  "hunyuan": {
-    "whole_fighter": {
-      "id": "d5a4fbff-1971-4cf2-a83b-1f8dd5efbf78",
-      "seed": 814566
-    },
-    "whole_mesh_source_sha256": "c4de4cfbaa822d44b36809f14cb4c9d87df935f06ef233963193924cb5023047",
-    "reference_sha256": "85298c42af560118424e1cf03214f85013fd7465d12f29cfd4480d9788f4ca80",
-    "full_tpose_bake": {
-      "tpose_source": "e649b53fed011f4bb545bbeadbc3a13713d6180d8dc77c91f325ea694169627b",
-      "generative_job": "fc1a134f-6ec8-4c1d-af33-3d467eafed9a",
-      "full_color_job": "8424eec8-412c-4734-94e1-bf1f5403720a",
-      "texture_sha256": "201f105f191fb8de74543cb00608773a99c664be26b8f2a9ecfbad376877d975",
-      "approved_input": "f8622979eac60be6763e04f79415cb1faf9f75075c9279ff5011411dd04f3e98",
-      "candidate": "0728fb1ffe270e73bd4079bda43bf0172e8aa478ee6b2777a96ac7f2920d19f8"
-    }
-  },
-  "material_pass": "Full 4096 T-pose multiview bake in local Hunyuan3D and ComfyUI on the approved complete fighter",
-  "mesh": "Body_Base"
+  "source_review_glb_sha256": "9bd3db667110f410a2a35113076ab4629f330570eb6937dcbc924163d32c7ab1",
+  "source_review": "Exact approved 306-texel eye pass; no surface edits during integration.",
+  "material_pass": "Approved embedded PNG and source material preserved, no geometry, index or UV change; new native skin and inverse binds.",
+  "original_balanced_noon_sha256": "ce1198625c0df14f9c6d0a2a608b2ef30e0fa5ac55803286e7ece1333c653254",
+  "source_known_qa": [
+    "2 collapsed UV faces"
+  ]
 }

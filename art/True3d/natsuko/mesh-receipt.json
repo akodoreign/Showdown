@@ -1,17 +1,17 @@
 {
-  "height_m": 1.9678993225097656,
-  "width_m": 1.105600357055664,
-  "depth_m": 0.36102259159088135,
-  "triangles": 397910,
-  "texture_dimensions": [
-    [
-      8192,
-      4632
-    ]
-  ],
-  "glb_sha256": "0d8013ce5ec7fde8ae3b27dea87877f23b897509af7edb8b9018ed4ee22a653d",
+  "mesh": "Body_Base",
+  "glb_sha256": "e76012e2b8237987b7cdb10c0efce0831ffe34f66e3a3c842d33e0481b7512df",
+  "height_m": 1.972399353981018,
+  "width_m": 1.1087700724601746,
+  "depth_m": 0.3419342637062073,
+  "runtime_height_m": 1.905,
   "up": "+Y",
   "front": "+Z",
+  "triangles": 20000,
+  "texture_dimensions": [
+    1024,
+    1024
+  ],
   "bones": [
     "Hips",
     "Spine",
@@ -76,18 +76,7 @@
     "RightFoot",
     "RightToeBase"
   ],
-  "hunyuan": {
-    "body": {
-      "id": "62013dfe-a351-43bf-ac5c-8e01d674dc7f",
-      "seed": 627013
-    },
-    "head": {
-      "id": "c6317a5b-71e8-4a86-af1a-901aa1249200",
-      "seed": 627026
-    },
-    "body_source_sha256": "5370986b56ca9d732f468a518fd190d6fc42c1614226e61729c011c2cde5338e",
-    "head_source_sha256": "d4ab16c969dc74cd6a6a81da643c6c72d8138ec264acedb3402bf6e6aafc7239"
-  },
-  "material_pass": "Native head and body UVs with matched rear albedo",
-  "mesh": "Body_Base"
+  "source_review_glb_sha256": "d26493f604fa0b18e4dda0074c90b3bf4db6659e7b68f6526e45d69c3bbb6d30",
+  "source_review": "Approved bald skin pilot 01 / NOON LIGHT (preview lighting only)",
+  "material_pass": "Approved embedded PNG and source material preserved, no geometry, index or UV change; new native skin and inverse binds."
 }

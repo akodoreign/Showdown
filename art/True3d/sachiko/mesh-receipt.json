@@ -1,15 +1,15 @@
 {
-  "height_m": 1.8541998863416005,
-  "width_m": 1.6819495558738708,
-  "depth_m": 0.30884145200252533,
-  "triangles": 98048,
+  "height_m": 1.854200005531311,
+  "width_m": 1.1136637330055237,
+  "depth_m": 0.3782533258199692,
+  "triangles": 20000,
   "texture_dimensions": [
     [
-      4096,
-      4096
+      1024,
+      1024
     ]
   ],
-  "glb_sha256": "3ee83fa641a53d75e55ef63b423c03cbcc705addd11ca75dd0d015dcc73f06bf",
+  "glb_sha256": "7f400f77004f00d67c438f8382f0d032bca1740107c5103afbac4a29f21bfeb4",
   "up": "+Y",
   "front": "+Z",
   "bones": [
@@ -77,6 +77,6 @@
     "RightToeBase"
   ],
   "mesh": "Body_Base",
-  "source_review_glb_sha256": "2880429059ad941a930b7a58e57183bdd1c2f68f114d4a3159a1c33a57e6cb01",
-  "material_pass": "Preserved approved neck and trap review materials on the native atlas."
+  "source_review_glb_sha256": "0a82edfb18b3222af55b42b0cb493889c971ffd1c0136ef028e09ca089737056",
+  "material_pass": "Exact approved embedded PNG, material, UV, index streams; uniform metric conversion and grounding only; original normal stream absent; native skin and inverse binds added."
 }

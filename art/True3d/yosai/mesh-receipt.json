@@ -1,15 +1,15 @@
 {
-  "height_m": 1.693713903427124,
-  "width_m": 0.9177154302597046,
-  "depth_m": 0.34305012226104736,
-  "triangles": 350000,
+  "height_m": 1.9558000564575195,
+  "width_m": 1.2461668252944946,
+  "depth_m": 0.4095520079135895,
+  "triangles": 20000,
   "texture_dimensions": [
     [
-      4096,
-      4096
+      1024,
+      1024
     ]
   ],
-  "glb_sha256": "2d7bccd075822b3817da719b2fab9413b3a3bc5cd51005b3e75efe61ae0d07d4",
+  "glb_sha256": "5d0f4fa7fe3bf5487855277bd077e9099afa7cf03287647cb583cd1f2a09aac2",
   "up": "+Y",
   "front": "+Z",
   "bones": [
@@ -76,14 +76,7 @@
     "RightFoot",
     "RightToeBase"
   ],
-  "hunyuan": {
-    "whole_fighter": {
-      "id": "ae218b14-05fc-4c37-a57f-60147a0064a0",
-      "seed": 814565
-    },
-    "whole_mesh_source_sha256": "32053d0b32aead078ce5765432643246e97e4cb7c9fc720ccc21a073493aec56",
-    "reference_sha256": "87a33d9139b69a8576d18ee049ff7903f5c458e00d3a33d135d0fe8997103cf5"
-  },
-  "material_pass": "Six whole-fighter views baked on the continuous mesh and its own UV layout",
-  "mesh": "Body_Base"
+  "mesh": "Body_Base",
+  "source_review_glb_sha256": "c72dded86be026cf6f321e5a69ca900cb902c9cf189c44b8f2f6b82de84b2146",
+  "material_pass": "Original BIN except positions, material, UVs, index and embedded PNG preserved; no normals added"
 }
