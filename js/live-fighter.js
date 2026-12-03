@@ -430,40 +430,65 @@ function yosaiIdlePose(fighter, model, scale, play) {
   };
 }
 
-// Both Gendo GLBs use a palm-centered origin and +Y toward the tip.
+// Position the yari from the sampled palms without writing to either hand.
+function mountNativeYari(model, source, fighter, scale) {
+  const spear = source.clone(true);
+  spear.name = 'Held_Yari';
+  spear.scale.setScalar(scale);
+  model.add(spear);
+  const palm = side => {
+    const hand = model.getObjectByName(side+'Hand');
+    const grip = model.getObjectByName(side+'HandMiddle1').position.clone().multiplyScalar(.76);
+    return out => model.worldToLocal(hand.localToWorld(out.copy(grip)));
+  };
+  const right = palm('Right'), left = palm('Left'), axis = new THREE.Vector3();
+  return () => {
+    spear.visible = !fighter.disarmed && !fighter.game.projectiles?.some(p => p.owner === fighter && p.returnWeapon && !p.dead);
+    if (!spear.visible) return;
+    right(spear.position);
+    left(axis).sub(spear.position);
+    if (axis.lengthSq() > 1e-6) spear.quaternion.setFromUnitVectors(Y, axis.normalize());
+  };
+}
+
+// These authored GLBs use a palm-centered origin and +Y toward the tip.
+function mountNativePalmProp(model, source, side, name, scale) {
+  const hand = model.getObjectByName(side+'Hand');
+  const digit = name => hand.getObjectByName(side+'Hand'+name+'1').position;
+  const prop = source.clone(true);
+  prop.name = name;
+  prop.position.copy(digit('Middle')).multiplyScalar(.83);
+  const across = digit('Thumb').clone().sub(digit('Pinky')).normalize();
+  prop.quaternion.setFromUnitVectors(Y, across);
+  prop.scale.setScalar(scale);
+  hand.add(prop);
+  return prop;
+}
+
 // Only the bo participates in the existing single-primary drop/pickup flow.
 function mountGendoEquipment(visual, scene, [bo, jitte], scale) {
   const {model, f} = visual;
-  const mount = (source, side, name) => {
-    const hand = model.getObjectByName(side+'Hand');
-    const digit = name => hand.getObjectByName(side+'Hand'+name+'1').position;
-    const prop = source.clone(true);
-    prop.name = name;
-    prop.position.copy(digit('Middle')).multiplyScalar(.83);
-    const across = digit('Thumb').clone().sub(digit('Pinky')).normalize();
-    prop.quaternion.setFromUnitVectors(Y, across);
-    prop.scale.setScalar(scale);
-    hand.add(prop);
-    return prop;
-  };
-  const staff = mount(bo, 'Right', 'Held_Bo');
-  const truncheon = mount(jitte, 'Left', 'Held_Jitte');
+  const staff = mountNativePalmProp(model, bo, 'Right', 'Held_Bo', scale);
+  const truncheon = mountNativePalmProp(model, jitte, 'Left', 'Held_Jitte', scale);
   visual.syncEquipment = () => { staff.visible = truncheon.visible = !f.disarmed; };
-  visual.dropped = () => {
-    const prop = bo.clone(true);
-    prop.name = 'Dropped_Bo';
-    prop.scale.setScalar(scale);
-    prop.quaternion.copy(weaponDropTilt);
-    const bounds = new THREE.Box3().setFromObject(prop);
-    prop.position.x = -(bounds.min.x + bounds.max.x) / 2;
-    // Match.render settles native drop holders at .11 m. Seat only the visible mesh.
-    prop.position.y = -.11 - bounds.min.y;
-    const holder = new THREE.Group();
-    holder.add(prop);
-    holder.userData.liveWeapon = true;
-    scene.add(holder);
-    return holder;
-  };
+  visual.dropped = () => dropNativeWeapon(scene, staff);
+}
+
+function dropNativeWeapon(scene, held) {
+  const prop = held.clone(true);
+  prop.name = held.name.replace('Held_', 'Dropped_');
+  prop.visible = true;
+  prop.position.set(0, 0, 0);
+  prop.quaternion.copy(weaponDropTilt);
+  const bounds = new THREE.Box3().setFromObject(prop, true);
+  prop.position.x = -(bounds.min.x + bounds.max.x) / 2;
+  // Match.render settles native drop holders at .11 m. Seat only the visible mesh.
+  prop.position.y = -.11 - bounds.min.y;
+  const holder = new THREE.Group();
+  holder.add(prop);
+  holder.userData.liveWeapon = true;
+  scene.add(holder);
+  return holder;
 }
 
 export function createFighterVisual(fighter, scene, view) {
@@ -505,7 +530,12 @@ export function createFighterVisual(fighter, scene, view) {
       },
     };
     if(view.gendoGear)mountGendoEquipment(visual,scene,view.gendoGear,view.bindScale);
+    if(view.harukiBo) {
+      const staff = mountNativePalmProp(model, view.harukiBo, 'Right', 'Held_Bo', view.bindScale);
+      visual.syncEquipment = () => { staff.visible = !fighter.disarmed; };
+    }
     if(view.tetsubo)visual.syncEquipment=mountTetsubo(model,view.tetsubo,fighter);
+    if(view.yari)visual.syncEquipment=mountNativeYari(model,view.yari,fighter,view.bindScale);
     if(view.katana)visual.syncEquipment=mountNativeBlade(model,view.katana,fighter,view.bindScale,'Held_Katana',view.saya,visual.update.bladeDraw);
     if(view.tanto)visual.syncEquipment=mountNativeBlade(model,view.tanto,fighter,view.bindScale,'Held_Tanto',view.saya,visual.update.bladeDraw);
     if(view.shuriken)visual.projectile=kind=>{
@@ -517,6 +547,11 @@ export function createFighterVisual(fighter, scene, view) {
     };
     if(view.kodachi)visual.syncEquipment=mountNativeBlade(model,view.kodachi,fighter,view.bindScale,'Held_Kodachi',view.saya,visual.update.bladeDraw);
     if(view.nodachi)visual.syncEquipment=mountNativeBlade(model,view.nodachi,fighter,view.bindScale,'Held_Nodachi');
+    if (!visual.dropped && view.equippedWeapon) {
+      const kind = view.equippedWeapon;
+      const held = model.getObjectByName('Held_' + kind[0].toUpperCase() + kind.slice(1));
+      if (held) visual.dropped = () => dropNativeWeapon(scene, held);
+    }
     const playback = combatPlayback(visual, view.motions, visual.update);
     const play = fighter.def.id === 'yosai' ? yosaiIdlePose(fighter, model, view.bindScale, playback) : playback;
     visual.update = () => {
@@ -572,7 +607,7 @@ export async function loadFighters(defs, onProgress) {
     const key=def.id;
     const source=index.fighters.find(row=>row.id===key);
     if (source?.bindPose) {
-      const [body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear] = await Promise.all([
+      const [body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, harukiBo, yari] = await Promise.all([
         getScene(source.file), loadMotionLibrary(), source.armor ? getScene(source.armor.file) : null,
         key==='sachiko' && def.weapon==='tetsubo'? getScene('sachiko/weapons/sachiko_tetsubo.glb'):null,
         ['shizue','yasurugi','sayo','shogen'].includes(key) && def.weapon==='katana'? getScene(`${key}/weapons/${key}_katana.glb`):null,
@@ -584,11 +619,13 @@ export async function loadFighters(defs, onProgress) {
         key==='gendo' && def.weapon==='bo' && def.offhand==='jitte'? Promise.all([
           getScene('gendo/weapons/gendo_bo.glb'), getScene('gendo/weapons/gendo_jitte.glb'),
         ]):null,
+        key==='haruki' && def.weapon==='bo' ? getScene('haruki/weapons/haruki_bo.glb') : null,
+        key==='natsuko' && def.weapon==='yari' ? getScene('natsuko/weapons/natsuko_yari.glb') : null,
       ]);
       if (!bindScales.has(body)) bindScales.set(body, sizeBindPose(body, standingHeight[key]));
       const geometry = body.getObjectByName('Body_Base').geometry;
       const bounds = geometry.boundingBox;
-      return {body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, equippedWeapon:gendoGear?'bo':kodachi?'kodachi':nodachi?'nodachi':tetsubo?'tetsubo':katana?'katana':tanto?'tanto':undefined,bindScale:bindScales.get(body), armorBone:source.armor?.bone, bank:index.rig.poses, classes:index.rig.classes, bindPose:true, floor:bounds.min.y, height:bounds.max.y-bounds.min.y, source:ART+source.file};
+      return {body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, harukiBo, yari, equippedWeapon:yari?'yari':(gendoGear || harukiBo)?'bo':kodachi?'kodachi':nodachi?'nodachi':tetsubo?'tetsubo':katana?'katana':tanto?'tanto':undefined,bindScale:bindScales.get(body), armorBone:source.armor?.bone, bank:index.rig.poses, classes:index.rig.classes, bindPose:true, floor:bounds.min.y, height:bounds.max.y-bounds.min.y, source:ART+source.file};
     }
     if (key==='shizue') throw new Error('Missing verified native model for shizue');
     if (key==='sayo') throw new Error('Missing verified native model for sayo');

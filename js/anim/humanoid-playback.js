@@ -456,6 +456,9 @@ export function combatPlayback(visual, bank, updateBase) {
     def.weapon==='tanto'?'knife-intro':['nodachi','tetsubo'].includes(def.weapon)?'two-hand-intro':null;
   const club=def.id==='sachiko' && def.weapon==='tetsubo';
   const clubStances=new Map();
+  const clubBoundary=club?player.byName.get('Spine'):null;
+  const authoredHips=quat(), liveHipsInverse=quat();
+  if(clubBoundary && clubBoundary.parent!==player.hips) throw new Error('Unexpected Sachiko Spine parent');
   const clubEntries={
     '2hand-idle':'idle',
     'great-sword--great-sword-walk':'advance',
@@ -474,12 +477,15 @@ export function combatPlayback(visual, bank, updateBase) {
   };
   const neutralSlug=def.id==='tamotsu'?'pro-sword-and-shield--sword-and-shield-idle':
     neutralByWeapon[def.weapon];
+  // Boxing(1) is a guard loop; the separate "boxing" take owns the straight punch.
+  const boxingGuard=def.weapon==='fists' && ['akuro','yosai'].includes(def.id)
+    ? 'downloads--boxing-1-978fbe6d93' : null;
   const neutralTakes=new Map();
   const movePoses=new Map();
   localMotions().then(entries=>{
     for(const entry of entries) {
       const fighter=visual.f.def;
-      if(entry.folder===neutralSlug || entry.folder==='fighting-idle'){
+      if(entry.folder===neutralSlug || entry.folder===boxingGuard || entry.folder==='fighting-idle'){
         nativeRecord(entry,fighter.id).then(record=>{
           neutralTakes.set(entry.folder,bindNativeMotion(visual.model,record,{upperBody:true}));
         }).catch(()=>{});
@@ -488,7 +494,9 @@ export function combatPlayback(visual, bank, updateBase) {
       if(clubState)nativeRecord(entry,fighter.id).then(record=>{
         const binding=bindNativeMotion(visual.model,record,{upperBody:true});
         const end=record.rootTravel.at(-1),start=record.rootTravel[0];
-        clubStances.set(clubState,{binding,stride:Math.hypot(end[0]-start[0],end[2]-start[2])*binding.scale});
+        const hipTrack=THREE.AnimationClip.parse(record.clip).tracks.find(track=>track.name==='Hips.quaternion');
+        if(!hipTrack)throw new Error('Missing authored hips orientation for Sachiko club stance');
+        clubStances.set(clubState,{binding,hipRotation:hipTrack.createInterpolant(),stride:Math.hypot(end[0]-start[0],end[2]-start[2])*binding.scale});
       }).catch(()=>{});
       if(entry.gameplay && (entry.gameplay.fighter===fighter.id || entry.gameplay.weapon===fighter.weapon)){
         const lead=entry.gameplay.leadIn && entries.find(x=>x.folder===entry.gameplay.leadIn);
@@ -650,7 +658,8 @@ export function combatPlayback(visual, bank, updateBase) {
   let neutralTake=null,neutralAge=0,neutralTick=-1,leaving=0,lastExitTick=-1;
   function playNeutral(f){
     const free=f.grounded && f.game.phase==='fight' && f.state==='idle' && !f.hidden;
-    const take=free && neutralTakes.get(f.disarmed?'fighting-idle':neutralSlug);
+    const take=free && (f.disarmed ? neutralTakes.get('fighting-idle') :
+      neutralTakes.get(boxingGuard) ?? neutralTakes.get(neutralSlug));
     if(take){
       if(take!==neutralTake){
         neutralTake=take;neutralAge=0;neutralTick=-1;leaving=0;
@@ -686,7 +695,7 @@ export function combatPlayback(visual, bank, updateBase) {
   let clubState=null,clubPhase=0,clubBlend=0,clubFrame=-1;
   const clubStart=upperBones.map(b=>b.quaternion.clone());
   const clubLast=upperBones.map(b=>b.quaternion.clone());
-  let clubPosed=false;
+  let clubPosed=false,clubHeavyStart=null;
   function clubLayer(f){
     if(!club || f.disarmed || f.game.phase!=='fight')return;
     let state=f.state;
@@ -700,10 +709,18 @@ export function combatPlayback(visual, bank, updateBase) {
       if(Math.abs(f.vz)>Math.abs(f.vx))state=f.vz<0?'far':'near';
       else state=f.intent.x<0?'retreat':'advance';
     }
+    if(state==='attack' && f.move?.name==='heavy' && f.mf>=f.move.total-10)state='idle';
     const take=clubStances.get(state);
+    if(!take && state==='attack' && f.move?.name==='heavy' && f.mf===0 && clubPosed) clubHeavyStart=clubLast.map(q=>q.clone());
+    if(!take && state==='attack' && f.move?.name==='heavy' && clubHeavyStart && f.mf<8){
+      if(!applied)saveBase();
+      const amount=1-THREE.MathUtils.smoothstep(f.mf,0,8);
+      upperBones.forEach((bone,i)=>bone.quaternion.slerp(clubHeavyStart[i],amount));
+      visual.root.updateMatrixWorld(true);applied=true;
+    } else clubHeavyStart=null;
     if(!take){clubState=null;clubPosed=false;return;}
     if(state!==clubState){
-      upperBones.forEach((bone,i)=>clubStart[i].copy(clubPosed?clubLast[i]:bone.quaternion));
+      upperBones.forEach((bone,i)=>clubStart[i].copy(clubPosed?clubLast[i]:f.state==='attack' && f.move?.name==='heavy'?priorUpper[i]:bone.quaternion));
       clubPhase=0;clubBlend=0;clubState=state;clubFrame=-1;
     }
     if(clubFrame!==f.game.pf){
@@ -715,6 +732,11 @@ export function combatPlayback(visual, bank, updateBase) {
     }
     if(!applied)saveBase();
     take.binding.sample(clubPhase);
+    // Convert the authored upper-body boundary to the live pelvis frame.
+    // Do not apply the donor pelvis rotation or translation to the rig itself.
+    authoredHips.fromArray(take.hipRotation.evaluate(clubPhase)).normalize();
+    liveHipsInverse.copy(player.hips.quaternion).invert();
+    clubBoundary.quaternion.premultiply(liveHipsInverse.multiply(authoredHips)).normalize();
     upperBones.forEach((bone,i)=>{
       bone.quaternion.slerp(clubStart[i],1-clubBlend);
       clubLast[i].copy(bone.quaternion);

@@ -69,6 +69,9 @@ class App {
     this.arena.update(dt, t / 1000);
     if (!this.match) { if (this.showcase.active) this.showcase.update(dt, t / 1000); else this.idleCamera(t / 1000); }
     this.renderer.render(this.scene, this.camera);
+    if (this.match && location.pathname.startsWith('/game/') && window.parent !== window) {
+      try { window.parent.showdownAttractCapture?.(window, this.renderer.domElement); } catch { /* optional same-origin monitor */ }
+    }
   }
   idleCamera(t) {
     if (this.arena.painted) {      // painted stages are framed for the fight camera: a slow pan, not an orbit

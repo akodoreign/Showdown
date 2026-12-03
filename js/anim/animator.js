@@ -359,7 +359,11 @@ export class Animator {
     const n = this.f.sf, guard = this.calm();
     if (n > 70) return guard;
     const bow = set(this.key('idle'), { hy: 0, lean: 26, twist: -8, head: [22, 0], wh: [.12, 1.0, -.12], wa: 150, oh: [.06, 1.0, .2], gripW: 0, fl: [-.12], fr: [.12] });
-    if (this.sheathed) set(bow, { wh: [-.04, .99, .15], oh: [.03, .96, .19] });
+    if (this.sheathed) set(bow, {
+      // Shogen bows with his empty right hand outside his ribs, not across them.
+      wh: this.f.def.id === 'shogen' ? [.08, .99, -.23] : [-.04, .99, .15],
+      oh: [.03, .96, .19],
+    });
     const rise = set(clone(bow), { lean: 0, head: [0, 10] });
     if (n < 30) return lerp(rise, bow, smooth(n / 18));
     return lerp(bow, guard, smooth((n - 30) / 36));
