@@ -76,10 +76,10 @@ function animateBase(fighter, model, root, view) {
     if (!key.startsWith('grip')) driven.push({key, bone});
   }
   // Use the equipped weapon stance when this rig has an active weapon attachment.
-  const stow = view.saya ? nativeSayaFit(view.bindScale) : null;
+  const stow = view.saya ? nativeSayaFit(view.bindScale,fighter.def.id) : null;
   const animator = new Animator(fighter, {height:view.height, chestY:rest.chest.y, equippedWeapon:view.equippedWeapon ?? 'fists',
     ...(stow && {sheathed:true, hilt:stow.position.clone().add(model.getObjectByName('Hips').position).toArray(),
-      drawDir:new THREE.Vector3(0,-1,0).applyQuaternion(stow.quaternion).toArray(), blade:.849*view.bindScale})});
+      drawDir:new THREE.Vector3(0,-1,0).applyQuaternion(stow.quaternion).toArray(), blade:stow.withdrawal*view.bindScale})});
   // Staff and spear guards keep their own grip spacing throughout the idle cycle.
   const polearm=['bo','yari'].includes(fighter.def.weapon);
   // The local clip pack can be absent. Keep the fallback guard weapon-specific.
@@ -337,8 +337,8 @@ function mountNativeBlade(model, source, fighter, scale, name, sheath, drawAmoun
   sword.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),grip);
   sword.scale.setScalar(scale);
   hand.add(sword);
-  // The two fitted male hands are open in bind pose. Wrap their fingers around the existing grip.
-  const wrapsBlade=fighter.def.id==='yasurugi' || fighter.def.id==='katsuo';
+  // These fitted hands are open in bind pose. Wrap their fingers around the existing grip.
+  const wrapsBlade=['yasurugi','katsuo','sayo','chihaya','shizue','mitsue','shogen'].includes(fighter.def.id);
   const gripFingers=[];
   if (wrapsBlade) {
     const palm=digit('Middle').clone().normalize();
@@ -360,7 +360,7 @@ function mountNativeBlade(model, source, fighter, scale, name, sheath, drawAmoun
     if (sword.visible) wrap(1);
   };
   const hips=model.getObjectByName('Hips'), saya=sheath.clone(true);
-  const fit=nativeSayaFit(scale);
+  const fit=nativeSayaFit(scale,fighter.def.id);
   saya.name='Hip_Saya'; saya.position.copy(fit.position); saya.quaternion.copy(fit.quaternion);
   saya.scale.setScalar(scale); hips.add(saya);
   const held=sword.position.clone(), heldQ=sword.quaternion.clone();
@@ -372,9 +372,9 @@ function mountNativeBlade(model, source, fighter, scale, name, sheath, drawAmoun
     const draw=drawAmount();
     wrap(THREE.MathUtils.smoothstep(draw,.55,1));
     if (draw>=.999) { sword.position.copy(held); sword.quaternion.copy(heldQ); return; }
-    // The approved saya and katana share the transform at their seated origin.
+    // The authored blade and saya share the transform at their seated origin.
     hand.updateWorldMatrix(true,false); saya.updateWorldMatrix(true,false);
-    seat.makeTranslation(0,-draw*.849,0);
+    seat.makeTranslation(0,-draw*fit.withdrawal,0);
     local.copy(hand.matrixWorld).invert().multiply(saya.matrixWorld).multiply(seat);
     local.decompose(position,rotation,relativeScale);
     const clear=THREE.MathUtils.smoothstep(draw,.55,1);
@@ -383,10 +383,51 @@ function mountNativeBlade(model, source, fighter, scale, name, sheath, drawAmoun
   };
 }
 
-function nativeSayaFit(scale) {
+function nativeSayaFit(scale,id) {
+  if (id==='mitsue') return {
+    position:new THREE.Vector3(.225,.035,.074).multiplyScalar(scale),
+    quaternion:new THREE.Quaternion().setFromAxisAngle(X_AXIS,-2.10),
+    withdrawal:.326, // .377 m tip to .063 m mouth, plus clearance.
+  };
+  if (id==='chihaya') return {
+    position:new THREE.Vector3(.193,.045,.077).multiplyScalar(scale),
+    quaternion:new THREE.Quaternion().setFromAxisAngle(X_AXIS,-2.10),
+    withdrawal:.495, // .569 m tip to .091 m mouth, plus clearance.
+  };
   // Locate the authored saya slightly outside the new left hip, not at the old mesh's belt.
-  return {position:new THREE.Vector3(.205,.018,.027).multiplyScalar(scale),
-    quaternion:new THREE.Quaternion().setFromAxisAngle(X_AXIS,-2.10)};
+  return {position:(id==='sayo' ? new THREE.Vector3(.181,.045,.100) : new THREE.Vector3(.205,.018,.027)).multiplyScalar(scale),
+    quaternion:new THREE.Quaternion().setFromAxisAngle(X_AXIS,-2.10),withdrawal:.849};
+}
+
+// Yosai's approved portrait adjustment is a render layer, not a new bind pose.
+function yosaiIdlePose(fighter, model, scale, play) {
+  const joints = [['Neck',.006,-.5], ['Head',.014,-1.5]].map(([name, distance, degrees]) => ({
+    bone:model.getObjectByName(name), distance:distance*scale, pitch:THREE.MathUtils.degToRad(degrees),
+    position:new THREE.Vector3(), rotation:new THREE.Quaternion(),
+  }));
+  const parentSpace = new THREE.Quaternion(), tilt = new THREE.Quaternion(), axis = new THREE.Vector3();
+  let posed = false;
+  return () => {
+    // Restore before playback samples prior poses, so even startup is unchanged.
+    if (posed) for (const {bone, position, rotation} of joints) {
+      bone.position.copy(position);
+      bone.quaternion.copy(rotation);
+    }
+    play();
+    posed = fighter.game?.phase === 'fight' && fighter.state === 'idle' && fighter.grounded && !fighter.hidden;
+    if (!posed) return;
+    for (const {bone, distance, pitch, position, rotation} of joints) {
+      position.copy(bone.position);
+      rotation.copy(bone.quaternion);
+      parentSpace.identity();
+      for (let parent = bone.parent; parent && parent !== model; parent = parent.parent)
+        parentSpace.premultiply(parent.quaternion);
+      parentSpace.invert();
+      // Model axes (+Z forward, +X pitch); the facing reflection is outside the model.
+      bone.position.add(axis.set(0,0,distance).applyQuaternion(parentSpace));
+      bone.quaternion.premultiply(tilt.setFromAxisAngle(axis.copy(X_AXIS).applyQuaternion(parentSpace),pitch));
+    }
+  };
 }
 
 export function createFighterVisual(fighter, scene, view) {
@@ -429,9 +470,18 @@ export function createFighterVisual(fighter, scene, view) {
     };
     if(view.tetsubo)visual.syncEquipment=mountTetsubo(model,view.tetsubo,fighter);
     if(view.katana)visual.syncEquipment=mountNativeBlade(model,view.katana,fighter,view.bindScale,'Held_Katana',view.saya,visual.update.bladeDraw);
-    if(view.tanto)visual.syncEquipment=mountNativeBlade(model,view.tanto,fighter,view.bindScale,'Held_Tanto');
+    if(view.tanto)visual.syncEquipment=mountNativeBlade(model,view.tanto,fighter,view.bindScale,'Held_Tanto',view.saya,visual.update.bladeDraw);
+    if(view.shuriken)visual.projectile=kind=>{
+      if(kind!=='shuriken')return null;
+      const prop=view.shuriken.clone(true);
+      prop.name='Thrown_Mitsue_Shuriken';
+      prop.scale.multiplyScalar(view.bindScale);
+      return prop;
+    };
+    if(view.kodachi)visual.syncEquipment=mountNativeBlade(model,view.kodachi,fighter,view.bindScale,'Held_Kodachi',view.saya,visual.update.bladeDraw);
     if(view.nodachi)visual.syncEquipment=mountNativeBlade(model,view.nodachi,fighter,view.bindScale,'Held_Nodachi');
-    const play = combatPlayback(visual, view.motions, visual.update);
+    const playback = combatPlayback(visual, view.motions, visual.update);
+    const play = fighter.def.id === 'yosai' ? yosaiIdlePose(fighter, model, view.bindScale, playback) : playback;
     visual.update = () => {
       play();
       for (const update of correctiveUpdates) update();
@@ -485,19 +535,25 @@ export async function loadFighters(defs, onProgress) {
     const key=def.id;
     const source=index.fighters.find(row=>row.id===key);
     if (source?.bindPose) {
-      const [body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi] = await Promise.all([
+      const [body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken] = await Promise.all([
         getScene(source.file), loadMotionLibrary(), source.armor ? getScene(source.armor.file) : null,
         key==='sachiko' && def.weapon==='tetsubo'? getScene('sachiko/weapons/sachiko_tetsubo.glb'):null,
-        ['shizue','yasurugi'].includes(key) && def.weapon==='katana'? getScene(`${key}/weapons/${key}_katana.glb`):null,
+        ['shizue','yasurugi','sayo','shogen'].includes(key) && def.weapon==='katana'? getScene(`${key}/weapons/${key}_katana.glb`):null,
         key==='mitsue' && def.weapon==='tanto'? getScene('mitsue/weapons/mitsue_tanto.glb'):null,
-        key==='yasurugi' && def.weapon==='katana'? getScene('yasurugi/weapons/yasurugi_saya.glb'):null,
+        ((['yasurugi','sayo','shizue','shogen'].includes(key) && def.weapon==='katana') || (key==='chihaya' && def.weapon==='kodachi') || (key==='mitsue' && def.weapon==='tanto'))? getScene(`${key}/weapons/${key}_saya.glb`):null,
         key==='katsuo' && def.weapon==='nodachi'? getScene('katsuo/weapons/katsuo_nodachi.glb'):null,
+        key==='chihaya' && def.weapon==='kodachi'? getScene('chihaya/weapons/chihaya_kodachi.glb'):null,
+        key==='mitsue' && def.weapon==='tanto'? getScene('mitsue/weapons/mitsue_shuriken.glb'):null,
       ]);
       if (!bindScales.has(body)) bindScales.set(body, sizeBindPose(body, standingHeight[key]));
       const geometry = body.getObjectByName('Body_Base').geometry;
       const bounds = geometry.boundingBox;
-      return {body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi, equippedWeapon:nodachi?'nodachi':tetsubo?'tetsubo':katana?'katana':tanto?'tanto':undefined,bindScale:bindScales.get(body), armorBone:source.armor?.bone, bank:index.rig.poses, classes:index.rig.classes, bindPose:true, floor:bounds.min.y, height:bounds.max.y-bounds.min.y, source:ART+source.file};
+      return {body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, equippedWeapon:kodachi?'kodachi':nodachi?'nodachi':tetsubo?'tetsubo':katana?'katana':tanto?'tanto':undefined,bindScale:bindScales.get(body), armorBone:source.armor?.bone, bank:index.rig.poses, classes:index.rig.classes, bindPose:true, floor:bounds.min.y, height:bounds.max.y-bounds.min.y, source:ART+source.file};
     }
+    if (key==='shizue') throw new Error('Missing verified native model for shizue');
+    if (key==='sayo') throw new Error('Missing verified native model for sayo');
+    if (key==='mitsue') throw new Error('Missing verified native model for mitsue');
+    if (key==='shogen') throw new Error('Missing verified native model for shogen');
     const rig=index.rig.figures[key];
     if (!source || !rig) throw new Error(`Missing True3D model or rig for ${key}`);
     const [body,equipment]=await Promise.all([

@@ -1,17 +1,17 @@
 {
-  "height_m": 1.727475643157959,
-  "width_m": 0.9260608553886414,
-  "depth_m": 0.32940781116485596,
-  "triangles": 311662,
-  "texture_dimensions": [
-    [
-      8192,
-      4112
-    ]
-  ],
-  "glb_sha256": "ab81219c7af7a97f923fe2d9779f1ec87257545f188c7d467a46c36736c18038",
+  "mesh": "Body_Base",
+  "glb_sha256": "88376fe4780aaadaf87fbdcfafa2ef488bbc29926789de7d4f6d4bac32491a7d",
+  "height_m": 1.9725171327590942,
+  "width_m": 1.1551228761672974,
+  "depth_m": 0.3529636710882187,
+  "runtime_height_m": 1.6256,
   "up": "+Y",
   "front": "+Z",
+  "triangles": 20000,
+  "texture_dimensions": [
+    1024,
+    1024
+  ],
   "bones": [
     "Hips",
     "Spine",
@@ -76,18 +76,8 @@
     "RightFoot",
     "RightToeBase"
   ],
-  "hunyuan": {
-    "body": {
-      "id": "3b9f3ee0-4c7d-4d5f-bf29-d86bb0b748c7",
-      "seed": 627091
-    },
-    "head": {
-      "id": "58ff5780-50c1-486e-9489-3b67ffcd1111",
-      "seed": 627092
-    },
-    "body_source_sha256": "c176181b58f445c4b743bfa864b440c9b38ed029e6cd7c74ed43f9922de81a06",
-    "head_source_sha256": "2528b68b2eca605e0ba4653962b0ddc2c8c847da5ebd3bcc75e7602a8c8aceaf"
-  },
-  "material_pass": "Native head and body UVs with matched rear albedo",
-  "mesh": "Body_Base"
+  "source_review_glb_sha256": "6f878d9cb573dfda4bd84c3686b344609d6c029bab1c42870fafbfd73f9d39a0",
+  "source_review": "Approved balanced noon; 910 atlas texels changed for both white sclerae and gold irises before native fitting; no other surface edits.",
+  "material_pass": "Approved embedded PNG and source material preserved, no geometry, index or UV change; new native skin and inverse binds.",
+  "approved_noon_glb_sha256": "c0cfcd56f6096d79e8f5768385e5f6a2e58ceb8891a84918f98b673bb744eee6"
 }

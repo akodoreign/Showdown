@@ -1,17 +1,17 @@
 {
-  "height_m": 1.6510000228881836,
-  "width_m": 1.5150352716445923,
-  "depth_m": 0.24873727560043335,
-  "triangles": 4778,
-  "texture_dimensions": [
-    [
-      4096,
-      4096
-    ]
-  ],
-  "glb_sha256": "55f131c4ee478a9ba31ef0ba7b4b83e1f65de8ff92e2cd0c21cb04a1a700cd7c",
+  "mesh": "Body_Base",
+  "glb_sha256": "303c8a6afaae9e2a3e1a1659e3bf79ab24f2aed82c35c26684be6bacf0f778cf",
+  "height_m": 1.9731018543243408,
+  "width_m": 1.0732601881027222,
+  "depth_m": 0.3716009706258774,
+  "runtime_height_m": 1.651,
   "up": "+Y",
   "front": "+Z",
+  "triangles": 20000,
+  "texture_dimensions": [
+    1024,
+    1024
+  ],
   "bones": [
     "Hips",
     "Spine",
@@ -76,7 +76,7 @@
     "RightFoot",
     "RightToeBase"
   ],
-  "mesh": "Body_Base",
-  "material_pass": "Supplied Blender head and eyeballs with reference-traced continuous body and native rig",
-  "source_review_glb_sha256": "cb9e506cf116936ac338993249e0c95e2c8c135af736fcab1d778365cd25f6f9"
+  "source_review_glb_sha256": "79d80731352311b4f74ec8cad5d3601bd98e121f87db40042984f86f73814f2d",
+  "source_review": "Approved bald skin pilot 01 / NOON LIGHT (preview lighting only)",
+  "material_pass": "Approved embedded PNG and source material preserved, no geometry, index or UV change; new native skin and inverse binds."
 }

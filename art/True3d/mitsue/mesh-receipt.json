@@ -1,17 +1,17 @@
 {
-  "height_m": 1.6510001420861726,
-  "width_m": 1.4053991436958313,
-  "depth_m": 0.2193027138710022,
-  "triangles": 94208,
-  "texture_dimensions": [
-    [
-      4096,
-      4096
-    ]
-  ],
-  "glb_sha256": "5affe8c581d1b58e15c94cd0404d2a5766f16f0c54d825482243f93696c0d9f0",
+  "mesh": "Body_Base",
+  "glb_sha256": "2ad35db6806ba4cf82e7e28c070be723dda3bd53a354e6792def8a961a938246",
+  "height_m": 1.9732996821403503,
+  "width_m": 1.0925477743148804,
+  "depth_m": 0.34536735713481903,
+  "runtime_height_m": 1.651,
   "up": "+Y",
   "front": "+Z",
+  "triangles": 20000,
+  "texture_dimensions": [
+    1024,
+    1024
+  ],
   "bones": [
     "Hips",
     "Spine",
@@ -76,7 +76,13 @@
     "RightFoot",
     "RightToeBase"
   ],
-  "mesh": "Body_Base",
-  "material_pass": "Packed the approved Musculature v2 materials, face and red irises into the native atlas.",
-  "source_review_glb_sha256": "6648b980b3265d5160d8854f927c87abac3a58647c81b9a56e9aa77fa5bbc38f"
+  "source_review_glb_sha256": "26b8ccec8c238615a8c70610d923034933a48a3e5930fecdbf11031c2488e9f5",
+  "source_review": "Approved balanced noon; 938 atlas texels changed for both white sclerae and red irises before native fitting; no other surface edits.",
+  "material_pass": "Approved embedded PNG and source material preserved, no geometry, index or UV change; new native skin and inverse binds.",
+  "approved_noon_glb_sha256": "0209060e8458bddba95ef1d6ca00cef82a817ee14eb6ccc600b5c21c1bf9c453",
+  "source_known_qa": [
+    "9 collapsed UV faces",
+    "1 degenerate face",
+    "1 coplanar overlap"
+  ]
 }

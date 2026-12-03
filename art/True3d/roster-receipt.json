@@ -30,7 +30,7 @@
       "name": "Akodo Shizue",
       "file": "shizue/shizue_base.glb",
       "bindPose": true,
-      "glb_sha256": "55f131c4ee478a9ba31ef0ba7b4b83e1f65de8ff92e2cd0c21cb04a1a700cd7c"
+      "glb_sha256": "303c8a6afaae9e2a3e1a1659e3bf79ab24f2aed82c35c26684be6bacf0f778cf"
     },
     {
       "id": "haruki",
@@ -44,7 +44,7 @@
       "name": "Shosuro Mitsue",
       "file": "mitsue/mitsue_base.glb",
       "bindPose": true,
-      "glb_sha256": "5affe8c581d1b58e15c94cd0404d2a5766f16f0c54d825482243f93696c0d9f0"
+      "glb_sha256": "2ad35db6806ba4cf82e7e28c070be723dda3bd53a354e6792def8a961a938246"
     },
     {
       "id": "tamotsu",
@@ -58,14 +58,14 @@
       "name": "Sayo",
       "file": "sayo/sayo_base.glb",
       "bindPose": true,
-      "glb_sha256": "ab81219c7af7a97f923fe2d9779f1ec87257545f188c7d467a46c36736c18038"
+      "glb_sha256": "88376fe4780aaadaf87fbdcfafa2ef488bbc29926789de7d4f6d4bac32491a7d"
     },
     {
       "id": "yosai",
       "name": "Togashi Yosai",
       "file": "yosai/yosai_base.glb",
       "bindPose": true,
-      "glb_sha256": "b3ae330981c57139b5ffb12f2101f75f4493d2b14cc22457159c03958312f47f"
+      "glb_sha256": "2d7bccd075822b3817da719b2fab9413b3a3bc5cd51005b3e75efe61ae0d07d4"
     },
     {
       "id": "sachiko",
@@ -86,21 +86,21 @@
       "name": "Akodo Shogen",
       "file": "shogen/shogen_base.glb",
       "bindPose": true,
-      "glb_sha256": "d23b70923b778f60b3a80a80fd5a6ee3110ec44c47c10929e3b2ec79cdc4cef6"
+      "glb_sha256": "1bae8fc30cbc69d7cf204341bee909bf25d0201e5785a04ce992b39bd44fbcea"
     },
     {
       "id": "akuro",
       "name": "Togashi Akuro",
       "file": "akuro/akuro_base.glb",
       "bindPose": true,
-      "glb_sha256": "45ab41590fac4e233fed695a8aa5f4e43371e538ed536b3304c3803a2c2705ed"
+      "glb_sha256": "e93e4909ea9dd80089c9203e994949da687d2a9182d4cb62be7ae6d878266ed4"
     },
     {
       "id": "chihaya",
       "name": "Chihaya the Quick",
       "file": "chihaya/chihaya_base.glb",
       "bindPose": true,
-      "glb_sha256": "d0b34ba17425a7e3a4fb2ff01c6bcdac339d14fd4dea2333e4418b2a357dfd78"
+      "glb_sha256": "a91187b3321541575b8b6c97cb71e596c729f128fbd54de9c96ef762a00a3339"
     },
     {
       "id": "katsuo",
