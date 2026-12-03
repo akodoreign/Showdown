@@ -1,6 +1,6 @@
 import { HumanoidPlayback, loadMotionLibrary } from './humanoid-playback.js';
 
-import { localMotions, nativeRecord, nativePose } from './local-motions.js';
+import { localMotions, motionAvailable, legacyMotionAvailable, nativeRecord, nativePose } from './local-motions.js';
 
 export function openMotionBrowser(app) {
   const match=app.match, pause=app.paused, camera=app.camera;
@@ -17,8 +17,17 @@ export function openMotionBrowser(app) {
   bar.append(search,select);
   let native,selection=0;
   let player,entries=[],filtered=[],bank,current,t=0,playing=true,closed=false;
+  const maskedProps=new Map();
+  const unmask=()=>{for (const [node, visible] of maskedProps) node.visible=visible; maskedProps.clear();};
   const frame=()=>{
-    match.sprites[0].syncEquipment?.(false);
+    if(current?.previewProps===false && native){
+      // Skin and source pose only: do not aim gear or apply the equipped finger pose.
+      match.sprites[0].model.traverse(node=>{
+        if (!/^(Held_|Hip_Saya$)/.test(node.name)) return;
+        if (!maskedProps.has(node)) maskedProps.set(node,node.visible);
+        node.visible=false;
+      });
+    } else match.sprites[0].syncEquipment?.(false);
     const bones=player.byName;
     center.setFromMatrixPosition(bones.get('Hips').matrixWorld);
     const head=bones.get('Head').matrixWorld.elements;
@@ -35,13 +44,13 @@ export function openMotionBrowser(app) {
   const toggle=button('Pause clip',()=>{playing=!playing;toggle.textContent=playing?'Pause clip':'Play clip';});
   const close=() => {
     if (closed) return;
-    closed=true;selection++;native?.dispose();player?.restore();match.sprites[0].syncEquipment?.(false);camera.position.copy(eye);camera.quaternion.copy(aim);panel.remove();pause.el.hidden=false;pause.el.style.display='';
+    closed=true;selection++;native?.dispose();player?.restore();unmask();match.sprites[0].syncEquipment?.(false);camera.position.copy(eye);camera.quaternion.copy(aim);panel.remove();pause.el.hidden=false;pause.el.style.display='';
     if (app.match===match) app.paused=pause;
   };
   button('Back',close);bar.append(status);
   const choose=entry=>{
     const version=++selection;
-    native?.dispose(); native=null;
+    native?.dispose(); native=null; unmask();
     player.restore();
     current=entry;t=0;select.value=String(entry.id);
     if(entry.folder) {
@@ -66,7 +75,7 @@ export function openMotionBrowser(app) {
       const name=entry.name.replaceAll('_',' ');
       return new Option((entry.pack?entry.pack+' / ':'')+name+' ('+entry.id+')',String(entry.id));
     }));
-    if (filtered.length) choose(filtered[0]); else {selection++;current=null;native?.dispose();native=null;player?.restore();status.textContent='No matching motions';}
+    if (filtered.length) choose(filtered[0]); else {selection++;current=null;native?.dispose();native=null;player?.restore();unmask();status.textContent='No matching motions';}
   };
   search.oninput=filter;select.onchange=()=>choose(filtered.find(e=>e.id===Number(select.value)));
   for (const control of [search,select]) {
@@ -76,7 +85,7 @@ export function openMotionBrowser(app) {
     });
   }
   pause.el.style.display='none';status.textContent='Loading motions…';
-  app.paused={el:panel,dispose(){closed=true;selection++;native?.dispose();player?.restore();panel.remove();pause.el.remove();},nav(m){
+  app.paused={el:panel,dispose(){closed=true;selection++;native?.dispose();player?.restore();unmask();panel.remove();pause.el.remove();},nav(m){
     if (m.back || m.start) {close();return;}
     if (m.left || m.up) move(-1);
     if (m.right || m.down) move(1);
@@ -88,10 +97,10 @@ export function openMotionBrowser(app) {
     bank=result;
     const legacy=new Map(bank.entries.map(entry=>[entry.id,entry]));
     const replaced=new Set(local.flatMap(entry=>entry.replaces??[]));
-    const nativeEntries=local.map(entry=>({...entry,aliases:[
+    const nativeEntries=local.filter(entry=>motionAvailable(entry,match.f[0].def.id)).map(entry=>({...entry,aliases:[
       ...(entry.aliases??[]),...(entry.replaces??[]).flatMap(id=>[String(id),legacy.get(id)?.name??''])
     ]}));
-    entries=bank.entries.filter(entry=>!replaced.has(entry.id)).concat(nativeEntries);
+    entries=bank.entries.filter(entry=>!replaced.has(entry.id) && legacyMotionAvailable(entry,match.f[0].def.id)).concat(nativeEntries);
     player=new HumanoidPlayback(match.sprites[0]);filter();
   }).catch(()=>{if (!closed) status.textContent='Could not load the motion library. Reopen to retry.';});
 }

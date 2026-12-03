@@ -12,7 +12,42 @@ export function localMotions() {
   return manifest;
 }
 
+export function motionAvailable(entry, fighter) {
+  return Object.hasOwn(actorCasting, fighter) && Array.isArray(entry.previewActors)
+    && entry.previewActors.includes(fighter)
+    && (entry.casting === 'generic' || entry.casting === actorCasting[fighter]);
+}
+
+const actorCasting = Object.freeze({
+  natsuko: 'female',
+  rensei: 'male',
+  gendo: 'male',
+  shizue: 'female',
+  haruki: 'male',
+  mitsue: 'female',
+  tamotsu: 'male',
+  sayo: 'female',
+  yosai: 'male',
+  sachiko: 'female',
+  yasurugi: 'male',
+  shogen: 'male',
+  akuro: 'male',
+  chihaya: 'female',
+  katsuo: 'male',
+});
+
+export function legacyMotionAvailable(entry, fighter) {
+  if (!Object.hasOwn(actorCasting, fighter)) return false;
+  const label = [entry.name, entry.group, entry.pack].join(' ').replaceAll('_', ' ');
+  // 'Quad' in the legacy bank is not enough to identify the source rig; hold those previews.
+  if (/\b(?:quad|quadruped)\b/i.test(label)) return false;
+  const female = /\bfemale\b|humanf@/i.test(label);
+  const male = /\bmale\b|humanm@/i.test(label);
+  return female === male ? !female : actorCasting[fighter] === (female ? 'female' : 'male');
+}
+
 export function nativeRecord(entry, fighter) {
+  if (!motionAvailable(entry, fighter)) return Promise.reject(new Error('Local clip unavailable for this fighter'));
   const key = entry.folder + '/' + fighter;
   if (!records.has(key)) {
     if(!targets) targets=fetch(new URL('../../art/True3d/roster-receipt.json',import.meta.url))
