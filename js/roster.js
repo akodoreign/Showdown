@@ -334,6 +334,8 @@ export const UNIVERSAL = [
   ['Kick', 'D'],
   ['Throw (close)', '6 + C'],
   ['Dash / Backstep', '66 / 44'],
+  ['Dodge (depth)', 'Hold far / near + Evade; neutral dodges near'],
+  ['Roll (toward / away)', 'Hold 6 / 4 + Evade'],
   ['Guard', 'Hold back (crouch to guard lows)'],
   ['Super Special (Rage full)', 'C + D'],
 ];

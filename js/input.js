@@ -5,14 +5,14 @@ export const BUTTONS = ['A', 'B', 'C', 'D'];       // light slash, medium slash,
 
 export const DEFAULT_KEYS = {
   1: { depthAway: ['KeyR'], depthNear: ['KeyF'], up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'],
-       A: ['KeyJ'], B: ['KeyK'], C: ['KeyL'], D: ['Semicolon', 'KeyU'], start: ['Escape', 'Enter'] },
+       evade: ['KeyI'], A: ['KeyJ'], B: ['KeyK'], C: ['KeyL'], D: ['Semicolon', 'KeyU'], start: ['Escape', 'Enter'] },
   2: { depthAway: ['Numpad8','KeyO'], depthNear: ['Numpad5','KeyP'], up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'],
-       A: ['Numpad1', 'Comma'], B: ['Numpad2', 'Period'], C: ['Numpad3', 'Slash'], D: ['Numpad0', 'ShiftRight'], start: ['NumpadEnter', 'Backspace'] },
+       evade: ['Numpad4'], A: ['Numpad1', 'Comma'], B: ['Numpad2', 'Period'], C: ['Numpad3', 'Slash'], D: ['Numpad0', 'ShiftRight'], start: ['NumpadEnter', 'Backspace'] },
 };
 
 // Standard mapping indices. Xbox: A=0 B=1 X=2 Y=3 LB=4 RB=5 LT=6 RT=7 View=8 Menu=9.
 // PlayStation: Cross=0 Circle=1 Square=2 Triangle=3 L1=4 R1=5 L2=6 R2=7 Create=8 Options=9.
-export const DEFAULT_PAD = { A: [2], B: [3], C: [1, 5], D: [0, 4], CD: [7], start: [9], back: [8] };
+export const DEFAULT_PAD = { A: [2], B: [3], C: [1, 5], D: [0, 4], CD: [7], evade: [6], start: [9], back: [8] };
 
 const PAD_LABELS = {
   xbox: { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'View', 9: 'Menu' },
@@ -69,7 +69,7 @@ export class Input {
       s.depth = Number(k('depthNear')) - Number(k('depthAway'));
       s.up = k('up'); s.down = k('down'); s.left = k('left'); s.right = k('right');
       for (const b of BUTTONS) s[b] = k(b);
-      s.start = k('start');
+      s.evade = k('evade'); s.start = k('start');
       s.costume = this.keys.has(p===1?'KeyQ':'BracketRight');
       for (const pad of this.pads()) {
         if (this.padOwner[pad.index] !== p) continue;
@@ -80,6 +80,7 @@ export class Input {
         s.left ||= ax[0] < -0.5 || pr(14); s.right ||= ax[0] > 0.5 || pr(15);
         for (const b of BUTTONS) s[b] ||= (this.padmap[b] || []).some(pr);
         if ((this.padmap.CD || []).some(pr)) { s.C = true; s.D = true; }
+        s.evade ||= (this.padmap.evade ?? DEFAULT_PAD.evade).some(pr);
         s.start ||= (this.padmap.start || []).some(pr);
         s.back ||= (this.padmap.back || []).some(pr);
         s.costume ||= pr(11);
@@ -114,7 +115,7 @@ export class Input {
     try { pad?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: strength, weakMagnitude: strength * 0.6 }); } catch { /* unsupported */ }
   }
 }
-function blank() { return { up: false, down: false, left: false, right: false, A: false, B: false, C: false, D: false, start: false, back: false }; }
+function blank() { return { up: false, down: false, left: false, right: false, A: false, B: false, C: false, D: false, evade: false, start: false, back: false }; }
 
 // --------------------------------------------------------------- command reader (motions, buffer, dashes)
 // lenient motions: a diagonal can start or end a quarter circle (1236, 2369), the down-down may be made from the
@@ -135,7 +136,7 @@ export class CommandReader {
     const y = raw.up ? 1 : raw.down ? -1 : 0;
     const dir = 5 + x + y * 3;            // numpad notation relative to facing
     if (dir !== this.lastDir) { this.hist.push([dir, this.frame]); if (this.hist.length > 32) this.hist.shift(); this.lastDir = dir; }
-    const it = { x, depth: raw.depth ?? 0, up: y > 0, down: y < 0, dir, btn: null, strength: 0, motion: null, dash: 0, superReq: false };
+    const it = { x, evade: !!pressed.evade, depth: raw.depth ?? 0, up: y > 0, down: y < 0, dir, btn: null, strength: 0, motion: null, dash: 0, superReq: false };
     // dashes: 6 5 6 / 4 5 4 within 14 frames
     if (x !== 0 && this.prevDirX !== x) {
       const k = x > 0 ? 6 : 4;

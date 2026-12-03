@@ -452,6 +452,12 @@ export class Animator {
       if (this.spinT >= 0) this.spinT++;
     }
     let p = this.raw();
+    // Sachiko carries her club from a taller ready pose. Change the pose key,
+    // before the usual state fade and foot IK, rather than lifting the model.
+    if (f.def.id === 'sachiko' && !f.disarmed && f.grounded && f.game?.phase === 'fight' &&
+        (f.state === 'idle' || (f.state === 'blockstun' && !f.crouchGuard))) {
+      p.hy += f.state === 'idle' ? .045 : .035;
+    }
     // crossfade from wherever the body was when the state changed
     const ctx = this.context();
     if (ctx !== this.ctx) {

@@ -55,12 +55,17 @@ farther-reaching.
   they walk over the weapon to pick it up.
 - Hold back to guard, and crouch to guard low attacks. Jump attacks must be guarded standing.
 - 6+C is a throw. 66 dashes forward and 44 backsteps.
+- Tap **Evade** while holding a depth direction to dodge near or far, or while holding toward/away to roll.
+  Neutral Evade dodges near; depth wins if both directions are held. Both moves briefly avoid hits, but their
+  startup and recovery are vulnerable, even if you hold back. Holding Evade does not repeat the move.
 
 ## Controls
 
 | | Player 1 | Player 2 | Xbox | PlayStation |
 |---|---|---|---|---|
 | Move | WASD | Arrows | stick / D-pad | stick / D-pad |
+| Step far / near | R / F | Num8 / Num5 or O / P | right stick ↑ / ↓ | right stick ↑ / ↓ |
+| Evade | I | Num4 | LT | L2 |
 | A light slash | J | Num1 / , | X | □ |
 | B medium slash | K | Num2 / . | Y | △ |
 | C heavy slash | L | Num3 / / | B, RB | ○, R1 |

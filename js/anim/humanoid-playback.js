@@ -1,4 +1,6 @@
 import { bindNativeMotion } from './native-motion.js';
+import { evasionPose } from './evasion-pose.js';
+import { EVADE } from '../evasion.js';
 import { localMotions, nativeRecord, nativePose } from './local-motions.js';
 import * as THREE from 'three';
 import { ImpactRecovery, lowestSurface, supportSurface } from './impact-recovery.js';
@@ -450,6 +452,7 @@ export function combatPlayback(visual, bank, updateBase) {
     node===visual.model||node===player.hips||/Spine|Neck|Head|Shoulder|Arm|Hand/.test(node.name));
   let kickGuard;
   const impact=new ImpactRecovery(player,bank,entries);
+  const evade=evasionPose(player,bank,entries,EVADE);
   const roundPoses=new Map();
   const def=visual.f.def;
   const introRole=def.weapon==='fists'?'unarmed-intro':def.id==='gendo'?'elder-intro':
@@ -459,6 +462,39 @@ export function combatPlayback(visual, bank, updateBase) {
   const clubBoundary=club?player.byName.get('Spine'):null;
   const authoredHips=quat(), liveHipsInverse=quat();
   if(clubBoundary && clubBoundary.parent!==player.hips) throw new Error('Unexpected Sachiko Spine parent');
+  // Fit standing upper-body clips to Sachiko without moving her pelvis, feet or weapon socket.
+  function bindStandingUpper(record,stance=false,upright=false){
+    const binding=bindNativeMotion(visual.model,record,{upperBody:true});
+    if(!club)return binding;
+    const track=record.clip.tracks.find(t=>t.name==='Hips.quaternion');
+    const hip=stance ? new THREE.QuaternionKeyframeTrack(track.name,track.times,track.values).createInterpolant() : null;
+    const sample=binding.sample, pelvis=new THREE.Vector3(), pivot=new THREE.Vector3(), neck=new THREE.Vector3(), side=new THREE.Vector3(), up=new THREE.Vector3(), axis=new THREE.Vector3();
+    const neckBone=player.byName.get('Neck'), correction=quat();
+    binding.sample=time=>{
+      sample(time);
+      if(hip){
+        authoredHips.fromArray(hip.evaluate(time)).normalize();
+        liveHipsInverse.copy(player.hips.quaternion).invert();
+        clubBoundary.quaternion.premultiply(liveHipsInverse.multiply(authoredHips)).normalize();
+      }
+      player.hips.getWorldPosition(pelvis); clubBoundary.getWorldPosition(pivot); neckBone.getWorldPosition(neck);
+      const face=visual.f.facing, pitch=Math.atan2(face*(neck.x-pelvis.x),neck.y-pelvis.y);
+      // Art direction for this fighter: retain anticipation, ease deep bends toward 30 degrees.
+      const start=THREE.MathUtils.degToRad(upright ? 0 : 12), range=THREE.MathUtils.degToRad(upright ? 4 : 18);
+      if(pitch<=start)return;
+      const target=start+range*Math.tanh((pitch-start)/range);
+      const x=face*(neck.x-pivot.x), y=neck.y-pivot.y, radius=Math.hypot(x,y);
+      if(radius<1e-6 || y<=0)return;
+      const offset=face*(pivot.x-pelvis.x)*Math.cos(target)-(pivot.y-pelvis.y)*Math.sin(target);
+      const turn=Math.atan2(x,y)-target+Math.asin(THREE.MathUtils.clamp(offset/radius,-1,1));
+      // Build the correction axis from two directions so mirrored facing is handled once.
+      side.set(face,0,0).add(pelvis);up.set(0,1,0).add(pelvis);
+      player.hips.worldToLocal(side);player.hips.worldToLocal(up);
+      axis.crossVectors(side,up).normalize();
+      clubBoundary.quaternion.premultiply(correction.setFromAxisAngle(axis,turn)).normalize();
+    };
+    return binding;
+  }
   const clubEntries={
     '2hand-idle':'idle',
     'great-sword--great-sword-walk':'advance',
@@ -483,26 +519,29 @@ export function combatPlayback(visual, bank, updateBase) {
   const neutralTakes=new Map();
   const movePoses=new Map();
   localMotions().then(entries=>{
+    evade.load(entries);
     for(const entry of entries) {
       const fighter=visual.f.def;
       if(entry.folder===neutralSlug || entry.folder===boxingGuard || entry.folder==='fighting-idle'){
         nativeRecord(entry,fighter.id).then(record=>{
-          neutralTakes.set(entry.folder,bindNativeMotion(visual.model,record,{upperBody:true}));
+          // Chihaya carries no shield. Its donor grip folds her free thumb away from the palm.
+          const keepFreeThumb=fighter.id==='chihaya' && entry.folder==='pro-sword-and-shield--sword-and-shield-idle-4';
+          const neutralRecord=keepFreeThumb ? {...record,clip:{...record.clip,
+            tracks:record.clip.tracks.filter(t=>!/^LeftHandThumb[123]\.quaternion$/.test(t.name))}} : record;
+          neutralTakes.set(entry.folder,bindNativeMotion(visual.model,neutralRecord,{upperBody:true}));
         }).catch(()=>{});
       }
       const clubState=club && clubEntries[entry.folder];
       if(clubState)nativeRecord(entry,fighter.id).then(record=>{
-        const binding=bindNativeMotion(visual.model,record,{upperBody:true});
+        const binding=bindStandingUpper(record,true,['idle','guard','hold','release'].includes(clubState));
         const end=record.rootTravel.at(-1),start=record.rootTravel[0];
-        const hipTrack=THREE.AnimationClip.parse(record.clip).tracks.find(track=>track.name==='Hips.quaternion');
-        if(!hipTrack)throw new Error('Missing authored hips orientation for Sachiko club stance');
-        clubStances.set(clubState,{binding,hipRotation:hipTrack.createInterpolant(),stride:Math.hypot(end[0]-start[0],end[2]-start[2])*binding.scale});
+        clubStances.set(clubState,{binding,stride:Math.hypot(end[0]-start[0],end[2]-start[2])*binding.scale});
       }).catch(()=>{});
       if(entry.gameplay && (entry.gameplay.fighter===fighter.id || entry.gameplay.weapon===fighter.weapon)){
         const lead=entry.gameplay.leadIn && entries.find(x=>x.folder===entry.gameplay.leadIn);
         Promise.all([nativeRecord(entry,fighter.id),lead?nativeRecord(lead,fighter.id):null]).then(([record,prelude])=>{
           movePoses.set(entry.gameplay.move,{...entry.gameplay,
-            pose:bindNativeMotion(visual.model,record,{upperBody:true}),
+            pose:bindStandingUpper(record),
             lead:prelude?bindNativeMotion(visual.model,prelude,{upperBody:true}):null});
         }).catch(()=>{});
       }
@@ -511,7 +550,7 @@ export function combatPlayback(visual, bank, updateBase) {
       const swordGuard=entry.role==='nodachi-guard' && fighter.weapon==='nodachi';
       if(!entry.role || !(common || entry.role===introRole || unarmedRole || swordGuard)) continue;
       nativeRecord(entry,visual.f.def.id).then(record=>{
-        if(swordGuard || entry.role==='straight-punch' || entry.role.endsWith('-reaction')) roundPoses.set(entry.role,bindNativeMotion(visual.model,record,{upperBody:true}));
+        if(swordGuard || entry.role==='straight-punch' || entry.role.endsWith('-reaction')) roundPoses.set(entry.role,bindStandingUpper(record));
         else roundPoses.set(entry.role,nativePose(visual,record,{travel:['unarmed-intro','standing-kick'].includes(entry.role),support:entry.support}));
       }).catch(()=>{});
     }
@@ -536,6 +575,10 @@ export function combatPlayback(visual, bank, updateBase) {
     if(gait && (gait.facing!==fighter.facing ||
        Math.hypot(fighter.x-gait.last.x,(fighter.z??0)-gait.last.z)>.35*player.height)) gait=undefined;
     updateBase();
+    if(fighter.grounded && (fighter.state==='dodge' || fighter.state==='roll')){
+      saveBase();evade.apply(saved);applied=true;gait=stance=exit=undefined;return;
+    }
+    evade.reset();
     const game=fighter.game;
     const loss=game?.phase==='ko' && game.koLoser===fighter && fighter.hp>0 && fighter.state==='idle';
     const intro=game?.phase==='intro' && fighter.state==='intro';
@@ -732,11 +775,6 @@ export function combatPlayback(visual, bank, updateBase) {
     }
     if(!applied)saveBase();
     take.binding.sample(clubPhase);
-    // Convert the authored upper-body boundary to the live pelvis frame.
-    // Do not apply the donor pelvis rotation or translation to the rig itself.
-    authoredHips.fromArray(take.hipRotation.evaluate(clubPhase)).normalize();
-    liveHipsInverse.copy(player.hips.quaternion).invert();
-    clubBoundary.quaternion.premultiply(liveHipsInverse.multiply(authoredHips)).normalize();
     upperBones.forEach((bone,i)=>{
       bone.quaternion.slerp(clubStart[i],1-clubBlend);
       clubLast[i].copy(bone.quaternion);

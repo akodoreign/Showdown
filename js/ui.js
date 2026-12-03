@@ -1,7 +1,7 @@
 // DOM screens and the in-fight HUD.
 import { ROSTER, UNIVERSAL } from './roster.js';
 import { ARENAS } from './arena.js';
-import { DEFAULT_KEYS, padLabel } from './input.js';
+import { DEFAULT_KEYS, DEFAULT_PAD, padFamily, padLabel } from './input.js';
 import { hasFighterModel, outfitsFor } from './live-fighter.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -223,15 +223,16 @@ export class UI {
   controls(input) {
     const o = this.overlay('controls');
     const pads = input.pads();
-    const fam = pads[0] ? (pads[0].id.toLowerCase().includes('054c') || pads[0].id.toLowerCase().includes('dualsense') ? 'ps' : 'xbox') : 'xbox';
+    const fam = padFamily(pads[0]?.id);
     const row = (p) => {
       const k = input.keymap[p] || DEFAULT_KEYS[p];
       return `<tr><th>P${p} keys</th><td>${['up', 'down', 'left', 'right'].map(d => keyName(k[d][0])).join(' ')}<br>Step away / near: ${keyName((k.depthAway ?? DEFAULT_KEYS[p].depthAway)[0])} / ${keyName((k.depthNear ?? DEFAULT_KEYS[p].depthNear)[0])}</td>
-        <td>A ${keyName(k.A[0])} · B ${keyName(k.B[0])} · C ${keyName(k.C[0])} · D ${keyName(k.D[0])}</td></tr>`;
+        <td>A ${keyName(k.A[0])} · B ${keyName(k.B[0])} · C ${keyName(k.C[0])} · D ${keyName(k.D[0])} · Evade ${(k.evade ?? DEFAULT_KEYS[p].evade).map(keyName).join(' / ') || '—'}</td></tr>`;
     };
     const pm = input.padmap;
     o.innerHTML = `<div class="panel wide"><h2>Controls</h2><table>${row(1)}${row(2)}
-      <tr><th>Controller</th><td>Left stick / D-pad<br>Right stick ↑ / ↓: step away / near</td><td>A-slash ${padLabel(fam, pm.A[0])} · B-slash ${padLabel(fam, pm.B[0])} · C-slash ${padLabel(fam, pm.C[0])} / ${padLabel(fam, pm.C[1])} · Kick ${padLabel(fam, pm.D[0])} / ${padLabel(fam, pm.D[1])} · Super ${padLabel(fam, pm.CD[0])} · Pause ${padLabel(fam, pm.start[0])}</td></tr></table>
+      <tr><th>Controller</th><td>Left stick / D-pad<br>Right stick ↑ / ↓: step away / near</td><td>A-slash ${padLabel(fam, pm.A[0])} · B-slash ${padLabel(fam, pm.B[0])} · C-slash ${padLabel(fam, pm.C[0])} / ${padLabel(fam, pm.C[1])} · Kick ${padLabel(fam, pm.D[0])} / ${padLabel(fam, pm.D[1])} · Evade ${(pm.evade ?? DEFAULT_PAD.evade).map(i => padLabel(fam,i)).join(' / ') || '—'} · Super ${padLabel(fam, pm.CD[0])} · Pause ${padLabel(fam, pm.start[0])}</td></tr></table>
+      <p>Tap Evade while holding depth to dodge, or toward / away to roll. Neutral dodges near; depth wins on diagonals. Both leave you open during recovery.</p>
       <h3>Controllers</h3><ul class="pads">${pads.length ? pads.map(p => `<li>#${p.index} ${p.id.slice(0, 48)} → <b>P${input.padOwner[p.index] ?? '-'}</b> <button data-i="${p.index}" data-p="1">P1</button><button data-i="${p.index}" data-p="2">P2</button></li>`).join('') : '<li>No controller detected. Plug one in and press a button.</li>'}</ul>
       <div class="hint">Xbox and PlayStation (DualSense / DualShock) pads use the standard layout. Click to close.</div></div>`;
     o.querySelectorAll('button').forEach(b => b.onclick = (e) => { e.stopPropagation(); input.assignPad(+b.dataset.i, +b.dataset.p); o.remove(); this.controls(input); });

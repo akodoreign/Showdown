@@ -1,5 +1,6 @@
 // Fighter logic: states, normals, specials built from each fighter's in-game skills, hits, Rage, disarm.
 import { WEAPONS } from './roster.js';
+import { EVADE } from './evasion.js';
 import { swingSound } from './audio.js';
 import { combatScale } from './body-scale.js';
 
@@ -35,7 +36,7 @@ export class Fighter {
     this.x = x; this.y = 0; this.z = 0; this.vz = 0; this.vx = 0; this.vy = 0;
     this.facing = this.side === 1 ? 1 : -1;
     this.hp = this.maxHp; this.rage = 0; this.rageT = 0;
-    this.state = 'intro'; this.sf = 0;
+    this.state = 'intro'; this.sf = 0; this.evadeDir = 0; this.frozenEvade = null;
     this.move = null; this.mf = 0; this.hitCount = 0; this.lastHitF = -99;
     this.stun = 0; this.invuln = 0; this.armorT = 0;
     this.buffs = {}; this.focus = 0;
@@ -63,6 +64,8 @@ export class Fighter {
 
   hurtbox() {
     const s = this.scale;
+    // A miss, not contact: a lingering swing or projectile can still catch recovery.
+    if ((this.state === 'dodge' || this.state === 'roll') && this.invuln > 0) return null;
     if (this.state === 'down' || this.state === 'ko' || this.state === 'getup') return null;
     if (this.y > 0.05 || this.state === 'jump') return { x0: this.x - 0.26, x1: this.x + 0.26, y0: this.y + 0.2 * s, y1: this.y + 1.6 * s };
     const h = this.crouching ? 1.1 : 1.72;
@@ -103,6 +106,10 @@ export class Fighter {
         if (this.cancelInto(it)) break;
         this.runMove(opp);
         break;
+      case 'dodge': case 'roll':
+        if (this.sf >= EVADE[this.state].frames) { this.toNeutral(); this.neutralInput(it, opp); }
+        else this.runEvade();
+        break;
       case 'dash':
         this.vx = this.facing * 7.5 / 60 * this.speedMul();
         if (this.sf > 14) this.toNeutral();
@@ -123,6 +130,7 @@ export class Fighter {
       default:
         this.neutralInput(it, opp);
     }
+    this.frozenEvade = null; // Evade is a press edge, not a recovery buffer.
     if (this.state === 'down') {
       if (this.hp <= 0) { this.state = 'ko'; }
       else if (this.sf > 36) { this.state = 'getup'; this.sf = 0; this.invuln = 24; }
@@ -145,9 +153,26 @@ export class Fighter {
     this.frame = this.pickFrame();
   }
 
+  runEvade() {
+    const { invulnStart, invulnEnd, travelFrames, distance } = EVADE[this.state];
+    if (this.sf >= invulnStart && this.sf < invulnEnd) this.invuln = Math.max(this.invuln, 1);
+    // Differences of smoothstep give fixed travel, then a stationary recovery.
+    const progress = frame => { const t = Math.min(1, frame / travelFrames); return t * t * (3 - 2 * t); };
+    const delta = this.evadeDir * distance * (progress(this.sf + 1) - progress(this.sf));
+    this.vx = this.state === 'roll' ? this.facing * delta : 0;
+    this.vz = this.state === 'dodge' ? delta : 0;
+  }
+
   neutralInput(it, opp) {
     const g = this.grounded;
     if (!g) return;
+    const evade = it.evade ? it : this.frozenEvade;
+    if (evade && this.free) {
+      this.state = evade.depth || !evade.x ? 'dodge' : 'roll';
+      this.evadeDir = Math.sign(evade.depth || evade.x || 1);
+      this.sf = 0; this.buffer = null;
+      return this.runEvade();
+    }
     const want = it.btn ? it : this.buffer;
     // super
     if (want && want.superReq && this.raging && this.def.super) { this.buffer = null; return this.startSpecial(this.def.super, 2, true); }
@@ -258,11 +283,11 @@ export class Fighter {
         break;
       case 'grab':
         m.active = 2; m.dmg = 0;
-        m.hooks[st] = () => this.game.tryGrab(this, sp);
+        m.contact = () => this.game.tryGrab(this, sp);
         break;
       case 'shout':
         m.active = 1; m.dmg = 0;
-        m.hooks[st] = () => this.game.shout(this, sp);
+        m.contact = () => this.game.shout(this, sp);
         break;
       case 'pillar':
         m.active = 1; m.dmg = 0;

@@ -59,7 +59,13 @@ export class Match {
     // freeze is kept in the fighter's buffer and comes out on the first frame they can act (cancels, punishes)
     const human = this.readHumans();
     if (this.train) this.trainInput(human[0]);
-    const held = () => { this.f.forEach((f, i) => { if (human[i]?.btn) f.buffer = { ...human[i], t: 10 }; }); this.render(); };
+    const held = () => {
+      this.f.forEach((f, i) => {
+        if (human[i]?.btn) f.buffer = { ...human[i], t: 10 };
+        if (human[i]?.evade && this.phase === 'fight') f.frozenEvade = human[i];
+      });
+      this.render();
+    };
     if (this.freeze > 0) { this.freeze--; return held(); }
     if (this.hitstop > 0) { this.hitstop--; return held(); }
     if (this.slow > 0) { this.slow--; if (this.slow % 3) return held(); }
@@ -100,6 +106,8 @@ export class Match {
     if (this.combo) this.f.forEach((f, i) => { if (!['hitstun', 'knockdown', 'stunned', 'down', 'ko'].includes(this.f[1 - i].state) && this.combo[i]) { this.combo[i] = 0; this.hud.comboEnd?.(i + 1); } });
     this.faceEachOther();
     this.pushApart();
+    // Grabs and shouts, like melee, must see both fighters' current positions and i-frames.
+    for (const f of this.f) if (f.state === 'attack' && f.mf === f.move.startup) f.move.contact?.();
     this.resolveHits();
     this.updateProjectiles();
     this.updatePillars();
@@ -122,7 +130,7 @@ export class Match {
     const T = this.train; T.t++;
     if (!it) return;
     const ARROW = { 1: '↙', 2: '↓', 3: '↘', 4: '←', 5: '●', 6: '→', 7: '↖', 8: '↑', 9: '↗' };
-    const tok = ARROW[it.dir ?? 5] + (it.btn ? ' ' + it.btn : '');
+    const tok = ARROW[it.dir ?? 5] + (it.btn ? ' ' + it.btn : '') + (it.evade ? ' Evade' + (it.depth ? it.depth > 0 ? ' near' : ' far' : '') : '');
     if (tok !== T.last || it.btn) {
       T.hist.unshift({ tok, f: 0 }); if (T.hist.length > 16) T.hist.pop(); T.last = tok;
     } else if (T.hist[0]) T.hist[0].f++;
@@ -144,7 +152,7 @@ export class Match {
     return this.f.map((f, i) => {
       if (this.ai[i]) return null;
       const p = i + 1;
-      const pressed = { A: inp.pressed(p, 'A'), B: inp.pressed(p, 'B'), C: inp.pressed(p, 'C'), D: inp.pressed(p, 'D') };
+      const pressed = { A: inp.pressed(p, 'A'), B: inp.pressed(p, 'B'), C: inp.pressed(p, 'C'), D: inp.pressed(p, 'D'), evade: inp.pressed(p, 'evade') };
       return this.readers[i].read(inp.cur[p], pressed, f.facing);
     });
   }

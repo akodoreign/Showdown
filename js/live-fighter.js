@@ -6,6 +6,7 @@ import { bindAxillaryFolds } from './axillary-fold.js';
 import { combatScale, standingHeight } from './body-scale.js';
 import { samplePose, retarget, weaponRotation, solveArm } from './fighter-pose.js';
 import { combatPlayback, loadMotionLibrary } from './anim/humanoid-playback.js';
+import { natsukoYariPose } from './anim/natsuko-yari.js';
 import { Animator } from './anim/animator.js';
 import { WeaponGuard, MeshGuard } from './anim/weapon-guard.js';
 
@@ -430,27 +431,6 @@ function yosaiIdlePose(fighter, model, scale, play) {
   };
 }
 
-// Position the yari from the sampled palms without writing to either hand.
-function mountNativeYari(model, source, fighter, scale) {
-  const spear = source.clone(true);
-  spear.name = 'Held_Yari';
-  spear.scale.setScalar(scale);
-  model.add(spear);
-  const palm = side => {
-    const hand = model.getObjectByName(side+'Hand');
-    const grip = model.getObjectByName(side+'HandMiddle1').position.clone().multiplyScalar(.76);
-    return out => model.worldToLocal(hand.localToWorld(out.copy(grip)));
-  };
-  const right = palm('Right'), left = palm('Left'), axis = new THREE.Vector3();
-  return () => {
-    spear.visible = !fighter.disarmed && !fighter.game.projectiles?.some(p => p.owner === fighter && p.returnWeapon && !p.dead);
-    if (!spear.visible) return;
-    right(spear.position);
-    left(axis).sub(spear.position);
-    if (axis.lengthSq() > 1e-6) spear.quaternion.setFromUnitVectors(Y, axis.normalize());
-  };
-}
-
 // These authored GLBs use a palm-centered origin and +Y toward the tip.
 function mountNativePalmProp(model, source, side, name, scale) {
   const hand = model.getObjectByName(side+'Hand');
@@ -535,7 +515,13 @@ export function createFighterVisual(fighter, scene, view) {
       visual.syncEquipment = () => { staff.visible = !fighter.disarmed; };
     }
     if(view.tetsubo)visual.syncEquipment=mountTetsubo(model,view.tetsubo,fighter);
-    if(view.yari)visual.syncEquipment=mountNativeYari(model,view.yari,fighter,view.bindScale);
+    let yari;
+    if(view.yari) {
+      yari=view.yari.clone(true);
+      yari.name='Held_Yari';
+      yari.scale.setScalar(view.bindScale);
+      model.add(yari);
+    }
     if(view.katana)visual.syncEquipment=mountNativeBlade(model,view.katana,fighter,view.bindScale,'Held_Katana',view.saya,visual.update.bladeDraw);
     if(view.tanto)visual.syncEquipment=mountNativeBlade(model,view.tanto,fighter,view.bindScale,'Held_Tanto',view.saya,visual.update.bladeDraw);
     if(view.shuriken)visual.projectile=kind=>{
@@ -553,7 +539,8 @@ export function createFighterVisual(fighter, scene, view) {
       if (held) visual.dropped = () => dropNativeWeapon(scene, held);
     }
     const playback = combatPlayback(visual, view.motions, visual.update);
-    const play = fighter.def.id === 'yosai' ? yosaiIdlePose(fighter, model, view.bindScale, playback) : playback;
+    const play = yari ? natsukoYariPose(model,yari,fighter,playback) :
+      fighter.def.id === 'yosai' ? yosaiIdlePose(fighter, model, view.bindScale, playback) : playback;
     visual.update = () => {
       play();
       for (const update of correctiveUpdates) update();

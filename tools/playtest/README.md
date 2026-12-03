@@ -16,6 +16,7 @@ Older headless playtests with system Chrome (`npm i playwright-core` in any fold
   dojo. It checks that the fighters chosen by the tour are the ones actually rendered.
 - `node atlas-grounding.js <game-url>` checks jumps and aerial strikes on both facings, including the
   landing pose, hitstop and immediate ground attack, then checks floor contact during knockdown and recovery.
+- `node --test evade-gameplay.mjs` exercises dodge and roll inputs, frame windows, hits, hitstop, and stage bounds for the full roster, without loading models or opening a browser.
 - `node --test locomotion.mjs` checks dash braking and backstep landing on both facings without a browser.
 - `node --test rush-motion.mjs` checks two-hit and flurry rushes, late contact, and repeated renders during hitstop.
 - `node --test counter-motion.mjs` checks counter stance entry, expiry, and reversal recovery.
