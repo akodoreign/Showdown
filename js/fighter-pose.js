@@ -98,18 +98,37 @@ function clearElbow(shoulder, elbow, wrist, avoid) {
   return best;
 }
 
-export function solveArm(rest, chestQ, shoulder, side, goal, close, avoid = null) {
+export function solveArm(rest, chestQ, shoulder, side, goal, close, avoid = null, unarmed = false) {
   const r = rest['upperArm'+side], e = rest['forearm'+side], h = rest['hand'+side], g = rest['grip'+side];
   const sign = side === 'R' ? -1 : 1;
   const bend = V(sign*.58,-.43,-.37).applyQuaternion(chestQ);
   const handVector = g.clone().sub(h);
-  const reachPastWrist = goal.clone().sub(shoulder).normalize().multiplyScalar(handVector.length()*.84);
+  const reach = goal.clone().sub(shoulder);
+  if (rest.minElbowAngle) {
+    const upper = r.distanceTo(e), lower = e.distanceTo(h);
+    const minWrist = Math.sqrt(upper*upper + lower*lower - 2*upper*lower*Math.cos(rad(rest.minElbowAngle)));
+    const minGrip = minWrist + handVector.length()*.84;
+    if (reach.lengthSq() < minGrip*minGrip) {
+      // Move an unreachable close guard forward of the shoulder. Extending it
+      // radially would lift a high target above the brow and flare the elbow.
+      const forward = V(0,0,1).applyQuaternion(chestQ);
+      const axial = reach.dot(forward);
+      const projected = Math.sqrt(Math.max(0,minGrip*minGrip-reach.lengthSq()+axial*axial));
+      reach.addScaledVector(forward,projected-axial);
+      goal = shoulder.clone().add(reach);
+    }
+  }
+  const reachPastWrist = reach.normalize().multiplyScalar(handVector.length()*.84);
   let [elbow,wrist] = joint(shoulder,goal.clone().sub(reachPastWrist),r.distanceTo(e),e.distanceTo(h),bend);
   elbow = clearElbow(shoulder, elbow, wrist, avoid);
   const upper = aim(shoulder,elbow,r,e,chestQ);
   const fore = aim(elbow,wrist,e,h,upper);
   let hand = aim(wrist,goal,h,g,fore);
   if (wrist.distanceToSquared(goal) < .00003) hand = fore.clone();
+  if (unarmed) {
+    const bend = fore.angleTo(hand);
+    if (bend > rad(38)) hand.slerp(fore,1-rad(38)/bend);
+  }
   const palm = handVector.clone().applyQuaternion(hand).add(wrist);
   return { palm, bones: {
     ['upperArm'+side]: { pos: shoulder, quaternion: upper },
@@ -170,7 +189,17 @@ export function retarget(rest, height, p, weapon, anchors = {}, offhand = false)
     const lift=smooth((goal.y-shoulder.y+.09*scale)/(.43*scale));
     const forward=smooth((goal.z-shoulder.z-.15*scale)/(.40*scale));
     shoulder.add(V(0,clavicle*.18*lift,clavicle*.105*forward).applyQuaternion(chestQ));
-    const out = solveArm(rest, chestQ, shoulder, side, goal, close, avoid);
+    const collar = rest['clavicle'+side];
+    if (collar) {
+      const pivot = torso(collar);
+      const reach = rest['upperArm'+side].clone().sub(collar);
+      const lifted = aim(pivot,shoulder,collar,rest['upperArm'+side],chestQ);
+      const angle = chestQ.angleTo(lifted);
+      if (angle > rad(20)) lifted.slerp(chestQ,1-rad(20)/angle);
+      set('clavicle'+side,pivot,lifted);
+      shoulder.copy(reach.applyQuaternion(lifted).add(pivot));
+    }
+    const out = solveArm(rest, chestQ, shoulder, side, goal, close, avoid, weapon === 'fists');
     for (const [name, bone] of Object.entries(out.bones)) set(name, bone.pos, bone.quaternion);
     grip[side] = out.palm;
   };
@@ -186,7 +215,7 @@ export function retarget(rest, height, p, weapon, anchors = {}, offhand = false)
   for (const [side,foot] of [['R',p.fr],['L',p.fl]]) {
     const r=rest['thigh'+side], e=rest['shin'+side], h=rest['foot'+side];
     const root=lower(r);
-    const target=V(h.x+(side==='L'?.027:-.027)*scale,h.y+Math.max(0,foot[1]-.05)*scale*.86,
+    const target=V(h.x+((side==='L'?.027:-.027)+(foot[2] ?? 0))*scale,h.y+Math.max(0,foot[1]-.05)*scale*.86,
       h.z+foot[0]*scale*.72);
     const [knee,ankle]=joint(root,target,r.distanceTo(e),e.distanceTo(h),V(side==='R'?-.04:.04,.05,1));
     const upper=aim(root,knee,r,e,pelvisQ);

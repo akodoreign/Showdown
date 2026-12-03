@@ -69,7 +69,7 @@ export class Showcase {
     const f = new Fighter(def, i + 1, this.game);
     const lf = createFighterVisual(f, this.scene, view);
     // Include the weapon and victory pose; a fighter's face must stay inside its panel when confirmed.
-    const height = view.rig.height * Math.abs(lf.root.scale.y), halfWidth = .65;
+    const height = (view.height ?? view.rig.height) * Math.abs(lf.root.scale.y), halfWidth = .65;
     this.slots[i] = { lf, f, key, height, halfWidth };
     this.game.f[i] = f;
     this.pose(i, state);

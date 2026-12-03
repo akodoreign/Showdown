@@ -17,3 +17,6 @@ desktop.ini
 .idea/
 desktop/node_modules/
 tools/playtest/.tailor-work/
+
+# Locally licensed animation data
+/js/anim/local-motions-pack/

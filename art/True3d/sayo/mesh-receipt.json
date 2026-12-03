@@ -1,34 +1,93 @@
 {
-  "height_m": 1.62,
-  "width_m": 0.8631,
-  "depth_m": 0.4348,
-  "triangles": 100000,
+  "height_m": 1.727475643157959,
+  "width_m": 0.9260608553886414,
+  "depth_m": 0.32940781116485596,
+  "triangles": 311662,
   "texture_dimensions": [
     [
-      4096,
-      4096
+      8192,
+      4112
     ]
   ],
-  "glb_sha256": "ff723c89157a310978cf80cd8ed32b3eae9424c1b49a983c2af46008e6bb52be",
-  "hunyuan": {
-    "prompt_id": "1d04cba5-071a-4eb9-813b-575f98ed8227",
-    "reference_sha256": "638d9cef9227d2c25aec98269437e3a710931c6fa629ce0238ccdedc484b9d13",
-    "submitted": "2026-11-29T21:43:39.849506+00:00",
-    "settings": {
-      "octree": 512,
-      "max_triangles": 100000,
-      "texture": 4096,
-      "raster_view": 1024
-    }
-  },
-  "source_glb": {
-    "filename": "sayo_base_00001_.glb",
-    "subfolder": "showdown3d\\true3d_level_front_square_20261129",
-    "type": "output"
-  },
-  "raw_sha256": "40889ed705ff76966bf3eeb5d91b6745cfea3983f93e57f28c4b3e34b8f82b13",
+  "glb_sha256": "ab81219c7af7a97f923fe2d9779f1ec87257545f188c7d467a46c36736c18038",
   "up": "+Y",
   "front": "+Z",
-  "normalized_hunyuan_sha256": "77604cd3e6c85c8395fbad496fa83bdeccc2a3184cabbe058a1136c39bb8293d",
-  "material_pass": "Approved front reference projected onto visible front UVs"
+  "bones": [
+    "Hips",
+    "Spine",
+    "Spine1",
+    "Spine2",
+    "Neck",
+    "Head",
+    "LeftShoulder",
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "LeftHandPinky1",
+    "LeftHandPinky2",
+    "LeftHandPinky3",
+    "LeftHandPinky4",
+    "LeftHandRing1",
+    "LeftHandRing2",
+    "LeftHandRing3",
+    "LeftHandRing4",
+    "LeftHandMiddle1",
+    "LeftHandMiddle2",
+    "LeftHandMiddle3",
+    "LeftHandMiddle4",
+    "LeftHandIndex1",
+    "LeftHandIndex2",
+    "LeftHandIndex3",
+    "LeftHandIndex4",
+    "LeftHandThumb1",
+    "LeftHandThumb2",
+    "LeftHandThumb3",
+    "LeftHandThumb4",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "LeftToeBase",
+    "RightShoulder",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+    "RightHandPinky1",
+    "RightHandPinky2",
+    "RightHandPinky3",
+    "RightHandPinky4",
+    "RightHandRing1",
+    "RightHandRing2",
+    "RightHandRing3",
+    "RightHandRing4",
+    "RightHandMiddle1",
+    "RightHandMiddle2",
+    "RightHandMiddle3",
+    "RightHandMiddle4",
+    "RightHandIndex1",
+    "RightHandIndex2",
+    "RightHandIndex3",
+    "RightHandIndex4",
+    "RightHandThumb1",
+    "RightHandThumb2",
+    "RightHandThumb3",
+    "RightHandThumb4",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot",
+    "RightToeBase"
+  ],
+  "hunyuan": {
+    "body": {
+      "id": "3b9f3ee0-4c7d-4d5f-bf29-d86bb0b748c7",
+      "seed": 627091
+    },
+    "head": {
+      "id": "58ff5780-50c1-486e-9489-3b67ffcd1111",
+      "seed": 627092
+    },
+    "body_source_sha256": "c176181b58f445c4b743bfa864b440c9b38ed029e6cd7c74ed43f9922de81a06",
+    "head_source_sha256": "2528b68b2eca605e0ba4653962b0ddc2c8c847da5ebd3bcc75e7602a8c8aceaf"
+  },
+  "material_pass": "Native head and body UVs with matched rear albedo",
+  "mesh": "Body_Base"
 }

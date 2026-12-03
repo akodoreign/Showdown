@@ -127,83 +127,83 @@ export class FX {
     }
   }
   // ---------- primitives
-  sparks(x, y, color = 0xfff0b0, n = 24, speed = 6) {
+  sparks(x, y, color = 0xfff0b0, n = 24, speed = 6, z = 0) {
     for (let k = 0; k < n; k++) {
       const a = Math.random() * Math.PI * 2, s = speed * (0.4 + Math.random());
-      this.add.emit(x, y, 0.3, Math.cos(a) * s, Math.sin(a) * s, (Math.random() - 0.5) * 2, k % 3 ? color : 0xffffff, 0.16 + Math.random() * 0.14, 0.22 + Math.random() * 0.3, -8);
+      this.add.emit(x, y, z + 0.3, Math.cos(a) * s, Math.sin(a) * s, (Math.random() - 0.5) * 2, k % 3 ? color : 0xffffff, 0.16 + Math.random() * 0.14, 0.22 + Math.random() * 0.3, -8);
     }
-    this.add.emit(x, y, 0.3, 0, 0, 0, 0xffffff, 1.8, 0.12, 0, 1.5);
+    this.add.emit(x, y, z + 0.3, 0, 0, 0, 0xffffff, 1.8, 0.12, 0, 1.5);
   }
   // Samurai Shodown spray: a fast gout along the cut, heavier drops that land and pool, a fine red mist
-  blood(x, y, dir, n = 26) {
+  blood(x, y, dir, n = 26, z = 0) {
     for (let k = 0; k < n; k++) {
       const s = 2.5 + Math.random() * 6.5, up = Math.random() * 1.3 - 0.15;
       const col = k % 4 === 0 ? 0x4a0006 : k % 2 ? 0xb0101a : 0x80060e;
-      this.norm.emit(x + (Math.random() - 0.5) * 0.1, y + (Math.random() - 0.5) * 0.15, 0.25, dir * s * (0.45 + Math.random() * 0.8), up * s, (Math.random() - 0.5) * 2,
+      this.norm.emit(x + (Math.random() - 0.5) * 0.1, y + (Math.random() - 0.5) * 0.15, z + 0.25, dir * s * (0.45 + Math.random() * 0.8), up * s, (Math.random() - 0.5) * 2,
         col, 0.1 + Math.random() * 0.16, 0.6 + Math.random() * 0.5, -20);
     }
-    for (let k = 0; k < n / 4; k++) this.norm.emit(x, y, 0.28, dir * (0.5 + Math.random() * 1.5), Math.random() * 0.8, 0, 0x8a0a12, 0.18 + Math.random() * 0.16, 0.3 + Math.random() * 0.2, -1, 1.2);
+    for (let k = 0; k < n / 4; k++) this.norm.emit(x, y, z + 0.28, dir * (0.5 + Math.random() * 1.5), Math.random() * 0.8, 0, 0x8a0a12, 0.18 + Math.random() * 0.16, 0.3 + Math.random() * 0.2, -1, 1.2);
   }
   // the moment of contact: a star flash, a white cut line across the body, a fan of hot sparks
-  impact(x, y, dir, { color = 0xfff0b0, heavy = false, block = false, cut = true } = {}) {
+  impact(x, y, dir, { color = 0xfff0b0, heavy = false, block = false, cut = true, z = 0 } = {}) {
     const size = block ? 1.3 : heavy ? 2.6 : 1.6, rot = Math.random() * Math.PI;
     const star = new THREE.Sprite(new THREE.SpriteMaterial({ fog: false, map: starTex, color: block ? 0xbfe4ff : 0xffffff, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: false, rotation: rot }));
-    star.position.set(x, y, 0.6); star.renderOrder = 8;
+    star.position.set(x, y, z + 0.6); star.renderOrder = 8;
     this.timed(star, heavy ? 0.26 : 0.18, (o, k) => { const s = size * (0.7 + k * 0.6); o.mesh.scale.set(s, s, 1); o.mesh.material.opacity = 1 - k * k; });
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ fog: false, map: softTex, color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: false }));
-    glow.position.set(x, y, 0.55); glow.renderOrder = 7;
+    glow.position.set(x, y, z + 0.55); glow.renderOrder = 7;
     this.timed(glow, 0.25, (o, k) => { const s = size * 1.4 * (0.6 + k); o.mesh.scale.set(s, s, 1); o.mesh.material.opacity = 0.8 * (1 - k); });
     if (cut && !block) {          // the blade's line across the target
       const len = heavy ? 3.4 : 2.2, a = (dir > 0 ? -1 : 1) * (0.35 + Math.random() * 0.4);
       const mk = (color) => new THREE.Mesh(this.unitPlane ??= new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ fog: false, map: streakTex, color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
-      const m = mk(0xffffff); m.position.set(x, y, 0.65); m.rotation.z = a; m.renderOrder = 9;
+      const m = mk(0xffffff); m.position.set(x, y, z + 0.65); m.rotation.z = a; m.renderOrder = 9;
       this.timed(m, heavy ? 0.32 : 0.22, (o, k) => { o.mesh.scale.set(len * Math.min(1, 0.25 + k * 5), (heavy ? 0.16 : 0.1) * (1 - k * 0.8), 1); o.mesh.material.opacity = 1 - k * k; });
-      const red = mk(0xff2a20); red.position.set(x, y, 0.62); red.rotation.z = a; red.renderOrder = 8;
+      const red = mk(0xff2a20); red.position.set(x, y, z + 0.62); red.rotation.z = a; red.renderOrder = 8;
       this.timed(red, heavy ? 0.4 : 0.26, (o, k) => { o.mesh.scale.set(len * 0.9 * Math.min(1, 0.2 + k * 4), (heavy ? 0.3 : 0.18) * (1 - k), 1); o.mesh.material.opacity = 0.7 * (1 - k); });
     }
     const n = block ? 22 : heavy ? 46 : 26;
     for (let k = 0; k < n; k++) {
       const a = (Math.random() - 0.5) * (block ? 2.6 : 1.8) + (dir > 0 ? 0 : Math.PI), s = (block ? 5 : 7) * (0.5 + Math.random());
-      this.add.emit(x, y, 0.4, Math.cos(a) * s, Math.sin(a) * s + 1, (Math.random() - 0.5) * 2, k % 3 ? color : 0xffffff, 0.14 + Math.random() * 0.12, 0.18 + Math.random() * 0.25, -10);
+      this.add.emit(x, y, z + 0.4, Math.cos(a) * s, Math.sin(a) * s + 1, (Math.random() - 0.5) * 2, k % 3 ? color : 0xffffff, 0.14 + Math.random() * 0.12, 0.18 + Math.random() * 0.25, -10);
     }
   }
-  dust(x, y, dir) {
-    for (let k = 0; k < 10; k++) this.norm.emit(x + (Math.random() - 0.5) * 0.4, y + 0.05, 0.2, dir * Math.random() * 2 + (Math.random() - 0.5), Math.random() * 1.2, (Math.random() - 0.5), 0xc8b8a0, 0.3, 0.5, -1, 1.2);
+  dust(x, y, dir, z = 0) {
+    for (let k = 0; k < 10; k++) this.norm.emit(x + (Math.random() - 0.5) * 0.4, y + 0.05, z + 0.2, dir * Math.random() * 2 + (Math.random() - 0.5), Math.random() * 1.2, (Math.random() - 0.5), 0xc8b8a0, 0.3, 0.5, -1, 1.2);
   }
   aura(f, color, n = 30) {
     for (let k = 0; k < n; k++) {
       const a = Math.random() * Math.PI * 2;
-      this.add.emit(f.x + Math.cos(a) * 0.5, f.y + Math.random() * 1.8, 0.2 + Math.sin(a) * 0.3, 0, 1.5 + Math.random() * 2, 0, color, 0.18, 0.6 + Math.random() * 0.4);
+      this.add.emit(f.x + Math.cos(a) * 0.5, f.y + Math.random() * 1.8, (f.z ?? 0) + 0.2 + Math.sin(a) * 0.3, 0, 1.5 + Math.random() * 2, 0, color, 0.18, 0.6 + Math.random() * 0.4);
     }
   }
   rageFlame(f) {
-    this.add.emit(f.x + (Math.random() - 0.5) * 0.7, f.y + Math.random() * 1.6, 0.1, (Math.random() - 0.5) * 0.4, 1.6 + Math.random() * 1.5, 0, Math.random() < 0.5 ? 0xff3a10 : 0xffa020, 0.22, 0.45, 0, 0.8);
+    this.add.emit(f.x + (Math.random() - 0.5) * 0.7, f.y + Math.random() * 1.6, (f.z ?? 0) + 0.1, (Math.random() - 0.5) * 0.4, 1.6 + Math.random() * 1.5, 0, Math.random() < 0.5 ? 0xff3a10 : 0xffa020, 0.22, 0.45, 0, 0.8);
   }
   slash(f, color = 0xffffff, big = false, low = false, angle = 0) {
     this.trailGeo ??= trailGeo(0.55, 1.25, Math.PI * 0.62, -Math.PI * 0.42);
     const m = new THREE.Mesh(this.trailGeo, trailMat(color));
     const s = (big ? 1.3 : 1.0) * (f.def.scale ?? 1) * (f.weapon.reach / 1.45 * 0.75 + 0.35);
     m.scale.set(s * f.facing, s * (low ? 0.34 : 1), 1);       // a low cut sweeps flat along the ground, never into it
-    m.position.set(f.x + f.facing * 0.2, f.y + (low ? 0.6 : 1.0), 0.45);
+    m.position.set(f.x + f.facing * 0.2, f.y + (low ? 0.6 : 1.0), (f.z ?? 0) + 0.45);
     m.rotation.z = angle;
     m.renderOrder = 6;
     const life = big ? 0.26 : 0.18;
     return this.timed(m, life, (o, k) => { const u = o.mesh.material.uniforms; u.prog.value = Math.min(1.6, k * 2.4); u.fade.value = k < 0.6 ? 1 : (1 - k) / 0.4; });
   }
-  ring(x, y, color, r = 1.5, life = 0.4) {
+  ring(x, y, color, r = 1.5, life = 0.4, z = 0) {
     const m = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 48), new THREE.MeshBasicMaterial({ fog: false, color, transparent: true, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }));
-    m.position.set(x, y, 0.5);
+    m.position.set(x, y, z + 0.5);
     return this.timed(m, life, (o, k) => { const s = 0.2 + k * r; o.mesh.scale.set(s, s, 1); o.mesh.material.opacity = 1 - k; });
   }
-  quake(x, color) {
-    for (let k = 0; k < 40; k++) this.norm.emit(x + (Math.random() - 0.5) * 2.5, 0.1, 0.2, (Math.random() - 0.5) * 6, 3 + Math.random() * 5, (Math.random() - 0.5) * 2, color ?? 0x9a8a70, 0.14, 0.7, -20);
-    this.ring(x, 0.1, 0xffe0b0, 3, 0.35);
+  quake(x, color, z = 0) {
+    for (let k = 0; k < 40; k++) this.norm.emit(x + (Math.random() - 0.5) * 2.5, 0.1, z + 0.2, (Math.random() - 0.5) * 6, 3 + Math.random() * 5, (Math.random() - 0.5) * 2, color ?? 0x9a8a70, 0.14, 0.7, -20);
+    this.ring(x, 0.1, 0xffe0b0, 3, 0.35, z);
   }
   breath(f, b) {
     const hx = f.x + f.facing * 0.35, hy = f.y + 1.45 * (f.def.scale ?? 1);
     for (let k = 0; k < 10; k++) {
       const s = 6 + Math.random() * 6;
-      this.add.emit(hx, hy, 0.3, f.facing * s, (Math.random() - 0.5) * 2.2, (Math.random() - 0.5), Math.random() < 0.4 ? 0xffe070 : b.color, 0.3, b.range / s, 1, 2.5);
+      this.add.emit(hx, hy, (f.z ?? 0) + 0.3, f.facing * s, (Math.random() - 0.5) * 2.2, (Math.random() - 0.5), Math.random() < 0.4 ? 0xffe070 : b.color, 0.3, b.range / s, 1, 2.5);
     }
     if (b.dragon && !this._dragonT) this.dragon(f);
   }
@@ -216,6 +216,7 @@ export class FX {
     const head = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.1, 8), new THREE.MeshBasicMaterial({ fog: false, color: 0x3a90ff }));
     head.rotation.z = -Math.PI / 2 * f.facing; g.add(head);
     const x0 = f.x, dir = f.facing;
+    g.position.z = f.z ?? 0;
     this.timed(g, 1.4, (o, k) => {
       for (let i = 0; i < segs.length; i++) {
         const t = k * 1.4 - i * 0.03;
@@ -230,8 +231,8 @@ export class FX {
     for (let k = 0; k < 8; k++) {
       const m = new THREE.Sprite(new THREE.SpriteMaterial({ fog: false, map: glyphTex(k % 2 ? '♪' : '♫', '#ffe066'), transparent: true, depthWrite: false }));
       m.scale.set(0.5, 0.5, 1); const a = k / 8 * Math.PI * 2;
-      m.position.set(f.x, f.y + 1.2, 0.4);
-      this.timed(m, 1.2, (o, t) => { o.mesh.position.set(f.x + Math.cos(a) * t * 1.8, f.y + 1.2 + Math.sin(a) * t * 1.8 + t, 0.4); o.mesh.material.opacity = 1 - t; });
+      m.position.set(f.x, f.y + 1.2, (f.z ?? 0) + 0.4);
+      this.timed(m, 1.2, (o, t) => { o.mesh.position.set(f.x + Math.cos(a) * t * 1.8, f.y + 1.2 + Math.sin(a) * t * 1.8 + t, (f.z ?? 0) + 0.4); o.mesh.material.opacity = 1 - t; });
     }
   }
 
@@ -303,19 +304,19 @@ export class FX {
     const back = -Math.sign(p.vx);
     if (u.kind === 'wave' || u.kind === 'tide') for (let k = 0; k < 4; k++) {      // the crest sprays up and back
       const h = Math.random() * p.size * (u.kind === 'tide' ? 2.2 : 1.6);
-      this.add.emit(p.x + (Math.random() - 0.3) * p.size, h, 0.35, back * (1 + Math.random() * 2), 2 + Math.random() * 3, (Math.random() - 0.5), k % 2 ? 0xffffff : p.color, 0.18 + Math.random() * 0.18, 0.45, -9);
+      this.add.emit(p.x + (Math.random() - 0.3) * p.size, h, p.z + 0.35, back * (1 + Math.random() * 2), 2 + Math.random() * 3, (Math.random() - 0.5), k % 2 ? 0xffffff : p.color, 0.18 + Math.random() * 0.18, 0.45, -9);
     }
     if (u.kind === 'quake') for (let k = 0; k < 3; k++) {
-      this.norm.emit(p.x + (Math.random() - 0.5) * p.size, 0.05, 0.3, (Math.random() - 0.5) * 3, 3 + Math.random() * 4, (Math.random() - 0.5), k % 2 ? 0x5a4a3a : 0x9a7a5a, 0.1 + Math.random() * 0.12, 0.7, -22);
-      if (k === 0) this.norm.emit(p.x, 0.1, 0.3, back * 0.6, 0.6, 0, 0xb8a890, 0.5, 0.6, 0, 1.5);
+      this.norm.emit(p.x + (Math.random() - 0.5) * p.size, 0.05, p.z + 0.3, (Math.random() - 0.5) * 3, 3 + Math.random() * 4, (Math.random() - 0.5), k % 2 ? 0x5a4a3a : 0x9a7a5a, 0.1 + Math.random() * 0.12, 0.7, -22);
+      if (k === 0) this.norm.emit(p.x, 0.1, p.z + 0.3, back * 0.6, 0.6, 0, 0xb8a890, 0.5, 0.6, 0, 1.5);
     }
-    if (u.kind === 'powder') this.norm.emit(p.x, p.y, 0.3, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, 0, p.color, 0.8, 0.7, 0, 1.4);
+    if (u.kind === 'powder') this.norm.emit(p.x, p.y, p.z + 0.3, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, 0, p.color, 0.8, 0.7, 0, 1.4);
     if (u.spin) p.mesh.rotation.z += u.spin / 60 * (p.vx > 0 ? -1 : 1);
     if (u.flap) { const a = Math.sin(performance.now() / 60) * 0.8; u.flap[0].rotation.y = a; u.flap[1].rotation.y = -a; }
-    if (u.trail) this.add.emit(p.x - Math.sign(p.vx) * 0.2, p.y + (Math.random() - 0.5) * 0.3, 0.3, -p.vx * 8, (Math.random()) * 1.5, 0, u.trail, p.size * (u.ground ? 1.4 : 0.9), 0.35, 0, 0.6);
-    if (u.cloud) this.norm.emit(p.x, p.y, 0.3, (Math.random() - 0.5), (Math.random() - 0.5), 0, p.color, 0.6, 0.6, 0, 1.2);
+    if (u.trail) this.add.emit(p.x - Math.sign(p.vx) * 0.2, p.y + (Math.random() - 0.5) * 0.3, p.z + 0.3, -p.vx * 8, (Math.random()) * 1.5, 0, u.trail, p.size * (u.ground ? 1.4 : 0.9), 0.35, 0, 0.6);
+    if (u.cloud) this.norm.emit(p.x, p.y, p.z + 0.3, (Math.random() - 0.5), (Math.random() - 0.5), 0, p.color, 0.6, 0.6, 0, 1.2);
   }
-  pillarMesh(x, kind, color) {
+  pillarMesh(x, kind, color, z = 0) {
     const g = new THREE.Group();
     if (kind === 'jade') {
       for (let i = 0; i < 5; i++) {
@@ -328,16 +329,16 @@ export class FX {
         c.position.set((Math.random() - 0.5) * 0.8, 0, (Math.random() - 0.5) * 0.4); g.add(c);
       }
     }
-    g.position.set(x, -2, 0.1);
+    g.position.set(x, -2, z + 0.1);
     return this.timed(g, 0.9, (o, k) => {
       const up = k < 0.25 ? k / 0.25 : k > 0.75 ? (1 - k) / 0.25 : 1;
       o.mesh.position.y = -2.2 + up * 2.2;
       o.mesh.children.forEach(c => { c.material.opacity = 0.85 * up; });
     });
   }
-  warn(x, color) {
+  warn(x, color, z = 0) {
     const m = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.55, 24), new THREE.MeshBasicMaterial({ fog: false, color, transparent: true, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-    m.rotation.x = -Math.PI / 2; m.position.set(x, 0.04, 0.1);
+    m.rotation.x = -Math.PI / 2; m.position.set(x, 0.04, z + 0.1);
     return this.timed(m, 0.4, (o, k) => { o.mesh.material.opacity = 0.5 + 0.5 * Math.sin(k * 30); });
   }
   dropWeapon(x, kind) {

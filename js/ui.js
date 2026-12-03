@@ -2,7 +2,7 @@
 import { ROSTER, UNIVERSAL } from './roster.js';
 import { ARENAS } from './arena.js';
 import { DEFAULT_KEYS, padLabel } from './input.js';
-import { outfitsFor } from './live-fighter.js';
+import { hasFighterModel, outfitsFor } from './live-fighter.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -76,7 +76,7 @@ export class UI {
     };
     const preview = (p) => {
       const r = ROSTER[st[p].i]; const pv = $('.pv.p' + p, s);
-      pv.innerHTML = `<div class="big preview-status" role="status">Loading ${r.name}…</div>
+      pv.innerHTML = `<img class="big" src="${bust(r.id)}" alt="${r.name}">
         <div class="pv-info"><div class="nm">${r.name}</div><div class="tt">${r.title} · <span style="color:${r.color}">${r.clan}</span></div>
         <div class="wp">Weapon: ${r.weapon === 'fists' ? 'bare hands (kiho)' : r.weapon}</div>
         <div class="outfit-slot"></div>
@@ -99,7 +99,6 @@ export class UI {
     };
     const paint = () => {
       cells.forEach((c, i) => { c.classList.toggle('c1', st[1].i === i); c.classList.toggle('c2', players === 2 && st[2].i === i); });
-      for (const p of players === 2 ? [1, 2] : [1]) { const d = ROSTER[st[p].i]; this.app.selectPreview?.(p, { ...d, costume: chosen[p][d.id] ?? 'default', palette: Math.max(0, st[p].pal ?? 0), done: st[p].done }); }
       if (players !== 2) this.app.showcase?.clear(1);
       requestAnimationFrame(() => this.selectTarget(s));
       preview(1); if (players === 2) preview(2); else $('.pv.p2', s).innerHTML = cpuSide ? '<div class="cpu">CPU<br><small>opponents follow the arcade road</small></div>' : '';
@@ -109,7 +108,9 @@ export class UI {
       const fighter=ROSTER[st[p].i];
       return {...fighter,palette:Math.max(0,st[p].pal ?? 0),costume:chosen[p][fighter.id] ?? 'default'};
     };
-    const confirm = (p) => { st[p].done = true;
+    const confirm = (p) => {
+      if (!hasFighterModel(ROSTER[st[p].i].id)) return this.app.toast('Fighter model unavailable');
+      st[p].done = true;
       const locked = st[1].done && st[2].done;
       if (locked) this.app.audio.sfx('fighterSelect');
       paint();
@@ -225,12 +226,12 @@ export class UI {
     const fam = pads[0] ? (pads[0].id.toLowerCase().includes('054c') || pads[0].id.toLowerCase().includes('dualsense') ? 'ps' : 'xbox') : 'xbox';
     const row = (p) => {
       const k = input.keymap[p] || DEFAULT_KEYS[p];
-      return `<tr><th>P${p} keys</th><td>${['up', 'down', 'left', 'right'].map(d => keyName(k[d][0])).join(' ')}</td>
+      return `<tr><th>P${p} keys</th><td>${['up', 'down', 'left', 'right'].map(d => keyName(k[d][0])).join(' ')}<br>Step away / near: ${keyName((k.depthAway ?? DEFAULT_KEYS[p].depthAway)[0])} / ${keyName((k.depthNear ?? DEFAULT_KEYS[p].depthNear)[0])}</td>
         <td>A ${keyName(k.A[0])} · B ${keyName(k.B[0])} · C ${keyName(k.C[0])} · D ${keyName(k.D[0])}</td></tr>`;
     };
     const pm = input.padmap;
     o.innerHTML = `<div class="panel wide"><h2>Controls</h2><table>${row(1)}${row(2)}
-      <tr><th>Controller</th><td>Stick / D-pad</td><td>A-slash ${padLabel(fam, pm.A[0])} · B-slash ${padLabel(fam, pm.B[0])} · C-slash ${padLabel(fam, pm.C[0])} / ${padLabel(fam, pm.C[1])} · Kick ${padLabel(fam, pm.D[0])} / ${padLabel(fam, pm.D[1])} · Super ${padLabel(fam, pm.CD[0])} · Pause ${padLabel(fam, pm.start[0])}</td></tr></table>
+      <tr><th>Controller</th><td>Left stick / D-pad<br>Right stick ↑ / ↓: step away / near</td><td>A-slash ${padLabel(fam, pm.A[0])} · B-slash ${padLabel(fam, pm.B[0])} · C-slash ${padLabel(fam, pm.C[0])} / ${padLabel(fam, pm.C[1])} · Kick ${padLabel(fam, pm.D[0])} / ${padLabel(fam, pm.D[1])} · Super ${padLabel(fam, pm.CD[0])} · Pause ${padLabel(fam, pm.start[0])}</td></tr></table>
       <h3>Controllers</h3><ul class="pads">${pads.length ? pads.map(p => `<li>#${p.index} ${p.id.slice(0, 48)} → <b>P${input.padOwner[p.index] ?? '-'}</b> <button data-i="${p.index}" data-p="1">P1</button><button data-i="${p.index}" data-p="2">P2</button></li>`).join('') : '<li>No controller detected. Plug one in and press a button.</li>'}</ul>
       <div class="hint">Xbox and PlayStation (DualSense / DualShock) pads use the standard layout. Click to close.</div></div>`;
     o.querySelectorAll('button').forEach(b => b.onclick = (e) => { e.stopPropagation(); input.assignPad(+b.dataset.i, +b.dataset.p); o.remove(); this.controls(input); });

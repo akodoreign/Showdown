@@ -19,7 +19,7 @@ GAME_PATHS = (
     "index.html", "demo.html", "js", "css", "vendor", "assets", "README.md", "CREDITS.md",
     "LICENSE-Traveler.txt", "tools/foley/SOURCES.md",
     "art/True3d/roster-receipt.json", ":(glob)art/True3d/*/*_base.glb",
-    ":(glob)art/True3d/*/weapons/**",
+    ":(glob)art/True3d/*/weapons/**", ":(glob)art/True3d/*/wardrobe/*.glb",
 )
 
 
@@ -36,6 +36,12 @@ def check_fighter_models(sha, fighters):
         model = "art/True3d/" + fighter["file"]
         if model not in tracked:
             missing.append(model)
+        if armor := fighter.get("armor"):
+            armor_model = "art/True3d/" + armor["file"]
+            if armor_model not in tracked:
+                missing.append(armor_model)
+        if fighter.get("bindPose"):
+            continue
         if actor not in rig["figures"]:
             missing.append(f"js/showdown-rig.json:figures.{actor}")
         prefix = f"art/True3d/{actor}/weapons/"

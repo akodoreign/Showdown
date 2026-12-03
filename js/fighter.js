@@ -5,6 +5,8 @@ import { combatScale } from './body-scale.js';
 
 export const GRAV = -30 / 3600;          // m per frame^2
 export const STAGE_HALF = 6.2;
+export const STAGE_DEPTH = 1.65;
+export const MELEE_DEPTH = .50;
 
 export const NORMALS = {
   light:   { frames: ['light', 'light'], startup: 5, active: 3, recovery: 10, dmg: 45, reachMul: 0.85, y: [0.9, 1.7], guard: 'mid', hs: 14, bs: 9, push: 0.5, stop: 5 },
@@ -30,7 +32,7 @@ export class Fighter {
     this.reset(side === 1 ? -2.2 : 2.2);
   }
   reset(x) {
-    this.x = x; this.y = 0; this.vx = 0; this.vy = 0;
+    this.x = x; this.y = 0; this.z = 0; this.vz = 0; this.vx = 0; this.vy = 0;
     this.facing = this.side === 1 ? 1 : -1;
     this.hp = this.maxHp; this.rage = 0; this.rageT = 0;
     this.state = 'intro'; this.sf = 0;
@@ -44,7 +46,7 @@ export class Fighter {
     this.intent = { x: 0, up: false, down: false };
   }
   get weapon() { return this.disarmed ? WEAPONS.fists : (WEAPONS[this.def.weapon] || WEAPONS.fists); }
-  get scale() { return (this.def.scale ?? 1) * combatScale(this.def.id); }
+  get scale() { return combatScale(this.def.id); }
   get grounded() { return this.y <= 0.0001 && this.vy <= 0; }
   get free() { return ['idle', 'walk', 'crouch'].includes(this.state); }
   get crouching() { return this.state === 'crouch' || (this.move?.crouch && this.state === 'attack') || (this.state === 'blockstun' && this.crouchGuard); }
@@ -70,6 +72,7 @@ export class Fighter {
   // ------------------------------------------------------------- per-frame update
   update(it, opp) {
     this.intent = it;
+    this.vz = 0;
     this.sf++;
     for (const k in this.buffs) {
       const b = this.buffs[k];
@@ -131,11 +134,12 @@ export class Fighter {
       if (this.y <= 0) { this.y = 0; if (this.vy < 0) this.vy = 0; }
     }
     this.x += this.vx;
+    this.z = Math.max(-STAGE_DEPTH, Math.min(STAGE_DEPTH, this.z + this.vz));
     if (this.grounded && !['dash', 'attack', 'knockdown'].includes(this.state)) this.vx *= 0.7;
     if (this.state === 'knockdown' && this.grounded) this.vx *= 0.8;
     this.x = Math.max(-STAGE_HALF, Math.min(STAGE_HALF, this.x));
     // weapon pickup
-    if (this.disarmed && this.weaponDrop && this.grounded && Math.abs(this.x - this.weaponDrop.x) < 0.5 && this.free) {
+    if (this.disarmed && this.weaponDrop && this.grounded && Math.hypot(this.x - this.weaponDrop.x, this.z - this.weaponDrop.z) < 0.5 && this.free) {
       this.disarmed = false; this.game.onPickup(this);
     }
     this.frame = this.pickFrame();
@@ -151,11 +155,11 @@ export class Fighter {
       const sp = this.def.specials.find(s => s.input === want.motion && (s.btn === 'S' ? want.btn !== 'D' : want.btn === 'D'));
       if (sp && !(this.buff('blind'))) { this.buffer = null; return this.startSpecial(sp, want.strength, false); }
     }
-    if (it.dash > 0 && this.state !== 'dash') { this.state = 'dash'; this.sf = 0; this.game.fx.dust(this.x, 0, -this.facing); return; }
+    if (it.dash > 0 && this.state !== 'dash') { this.state = 'dash'; this.sf = 0; this.game.fx.dust(this.x, 0, -this.facing, this.z); return; }
     if (it.dash < 0) { this.state = 'backstep'; this.sf = 0; this.vy = 4.5 / 60; this.vx = -this.facing * 5 / 60; return; }
     if (want && want.btn) {
       this.buffer = null;
-      const close = Math.abs(opp.x - this.x) < 0.95 && opp.grounded && !['knockdown', 'down', 'getup'].includes(opp.state);
+      const close = Math.abs(opp.z - this.z) < MELEE_DEPTH && Math.abs(opp.x - this.x) < 0.95 && opp.grounded && !['knockdown', 'down', 'getup'].includes(opp.state);
       if (want.btn === 'C' && it.x !== 0 && close) return this.startNormal('throw');
       const cr = it.down;
       const n = cr ? { A: 'crLight', B: 'crMedium', C: 'crHeavy', D: 'crKick' }[want.btn] : { A: 'light', B: 'medium', C: 'heavy', D: 'kick' }[want.btn];
@@ -167,10 +171,13 @@ export class Fighter {
       return;
     }
     if (it.down) { this.state = 'crouch'; this.vx = 0; return; }
-    if (it.x !== 0) {
+    if (it.x || it.depth) {
       this.state = 'walk';
       const sp = (it.x > 0 ? this.def.stats.walk : this.def.stats.walk * 0.78) * this.speedMul();
-      this.vx = it.x * this.facing * sp / 60;
+      const depth = it.depth ?? 0;
+      const diagonal = Math.max(1, Math.hypot(it.x, depth));
+      this.vx = it.x * this.facing * sp / (60 * diagonal);
+      this.vz = depth * this.def.stats.walk * this.speedMul() * .84 / (60 * diagonal);
       return;
     }
     this.state = 'idle';
@@ -180,7 +187,7 @@ export class Fighter {
     this.state = this.y > 0.01 ? 'jump' : 'idle'; this.sf = 0; this.move = null; this.countering = false;
     if (this.state === 'idle') this.vx = 0;
   }
-  land() { this.game.fx.dust(this.x, 0, 0); this.game.audio.sfx('land', 0, .37); }
+  land() { this.game.fx.dust(this.x, 0, 0, this.z); this.game.audio.sfx('land', 0, .37); }
 
   // ------------------------------------------------------------- moves
   startNormal(name, dmgMul = 1) {
@@ -320,7 +327,7 @@ export class Fighter {
     // airborne specials: recover on landing
     if ((m.rise || m.leap) && f > m.startup + 2) {
       if (this.grounded) {
-        if (m.leap && !m.landed) { m.landed = true; this.game.fx.quake(this.x, m.def?.color ?? 0xaaaaaa); this.game.shake(10); }
+        if (m.leap && !m.landed) { m.landed = true; this.game.fx.quake(this.x, m.def?.color ?? 0xaaaaaa, this.z); this.game.shake(10); }
         if (f > m.startup + m.active) { this.vx = 0; if (f >= m.total) this.toNeutral(); return; }
       } else if (f >= m.total) { this.mf = m.total - 1; return; }   // hold recovery until landing
     }

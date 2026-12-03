@@ -2,14 +2,18 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js';
 import { LiveSkin } from './live-skin.js';
-import { combatScale } from './body-scale.js';
+import { bindAxillaryFolds } from './axillary-fold.js';
+import { combatScale, standingHeight } from './body-scale.js';
 import { samplePose, retarget, weaponRotation, solveArm } from './fighter-pose.js';
+import { combatPlayback, loadMotionLibrary } from './anim/humanoid-playback.js';
 import { Animator } from './anim/animator.js';
 import { WeaponGuard, MeshGuard } from './anim/weapon-guard.js';
 
 const ART = 'art/True3d/';
 const loader = new GLTFLoader();
 let manifests;
+let installed = new Set();
+export const hasFighterModel = id => installed.has(id);
 export const liveMode = true;
 
 async function readJSON(path) {
@@ -22,12 +26,15 @@ function indices() {
   manifests ??= Promise.all([
     readJSON(ART+'roster-receipt.json'),
     readJSON('js/showdown-rig.json'),
-  ]).then(([roster,rig])=>({fighters:roster.fighters,rig}))
+  ]).then(([roster,rig])=>{
+    installed = new Set(roster.fighters.map(fighter => fighter.id));
+    return {fighters:roster.fighters,rig};
+  })
     .catch(error=>{ manifests=null; throw error; });
   return manifests;
 }
 
-// Costumes are part of the original model; no replacement clothing is mounted.
+// A fitted default is equipped through the roster entry. Character select uses the RPG bust.
 export const loadWardrobe = () => indices();
 export const outfitsFor = () => [];
 export const selectOutfit = () => 'default';
@@ -48,8 +55,417 @@ function disposeSources(scenes) {
   for (const image of images) image?.close?.();
 }
 
+// Convert the animator's model-space IK rotations to local rotations on the GLB hierarchy.
+// Only the hips translate. Every limb keeps the lengths and offsets of this fighter's bind pose.
+function animateBase(fighter, model, root, view) {
+  const mapping = {pelvis:'Hips', spine:'Spine', chest:'Spine2', neck:'Neck', head:'Head'};
+  for (const [suffix, side] of [['L','Left'], ['R','Right']]) {
+    if (model.getObjectByName(side + 'Shoulder')?.isBone) mapping['clavicle' + suffix] = side + 'Shoulder';
+    for (const [key, joint] of Object.entries({
+      upperArm:'Arm', forearm:'ForeArm', hand:'Hand', grip:'HandMiddle2',
+      thigh:'UpLeg', shin:'Leg', foot:'Foot',
+    })) mapping[key + suffix] = side + joint;
+  }
+  const rest = {}, driven = [];
+  if (fighter.def.id === 'tamotsu') rest.minElbowAngle = 48;
+  model.updateMatrixWorld(true);
+  for (const [key, name] of Object.entries(mapping)) {
+    const bone = model.getObjectByName(name);
+    rest[key] = model.worldToLocal(bone.getWorldPosition(new THREE.Vector3()));
+    rest[key].y -= view.floor;
+    if (!key.startsWith('grip')) driven.push({key, bone});
+  }
+  // Use the equipped weapon stance when this rig has an active weapon attachment.
+  const stow = view.saya ? nativeSayaFit(view.bindScale) : null;
+  const animator = new Animator(fighter, {height:view.height, chestY:rest.chest.y, equippedWeapon:view.equippedWeapon ?? 'fists',
+    ...(stow && {sheathed:true, hilt:stow.position.clone().add(model.getObjectByName('Hips').position).toArray(),
+      drawDir:new THREE.Vector3(0,-1,0).applyQuaternion(stow.quaternion).toArray(), blade:.849*view.bindScale})});
+  // Staff and spear guards keep their own grip spacing throughout the idle cycle.
+  const polearm=['bo','yari'].includes(fighter.def.weapon);
+  // The local clip pack can be absent. Keep the fallback guard weapon-specific.
+  // Tamotsu holds a one-handed blade guard between shots.
+  animator.neutralWeapon=fighter.def.id==='tamotsu'?'kodachi':fighter.def.weapon;
+  const parentRotation = new THREE.Quaternion();
+  const modelRotation = new THREE.Quaternion();
+  const at = new THREE.Vector3();
+  const fingers = [];
+  for (const side of ['Left', 'Right']) {
+    const digitBase = digit => model.getObjectByName(side+'Hand'+digit+'1').position;
+    const palm = digitBase('Middle').clone().normalize();
+    const across = digitBase('Thumb').clone().sub(digitBase('Pinky')).normalize();
+    const palmNormal = palm.clone().cross(across).normalize();
+    if (palmNormal.z < 0) palmNormal.negate();
+    for (const digit of ['Index','Middle','Ring','Pinky','Thumb']) {
+      for (let joint = 1; joint <= 3; joint++) {
+        const bone = model.getObjectByName(side + 'Hand' + digit + joint);
+        const next = model.getObjectByName(side+'Hand'+digit+(joint+1));
+        if (!bone || !next) continue;
+        const axis = next.position.clone().normalize().cross(digit === 'Thumb' ? palm : palmNormal).normalize();
+        fingers.push({bone, axis, curl:digit === 'Thumb' ? .43 : joint === 1 ? .95 : 1.12});
+      }
+    }
+  }
+  let grip = 0, gripTick = -1;
+  const leftFoot = model.getObjectByName('LeftFoot');
+  const rightFoot = model.getObjectByName('RightFoot');
+  const hips = model.getObjectByName('Hips');
+  const update = () => {
+    const p = animator.sample(view.bank, view.classes);
+    const poleGrip=polearm && fighter.state==='idle' && !fighter.disarmed;
+    const anchors=poleGrip?{support_grip:[0,fighter.weapon.grip,0]}:{};
+    const pose = retarget(rest, view.height, p, animator.weapon,anchors,!!fighter.def.offhand);
+    // Solve in model coordinates before applying facing, which can reflect the actor.
+    for (const {key, bone} of driven) {
+      if (bone === hips) {
+        bone.position.copy(pose.bones.pelvis.pos);
+        bone.position.y += view.floor;
+      }
+      parentRotation.identity();
+      for (let parent = bone.parent; parent && parent !== model; parent = parent.parent)
+        parentRotation.premultiply(parent.quaternion);
+      bone.quaternion.copy(parentRotation.invert()).multiply(pose.bones[key].quaternion);
+    }
+    const fist = animator.weapon === 'fists';
+    const closed = fist && ['idle','walk','crouch','dash','attack','blockstun'].includes(fighter.state);
+    if (animator.t !== gripTick) {
+      grip += ((closed ? 1 : 0) - grip) * .45;
+      gripTick = animator.t;
+    }
+    for (const {bone, axis, curl} of fingers) bone.quaternion.setFromAxisAngle(axis,grip * curl);
+    const fall = THREE.MathUtils.degToRad(p.fall);
+    const lie = THREE.MathUtils.smoothstep(-p.fall, 0, 84);
+    model.quaternion.setFromAxisAngle(Y, THREE.MathUtils.lerp(1.02, Math.PI / 2, lie) + THREE.MathUtils.degToRad(animator.spin))
+      .multiply(modelRotation.setFromAxisAngle(X_AXIS, Math.min(0, fall)))
+      .multiply(modelRotation.setFromAxisAngle(Y, LIE_ROLL * lie));
+    // Rotate about floor-space origin even though the GLB origin is near its hips.
+    model.position.set(0, -view.floor, 0).applyQuaternion(model.quaternion);
+    model.position.z *= 1 - lie;
+    model.position.x *= 1 - lie;
+    root.scale.x = fighter.facing;
+    root.rotation.z = -Math.max(0, fall) * fighter.facing;
+    root.position.set(fighter.x + fighter.facing * p.px, fighter.y + p.py, fighter.z ?? 0);
+    const snap = THREE.MathUtils.smoothstep(Math.abs(p.fall), 25, 70);
+    if (snap && fighter.y <= .05) {
+      root.updateMatrixWorld(true);
+      let low = Infinity;
+      for (const [key, radius] of GROUND_RADIUS) {
+        if (!mapping[key]) continue;
+        const bone = model.getObjectByName(mapping[key]);
+        low = Math.min(low, bone.getWorldPosition(at).y - radius * view.height / 1.78);
+      }
+      root.position.y -= low * snap;
+    }
+    if (fighter.grounded && !snap) {
+      const left = leftFoot.getWorldPosition(at).y - rest.footL.y;
+      const right = rightFoot.getWorldPosition(at).y - rest.footR.y;
+      root.position.y -= Math.min(left, right);
+    }
+    root.visible = !fighter.hidden;
+  };
+  update.bladeDraw = () => {
+    if (animator.draw != null) return animator.draw;
+    const move=fighter.move;
+    if (fighter.state!=='attack' || !move || !animator.drawn(move)) return 0;
+    return THREE.MathUtils.smoothstep(Math.min(fighter.mf/Math.max(1,move.startup*.8),
+      (move.total-fighter.mf)/Math.max(1,move.recovery*.58)),0,1);
+  };
+  return update;
+}
+
+// Place the club along the shaft line shared by the palms. The right hand is
+// nearer the head of the club in the two-handed motion captures.
+function mountTetsubo(model,source,fighter) {
+  const club=source.clone(true);
+  club.name='Held_Tetsubo';
+  model.add(club);
+  const palms=['Left','Right'].map(side=>({
+    wrist:model.getObjectByName(side+'Hand'), knuckle:model.getObjectByName(side+'HandMiddle1')
+  }));
+  // The shaft is narrow enough for an opposed thumb and a partial finger curl.
+  const grips=['Left','Right'].map(side=>{
+    const root=d=>model.getObjectByName(side+'Hand'+d+'1').position;
+    const palm=root('Middle').clone().normalize(), across=root('Thumb').clone().sub(root('Pinky')).normalize();
+    const normal=palm.clone().cross(across).normalize();
+    if(normal.z<0)normal.negate();
+    const links=[];
+    for(const digit of ['Index','Middle','Ring','Pinky','Thumb'])for(let joint=1;joint<=3;joint++){
+      const bone=model.getObjectByName(side+'Hand'+digit+joint);
+      const child=model.getObjectByName(side+'Hand'+digit+(joint+1));
+      if(!bone || !child)continue;
+      const axis=child.position.clone().normalize().cross(digit==='Thumb'?palm:normal).normalize();
+      const bend=digit==='Thumb'?.43:joint===1?.83:1.05;
+      links.push({bone,rotation:new THREE.Quaternion().setFromAxisAngle(axis,bend)});
+    }
+    return links;
+  });
+  const [left,right]=[new THREE.Vector3(),new THREE.Vector3()];
+  const at=new THREE.Vector3(),axis=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
+  const wristRotation=new THREE.Quaternion(),modelRotation=new THREE.Quaternion(),localAxis=new THREE.Vector3(0,1,0);
+  const arms=['Left','Right'].map(side=>['Arm','ForeArm','Hand'].map(j=>model.getObjectByName(side+j)));
+  const pos=bone=>model.worldToLocal(bone.getWorldPosition(new THREE.Vector3()));
+  function rotation(bone){
+    const result=new THREE.Quaternion();
+    for(let node=bone;node && node!==model;node=node.parent)result.premultiply(node.quaternion);
+    return result;
+  }
+  function aimBone(bone,from,to){
+    if(from.lengthSq()<1e-10 || to.lengthSq()<1e-10)return;
+    const parent=rotation(bone.parent),swing=new THREE.Quaternion().setFromUnitVectors(from.normalize(),to.normalize());
+    bone.quaternion.premultiply(parent.clone().invert().multiply(swing).multiply(parent));
+    bone.updateWorldMatrix(false,true);
+  }
+  function placePalm(index,current,goal){
+    const [upper,lower,wrist]=arms[index],a=pos(upper),b=pos(lower),c=pos(wrist),wristRot=rotation(wrist);
+    const target=c.clone().add(goal).sub(current),forward=target.sub(a);
+    const long=a.distanceTo(b),short=b.distanceTo(c),distance=THREE.MathUtils.clamp(forward.length(),Math.abs(long-short)+.001,long+short-.001);
+    forward.normalize();
+    const pole=b.clone().sub(a);pole.addScaledVector(forward,-pole.dot(forward)).normalize();
+    const along=(long*long-short*short+distance*distance)/(2*distance);
+    const elbow=a.clone().addScaledVector(forward,along).addScaledVector(pole,Math.sqrt(Math.max(0,long*long-along*along)));
+    const end=a.clone().addScaledVector(forward,distance);
+    aimBone(upper,b.clone().sub(a),elbow.sub(a));
+    const pivot=pos(lower);
+    aimBone(lower,pos(wrist).sub(pivot),end.sub(pivot));
+    wrist.quaternion.copy(rotation(lower).invert().multiply(wristRot));
+    wrist.updateWorldMatrix(false,true);
+  }
+  function readPalms(){
+    palms.forEach(({wrist,knuckle},i)=>{
+      const palm=i?right:left;
+      wrist.getWorldPosition(palm).lerp(knuckle.getWorldPosition(at),.72);
+      model.worldToLocal(palm);
+    });
+  }
+  function alignSwing(){
+    const move=fighter.move,frame=fighter.mf;
+    if(fighter.state!=='attack' || !['light','medium','heavy','shards','pincers'].includes(move?.name))return;
+    const impact=move.startup+(move.normal || move.name==='pincers'?1:0);
+    let weight=THREE.MathUtils.smoothstep(frame,impact*.15,impact)*
+      (1-THREE.MathUtils.smoothstep(frame,impact+move.active-1,move.total-1));
+    if(move.name==='pincers'){
+      const pulse=event=>1-THREE.MathUtils.smoothstep(Math.abs(frame-event),0,5);
+      weight=Math.max(pulse(impact),pulse(impact+move.hitInterval));
+    }
+    if(weight<=0)return;
+    const rw=model.localToWorld(right.clone()),lw=model.localToWorld(left.clone());
+    const opponent=fighter.game.f.find(f=>f!==fighter);
+    if(!opponent)return;
+    const chest=fighter.game.sprites?.[opponent.side-1]?.model.getObjectByName('Spine2');
+    const inReach=Math.abs(opponent.x-fighter.x)<(move.reach?.[1]??1.6)+.45 &&
+      Math.abs(opponent.z-fighter.z)<.50;
+    const target=inReach && chest?chest.getWorldPosition(new THREE.Vector3()):
+      new THREE.Vector3(fighter.x+fighter.facing*1.2,fighter.y+1.2,fighter.z);
+    const center=rw.clone().lerp(lw,.5),gap=THREE.MathUtils.clamp(rw.distanceTo(lw),.13,.22);
+    const dir=target.sub(center).normalize();
+    if(move.name==='shards'){
+      center.y=Math.min(center.y,fighter.y+.94);
+      const dy=THREE.MathUtils.clamp((fighter.y+.009-center.y)/(1.19+gap*.5),-.98,-.1);
+      dir.set(fighter.facing*Math.sqrt(1-dy*dy),dy,0);
+    }
+    const rightGoal=model.worldToLocal(center.clone().addScaledVector(dir,gap*.5));
+    const leftGoal=model.worldToLocal(center.addScaledVector(dir,-gap*.5));
+    placePalm(0,left,left.clone().lerp(leftGoal,weight));
+    placePalm(1,right,right.clone().lerp(rightGoal,weight));
+    readPalms();
+  }
+  // Cache the actual weapon surface once. A stud, rim or end cap can touch
+  // the floor before the center of the tip reaches it.
+  club.updateWorldMatrix(true,true);
+  const surface=[],seen=new Set();
+  club.traverse(mesh=>{
+    if(!mesh.isMesh)return;
+    const xyz=mesh.geometry.attributes.position;
+    const toClub=club.matrixWorld.clone().invert().multiply(mesh.matrixWorld);
+    for(let i=0;i<xyz.count;i++){
+      at.fromBufferAttribute(xyz,i).applyMatrix4(toClub);
+      const key=[at.x,at.y,at.z].map(v=>Math.round(v*10000)).join(',');
+      if(!seen.has(key)){seen.add(key);surface.push(at.x,at.y,at.z);}
+    }
+  });
+  function seatClub(){
+    axis.subVectors(right,left).normalize();
+    club.quaternion.setFromUnitVectors(up,axis);
+    club.position.copy(right).addScaledVector(axis,-.15);
+    club.updateMatrixWorld(true);
+  }
+  return (aim=true)=>{
+    club.visible=!fighter.disarmed && fighter.def.weapon==='tetsubo';
+    if(!club.visible)return;
+    model.updateWorldMatrix(true,true);
+    readPalms();
+    if(aim)alignSwing();
+    palms[1].wrist.getWorldQuaternion(wristRotation);
+    model.getWorldQuaternion(modelRotation);
+    wristRotation.premultiply(modelRotation.invert());
+    axis.subVectors(right,left);
+    const gap=axis.length();
+    if(gap>.045 && gap<.49){
+      axis.multiplyScalar(1/gap);
+      localAxis.copy(axis).applyQuaternion(modelRotation.copy(wristRotation).invert());
+    } else axis.copy(localAxis).applyQuaternion(wristRotation);
+    for(let i=0;i<grips.length;i++){
+      if(i===0 && gap>.41)continue;
+      for(const {bone,rotation} of grips[i])bone.quaternion.copy(rotation);
+    }
+    club.quaternion.setFromUnitVectors(up,axis);
+    club.position.copy(right).addScaledVector(axis,-.15);
+    club.updateMatrixWorld(true);
+    const move=fighter.move;
+    if(aim && fighter.state==='attack' && move?.name==='shards' && Math.abs(fighter.mf-move.startup)<=7){
+      const m=club.matrixWorld.elements;
+      let bottom=Infinity;
+      for(let k=0;k<surface.length;k+=3)bottom=Math.min(bottom,m[1]*surface[k]+m[5]*surface[k+1]+m[9]*surface[k+2]+m[13]);
+      const floor=fighter.y+Math.max(0,move.startup-fighter.mf)*.028,contact=fighter.mf===move.startup;
+      const dy=THREE.MathUtils.clamp(contact?floor-bottom:Math.max(0,floor-bottom),-.08,.12);
+      if(Math.abs(dy)>.0005){
+        const raise=p=>{const goal=model.localToWorld(p.clone());goal.y+=dy;return model.worldToLocal(goal);};
+        placePalm(0,left,raise(left));placePalm(1,right,raise(right));
+        readPalms();seatClub();
+      }
+    }
+  };
+}
+
+// Mount the fighter's existing blade on the native right-hand rig.
+function mountNativeBlade(model, source, fighter, scale, name, sheath, drawAmount) {
+  const hand = model.getObjectByName('RightHand');
+  const digit = name => model.getObjectByName('RightHand'+name+'1').position;
+  const sword = source.clone(true);
+  const grip = digit('Thumb').clone().sub(digit('Pinky')).normalize();
+  sword.name = name;
+  sword.position.copy(digit('Middle')).multiplyScalar(.83);
+  sword.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),grip);
+  sword.scale.setScalar(scale);
+  hand.add(sword);
+  // The two fitted male hands are open in bind pose. Wrap their fingers around the existing grip.
+  const wrapsBlade=fighter.def.id==='yasurugi' || fighter.def.id==='katsuo';
+  const gripFingers=[];
+  if (wrapsBlade) {
+    const palm=digit('Middle').clone().normalize();
+    const normal=palm.clone().cross(grip).normalize();
+    if (normal.z<0) normal.negate();
+    for (const d of ['Thumb','Index','Middle','Ring','Pinky']) {
+      for (let i=1;i<=3;i++) {
+        const bone=model.getObjectByName('RightHand'+d+i), next=model.getObjectByName('RightHand'+d+(i+1));
+        const axis=next.position.clone().normalize().cross(d==='Thumb'?palm:normal).normalize();
+        gripFingers.push({bone,axis,angle:d==='Thumb'?.36:i===1?.94:1.02});
+      }
+    }
+  }
+  const wrap = amount => {
+    for (const {bone,axis,angle} of gripFingers) bone.quaternion.setFromAxisAngle(axis,angle*amount);
+  };
+  if (!sheath) return () => {
+    sword.visible = !fighter.disarmed;
+    if (sword.visible) wrap(1);
+  };
+  const hips=model.getObjectByName('Hips'), saya=sheath.clone(true);
+  const fit=nativeSayaFit(scale);
+  saya.name='Hip_Saya'; saya.position.copy(fit.position); saya.quaternion.copy(fit.quaternion);
+  saya.scale.setScalar(scale); hips.add(saya);
+  const held=sword.position.clone(), heldQ=sword.quaternion.clone();
+  const seat=new THREE.Matrix4(), local=new THREE.Matrix4(), position=new THREE.Vector3();
+  const rotation=new THREE.Quaternion(), relativeScale=new THREE.Vector3();
+  return () => {
+    sword.visible=!fighter.disarmed;
+    if (!sword.visible) return;
+    const draw=drawAmount();
+    wrap(THREE.MathUtils.smoothstep(draw,.55,1));
+    if (draw>=.999) { sword.position.copy(held); sword.quaternion.copy(heldQ); return; }
+    // The approved saya and katana share the transform at their seated origin.
+    hand.updateWorldMatrix(true,false); saya.updateWorldMatrix(true,false);
+    seat.makeTranslation(0,-draw*.849,0);
+    local.copy(hand.matrixWorld).invert().multiply(saya.matrixWorld).multiply(seat);
+    local.decompose(position,rotation,relativeScale);
+    const clear=THREE.MathUtils.smoothstep(draw,.55,1);
+    sword.position.copy(position).lerp(held,clear);
+    sword.quaternion.copy(rotation).slerp(heldQ,clear);
+  };
+}
+
+function nativeSayaFit(scale) {
+  // Locate the authored saya slightly outside the new left hip, not at the old mesh's belt.
+  return {position:new THREE.Vector3(.205,.018,.027).multiplyScalar(scale),
+    quaternion:new THREE.Quaternion().setFromAxisAngle(X_AXIS,-2.10)};
+}
+
 export function createFighterVisual(fighter, scene, view) {
+  if (view.bindPose) {
+    const model = view.body.clone(true);
+    const skeletons = [];
+    const correctiveUpdates = [];
+    model.traverse(mesh => {
+      if (!mesh.isSkinnedMesh) return;
+      const source = mesh.skeleton;
+      const bones = source.bones.map(bone => model.getObjectByName(bone.name));
+      const skeleton = new THREE.Skeleton(bones, source.boneInverses);
+      mesh.bind(skeleton, mesh.bindMatrix);
+      const updateFold = bindAxillaryFolds(mesh);
+      if (updateFold) correctiveUpdates.push(updateFold);
+      skeletons.push(skeleton);
+      mesh.frustumCulled = false;
+    });
+    if (view.rigidArmor) {
+      const socket = model.getObjectByName(view.armorBone);
+      if (!socket?.isBone) throw new Error('Missing armor attachment bone ' + view.armorBone);
+      const armor = view.rigidArmor.clone(true);
+      armor.position.multiplyScalar(view.bindScale);
+      armor.scale.multiplyScalar(view.bindScale);
+      socket.add(armor);
+    }
+    const root = new THREE.Group();
+
+    root.add(model);
+    scene.add(root);
+    const shadow = makeShadow(scene);
+    const visual = {
+      f: fighter, root, model,
+      update: animateBase(fighter, model, root, view),
+      dispose() {
+        scene.remove(root,shadow);
+        shadow.geometry.dispose(); shadow.material.dispose();
+        for (const skeleton of skeletons) skeleton.dispose();
+      },
+    };
+    if(view.tetsubo)visual.syncEquipment=mountTetsubo(model,view.tetsubo,fighter);
+    if(view.katana)visual.syncEquipment=mountNativeBlade(model,view.katana,fighter,view.bindScale,'Held_Katana',view.saya,visual.update.bladeDraw);
+    if(view.tanto)visual.syncEquipment=mountNativeBlade(model,view.tanto,fighter,view.bindScale,'Held_Tanto');
+    if(view.nodachi)visual.syncEquipment=mountNativeBlade(model,view.nodachi,fighter,view.bindScale,'Held_Nodachi');
+    const play = combatPlayback(visual, view.motions, visual.update);
+    visual.update = () => {
+      play();
+      for (const update of correctiveUpdates) update();
+      visual.syncEquipment?.();
+      shadow.position.set(fighter.x,.021,fighter.z ?? 0);
+      shadow.scale.setScalar(1 / (1 + Math.max(0,fighter.y) * .3));
+      shadow.visible = root.visible;
+    };
+    visual.update();
+    return visual;
+  }
   return new LiveFighter(fighter, scene, view);
+}
+
+// Scale the bind geometry and skeleton together so motion solvers, equipment
+// sockets and sampled soles all use the same arena units.
+function sizeBindPose(body, height) {
+  const mesh = body.getObjectByName('Body_Base');
+  const geometry = mesh.geometry;
+  geometry.boundingBox = new THREE.Box3().setFromBufferAttribute(geometry.attributes.position);
+  const factor = height / (geometry.boundingBox.max.y - geometry.boundingBox.min.y);
+  geometry.scale(factor, factor, factor);
+  // Relative morph coordinates are authored in the GLB's original units.
+  for (const offsets of geometry.morphAttributes.position ?? []) {
+    for (let i = 0; i < offsets.count; i++) {
+      offsets.setXYZ(i, offsets.getX(i) * factor, offsets.getY(i) * factor, offsets.getZ(i) * factor);
+    }
+    offsets.needsUpdate = true;
+  }
+  geometry.boundingBox.setFromBufferAttribute(geometry.attributes.position);
+  for (const bone of mesh.skeleton.bones) bone.position.multiplyScalar(factor);
+  body.updateMatrixWorld(true);
+  mesh.skeleton.calculateInverses();
+  return factor;
 }
 
 export async function loadFighters(defs, onProgress) {
@@ -64,9 +480,24 @@ export async function loadFighters(defs, onProgress) {
     return requests.get(path);
   };
   const index=await indices();
+  const bindScales=new Map();
   const pending=defs.map(async def=>{
     const key=def.id;
     const source=index.fighters.find(row=>row.id===key);
+    if (source?.bindPose) {
+      const [body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi] = await Promise.all([
+        getScene(source.file), loadMotionLibrary(), source.armor ? getScene(source.armor.file) : null,
+        key==='sachiko' && def.weapon==='tetsubo'? getScene('sachiko/weapons/sachiko_tetsubo.glb'):null,
+        ['shizue','yasurugi'].includes(key) && def.weapon==='katana'? getScene(`${key}/weapons/${key}_katana.glb`):null,
+        key==='mitsue' && def.weapon==='tanto'? getScene('mitsue/weapons/mitsue_tanto.glb'):null,
+        key==='yasurugi' && def.weapon==='katana'? getScene('yasurugi/weapons/yasurugi_saya.glb'):null,
+        key==='katsuo' && def.weapon==='nodachi'? getScene('katsuo/weapons/katsuo_nodachi.glb'):null,
+      ]);
+      if (!bindScales.has(body)) bindScales.set(body, sizeBindPose(body, standingHeight[key]));
+      const geometry = body.getObjectByName('Body_Base').geometry;
+      const bounds = geometry.boundingBox;
+      return {body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi, equippedWeapon:nodachi?'nodachi':tetsubo?'tetsubo':katana?'katana':tanto?'tanto':undefined,bindScale:bindScales.get(body), armorBone:source.armor?.bone, bank:index.rig.poses, classes:index.rig.classes, bindPose:true, floor:bounds.min.y, height:bounds.max.y-bounds.min.y, source:ART+source.file};
+    }
     const rig=index.rig.figures[key];
     if (!source || !rig) throw new Error(`Missing True3D model or rig for ${key}`);
     const [body,equipment]=await Promise.all([
@@ -278,7 +709,7 @@ export class LiveFighter {
     const scale=combatScale(f.def.id);
     this.root.scale.set(f.facing*scale*FIGHTER_VISUAL_SCALE,scale*FIGHTER_VISUAL_SCALE,scale*FIGHTER_VISUAL_SCALE);
     this.root.rotation.z=p.fall<0 ? 0 : -fall*f.facing;
-    this.root.position.set(f.x+f.facing*p.px*scale,f.y+p.py*scale,f.side===1 ? .032 : -.032);
+    this.root.position.set(f.x+f.facing*p.px*scale,f.y+p.py*scale,(f.z ?? 0) + (f.side===1 ? .032 : -.032));
     const run=q=>retarget(this.skin.rest,asset.rig.height,q,armed?f.def.weapon:'fists',armed?this.primary.anchors_m:{},!!this.secondaryMesh);
     let pose=run(p);
     this.groundSnap(Math.abs(p.fall),pose);
@@ -292,7 +723,7 @@ export class LiveFighter {
     this.keepArmsOut(pose);
     this.ready=true;
     this.root.visible=!f.hidden && !(f.state==='getup' && f.invuln>0 && Math.floor(time*24)%2);
-    this.shadow.position.x=f.x;
+    this.shadow.position.x=f.x; this.shadow.position.z=f.z ?? 0;
     const s=Math.max(.35,1-f.y*.34);
     this.shadow.scale.set(s,s,1);
     const flash=f.flash>0;

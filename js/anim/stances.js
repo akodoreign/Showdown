@@ -17,7 +17,7 @@ export const STANCE = {
   // one-hand blades: knife held forward and low, off hand up
   kodachi: { hy: -.12, lean: 14, twist: -10, wh: [.36, 1.08, -.06], wa: 70, oh: [.26, 1.22, .18], fl: [-.3], fr: [.28] },
   tanto: { hy: -.16, lean: 18, twist: -10, wh: [.3, 1.08, -.08], wa: 165, oh: [.28, 1.2, .2], fl: [-.32], fr: [.26] },  // reverse grip
-  fists: { hy: -.1, lean: 8 },
+  fists: { hy: -.1, lean: 8, wh: [.24,1.49,-.18], oh: [.31,1.53,.16] },
 };
 
 // Per-fighter flavour on top of the weapon stance.

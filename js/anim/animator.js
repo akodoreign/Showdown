@@ -4,6 +4,7 @@
 // reactions, a continuous knockdown / bounce / getup, scripted victories, and crossfades between every state.
 import { clamp, smooth, easeOut, easeIn, backOut, coilEase, clone, lerp, add, set, sane } from './pose-math.js';
 import { STANCE, FLAVOUR, BREATH, KEYS, victoryFor } from './stances.js';
+import { unarmedStrike } from './unarmed-strikes.js';
 import { MOVES } from './moves.js';
 
 const TAU = Math.PI * 2;
@@ -12,16 +13,17 @@ const LANE = Math.sin(1.02) * .72;
 const WALK_A = .5, RUN_A = .62;                // half stride, in pose foot units
 
 export class Animator {
-  constructor(f, { height = 1.78, sheathed = false, hilt = null, chestY = 1.24, drawDir = null, blade = 0 } = {}) {
+  constructor(f, { height = 1.78, equippedWeapon = f.def.weapon, sheathed = false, hilt = null, chestY = 1.24, drawDir = null, blade = 0 } = {}) {
     this.f = f;
     this.scale = height / 1.78;
+    this.equippedWeapon = equippedWeapon;
     this.sheathed = sheathed;
     this.hilt = hilt; this.chestY = chestY;
     this.drawDir = drawDir; this.blade = blade;   // saya axis pointing out of the mouth, blade length     // rest-space grip point of the sheathed blade (from fit.json stow)
     this.t = 0;                      // animation clock, advances only when the fighter itself updates
     this.phase = 0;                  // walk / dash cycle
     this.prev = null; this.from = null; this.fade = 1; this.fadeN = 1;
-    this.ctx = ''; this.last = { sf: -1, mf: -1, state: '', x: f.x };
+    this.ctx = ''; this.last = { sf: -1, mf: -1, state: '', x: f.x, z: f.z ?? 0 };
     this.landT = 99; this.hitN = 0; this.stun0 = 16; this.reactT = 99; this.hitKind = 0;
     this.headLag = 0; this.headVel = 0; this.prevLean = 0;
     this.draw = null;
@@ -35,7 +37,10 @@ export class Animator {
     const edit = KEYS[this.weapon]?.[name];
     return edit ? set(p, edit) : p;
   }
-  get weapon() { return this.f.disarmed ? 'fists' : this.f.def.weapon; }
+  get weapon() {
+    if(this.f.disarmed)return 'fists';
+    return this.f.state==='idle' && this.neutralWeapon ? this.neutralWeapon : this.equippedWeapon;
+  }
 
   // Guard edits: weapon stance, iai hand-on-hilt, fighter flavour.
   stance(p, w = 1) {
@@ -45,7 +50,7 @@ export class Animator {
       if (this.hilt) set(p, this.hiltHands(p), w);
     }
     else if (STANCE[this.weapon]) set(p, STANCE[this.weapon], w);
-    if (FLAVOUR[f.def.id] && !(f.disarmed && f.def.weapon !== 'fists')) set(p, FLAVOUR[f.def.id], w);
+    if (FLAVOUR[f.def.id] && this.weapon === f.def.weapon) set(p, FLAVOUR[f.def.id], w);
     return p;
   }
 
@@ -98,11 +103,20 @@ export class Animator {
     const lift = run ? .26 : .15;
     for (const [foot, off] of [[p.fr, 0], [p.fl, .5]]) {
       const u = ((this.phase + off) % 1 + 1) % 1;
+      const start = foot[0];
       if (u < .5) foot[0] += A * (1 - 4 * u);
       else {
         const s = (u - .5) / .5;
         foot[0] += -A + 2 * A * smooth(s);
         foot[1] = Math.max(foot[1], .05 + lift * Math.sin(Math.PI * s));
+      }
+      if (this.f.vz) {
+        const stride = (foot[0] - start) * LANE;
+        const forward = this.f.vx * this.f.facing, depth = this.f.vz;
+        const length = Math.hypot(forward,depth);
+        // Rotate the world-space step back into the yawed model's IK coordinates.
+        foot[0] = start + stride * (Math.sin(1.02)*forward + Math.cos(1.02)*depth) / (.72*length);
+        foot[2] = stride * (Math.cos(1.02)*forward - Math.sin(1.02)*depth) / length;
       }
     }
     const bob = .5 + .5 * Math.cos(this.phase * TAU * 2);
@@ -119,6 +133,19 @@ export class Animator {
     p.fl[0] = -.16 + .12 * k; p.fr[0] = .14 + .12 * k;
     add(p, { hy: -.02 - .1 * k, lean: 4 + 12 * k, head: [4 * k, 0], wh: [0, .06 * (1 - k), 0] });
     if (f.vy < 0) add(p, { wh: [0, .05, 0], oh: [0, .05, 0] }, -rise);   // arms float on the way down
+    if (this.weapon === 'fists') {
+      const upward = smooth((rise+.22)/.44);
+      const armReach = .25 + .17*upward;
+      const armHeight = 1.12+.30*(1+Math.min(rise,0)) + upward*(.40*Math.max(rise,0)-.02);
+      const spread = .43-.13*upward;
+      set(p, {wh:[armReach,armHeight,-spread], oh:[armReach,armHeight,spread]}, .85);
+    }
+    // World height remains meaningful on the touchdown tick when physics has already zeroed vy.
+    // Extend into the fighter's own standing support before transferring to the ground state.
+    if (f.vy <= 0 && f.y < 1.05*this.scale) {
+      const landing = 1-smooth(f.y/(1.05*this.scale));
+      return lerp(p, this.calm(), landing);
+    }
     return p;
   }
 
@@ -142,6 +169,10 @@ export class Animator {
   attackPose() {
     const f = this.f, m = f.move, mf = f.mf;
     const home = f.grounded ? (m.crouch ? this.stance(this.key('crouch'), .4) : this.calm()) : this.air(this.key('jump'));
+    if (this.weapon === 'fists' && m.normal) {
+      const strike = unarmedStrike(home, m, mf);
+      if (strike) return strike;
+    }
     if (f.disarmed && m.normal && !['kick', 'crKick', 'jKick', 'throw'].includes(m.name)) {
       return lerp(home, this.key(f.frame), easeOut(mf / Math.max(3, m.startup)));
     }
@@ -229,6 +260,9 @@ export class Animator {
         { lean: -30, twist: -26, head: [-28, 0], hx: -.15, hy: -.08, wh: [.05, 1.46, -.32], oh: [.1, 1.46, .34], gripW: 0, fr: [0, .22] },
       ][lvl]);
     }
+    if (this.weapon === 'fists' && !this.hitLow && lvl === 1) {
+      set(hit, {wh:[.18,1.60,-.32], oh:[.09,1.27,.43], fr:[-.06,.26], tilt:-8, twist:-18}, .8);
+    }
     hit.wa = base.wa - 22 * (lvl + 1) / 2; hit.wy = base.wy;
     const t = f.sf / Math.max(4, this.stun0);
     const peak = .9 + .35 * s;
@@ -241,6 +275,9 @@ export class Animator {
   block() {
     const f = this.f;
     const g = f.crouchGuard ? this.key('cblock') : this.key('block');
+    if (this.weapon === 'fists' && !f.crouchGuard) {
+      set(g, {wh:[.19,1.58,-.13], oh:[.23,1.64,.10], lean:-4, hy:-.14, twist:13});
+    }
     if (this.sheathed && !f.disarmed) set(g, { wh: [.18, 1.12, .02], wa: 0, oh: [.14, 1.05, .2] }, .5);
     const s = clamp((this.stun0 - 6) / 14, 0, 1);
     const t = f.sf / Math.max(4, this.stun0);
@@ -287,9 +324,12 @@ export class Animator {
     const kneel = set(this.key('crouch'), { lean: 26, hy: -.46, fl: [-.4, .05], fr: [.22, .05], head: [10, 12], wa: 72, wy: 0, gripW: 0 });
     if (this.sheathed && this.hilt) set(kneel, this.hiltHands(kneel));
     if (n <= 12) {
-      const u = smooth(n / 12);
-      const p = lerp(down, kneel, u);
-      p.fall = -84 * (1 - easeOut(n / 12, 1.6));
+      // Roll onto one hip and brace with a palm before bringing the feet under the body.
+      const brace = set(clone(down), {
+        fall:-48, hy:-.43, lean:23, twist:-19, head:[12,8],
+        wh:[-.23,.66,-.22], oh:[.35,1.12,.19], fl:[-.28,.08], fr:[.36,.28],
+      });
+      const p = n < 5 ? lerp(down, brace, smooth(n / 5)) : lerp(brace, kneel, smooth((n - 5) / 7));
       p.px = down.px * -p.fall / 84; p.py = down.py * -p.fall / 84;
       return p;
     }
@@ -380,12 +420,12 @@ export class Animator {
     const ticked = f.sf !== L.sf || f.mf !== L.mf || f.state !== L.state;
     if (ticked) {
       this.t++;
-      const dx = f.x - L.x;
+      const dx = f.x - L.x, dz = (f.z ?? 0) - L.z;
       if (Math.abs(dx) < .3) {
         const stride = (f.state === 'dash' ? RUN_A : WALK_A) * 4 * LANE * this.scale;
-        if (f.state === 'walk' || f.state === 'dash') this.phase += dx * f.facing / stride;
+        if (f.state === 'walk' || f.state === 'dash') this.phase += (dz ? Math.hypot(dx,dz) : dx * f.facing) / stride;
       }
-      L.x = f.x;
+      L.x = f.x; L.z = f.z ?? 0;
       this.landT++;
       if (f.state !== L.state) {
         if ((L.state === 'jump' || L.state === 'backstep' || L.state === 'attack' && L.air) && f.grounded) this.landT = 0;
@@ -424,8 +464,8 @@ export class Animator {
       p = lerp(this.from, p, smooth(this.fade / this.fadeN));
     }
     // landing squash
-    if (this.landT < 8 && f.grounded && f.state !== 'knockdown') {
-      const k = Math.pow(1 - this.landT / 8, 2);
+    if (this.landT < 13 && f.grounded && f.state !== 'knockdown') {
+      const k = smooth((this.landT+1)/5) * (1-smooth((this.landT-4)/9));
       add(p, { hy: -.13, lean: 7, head: [5, 0], wh: [0, -.05, 0] }, k);
     }
     // head lags the torso a little (secondary motion), cheap damped spring on lean velocity

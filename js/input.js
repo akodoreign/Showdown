@@ -4,9 +4,9 @@
 export const BUTTONS = ['A', 'B', 'C', 'D'];       // light slash, medium slash, heavy slash, kick
 
 export const DEFAULT_KEYS = {
-  1: { up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'],
+  1: { depthAway: ['KeyR'], depthNear: ['KeyF'], up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'],
        A: ['KeyJ'], B: ['KeyK'], C: ['KeyL'], D: ['Semicolon', 'KeyU'], start: ['Escape', 'Enter'] },
-  2: { up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'],
+  2: { depthAway: ['Numpad8','KeyO'], depthNear: ['Numpad5','KeyP'], up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'],
        A: ['Numpad1', 'Comma'], B: ['Numpad2', 'Period'], C: ['Numpad3', 'Slash'], D: ['Numpad0', 'ShiftRight'], start: ['NumpadEnter', 'Backspace'] },
 };
 
@@ -65,7 +65,8 @@ export class Input {
       this.prev[p] = this.cur[p];
       const s = blank();
       const km = this.keymap[p];
-      const k = (name) => (km[name] || []).some(c => this.keys.has(c));
+      const k = (name) => (km[name] ?? DEFAULT_KEYS[p][name] ?? []).some(c => this.keys.has(c));
+      s.depth = Number(k('depthNear')) - Number(k('depthAway'));
       s.up = k('up'); s.down = k('down'); s.left = k('left'); s.right = k('right');
       for (const b of BUTTONS) s[b] = k(b);
       s.start = k('start');
@@ -73,6 +74,7 @@ export class Input {
       for (const pad of this.pads()) {
         if (this.padOwner[pad.index] !== p) continue;
         const ax = pad.axes, bt = pad.buttons;
+        if (!s.depth && Math.abs(ax[3] ?? 0) > .22) s.depth = Math.sign(ax[3]) * (Math.min(1, Math.abs(ax[3])) - .22) / .78;
         const pr = (i) => !!bt[i]?.pressed;
         s.up ||= ax[1] < -0.5 || pr(12); s.down ||= ax[1] > 0.5 || pr(13);
         s.left ||= ax[0] < -0.5 || pr(14); s.right ||= ax[0] > 0.5 || pr(15);
@@ -133,7 +135,7 @@ export class CommandReader {
     const y = raw.up ? 1 : raw.down ? -1 : 0;
     const dir = 5 + x + y * 3;            // numpad notation relative to facing
     if (dir !== this.lastDir) { this.hist.push([dir, this.frame]); if (this.hist.length > 32) this.hist.shift(); this.lastDir = dir; }
-    const it = { x, up: y > 0, down: y < 0, dir, btn: null, strength: 0, motion: null, dash: 0, superReq: false };
+    const it = { x, depth: raw.depth ?? 0, up: y > 0, down: y < 0, dir, btn: null, strength: 0, motion: null, dash: 0, superReq: false };
     // dashes: 6 5 6 / 4 5 4 within 14 frames
     if (x !== 0 && this.prevDirX !== x) {
       const k = x > 0 ? 6 : 4;

@@ -39,7 +39,8 @@ function skyDome(top, bottom) {
 // Keep the fighting lane clear: the dioramas have props (trees, lanterns, horses, rocks) standing on or in front of
 // the line the fighters use. Anything nearer the camera than LANE_Z and higher than LANE_Y is discarded, so the
 // floor in front stays and the backdrop behind the fighters is untouched.
-const LANE_Z = -0.9, LANE_Y = 0.12;
+import { STAGE_DEPTH } from './fighter.js';
+const LANE_Z = -STAGE_DEPTH - .9, LANE_Y = 0.12;
 function clearLane(root) {
   root.traverse(o => {
     if (!o.isMesh || !o.material) return;

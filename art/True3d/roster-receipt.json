@@ -1,567 +1,113 @@
 {
-  "lineup": {
-    "file": "Showdown-3D-base-lineup.png",
-    "size_px": [
-      7680,
-      940
-    ],
-    "sha256": "34875188e8a8bbbba08c9b406c12a9b399d10e837f2929d20bf3b598f748910f"
-  },
   "fighters": [
     {
-      "height_m": 1.88,
-      "width_m": 1.1979,
-      "depth_m": 0.3641,
-      "triangles": 100000,
-      "texture_dimensions": [
-        [
-          4096,
-          4096
-        ]
-      ],
-      "glb_sha256": "05f73c94c2645442809ffb53586506a1a3d7cf17542b3201cb1b6909e03f3bb1",
-      "hunyuan": {
-        "prompt_id": "a475ab55-89fd-4a13-a800-cdbc56a10f3c",
-        "reference_sha256": "cc0362c73cb030ad9b1385e12db42be3988e9d15932159bf9d06d5a3d458d0a4",
-        "submitted": "2026-11-29T21:41:19.420274+00:00",
-        "settings": {
-          "octree": 512,
-          "max_triangles": 100000,
-          "texture": 4096,
-          "raster_view": 1024
-        }
-      },
-      "source_glb": {
-        "filename": "yosai_base_00001_.glb",
-        "subfolder": "showdown3d\\true3d_level_front_square_20261129",
-        "type": "output"
-      },
-      "raw_sha256": "c3445075613496354da9f148db7096449ea9ed43eb2a0227c823157320260762",
-      "up": "+Y",
-      "front": "+Z",
-      "normalized_hunyuan_sha256": "45029aca61e5b190199e3f0326cf70f14a9233c57f895315967df520e91dd2af",
-      "material_pass": "Approved front reference projected onto visible front UVs",
-      "id": "yosai",
-      "name": "Togashi Yosai",
-      "file": "yosai/yosai_base.glb"
-    },
-    {
-      "height_m": 1.83,
-      "width_m": 1.0389,
-      "depth_m": 0.2976,
-      "triangles": 100000,
-      "texture_dimensions": [
-        [
-          4096,
-          4096
-        ]
-      ],
-      "glb_sha256": "4bcde68d765a782ae3bd1d0254e20c54dfd137856b5b8729a54624e14b7f6834",
-      "hunyuan": {
-        "prompt_id": "4308c2e0-a9f9-4010-9f20-2feb18fdf600",
-        "reference_sha256": "015fce5548083972aed5f79ed7d4b0edd61739a5f733e5535b19d30588c0b73a",
-        "submitted": "2026-11-29T21:43:39.165302+00:00",
-        "settings": {
-          "octree": 512,
-          "max_triangles": 100000,
-          "texture": 4096,
-          "raster_view": 1024
-        }
-      },
-      "source_glb": {
-        "filename": "natsuko_base_00001_.glb",
-        "subfolder": "showdown3d\\true3d_level_front_square_20261129",
-        "type": "output"
-      },
-      "raw_sha256": "60176582dfa0eb81f493c13019e972ffec102e1301ca9deadedde7f443f245c2",
-      "up": "+Y",
-      "front": "+Z",
-      "normalized_hunyuan_sha256": "0fb289816ccfe9ca3ee303d94bf8df91647a247f56ca334431f89adf5b55b206",
-      "material_pass": "Approved front reference projected onto visible front UVs",
       "id": "natsuko",
       "name": "Hiruma Natsuko",
-      "file": "natsuko/natsuko_base.glb"
+      "file": "natsuko/natsuko_base.glb",
+      "bindPose": true,
+      "glb_sha256": "0d8013ce5ec7fde8ae3b27dea87877f23b897509af7edb8b9018ed4ee22a653d",
+      "armor": {
+        "bone": "RightArm",
+        "file": "natsuko/wardrobe/Armor_Shoulder_R.glb"
+      }
     },
     {
-      "height_m": 1.8,
-      "width_m": 1.1488,
-      "depth_m": 0.4058,
-      "triangles": 100000,
-      "texture_dimensions": [
-        [
-          4096,
-          4096
-        ]
-      ],
-      "glb_sha256": "4ebaaaefbc47bfe06456180d704a20cdff5788b47f7b17a9d1b9409da400cee1",
-      "hunyuan": {
-        "prompt_id": "4a7b9536-ac9c-431b-aab2-c0967c7a1e58",
-        "reference_sha256": "146ecb7d58979b7613dc485fcf25981db50727fd0dbec14c0d8d63407aa65ba8",
-        "submitted": "2026-11-29T21:43:39.430396+00:00",
-        "settings": {
-          "octree": 512,
-          "max_triangles": 100000,
-          "texture": 4096,
-          "raster_view": 1024
-        }
-      },
-      "source_glb": {
-        "filename": "sachiko_base_00001_.glb",
-        "subfolder": "showdown3d\\true3d_level_front_square_20261129",
-        "type": "output"
-      },
-      "raw_sha256": "c526029039b91f44cb2e219e806fcc9992dfaa332135d275cb441f2cf8cb836b",
-      "up": "+Y",
-      "front": "+Z",
-      "normalized_hunyuan_sha256": "e0002d12b2e8bfdb9e855603467c0084e5cb0e528bac18bf01f1abab32fc4dcf",
-      "material_pass": "Approved front reference projected onto visible front UVs",
-      "id": "sachiko",
-      "name": "Hida Sachiko",
-      "file": "sachiko/sachiko_base.glb"
-    },
-    {
-      "height_m": 1.62,
-      "width_m": 0.8631,
-      "depth_m": 0.4348,
-      "triangles": 100000,
-      "texture_dimensions": [
-        [
-          4096,
-          4096
-        ]
-      ],
-      "glb_sha256": "ff723c89157a310978cf80cd8ed32b3eae9424c1b49a983c2af46008e6bb52be",
-      "hunyuan": {
-        "prompt_id": "1d04cba5-071a-4eb9-813b-575f98ed8227",
-        "reference_sha256": "638d9cef9227d2c25aec98269437e3a710931c6fa629ce0238ccdedc484b9d13",
-        "submitted": "2026-11-29T21:43:39.849506+00:00",
-        "settings": {
-          "octree": 512,
-          "max_triangles": 100000,
-          "texture": 4096,
-          "raster_view": 1024
-        }
-      },
-      "source_glb": {
-        "filename": "sayo_base_00001_.glb",
-        "subfolder": "showdown3d\\true3d_level_front_square_20261129",
-        "type": "output"
-      },
-      "raw_sha256": "40889ed705ff76966bf3eeb5d91b6745cfea3983f93e57f28c4b3e34b8f82b13",
-      "up": "+Y",
-      "front": "+Z",
-      "normalized_hunyuan_sha256": "77604cd3e6c85c8395fbad496fa83bdeccc2a3184cabbe058a1136c39bb8293d",
-      "material_pass": "Approved front reference projected onto visible front UVs",
-      "id": "sayo",
-      "name": "Sayo",
-      "file": "sayo/sayo_base.glb"
-    },
-    {
-      "height_m": 1.72,
-      "width_m": 1.1468,
-      "depth_m": 0.3441,
-      "triangles": 100000,
-      "texture_dimensions": [
-        [
-          4096,
-          4096
-        ]
-      ],
-      "glb_sha256": "d57df3b19095b50ffecb7cef37d66f521fef00792d6ad92bf85ccad51c41c33d",
-      "hunyuan": {
-        "prompt_id": "0fd89257-2419-4c9e-8aba-79abe8b75ffd",
-        "reference_sha256": "ca5a36a58d4d8996af0e1ba1b25b000f5d328ed1a2e11d55d223d03c7ca8ed4c",
-        "submitted": "2026-11-29T21:43:40.032537+00:00",
-        "settings": {
-          "octree": 512,
-          "max_triangles": 100000,
-          "texture": 4096,
-          "raster_view": 1024
-        }
-      },
-      "source_glb": {
-        "filename": "tamotsu_base_00001_.glb",
-        "subfolder": "showdown3d\\true3d_level_front_square_20261129",
-        "type": "output"
-      },
-      "raw_sha256": "0f0054af1444f0649b27a9b6824437cadadf52cc784d70191c112755b79203f7",
-      "up": "+Y",
-      "front": "+Z",
-      "normalized_hunyuan_sha256": "1f94b46068c6e7a34adff6abf23852654b62c3916a6e589bada8f5bd1e0c811a",
-      "material_pass": "Approved front reference projected onto visible front UVs",
-      "id": "tamotsu",
-      "name": "Ide Tamotsu",
-      "file": "tamotsu/tamotsu_base.glb"
-    },
-    {
-      "height_m": 1.69,
-      "width_m": 0.8421,
-      "depth_m": 0.2494,
-      "triangles": 100000,
-      "texture_dimensions": [
-        [
-          4096,
-          4096
-        ]
-      ],
-      "glb_sha256": "67afd7f2a1711f5816bf8dee769dbbe9bc62945dee59832bfe59b986f78fbff0",
-      "hunyuan": {
-        "prompt_id": "6d8e8e8f-92d0-4513-a9a7-9bf981494b2f",
-        "reference_sha256": "d1a33da45b3e3b8504fadf9a9e74fae1c618b9f15c8da99b307b8e6f751b96f3",
-        "submitted": "2026-11-29T21:43:40.195591+00:00",
-        "settings": {
-          "octree": 512,
-          "max_triangles": 100000,
-          "texture": 4096,
-          "raster_view": 1024
-        }
-      },
-      "source_glb": {
-        "filename": "rensei_base_00001_.glb",
-        "subfolder": "showdown3d\\true3d_level_front_square_20261129",
-        "type": "output"
-      },
-      "raw_sha256": "766be321d9812e0a7daec89958c114e4a4bcb6bb21718b297069f7aa3ba461ba",
-      "up": "+Y",
-      "front": "+Z",
-      "normalized_hunyuan_sha256": "7414b11f5507c1dba34f5bfd590846e49e6c0b94d1cc37d3768da6088d6114b0",
-      "material_pass": "Approved front reference projected onto visible front UVs",
       "id": "rensei",
       "name": "Kakita Rensei",
-      "file": "rensei/rensei_base.glb"
+      "file": "rensei/rensei_base.glb",
+      "bindPose": true,
+      "glb_sha256": "360d028984d0097f1cab45480ab2eef199b5729ca23e6d85205686b2c1a1b912"
     },
     {
-      "height_m": 1.72,
-      "width_m": 1.0082,
-      "depth_m": 0.2945,
-      "triangles": 100000,
-      "texture_dimensions": [
-        [
-          4096,
-          4096
-        ]
-      ],
-      "glb_sha256": "052a78806addea7db13aff56b6edad54a600a41d0eb3cd9239b38c800fc705b9",
-      "hunyuan": {
-        "prompt_id": "d7749467-3e95-4eb6-a911-79bb92ab62e1",
-        "reference_sha256": "07c9c3aa131323ea2a02109aaa039ced5803cfc472ead727231521286499dd00",
-        "submitted": "2026-11-29T21:43:40.334640+00:00",
-        "settings": {
-          "octree": 512,
-          "max_triangles": 100000,
-          "texture": 4096,
-          "raster_view": 1024
-        }
-      },
-      "source_glb": {
-        "filename": "gendo_base_00001_.glb",
-        "subfolder": "showdown3d\\true3d_level_front_square_20261129",
-        "type": "output"
-      },
-      "raw_sha256": "f65da48bfc7a3a304d09033dc788766bfe216b255ccf3ffe9fcd901afab0ae31",
-      "up": "+Y",
-      "front": "+Z",
-      "normalized_hunyuan_sha256": "48db9810690df068756e12af2438b6fcb551da196146e8045677f9df413cb912",
-      "material_pass": "Approved front reference projected onto visible front UVs",
       "id": "gendo",
       "name": "Kitsuki Gendo",
-      "file": "gendo/gendo_base.glb"
+      "file": "gendo/gendo_base.glb",
+      "bindPose": true,
+      "glb_sha256": "269a48810b77b6c7fadee1a665d06fc7a87d7ee6b4c3f682220e991b2ded9c24"
     },
     {
-      "height_m": 1.74,
-      "width_m": 0.9181,
-      "depth_m": 0.3169,
-      "triangles": 100000,
-      "texture_dimensions": [
-        [
-          4096,
-          4096
-        ]
-      ],
-      "glb_sha256": "a1d56763851d6a633d3f1bbe0ff7276dccc3f95b99dbe148d3f09f983ed6d40b",
-      "hunyuan": {
-        "prompt_id": "48112e5e-925e-4d95-b9f6-6b525740afd3",
-        "reference_sha256": "45e27004b48a40a847e24c98c0210b630d39f70706feaa6a958648b6cf9868d5",
-        "submitted": "2026-11-29T21:43:40.474157+00:00",
-        "settings": {
-          "octree": 512,
-          "max_triangles": 100000,
-          "texture": 4096,
-          "raster_view": 1024
-        }
-      },
-      "source_glb": {
-        "filename": "shizue_base_00001_.glb",
-        "subfolder": "showdown3d\\true3d_level_front_square_20261129",
-        "type": "output"
-      },
-      "raw_sha256": "bb2f23ad9bbf0114023dae606400a23340a9b4fe109cdf9ec470aab2d772700f",
-      "up": "+Y",
-      "front": "+Z",
-      "normalized_hunyuan_sha256": "c70bb442eb3ed9b0b0dfaf1d96be1ad44f99e3ac25becfc556bd0264c7dc6fb9",
-      "material_pass": "Approved front reference projected onto visible front UVs",
       "id": "shizue",
       "name": "Akodo Shizue",
-      "file": "shizue/shizue_base.glb"
+      "file": "shizue/shizue_base.glb",
+      "bindPose": true,
+      "glb_sha256": "55f131c4ee478a9ba31ef0ba7b4b83e1f65de8ff92e2cd0c21cb04a1a700cd7c"
     },
     {
-      "height_m": 1.7,
-      "width_m": 0.9483,
-      "depth_m": 0.3095,
-      "triangles": 100000,
-      "texture_dimensions": [
-        [
-          4096,
-          4096
-        ]
-      ],
-      "glb_sha256": "c9180add492784e3bb0d9232b1e12b64cda25698adc36aca2595835b9fa3abe2",
-      "hunyuan": {
-        "prompt_id": "bc3d3bbe-4b3c-41b9-a395-0efd84d3a074",
-        "reference_sha256": "e07cca4497d6149b76cb3b768559ff6bcf7cd6ed4cda7bfea3328208172201a4",
-        "submitted": "2026-11-29T21:43:40.628668+00:00",
-        "settings": {
-          "octree": 512,
-          "max_triangles": 100000,
-          "texture": 4096,
-          "raster_view": 1024
-        }
-      },
-      "source_glb": {
-        "filename": "haruki_base_00001_.glb",
-        "subfolder": "showdown3d\\true3d_level_front_square_20261129",
-        "type": "output"
-      },
-      "raw_sha256": "716161b17b269c4be8e87a8c1712c4b146b71c69debbefbf8b204183e06c4d5f",
-      "up": "+Y",
-      "front": "+Z",
-      "normalized_hunyuan_sha256": "c94749afdff7b49ff457963e017300bc76dae22b376db13a1d56a9e8a147bde9",
-      "material_pass": "Approved front reference projected onto visible front UVs",
       "id": "haruki",
       "name": "Isawa Haruki",
-      "file": "haruki/haruki_base.glb"
+      "file": "haruki/haruki_base.glb",
+      "bindPose": true,
+      "glb_sha256": "d1a65cdc16d98bafeb6161ba5c9d3c67fc97bfec3c21d3b5de84fb05ed93c520"
     },
     {
-      "height_m": 1.67,
-      "width_m": 0.8183,
-      "depth_m": 0.3184,
-      "triangles": 100000,
-      "texture_dimensions": [
-        [
-          4096,
-          4096
-        ]
-      ],
-      "glb_sha256": "ae53113a4cd3d31296e01df5f0fa93b9e02f02d0fb7dc839046b1eab6b676cfc",
-      "hunyuan": {
-        "prompt_id": "8c6dbad7-f21f-4285-a7ba-082085b2821c",
-        "reference_sha256": "26dadc6502c41ac6794b61f97f31e69aa8e5ec8db73a31cd515d9ea598bd3f2e",
-        "submitted": "2026-11-29T21:43:40.756185+00:00",
-        "settings": {
-          "octree": 512,
-          "max_triangles": 100000,
-          "texture": 4096,
-          "raster_view": 1024
-        }
-      },
-      "source_glb": {
-        "filename": "mitsue_base_00001_.glb",
-        "subfolder": "showdown3d\\true3d_level_front_square_20261129",
-        "type": "output"
-      },
-      "raw_sha256": "fabead5a9cef3b65edd84be8f1d40fd9c615e96a092878a126ca0f62fe4766d2",
-      "up": "+Y",
-      "front": "+Z",
-      "normalized_hunyuan_sha256": "68867b82dc9fd020f5d86c51ab2f4e886b7dea057636d6c33a478de4e07a988b",
-      "material_pass": "Approved front reference projected onto visible front UVs",
       "id": "mitsue",
       "name": "Shosuro Mitsue",
-      "file": "mitsue/mitsue_base.glb"
+      "file": "mitsue/mitsue_base.glb",
+      "bindPose": true,
+      "glb_sha256": "5affe8c581d1b58e15c94cd0404d2a5766f16f0c54d825482243f93696c0d9f0"
     },
     {
-      "height_m": 1.72,
-      "width_m": 0.9945,
-      "depth_m": 0.2832,
-      "triangles": 100000,
-      "texture_dimensions": [
-        [
-          4096,
-          4096
-        ]
-      ],
-      "glb_sha256": "05b86228cf42e9e1ff1f1d72023cf39b7a602b013fdf44f05be5c837e6c43484",
-      "hunyuan": {
-        "prompt_id": "40b7494a-31b9-46b0-aa28-7178d9b5fe16",
-        "reference_sha256": "0a690b6f405ea7c0fcef1fb017bbfe6b34239b88fefd034c28fdf9c641f3cce4",
-        "submitted": "2026-11-29T21:43:40.908199+00:00",
-        "settings": {
-          "octree": 512,
-          "max_triangles": 100000,
-          "texture": 4096,
-          "raster_view": 1024
-        }
-      },
-      "source_glb": {
-        "filename": "yasurugi_base_00001_.glb",
-        "subfolder": "showdown3d\\true3d_level_front_square_20261129",
-        "type": "output"
-      },
-      "raw_sha256": "68e98ebc941117427d70fb025ce68e554d727413102f5c17ca26d7803d34a98f",
-      "up": "+Y",
-      "front": "+Z",
-      "normalized_hunyuan_sha256": "8d10570ad9e3ba290a1bf2b12fcbeaeab4fe4eeca5bcb638c302dde0cf44c480",
-      "material_pass": "Approved front reference projected onto visible front UVs",
+      "id": "tamotsu",
+      "name": "Ide Tamotsu",
+      "file": "tamotsu/tamotsu_base.glb",
+      "bindPose": true,
+      "glb_sha256": "0728fb1ffe270e73bd4079bda43bf0172e8aa478ee6b2777a96ac7f2920d19f8"
+    },
+    {
+      "id": "sayo",
+      "name": "Sayo",
+      "file": "sayo/sayo_base.glb",
+      "bindPose": true,
+      "glb_sha256": "ab81219c7af7a97f923fe2d9779f1ec87257545f188c7d467a46c36736c18038"
+    },
+    {
+      "id": "yosai",
+      "name": "Togashi Yosai",
+      "file": "yosai/yosai_base.glb",
+      "bindPose": true,
+      "glb_sha256": "b3ae330981c57139b5ffb12f2101f75f4493d2b14cc22457159c03958312f47f"
+    },
+    {
+      "id": "sachiko",
+      "name": "Hida Sachiko",
+      "file": "sachiko/sachiko_base.glb",
+      "bindPose": true,
+      "glb_sha256": "3ee83fa641a53d75e55ef63b423c03cbcc705addd11ca75dd0d015dcc73f06bf"
+    },
+    {
       "id": "yasurugi",
       "name": "Kakita Yasurugi",
-      "file": "yasurugi/yasurugi_base.glb"
+      "file": "yasurugi/yasurugi_base.glb",
+      "bindPose": true,
+      "glb_sha256": "9649e0511168586f94090bf0f8ed0b8e9cb154121bbb3eaf14e14e4dc3accc4a"
     },
     {
-      "height_m": 1.72,
-      "width_m": 1.1401,
-      "depth_m": 0.3501,
-      "triangles": 100000,
-      "texture_dimensions": [
-        [
-          4096,
-          4096
-        ]
-      ],
-      "glb_sha256": "f514bbfec90dbb53f5e1850d6e462120b62dd3a2b4f1943af1698d6ec4db7125",
-      "hunyuan": {
-        "prompt_id": "996e1a45-d531-492b-a913-d410e4cd0a26",
-        "reference_sha256": "1818f8a6610f7991fc9b968cc2adeaf2b4987a3dbbe4311a39fb6acac791918d",
-        "submitted": "2026-11-29T21:43:41.077641+00:00",
-        "settings": {
-          "octree": 512,
-          "max_triangles": 100000,
-          "texture": 4096,
-          "raster_view": 1024
-        }
-      },
-      "source_glb": {
-        "filename": "shogen_base_00001_.glb",
-        "subfolder": "showdown3d\\true3d_level_front_square_20261129",
-        "type": "output"
-      },
-      "raw_sha256": "a08def11c81e22450310667aadd06571d6b10d0cb4bb55c27521c3f14cd97f72",
-      "up": "+Y",
-      "front": "+Z",
-      "normalized_hunyuan_sha256": "7c79aa498ab8a69d80b12984fb248a35ccc5d54cb1ba9d5c9f8a050d83a5091e",
-      "material_pass": "Approved front reference projected onto visible front UVs",
       "id": "shogen",
       "name": "Akodo Shogen",
-      "file": "shogen/shogen_base.glb"
+      "file": "shogen/shogen_base.glb",
+      "bindPose": true,
+      "glb_sha256": "d23b70923b778f60b3a80a80fd5a6ee3110ec44c47c10929e3b2ec79cdc4cef6"
     },
     {
-      "height_m": 1.77,
-      "width_m": 0.957,
-      "depth_m": 0.3011,
-      "triangles": 100000,
-      "texture_dimensions": [
-        [
-          4096,
-          4096
-        ]
-      ],
-      "glb_sha256": "ba44dff2ca70ecda3470ec47f258dde4b96c3ac51e0bdda6e41157d7c2972755",
-      "hunyuan": {
-        "prompt_id": "37304713-df1c-403c-bac6-019f92938a88",
-        "reference_sha256": "2f2921c71ef4acf4582282d94b1ed903bbd2d48e231f3760a1817400121cc195",
-        "submitted": "2026-11-29T21:43:41.234554+00:00",
-        "settings": {
-          "octree": 512,
-          "max_triangles": 100000,
-          "texture": 4096,
-          "raster_view": 1024
-        }
-      },
-      "source_glb": {
-        "filename": "akuro_base_00001_.glb",
-        "subfolder": "showdown3d\\true3d_level_front_square_20261129",
-        "type": "output"
-      },
-      "raw_sha256": "eea0e37a2343b17dd4dbd5a41f5919f1f49ec0544c3f0512b5dbfe4926b55ee6",
-      "up": "+Y",
-      "front": "+Z",
-      "normalized_hunyuan_sha256": "38709eb51d1cab99431b29d95a6927c119cc39e3f2f0bc2fb95d7f240361952f",
-      "material_pass": "Approved front reference projected onto visible front UVs",
       "id": "akuro",
       "name": "Togashi Akuro",
-      "file": "akuro/akuro_base.glb"
+      "file": "akuro/akuro_base.glb",
+      "bindPose": true,
+      "glb_sha256": "45ab41590fac4e233fed695a8aa5f4e43371e538ed536b3304c3803a2c2705ed"
     },
     {
-      "height_m": 1.64,
-      "width_m": 0.8113,
-      "depth_m": 0.4691,
-      "triangles": 100000,
-      "texture_dimensions": [
-        [
-          4096,
-          4096
-        ]
-      ],
-      "glb_sha256": "2b25f22353aac066c9702197c709ffedfc451b16f2f814bc794efcd9ceda2477",
-      "hunyuan": {
-        "prompt_id": "70951cfb-06ad-46a2-ba37-5222298dbc2a",
-        "reference_sha256": "3ad4cfde59cae7460ae4b1736ee8dfb39623a7f6c911c86d6a090a4e60f5b3cb",
-        "submitted": "2026-11-29T21:43:41.373081+00:00",
-        "settings": {
-          "octree": 512,
-          "max_triangles": 100000,
-          "texture": 4096,
-          "raster_view": 1024
-        }
-      },
-      "source_glb": {
-        "filename": "chihaya_base_00001_.glb",
-        "subfolder": "showdown3d\\true3d_level_front_square_20261129",
-        "type": "output"
-      },
-      "raw_sha256": "a6d4d0a17d2ef4111cdc0793a31391ede5803438b2bee40d0783c93511dfbff1",
-      "up": "+Y",
-      "front": "+Z",
-      "normalized_hunyuan_sha256": "ad0d3ce481722c15230370f58c5e80fe1e1e819e72b34c4f1560cb5f612754a9",
-      "material_pass": "Approved front reference projected onto visible front UVs",
       "id": "chihaya",
       "name": "Chihaya the Quick",
-      "file": "chihaya/chihaya_base.glb"
+      "file": "chihaya/chihaya_base.glb",
+      "bindPose": true,
+      "glb_sha256": "d0b34ba17425a7e3a4fb2ff01c6bcdac339d14fd4dea2333e4418b2a357dfd78"
     },
     {
-      "height_m": 1.78,
-      "width_m": 0.9272,
-      "depth_m": 0.441,
-      "triangles": 100000,
-      "texture_dimensions": [
-        [
-          4096,
-          4096
-        ]
-      ],
-      "glb_sha256": "edaf0f832134715497d86ac01c025e631109c5cff66cc5cef355910f917adf2b",
-      "hunyuan": {
-        "prompt_id": "ad67cb4e-9ecd-441c-a0f1-7a24b46e2f8c",
-        "reference_sha256": "cf403e29622bfae2ddc3ff692d1f5e7704ebd34ae2c42300d9f130b0966d2d60",
-        "submitted": "2026-11-29T21:43:41.514589+00:00",
-        "settings": {
-          "octree": 512,
-          "max_triangles": 100000,
-          "texture": 4096,
-          "raster_view": 1024
-        }
-      },
-      "source_glb": {
-        "filename": "katsuo_base_00001_.glb",
-        "subfolder": "showdown3d\\true3d_level_front_square_20261129",
-        "type": "output"
-      },
-      "raw_sha256": "54b37ba2665a4bebe82fccbad2a7430323652667acdc000ef8b3b03eb1bc6643",
-      "up": "+Y",
-      "front": "+Z",
-      "normalized_hunyuan_sha256": "429b21b704292170d460f1720dc4a90ef6d4de285d3732922d42931470c4695e",
-      "material_pass": "Approved front reference projected onto visible front UVs",
       "id": "katsuo",
       "name": "Katsuo the White Brother",
-      "file": "katsuo/katsuo_base.glb"
+      "file": "katsuo/katsuo_base.glb",
+      "bindPose": true,
+      "glb_sha256": "7ab0f3fc02ffe7bc09d56a3acc2dcf0c5b6ac64cd22a0eca397da580a0966909"
     }
   ]
 }

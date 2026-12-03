@@ -54,6 +54,12 @@ export class AI {
     if (this.superCd > 0) this.superCd--;
     const G = this.gamePlan;
     const it = { x: 0, up: false, down: false, btn: null, motion: null, strength: 1, dash: 0, superReq: false };
+    const dz = op.z - me.z;
+    if (me.free && this.evadeFrames > 0) {
+      this.evadeFrames--;
+      return { ...it, depth: this.evadeDepth };
+    }
+    if (me.free && Math.abs(dz) > .30) return { ...it, depth: Math.sign(dz) };
     const dist = Math.abs(op.x - me.x);
     const reach = me.weapon.reach * me.scale;
     const om = op.state === 'attack' ? op.move : null;
@@ -89,13 +95,19 @@ export class AI {
 
     // ---- see the opponent's attack (after our reaction time) and decide once whether to guard it
     const threat = om && om.dmg !== 0 && !opRecovering && op.mf >= this.react && dist < opReach + 0.7;
-    const proj = this.m.projectiles.find(p => p.owner === op && Math.sign(me.x - p.x) === Math.sign(p.vx) && Math.abs(me.x - p.x) < 3.2);
+    const proj = this.m.projectiles.find(p => p.owner === op && Math.abs(p.z - me.z) < p.size + .25 && Math.sign(me.x - p.x) === Math.sign(p.vx) && Math.abs(me.x - p.x) < 3.2);
     if ((threat || proj) && this.judged !== (om || proj)) {
       this.judged = om || proj;
       if (op.y > 0.3 && dist < 2.8 && !proj && this.roll(this.antiAirP)) {          // jump-in: knock it down
         const rising = this.sp('rising');
         if (rising) return { ...it, ...this.special(rising, 2) };
         if (dist < reach + 0.2) return { ...it, btn: 'C' };
+      }
+      if (proj && me.free && this.ready('sidestep') && this.roll(.10 * this.d)) {
+        this.evadeDepth = me.z > .4 ? -1 : me.z < -.4 ? 1 : this.roll(.5) ? 1 : -1;
+        this.evadeFrames = 20;
+        this.cool('sidestep', 100);
+        return { ...it, depth: this.evadeDepth };
       }
       if (proj && !threat && dist > 3.5 && this.roll(0.15 * this.d)) {            // hop the projectile, sometimes
         this.guardT = 0; return { ...it, up: true, x: 1 };

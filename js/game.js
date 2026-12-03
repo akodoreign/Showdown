@@ -1,6 +1,6 @@
 // A match: two fighters, rounds, hit resolution, projectiles, supers, disarms, camera and events.
 import * as THREE from 'three';
-import { Fighter, STAGE_HALF } from './fighter.js';
+import { Fighter, STAGE_HALF, MELEE_DEPTH } from './fighter.js';
 import { createFighterVisual } from './live-fighter.js';
 import { CommandReader } from './input.js';
 import { AI } from './ai.js';
@@ -21,7 +21,7 @@ export class Match {
     this.ai = [opts.cpu?.[1] ? new AI(this, 0, opts.difficulty) : null, opts.cpu?.[2] ? new AI(this, 1, opts.difficulty) : null];
     this.projectiles = []; this.pillars = []; this.drops = [];
     this.round = 1; this.hitstop = 0; this.freeze = 0; this.slow = 0; this.shakeT = 0; this.shakeMag = 0;
-    this.camX = 0; this.camZ = 12.6;
+    this.camX = 0; this.camZ = 12.6; this.camDepth = 0;
     this.over = false;
     // training dojo: player 1's input history and the frame data of their last move
     this.train = this.opts.training ? { hist: [], info: null, lastMove: null, last: '', combo: 0, comboDmg: 0, t: 0 } : null;
@@ -90,7 +90,7 @@ export class Match {
     // a body hitting the floor: a burst of dust and a thud in the camera
     for (const f of this.f) {
       if (f.prevState === 'knockdown' && (f.state === 'down' || f.state === 'ko')) {
-        for (let k = 0; k < 3; k++) this.fx.dust(f.x + (k - 1) * 0.35, 0, (k - 1) * 0.8);
+        for (let k = 0; k < 3; k++) this.fx.dust(f.x + (k - 1) * 0.35, 0, (k - 1) * 0.8, f.z);
         this.shake(f.hp <= 0 ? 9 : 4);
       }
       // a move that starts on the first frames out of guard / hit / wake-up is a reversal
@@ -159,7 +159,8 @@ export class Match {
     const through = (f) => f.state === 'attack' && f.move?.through && f.mf > f.move.startup && f.mf <= f.move.startup + f.move.active;
     if (through(a) || through(b)) return;
     if (['down', 'ko'].includes(a.state) || ['down', 'ko'].includes(b.state)) return;
-    const dx = b.x - a.x, min = 0.55;
+    const dx = b.x - a.x;
+    const min = Math.sqrt(Math.max(0, .55 ** 2 - (b.z - a.z) ** 2));
     if (Math.abs(dx) < min && Math.abs(a.y - b.y) < 1.3) {
       const push = (min - Math.abs(dx)) / 2 * (dx >= 0 ? 1 : -1);
       a.x -= push; b.x += push;
@@ -174,6 +175,7 @@ export class Match {
   // ---------------------------------------------------------------- hits
   resolveHits() {
     const [a, b] = this.f;
+    if (Math.abs(a.z - b.z) >= MELEE_DEPTH) return;
     const aAct = a.isActive() && overlap(a.hitbox(), b.hurtbox());
     const bAct = b.isActive() && overlap(b.hitbox(), a.hurtbox());
     // sword clash: both armed attacks meet on the same frame
@@ -187,9 +189,9 @@ export class Match {
 
   clash() {
     const [a, b] = this.f;
-    const mx = (a.x + b.x) / 2;
-    this.fx.sparks(mx, 1.3, 0xffffff, 50, 9); this.fx.ring(mx, 1.3, 0xffffff, 3);
-    this.fx.impact(mx, 1.3, 1, { color: 0xfff4c0, heavy: true, block: true }); this.fx.impact(mx, 1.3, -1, { color: 0xfff4c0, block: true });
+    const mx = (a.x + b.x) / 2, z = (a.z + b.z) / 2;
+    this.fx.sparks(mx, 1.3, 0xffffff, 50, 9, z); this.fx.ring(mx, 1.3, 0xffffff, 3, .4, z);
+    this.fx.impact(mx, 1.3, 1, { z, color: 0xfff4c0, heavy: true, block: true }); this.fx.impact(mx, 1.3, -1, { z, color: 0xfff4c0, block: true });
     const clashSound = [a,b].some(f => attackMaterial(f, f.move) === 'wood') ? 'woodGuard' : 'clang';
     this.audio.sfx(clashSound); this.hitstop = 18; this.shake(8); this.punch = 0.6; this.hud.flash(0.3);
     this.hud.announce('鍔迫り合い Clash!', 'small');
@@ -214,13 +216,13 @@ export class Match {
     if (def.blocking(m.guard) && !m.unblockable) {
       if (m.guardBreak) {
         def.toNeutral(); def.state = 'stunned'; def.stun = 45; this.popup(def, 'Guard Break!', 0xffd34a);
-        this.fx.sparks(pos.x, pos.y, 0xffd34a, 40, 8); this.audio.sfx('break'); this.hitstop = 10;
+        this.fx.sparks(pos.x, pos.y, 0xffd34a, 40, 8, def.z); this.audio.sfx('break'); this.hitstop = 10;
         return;
       }
       def.state = 'blockstun'; def.sf = 0; def.stun = m.bs ?? 12; def.vx = dir * (m.push ?? 0.8) * 4 / 60;
       if (m.special || m.super) def.hurtRaw(Math.max(2, this.damageOf(att, def, m) * 0.12));
       def.rage = Math.min(100, def.rage + 2);
-      this.fx.impact(pos.x - dir * 0.15, pos.y, -dir, { color: 0x9ad0ff, block: true, heavy: m.heavy || m.special });
+      this.fx.impact(pos.x - dir * 0.15, pos.y, -dir, { z: def.z, color: 0x9ad0ff, block: true, heavy: m.heavy || m.special });
       this.shakeHit(def, 4);
       this.audio.sfx(guardSound(material, def)); this.hitstop = Math.max(this.hitstop, 5);
       if (att.state === 'attack' && !proj) att.vx = -att.facing * 1.5 / 60;
@@ -246,8 +248,8 @@ export class Match {
     // effects
     const heavy = m.heavy || m.super || dmg > 120;
     const bladed = att.def.weapon !== 'fists' && !att.disarmed && !proj;
-    this.fx.impact(pos.x, pos.y, dir, { color: m.def?.color ?? 0xfff0b0, heavy, cut: bladed || !!m.super });
-    if (bladed) this.fx.blood(pos.x, pos.y, dir, heavy ? 64 : 26);
+    this.fx.impact(pos.x, pos.y, dir, { z: def.z, color: m.def?.color ?? 0xfff0b0, heavy, cut: bladed || !!m.super });
+    if (bladed) this.fx.blood(pos.x, pos.y, dir, heavy ? 64 : 26, def.z);
     this.punch = Math.max(this.punch ?? 0, heavy ? 1 : 0.35);
     this.shakeHit(def, heavy ? 10 : 6);
     const spr = this.sprites.find(s => s.f === def);
@@ -281,11 +283,12 @@ export class Match {
     if (def.hp <= 0) return this.ko(att, def, m);
     if (armored && !m.super) { this.emit('hit', { attacker: att.def.id, defender: def.def.id, dmg }); return; }
     def.move = null; def.countering = false;
-    if (eff?.pull && proj) { def.x = att.x + att.facing * 0.9; }
+    if (eff?.pull && proj) { def.x = att.x + att.facing * 0.9; def.z = att.z; }
     if (eff?.stun) { def.state = 'stunned'; def.stun = eff.stun; def.sf = 0; }
     else if (m.knock || m.launch || !def.grounded || heavy && m.special) {
       def.state = 'knockdown'; def.sf = 0; def.vy = (m.launch ? 7 : 4.5) / 60; def.vx = dir * 3.2 / 60;
     } else {
+      def.visualHitRole = m.guard==='low' ? 'low-reaction' : heavy && !proj ? 'side-reaction' : 'standing-reaction';
       def.state = 'hitstun'; def.sf = 0; def.stun = m.hs ?? 16; def.vx = dir * (m.push ?? 0.8) * 4 / 60;
     }
     if (!proj) this.trainFrames(att, def, m, false, dmg, wasHurt);
@@ -305,7 +308,7 @@ export class Match {
   counterStrike(def, att) {
     const m = def.move;
     this.popup(def, m.def.name, 0xffffff);
-    this.fx.sparks(att.x, att.y + 1.2, 0xffffff, 50, 10); this.fx.ring(att.x, att.y + 1.2, 0xffffff, 2.5);
+    this.fx.sparks(att.x, att.y + 1.2, 0xffffff, 50, 10, att.z); this.fx.ring(att.x, att.y + 1.2, 0xffffff, 2.5, .4, att.z);
     this.audio.sfx('counter'); this.hitstop = 18; this.shake(8); this.hud.flash(0.5);
     def.countering = false;
     def.x = att.x - att.facing * 0.2; def.x = Math.max(-STAGE_HALF, Math.min(STAGE_HALF, def.x + att.facing * 0.9));
@@ -315,7 +318,7 @@ export class Match {
     const dmg = m.counterDmg * def.dmgMul() / att.def.stats.defense;
     att.hp = Math.max(0, att.hp - dmg); att.flash = 6; att.move = null;
     if (dmg>0) this.sprites[att.side-1].wearDamage?.(undefined, m);
-    this.fx.blood(att.x, att.y + 1.2, def.facing, 30);
+    this.fx.blood(att.x, att.y + 1.2, def.facing, 30, att.z);
     if (att.hp <= 0) return this.ko(def, att, m);
     att.state = 'knockdown'; att.sf = 0; att.vy = 5 / 60; att.vx = def.facing * 3 / 60;
     this.emit('hit', { attacker: def.def.id, defender: att.def.id, dmg: Math.round(dmg), move: m.name, counter: true });
@@ -326,7 +329,7 @@ export class Match {
     const x = Math.max(-STAGE_HALF + 0.5, Math.min(STAGE_HALF - 0.5, def.x - def.facing * (2 + Math.random() * 1.5)));
     const view=this.sprites[def.side-1];
     const mesh = view.dropped?.() ?? this.fx.dropWeapon(def.x, def.def.weapon);
-    const d = { mesh, x, f: def, t: 0, x0: def.x };
+    const d = { mesh, x, z: def.z, f: def, t: 0, x0: def.x };
     this.drops.push(d); def.weaponDrop = d;
     this.popup(def, 'Disarmed!', 0xffe0a0);
   }
@@ -337,10 +340,11 @@ export class Match {
 
   ko(att, def, m) {
     this.finishRoundClothes();
+    def.visualGroundKO=def.grounded && !m?.launch && !m?.super;
     def.state = 'knockdown'; def.sf = 0; def.vy = 6 / 60; def.vx = (Math.sign(def.x - att.x) || 1) * 4 / 60; def.move = null;
     this.phase = 'ko'; this.pf = 0; this.slow = 120; this.koWinner = att; this.koLoser = def;
     this.hitstop = 26; this.punch = 1.4;
-    this.fx.impact(def.x, def.y + 1.1 * def.scale, Math.sign(def.x - att.x) || 1, { color: 0xffffff, heavy: true });
+    this.fx.impact(def.x, def.y + 1.1 * def.scale, Math.sign(def.x - att.x) || 1, { z: def.z, color: 0xffffff, heavy: true });
     this.hud.announce(m?.super ? '一閃 ISSEN' : '一本！ Ippon!', 'ko');
     this.audio.sfx('ko'); this.audio.duck?.(0.25, 2.4); this.hud.flash(0.9); this.shake(16);
     this.audio.voice(def.def.id, 'ko', def.side);
@@ -388,7 +392,7 @@ export class Match {
     this.freeze = 48;
     this.hud.cutIn(f.def, sp.name);
     this.audio.sfx('superFlash'); this.audio.duck?.(0.35, 1.1);
-    this.fx.ring(f.x, f.y + 1.2, f.def.super?.color ?? 0xffffff, 2, 0.5);
+    this.fx.ring(f.x, f.y + 1.2, f.def.super?.color ?? 0xffffff, 2, 0.5, f.z);
     this.emit('super', { fighter: f.def.id, move: sp.name });
   }
   spawnProjectile(owner, P, s, isSuper, returnWeapon) {
@@ -397,7 +401,7 @@ export class Match {
       const speed = pick(P.speed, s) / 60;
       const y = P.ground ? 0.35 : (owner.y + 1.2 * owner.scale) + (count > 1 ? (i - (count - 1) / 2) * P.spread : 0);
       const p = {
-        owner, sourceMove: owner.move, x: owner.x + owner.facing * 0.6, y, vx: owner.facing * speed, vy: P.arc ? 5.5 / 60 : 0,
+        owner, sourceMove: owner.move, z: owner.z, x: owner.x + owner.facing * 0.6, y, vx: owner.facing * speed, vy: P.arc ? 5.5 / 60 : 0,
         kind: P.kind, dmg: P.dmg, hits: P.hits ?? 1, hitCount: 0, cd: 0, life: (P.life ?? 1.5) * 60, size: P.size ?? 0.3,
         ground: !!P.ground, low: !!P.low, arc: !!P.arc, effect: P.effect, color: P.color, super: isSuper, returnWeapon,
         move: { name: P.kind, dmg: P.dmg, hits: P.hits ?? 1, guard: P.low ? 'low' : 'mid', hs: 20, bs: 14, push: 1, stop: isSuper ? 12 : 8, knock: isSuper || P.dmg >= 90, special: true, super: isSuper, def: { color: P.color } },
@@ -412,14 +416,14 @@ export class Match {
   }
   updateProjectiles() {
     for (const p of this.projectiles) {
-      p.x += p.vx; if (p.arc) { p.vy += -18 / 3600; p.y += p.vy; if (p.y <= 0.15) { p.life = 0; this.fx.sparks(p.x, 0.2, p.color, 20, 4); if (p.effect?.poison) this.puff(p); } }
+      p.x += p.vx; if (p.arc) { p.vy += -18 / 3600; p.y += p.vy; if (p.y <= 0.15) { p.life = 0; this.fx.sparks(p.x, 0.2, p.color, 20, 4, p.z); if (p.effect?.poison) this.puff(p); } }
       p.life--; if (p.cd > 0) p.cd--;
-      p.mesh.position.set(p.x, p.y, 0.3);
+      p.mesh.position.set(p.x, p.y, p.z + 0.3);
       if (p.kind==='shuriken') p.mesh.rotation.z+=.44;
       this.fx.projTrail(p);
       const target = this.f[p.owner.side === 1 ? 1 : 0];
       const hb = { x0: p.x - p.size, x1: p.x + p.size, y0: p.y - p.size, y1: p.y + p.size };
-      if (p.cd <= 0 && overlap(hb, target.hurtbox())) {
+      if (p.cd <= 0 && Math.abs(p.z - target.z) < p.size + .25 && overlap(hb, target.hurtbox())) {
         p.hitCount++; p.cd = 6;
         this.hit(p.owner, target, p.move, p);
         if (p.hitCount >= p.hits) p.dead = true;
@@ -428,28 +432,28 @@ export class Match {
     }
     // projectiles cancel each other
     for (const p of this.projectiles) for (const q of this.projectiles) {
-      if (p !== q && !p.dead && !q.dead && p.owner !== q.owner && Math.abs(p.x - q.x) < p.size + q.size && Math.abs(p.y - q.y) < 0.8) {
+      if (p !== q && !p.dead && !q.dead && p.owner !== q.owner && Math.abs(p.z - q.z) < p.size + q.size && Math.abs(p.x - q.x) < p.size + q.size && Math.abs(p.y - q.y) < 0.8) {
         if (p.super && !q.super) q.dead = true; else if (q.super && !p.super) p.dead = true; else { p.dead = q.dead = true; }
-        this.fx.sparks((p.x + q.x) / 2, (p.y + q.y) / 2, 0xffffff, 30, 7);
+        this.fx.sparks((p.x + q.x) / 2, (p.y + q.y) / 2, 0xffffff, 30, 7, (p.z + q.z)/2);
         const materials = [p, q].map(shot => attackMaterial(shot.owner, shot.move, shot));
         this.audio.sfx(materials.includes('element') ? 'impactDust' : materials.includes('edge') ? 'block' : 'woodGuard', 0, .66);
       }
     }
     this.projectiles = this.projectiles.filter(p => { if (p.dead) { this.scene.remove(p.mesh); const u = p.mesh.userData; u.halo?.material.dispose(); u.streak?.material.dispose(); } return !p.dead; });
   }
-  puff(p) { for (let i = 0; i < 20; i++) this.fx.norm.emit(p.x, 0.4, 0.3, (Math.random() - 0.5) * 2, Math.random() * 1.5, 0, p.color, 0.5, 0.8, 0, 1.5); }
+  puff(p) { for (let i = 0; i < 20; i++) this.fx.norm.emit(p.x, 0.4, p.z + 0.3, (Math.random() - 0.5) * 2, Math.random() * 1.5, 0, p.color, 0.5, 0.8, 0, 1.5); }
   spawnPillar(owner, sp) {
     const target = this.f[owner.side === 1 ? 1 : 0];
     const x = target.x;
-    this.fx.warn(x, sp.color);
-    this.pillars.push({ owner, x, t: sp.delay, sp });
+    this.fx.warn(x, sp.color, target.z);
+    this.pillars.push({ owner, x, z: target.z, t: sp.delay, sp });
   }
   updatePillars() {
     for (const p of this.pillars) {
       if (--p.t === 0) {
-        this.fx.pillarMesh(p.x, p.sp.kind, p.sp.color); this.audio.sfx('pillar'); this.shake(5);
+        this.fx.pillarMesh(p.x, p.sp.kind, p.sp.color, p.z); this.audio.sfx('pillar'); this.shake(5);
         const target = this.f[p.owner.side === 1 ? 1 : 0];
-        if (overlap({ x0: p.x - 0.55, x1: p.x + 0.55, y0: 0, y1: 2.2 }, target.hurtbox()))
+        if (Math.abs(p.z - target.z) < .8 && overlap({ x0: p.x - 0.55, x1: p.x + 0.55, y0: 0, y1: 2.2 }, target.hurtbox()))
           this.hit(p.owner, target, { name: p.sp.id, dmg: p.sp.dmg, hits: 1, guard: 'mid', hs: 22, bs: 14, push: 0.5, stop: 10, knock: true, launch: true, special: true, def: { color: p.sp.color } }, { x: p.x, y: 1, vx: 0 });
       }
     }
@@ -460,29 +464,29 @@ export class Match {
     this.fx.aura(f, f.def.specials.find(s => s.type === 'teleport')?.color ?? 0x6a1020, 30);
     let nx = o.x + o.facing * -0.9;
     if (Math.abs(nx) > STAGE_HALF) nx = o.x + o.facing * 0.9;
-    f.x = nx; f.facing = o.x > f.x ? 1 : -1;
+    f.x = nx; f.z = o.z; f.facing = o.x > f.x ? 1 : -1;
     this.fx.aura(f, 0x6a1020, 30); this.audio.sfx('vanish');
   }
   tryGrab(f, sp) {
     if (this.phase === 'ko') return;
     const o = this.f[f.side === 1 ? 1 : 0];
-    if (Math.abs(o.x - f.x) > (sp.range ?? 1) || !o.grounded || o.invuln > 0 || ['knockdown', 'down', 'getup', 'ko'].includes(o.state)) return;
+    if (Math.abs(o.z - f.z) >= MELEE_DEPTH || Math.abs(o.x - f.x) > (sp.range ?? 1) || !o.grounded || o.invuln > 0 || ['knockdown', 'down', 'getup', 'ko'].includes(o.state)) return;
     const dmg = sp.dmg * f.dmgMul() / o.def.stats.defense;
     o.hp = Math.max(0, o.hp - dmg); o.flash = 6;
     if (dmg>0) this.sprites[o.side-1].wearDamage?.(undefined, f.move);
     if (sp.drain) f.heal(dmg * sp.drain);
     this.popup(o, sp.name, sp.color ?? 0xffffff);
-    this.fx.sparks(o.x, 1.2, sp.color ?? 0xffffff, 40, 8); this.audio.sfx('slam'); this.shake(10); this.hitstop = 12;
+    this.fx.sparks(o.x, 1.2, sp.color ?? 0xffffff, 40, 8, o.z); this.audio.sfx('slam'); this.shake(10); this.hitstop = 12;
     if (o.hp <= 0) return this.ko(f, o, { name: sp.id });
     o.move = null; o.state = 'knockdown'; o.sf = 0; o.vy = 6 / 60; o.vx = f.facing * 2 / 60;
-    o.x = f.x + f.facing * 0.6;
+    o.x = f.x + f.facing * 0.6; o.z = f.z;
     this.emit('hit', { attacker: f.def.id, defender: o.def.id, dmg: Math.round(dmg), move: sp.id });
   }
   shout(f, sp) {
     if (this.phase === 'ko') return;
     const o = this.f[f.side === 1 ? 1 : 0];
-    this.fx.ring(f.x + f.facing * 0.5, f.y + 1.3, sp.color ?? 0xffffff, sp.range ?? 2.5, 0.45);
-    if (Math.abs(o.x - f.x) > (sp.range ?? 2.5) || o.invuln > 0 || o.state === 'ko') return;
+    this.fx.ring(f.x + f.facing * 0.5, f.y + 1.3, sp.color ?? 0xffffff, sp.range ?? 2.5, 0.45, f.z);
+    if (Math.hypot(o.x - f.x, o.z - f.z) > (sp.range ?? 2.5) || o.invuln > 0 || o.state === 'ko') return;
     if (sp.dmg) { const d = sp.dmg * f.dmgMul() / o.def.stats.defense; o.hp = Math.max(1, o.hp - d); o.flash = 4; }
     if (sp.debuff?.atkdown) o.buffs.atkdown = { t: sp.debuff.atkdown, mag: 0.7 };
     if (sp.push) o.vx = f.facing * sp.push / 60;
@@ -506,7 +510,7 @@ export class Match {
       const inAir = d.t < 1;
       d.t = Math.min(1, d.t + 1 / 30);
       const floor = d.mesh.userData.liveWeapon ? .11 : .55;
-      d.mesh.position.set(d.x0 + (d.x - d.x0) * d.t, floor + Math.sin(d.t * Math.PI) * 2.2, 0.2);
+      d.mesh.position.set(d.x0 + (d.x - d.x0) * d.t, floor + Math.sin(d.t * Math.PI) * 2.2, d.z + 0.2);
       d.mesh.rotation.z = d.t < 1 ? d.t * 12 : d.mesh.userData.liveWeapon ? 0 : 0.25;
       if (inAir && d.t === 1) {
         const weapon = d.f.def.weapon;
@@ -515,12 +519,13 @@ export class Match {
       }
     }
     const mid = (a.x + b.x) / 2, dist = Math.abs(a.x - b.x);
+    let focusZ = (a.z + b.z) / 2;
     const airborne=Math.max(a.y,b.y);
     let tx = Math.max(-STAGE_HALF + 3.2, Math.min(STAGE_HALF - 3.2, mid));
     // fighters at half their old on-screen size (user): the camera stands twice as far back -- full resolution, and
     // hit boxes stay true, since nothing in the world is scaled
     const VIEW = 2.0;
-    let tz = (6.3 + Math.max(0, dist - 2.2) * 0.7 + airborne*.38) * VIEW;
+    let tz = (6.3 + Math.max(0, dist - 2.2) * 0.7 + airborne*.38) * VIEW + Math.abs(a.z - b.z) * .42;
     let ty = 1.7 + airborne*.68;
     let aim = 1.15 + airborne*.73;
     // KO: the camera leans in on the fallen during the slow motion
@@ -531,7 +536,7 @@ export class Match {
     }
     if (this.freeze > 0 && this.hud.cutFighter) {
       const f = this.f.find(x => x.def.id === this.hud.cutFighter.id) || a;
-      tx = f.x; tz = 5.4; ty = 1.55 + f.y; aim = 1.5 + f.y;
+      tx = f.x; focusZ = f.z; tz = 5.4; ty = 1.55 + f.y; aim = 1.5 + f.y;
     }
     this.camX += (tx - this.camX) * 0.12; this.camZ += (tz - this.camZ) * 0.08;
     this.camY = (this.camY ?? ty) + (ty - (this.camY ?? ty)) * 0.1;
@@ -540,8 +545,9 @@ export class Match {
     if (this.shakeT > 0) { this.shakeT--; sx = (Math.random() - 0.5) * this.shakeMag; sy = (Math.random() - 0.5) * this.shakeMag; if (!this.shakeT) this.shakeMag = 0; }
     const pz = this.punch > 0 ? 1 - 0.07 * this.punch : 1;          // impact: a quick push-in that eases back
     if (this.punch > 0) this.punch = Math.max(0, this.punch - 0.05);
-    this.camera.position.set(this.camX + sx, this.camY + sy, this.camZ * pz);
-    this.camera.lookAt(this.camX + sx * 0.5, this.camAim + sy * 0.5, 0);
+    this.camDepth += (focusZ - this.camDepth) * .12;
+    this.camera.position.set(this.camX + sx, this.camY + sy, this.camDepth + this.camZ * pz);
+    this.camera.lookAt(this.camX + sx * 0.5, this.camAim + sy * 0.5, this.camDepth);
     // Samurai Shodown composition: a lens shift (not a tilt, not a zoom -- the fighters keep their on-screen size)
     // drops the fighters' feet to ~82% of the screen height, so the stage and sky fill the frame above them and
     // only a strip of floor shows below; eased off during the close-up super cut-in

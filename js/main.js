@@ -7,7 +7,8 @@ import { Audio } from './audio.js';
 import { FX } from './fx.js';
 import { UI } from './ui.js';
 import { Match } from './game.js';
-import { loadFighters, loadWardrobe, outfitsFor, selectOutfit } from './live-fighter.js';
+import { loadFighters, loadWardrobe, hasFighterModel, outfitsFor, selectOutfit } from './live-fighter.js';
+import { openMotionBrowser } from './anim/motion-browser.js';
 import { Showcase } from './showcase.js';
 
 export const VERSION = '0.1.1';
@@ -110,7 +111,11 @@ class App {
     // two travelers face off either side of the menu, a new pair each visit
     const pool = ROSTER.filter(r => !r.boss), a = pool[Math.floor(Math.random() * pool.length)];
     let b = ROSTER[Math.floor(Math.random() * ROSTER.length)]; if (b.id === a.id) b = ROSTER[(ROSTER.indexOf(b) + 3) % ROSTER.length];
-    this.showcase.start('title'); this.showcase.set(0, a, { state: 'idle' }); this.showcase.set(1, b, { state: 'idle' });
+    if (hasFighterModel(a.id) || hasFighterModel(b.id)) {
+      this.showcase.start('title');
+      if (hasFighterModel(a.id)) this.showcase.set(0, a);
+      if (hasFighterModel(b.id)) this.showcase.set(1, b);
+    }
     this.screen = this.ui.title([
       { label: 'Arcade — Road of Blades', act: () => this.arcadeStart() },
       { label: 'Versus — 2 Players', act: () => this.versusStart(2) },
@@ -128,15 +133,16 @@ class App {
     await this.arena.load(ARENA_BY_ID.plains_of_thunder);
   }
 
-  // character select reports the fighter under each cursor (with outfit and colour); the showcase poses them live
-  selectPreview(p, def) {
-    if (!this.showcase.active || this.showcase.mode !== 'select') this.showcase.start('select');
-    this.showcase.set(p - 1, def, { state: def.done ? 'win' : 'idle', debounce: true });
-  }
   arcadeStart() {
+    this.showcase.stop();
     this.playInterlude();
     this.screen = this.ui.select({ players: 1, cpuSide: true, title: 'Arcade — choose your traveler' }, (p1) => {
-      const others = ROSTER.filter(r => r.id !== p1.id && r.id !== 'akuro');
+      const others = ROSTER.filter(r => hasFighterModel(r.id) && r.id !== p1.id && r.id !== 'akuro');
+      if (others.length < 6 || !hasFighterModel(p1.id === 'akuro' ? 'katsuo' : 'akuro')) {
+        this.toTitle();
+        this.toast('Arcade opponents unavailable');
+        return;
+      }
       const road = [];
       while (road.length < 6) { const r = others[Math.floor(Math.random() * others.length)]; if (!road.includes(r)) road.push(r); }
       road.push(p1.id === 'akuro' ? BY_ID.katsuo : BY_ID.akuro);
@@ -152,6 +158,7 @@ class App {
       sub: `Stage ${a.stage + 1} / ${a.road.length}${a.stage === a.road.length - 1 ? ' · Final' : ''}` });
   }
   versusStart(players, training = false) {
+    this.showcase.stop();
     this.playInterlude();
     this.screen = this.ui.select({ players: 2, cpuSide: false, title: training ? 'Training — you, then the dummy' : players === 2 ? 'Versus' : 'Versus CPU — you, then your opponent' }, (p1, p2) => {
       this.stageSelect((arena) => this.startMatch({ p1, p2, arena, cpu: players === 2 ? {} : { 2: !training }, training, difficulty: this.difficulty, mode: training ? 'training' : 'versus' }));
@@ -181,6 +188,12 @@ class App {
       p2 = { ...p2, palette: ((p1.palette ?? 0) + 1) % 4 };
     }
     const arena = typeof o.arena === 'string' ? ARENA_BY_ID[o.arena] : o.arena || ARENA_BY_ID[p2.home] || ARENAS[0];
+    if (!hasFighterModel(p1.id) || !hasFighterModel(p2.id)) {
+      await this.toTitle();
+      this.toast('Fighter models unavailable');
+      this.emit('matchLoadError', {p1:p1.id, p2:p2.id, arena:arena.id});
+      return;
+    }
     this.ui.versus(p1, p2, arena, o.sub);
     this.showcase.start('vs');
     for (const [i, d] of [[0, p1], [1, p2]]) if (this.showcase.cache.has(this.showcase.key(d))) this.showcase.set(i, d, { state: 'intro' }); else this.showcase.clear(i);
@@ -227,13 +240,14 @@ class App {
     if (this.match || this.finishedMatch) this.showcase.stop();
     if (this.match) { this.match.dispose(); this.match = null; }
     if (this.finishedMatch) { this.finishedMatch.dispose(); this.finishedMatch=null; }
-    if (this.paused) { this.paused.el.remove(); this.paused = null; }
+    if (this.paused) { this.paused.dispose?.(); this.paused.el.remove(); this.paused = null; }
     this.ui.hud.hide();
   }
   pause() {
     const m = this.match;
     this.paused = this.ui.pause(m.f[0].def, m.f[1].def, [
       { label: 'Resume', act: () => { this.paused.el.remove(); this.paused = null; } },
+      ...(m.opts.training ? [{ label: 'Motion library', act: () => openMotionBrowser(this) }] : []),
       { label: 'Move List', act: () => { this.overlay = this.ui.moveList([m.f[0].def, m.f[1].def], () => { this.overlay?.remove(); this.overlay = null; }); } },
       { label: 'Restart', act: () => this.startMatch(this.lastOpts) },
       { label: 'Quit to Title', act: () => this.quit() },
@@ -342,4 +356,6 @@ if (q.get('p1') && q.get('p2')) {
     training: q.get('training') ? (q.get('training') === 'rage' ? 'rage' : true) : undefined });
 } else if (!q.has('tour')) app.toTitle();
 // ?tour: the SS3-style attract tour (js/tour.js) drives the game in this page (demo.html forwards here)
-if (q.has('tour')) import('./tour.js?v=011').catch(e => console.error('tour failed to load', e));
+if (q.has('tour')) loadWardrobe().then(() => ROSTER.every(f => hasFighterModel(f.id))
+  ? import('./tour.js?v=011')
+  : app.toTitle()).catch(e => console.error('tour failed to load', e));
