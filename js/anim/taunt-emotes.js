@@ -124,7 +124,15 @@ export function emotePlayback(visual,view,play){
          (b.name==='Neck' || b.name==='Head')){
         mix*=1-.65*MathUtils.smoothstep(age,31,39)*(1-MathUtils.smoothstep(age,42,54));
       }
-      b.quaternion.slerp(q.fromArray(sampler.evaluate(time)),mix);
+      q.fromArray(sampler.evaluate(time));
+      // On Akuro's nonfinal stomp the neck and skull swing toward the chest
+      // together. Ease only the excess rotation; the shallow beats, shoulders,
+      // hands and the separately selected final quote keep the original take.
+      if(f.def.id==='akuro' && kind==='roundWin' && take===stomp && (b.name==='Neck'||b.name==='Head')){
+        const angle=b.quaternion.angleTo(q),soft=b.name==='Neck'?.36:.48;
+        if(angle>soft)mix*=(soft-.24*Math.expm1(-(angle-soft)/.24))/angle;
+      }
+      b.quaternion.slerp(q,mix);
     }
     visual.root.updateMatrixWorld(true);
   };

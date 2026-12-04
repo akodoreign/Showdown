@@ -1,0 +1,165 @@
+{
+  "style": 109,
+  "match": "Long blue-black curtain with overlapping asymmetric forehead fringe. Back remains wavier and shorter than portrait.",
+  "samples": [
+    [
+      181,
+      36,
+      16,
+      24,
+      26
+    ],
+    [
+      123,
+      100,
+      28,
+      47,
+      51
+    ],
+    [
+      241,
+      68,
+      29,
+      47,
+      51
+    ],
+    [
+      140,
+      109,
+      27,
+      48,
+      50
+    ],
+    [
+      186,
+      74,
+      28,
+      47,
+      50
+    ],
+    [
+      178,
+      106,
+      5,
+      8,
+      8
+    ]
+  ],
+  "fighter": "mitsue",
+  "bodySHA256": "2ad35db6806ba4cf82e7e28c070be723dda3bd53a354e6792def8a961a938246",
+  "portrait": "assets/busts/mitsue/neutral.png",
+  "portraitSHA256": "2368547e4f99b612c1ea2f6a3043a32dbbd096bc55f910a45251050fae57803d",
+  "pack": 2,
+  "zipSHA256": "8f94e6d5337853ba66aa404780106fcbcb70a1440173cfbe4de6b338c94e30ad",
+  "glbSHA256": "60cacc30a32171d94e8c1c82d8f56c9d71b5d732ea31c9a201c899083aa3e0a5",
+  "nodes": [
+    "Hair.dmx.109",
+    "Scalp.dmx.109"
+  ],
+  "meshes": [
+    22,
+    23
+  ],
+  "palette": [
+    [
+      5,
+      8,
+      8
+    ],
+    [
+      16,
+      24,
+      26
+    ],
+    [
+      28,
+      47,
+      51
+    ]
+  ],
+  "donorCrown": [
+    0.0,
+    0.24178147315979004,
+    -0.17179468274116516
+  ],
+  "nativeCrown": [
+    -0.012648027390241623,
+    0.9786563515663147,
+    -0.0026610195636749268
+  ],
+  "scale": [
+    1.826310396194458,
+    1.430642008781433,
+    1.8354517221450806
+  ],
+  "hairSHA256": "96d3a3f5912c32be5a3fd5e315876066baffdd038b260699d84ea660fdb9212c",
+  "frontFringe": {
+    "baseHairSHA256": "c5f546b9229c183e12b7d038484d99a77068a2f1f2db39c2d03e7df01506b00a",
+    "originalBinPrefixSHA256": "8f1fa9b3ae8f48a04cf48459babe83ef0d5cb80051f192b1bb4393d8816c6c0d",
+    "originalBinPrefixBytes": 821952,
+    "locks": [
+      "temple sweep",
+      "temple point",
+      "inner sweep",
+      "center tip",
+      "brow sweep",
+      "outer temple"
+    ],
+    "nativeBodySHA256": "2ad35db6806ba4cf82e7e28c070be723dda3bd53a354e6792def8a961a938246",
+    "sameCamera": {
+      "0": {
+        "skinPixelsROI": [
+          40380,
+          12949
+        ],
+        "redEyePixels": [
+          [
+            645,
+            721
+          ],
+          [
+            645,
+            721
+          ]
+        ],
+        "roiYX": [
+          [
+            120,
+            342
+          ],
+          [
+            150,
+            390
+          ]
+        ]
+      },
+      "35": {
+        "skinPixelsROI": [
+          33346,
+          9699
+        ],
+        "redEyePixels": [
+          [
+            382,
+            767
+          ],
+          [
+            382,
+            767
+          ]
+        ],
+        "roiYX": [
+          [
+            120,
+            342
+          ],
+          [
+            28,
+            310
+          ]
+        ],
+        "eyeSplitX": 173
+      }
+    }
+  }
+}

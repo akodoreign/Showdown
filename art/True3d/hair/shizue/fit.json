@@ -1,0 +1,108 @@
+{
+  "style": 106,
+  "match": "Jaw-length dark blunt bob; scarlet wrap under existing front lock. The two-loop bow and cloth tail originate at the rear closure, not the temple.",
+  "samples": [
+    [
+      224,
+      48,
+      94,
+      64,
+      50
+    ],
+    [
+      273,
+      77,
+      94,
+      64,
+      51
+    ],
+    [
+      140,
+      74,
+      19,
+      14,
+      10
+    ],
+    [
+      172,
+      45,
+      3,
+      2,
+      3
+    ],
+    [
+      233,
+      65,
+      93,
+      63,
+      50
+    ],
+    [
+      290,
+      80,
+      102,
+      70,
+      54
+    ]
+  ],
+  "fighter": "shizue",
+  "bodySHA256": "303c8a6afaae9e2a3e1a1659e3bf79ab24f2aed82c35c26684be6bacf0f778cf",
+  "portrait": "assets/busts/shizue/neutral.png",
+  "portraitSHA256": "27c673a58777acd83592720f6692ad722c1a472461fa3b40d1cfa46f92d98441",
+  "pack": 2,
+  "zipSHA256": "8f94e6d5337853ba66aa404780106fcbcb70a1440173cfbe4de6b338c94e30ad",
+  "glbSHA256": "60cacc30a32171d94e8c1c82d8f56c9d71b5d732ea31c9a201c899083aa3e0a5",
+  "nodes": [
+    "Hair.dmx.106",
+    "Scalp.dmx.106"
+  ],
+  "meshes": [
+    14,
+    15
+  ],
+  "palette": [
+    [
+      3,
+      2,
+      3
+    ],
+    [
+      19,
+      14,
+      10
+    ],
+    [
+      94,
+      64,
+      50
+    ]
+  ],
+  "donorCrown": [
+    -0.6000000238418579,
+    0.24213308095932007,
+    0.02785315364599228
+  ],
+  "nativeCrown": [
+    -0.012862678617238998,
+    0.978430986404419,
+    0.0013494379818439484
+  ],
+  "scale": [
+    1.6707149744033813,
+    1.4304989576339722,
+    1.515110731124878
+  ],
+  "hairSHA256": "57389bf896886691a50cee7d73592dd51c94e5a0e98bef57327b635da5011f43",
+  "stockBand": {
+    "slot": "headband",
+    "file": "signature-band.glb",
+    "sha256": "9864f5390a79d00b3cd9506a4409a11e5e37285078f86ee59b240210536744ef",
+    "sourceSHA256": "8e21371d53aa6f1b8f5356640c245810c1a4b692158b382ef46bd1387de80716",
+    "bow": "two open folded loops at rear closure, separate tail from the same posterior knot",
+    "triangleUnderlap": [
+      34,
+      0,
+      19
+    ]
+  }
+}

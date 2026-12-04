@@ -36,7 +36,11 @@ const boneNames=['Spine','Spine1','Spine2','Neck','Head'];
 function surface(mesh){
  const g=mesh.geometry,pos=g.attributes.position,lo=g.boundingBox.min.y,h=g.boundingBox.max.y-lo;
  const base=Array.from({length:pos.count},(_,i)=>v().fromBufferAttribute(pos,i));
- const x0=mesh.skeleton.bones.find(b=>b.name==='Hips').position.x;
+ // The region is in unposed geometry coordinates. A posed pelvis translation
+ // (e.g. standing guard) must not change which KO triangles enter the percentile.
+ const hi=mesh.skeleton.bones.findIndex(b=>b.name==='Hips');
+ const bindHip=mesh.bindMatrix.clone().invert().multiply(mesh.skeleton.boneInverses[hi].clone().invert());
+ const x0=v().setFromMatrixPosition(bindHip).x;
  const y=i=>(base[i].y-lo)/h,x=i=>(base[i].x-x0)/h;
  function band(low,high,width,offset){
    const ids=base.map((_,i)=>i).filter(i=>Math.abs(x(i))<width && y(i)>low-.018&&y(i)<high+.018),allowed=new Set(ids),pairs=[],edges=[],seen=new Set();

@@ -92,5 +92,27 @@
     1.4307457208633423,
     1.6190468072891235
   ],
-  "hairSHA256": "477e7fbac836eb729c3fe43cdb88bdc879b797a1dcc54a6b9614c9c469cd86ac"
+  "hairSHA256": "1d91828fdf022ba5bc2e201ff58bf713a56c3db22ec6bb63e4c24c68601b0f0f",
+  "polish": {
+    "previousHairSHA256": "477e7fbac836eb729c3fe43cdb88bdc879b797a1dcc54a6b9614c9c469cd86ac",
+    "locks": 8,
+    "finish": "fuller overlapping off-center locks, 11mm maximum side extension",
+    "palette": [
+      [
+        13,
+        20,
+        21
+      ],
+      [
+        34,
+        46,
+        46
+      ],
+      [
+        72,
+        92,
+        79
+      ]
+    ]
+  }
 }

@@ -4,7 +4,8 @@ import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js';
 import { tamotsuScimitarPose } from './anim/tamotsu-scimitar.js';
 import { drawingYumi, fitYumiDraw, mountTamotsuEquipment } from './tamotsu-visual.js';
 import { LiveSkin } from './live-skin.js';
-import { loadPortraitHair, mountPortraitHair } from './portrait-hair.js';
+import { loadHeadFit, applyHeadFit } from './portrait-headwear.js';
+import { loadPortraitHair, mountPortraitHair, loadSignatureBand } from './portrait-hair.js';
 import { enableFighterNoon } from './fighter-noon.js';
 import { bindAxillaryFolds } from './axillary-fold.js';
 import { mountKatsuoInk } from './katsuo-ink-aura.js';
@@ -13,6 +14,7 @@ import { samplePose, retarget, weaponRotation, solveArm } from './fighter-pose.j
 import { combatPlayback, loadMotionLibrary } from './anim/humanoid-playback.js';
 import { gendoBoGrip } from './anim/gendo-bo-grip.js';
 import { loadEmoteTakes, emotePlayback } from './anim/taunt-emotes.js';
+import { yosaiHandFit } from './anim/yosai-hand-fit.js';
 import { graspPose } from './anim/grasp-pose.js';
 import { harukiBoPose } from './anim/haruki-bo.js';
 import { natsukoFlourish } from './anim/natsuko-flourish.js';
@@ -626,12 +628,15 @@ export function createFighterVisual(fighter, scene, view) {
       view.saya && stowedArm(model,fighter,view.height,visual.update.bladeDraw);
     const updatePose=yari ? natsukoFlourish(model,yari,fighter,emotePlayback(visual,view,play)) : play;
     const grasp=graspPose(visual,view);
+    const handFit=yosaiHandFit(visual);
     visual.update = () => {
       grasp.restore();
+      handFit?.restore();
       restoreRightGrip?.();
       freeArm?.restore();
       updatePose();
       freeArm?.apply();
+      handFit?.apply();
       for (const update of correctiveUpdates) update();
       visual.syncEquipment?.();
       grasp.apply();
@@ -646,7 +651,8 @@ export function createFighterVisual(fighter, scene, view) {
       try { releaseWardrobe=view.wardrobe.mount(model.getObjectByName('Body_Base'),view.wardrobe,view.bindScale); }
       catch (error) { visual.dispose(); throw error; }
     }
-    releaseHair=mountPortraitHair(model.getObjectByName('Body_Base'),view.portraitHair,view.bindScale);
+    releaseHair=mountPortraitHair(model.getObjectByName('Body_Base'),view.portraitHair,view.bindScale,view.signatureBand,model.getObjectByName('Wardrobe'),view.headFit);
+    applyHeadFit(model.getObjectByName('PortraitHair'),model.getObjectByName('Wardrobe'),view.headFit,view.bindScale);
     enableFighterNoon(root);
     visual.update();
     return visual;
@@ -719,7 +725,9 @@ export async function loadFighters(defs, onProgress) {
       const costume=selectOutfit(key,def.costume);
       const wardrobe=costume==='default' ? null : await (await import('./wardrobe-preview.js')).loadPreview(key,costume,getScene);
       const portraitHair=await loadPortraitHair(source,getScene);
-      return {portraitHair, wardrobe, body, motions, emoteTakes, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, harukiBo, yari, tamotsuKit, equippedWeapon:tamotsuKit?'scimitar':yari?'yari':(gendoGear || harukiBo)?'bo':kodachi?'kodachi':nodachi?'nodachi':tetsubo?'tetsubo':katana?'katana':tanto?'tanto':undefined,bindScale:bindScales.get(body), armorBone:source.armor?.bone, bank:index.rig.poses, classes:index.rig.classes, bindPose:true, floor:bounds.min.y, height:bounds.max.y-bounds.min.y, source:ART+source.file};
+      const headFit=await loadHeadFit(source,wardrobe,portraitHair);
+      const signatureBand=await loadSignatureBand(source,wardrobe,getScene);
+      return {signatureBand, headFit, portraitHair, wardrobe, body, motions, emoteTakes, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, harukiBo, yari, tamotsuKit, equippedWeapon:tamotsuKit?'scimitar':yari?'yari':(gendoGear || harukiBo)?'bo':kodachi?'kodachi':nodachi?'nodachi':tetsubo?'tetsubo':katana?'katana':tanto?'tanto':undefined,bindScale:bindScales.get(body), armorBone:source.armor?.bone, bank:index.rig.poses, classes:index.rig.classes, bindPose:true, floor:bounds.min.y, height:bounds.max.y-bounds.min.y, source:ART+source.file};
     }
     if (key==='shizue') throw new Error('Missing verified native model for shizue');
     if (key==='sayo') throw new Error('Missing verified native model for sayo');

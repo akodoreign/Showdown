@@ -333,7 +333,7 @@ export const UNIVERSAL = [
   ['Light / Medium / Heavy slash', 'A / B / C'],
   ['Light kick', 'D'],
   ['Low kick', '↓ + D'],
-  ['Heavy kick', 'HK'],
+  ['Roundhouse Kick', 'HK'],
   ['Sweep', '↓ + HK'],
   ['Taunt (+15 Rage on completion)', 'Stand neutral and press A + B together; a hit interrupts it'],
   ['Tracking strike (catches sidesteps)', 'Toward + HK while standing'],

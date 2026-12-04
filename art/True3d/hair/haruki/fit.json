@@ -1,0 +1,96 @@
+{
+  "style": 3,
+  "match": "Full layered dark chestnut portrait crop, broad bent locks and two small crown arcs.",
+  "samples": [
+    [
+      124,
+      112,
+      8,
+      5,
+      2
+    ],
+    [
+      240,
+      88,
+      195,
+      142,
+      103
+    ],
+    [
+      193,
+      30,
+      0,
+      0,
+      0
+    ],
+    [
+      234,
+      83,
+      200,
+      147,
+      108
+    ],
+    [
+      95,
+      161,
+      41,
+      18,
+      14
+    ],
+    [
+      164,
+      83,
+      42,
+      18,
+      15
+    ]
+  ],
+  "fighter": "haruki",
+  "bodySHA256": "d5add07e63f98740e449c8c2ec139800b420c7f44f0123f88a333055e4d4a0fe",
+  "portrait": "assets/busts/haruki/neutral.png",
+  "portraitSHA256": "9b6eb738db3363037dee32bfc501ea8ba923b837a51e68c8173b8608cdf31e43",
+  "pack": 1,
+  "zipSHA256": "55dfd68c6f3e85cebd06c05dc238c247b0a56a9b35a6b13ca51d98f43ef06939",
+  "glbSHA256": "54c9bafe8ee3d71c650f09be5deff30f4a777c0e9eb52733f95783f407484770",
+  "nodes": [
+    "Scalp01.dmx.003"
+  ],
+  "meshes": [
+    1
+  ],
+  "palette": [
+    [
+      8,
+      5,
+      2
+    ],
+    [
+      41,
+      18,
+      14
+    ],
+    [
+      200,
+      147,
+      108
+    ]
+  ],
+  "donorCrown": [
+    0.0,
+    0.49153438210487366,
+    0.0282481869161129
+  ],
+  "nativeCrown": [
+    -0.013170354068279266,
+    0.9785585999488831,
+    -0.017253465950489044
+  ],
+  "scale": [
+    1.713903546333313,
+    1.4305140972137451,
+    1.647160530090332
+  ],
+  "hairSHA256": "6f26a642c6fc3c3ed74cfa93eee5339f68ca49b62731fb65e4f667970120ef47",
+  "previousHairSHA256": "9ff73c5cb2ff487d12bab2467fa9c437e82c64977c38e9860a1d82eb2c83629a",
+  "materialNote": "Geometry defines each broad tapered lock. Haruki-local low-pass donor pigment texture and warm accent. No shared opacity change."
+}

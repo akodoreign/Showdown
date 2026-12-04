@@ -126,7 +126,7 @@ test('HK retains body frames and kick damage treatment when disarmed, never a sl
   }
 });
 
-test('Controls offers editable HK bindings and the move list names all four kick inputs', async () => {
+test('Controls offers editable Heavy Kick button bindings', async () => {
   globalThis.location = new URL('../../index.html',import.meta.url);
   const {UI} = await import('../../js/ui.js'); const {input,pads} = bout();
   pads.push({index:1,id:'DualSense',axes:[],buttons:[]});
@@ -135,9 +135,16 @@ test('Controls offers editable HK bindings and the move list names all four kick
   assert.match(help,/Heavy Kick H/); assert.match(help,/Heavy Kick Num 6/); assert.match(help,/Heavy Kick ○/);
   assert.match(help,/Controller layout/); assert.match(help,/Classic/);
   assert.match(help,/select data-hk=/); assert.match(help,/sweep/i);
-  const moves = UI.prototype.moveList.call(shell,[ROSTER[0]],()=>{}).innerHTML;
-  for (const [label,cmd] of [['Light kick','D'],['Low kick','↓ + D'],['Heavy kick','HK'],['Sweep','↓ + HK']]) {
-    assert.ok(moves.includes(`<td>${label}</td><td>${cmd}</td>`));
+});
+
+test('the roster move list names neutral HK Roundhouse Kick and keeps directional kicks distinct', async () => {
+  globalThis.location = new URL('../../index.html',import.meta.url);
+  const {UI} = await import('../../js/ui.js');
+  const moves = UI.prototype.moveList.call({overlay:()=>({})},ROSTER,()=>{}).innerHTML;
+  const rows = [...moves.matchAll(/<tr><td>([^<]+)<\/td><td>([^<]+)<\/td><\/tr>/g)];
+  for (const [label,cmd] of [['Light kick','D'],['Low kick','↓ + D'],['Roundhouse Kick','HK'],['Sweep','↓ + HK'],
+    ['Tracking strike (catches sidesteps)','Toward + HK while standing']]) {
+    assert.deepEqual(rows.filter(row => row[2] === cmd).map(row => row[1]), [label], cmd);
   }
 });
 

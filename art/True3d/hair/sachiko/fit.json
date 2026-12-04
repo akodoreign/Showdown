@@ -1,0 +1,115 @@
+{
+  "style": 103,
+  "match": "parted medium bob; less blunt ends",
+  "samples": [
+    [
+      188,
+      57,
+      82,
+      50,
+      43
+    ],
+    [
+      243,
+      30,
+      94,
+      59,
+      48
+    ],
+    [
+      103,
+      158,
+      55,
+      32,
+      21
+    ],
+    [
+      222,
+      51,
+      208,
+      131,
+      80
+    ],
+    [
+      199,
+      36,
+      75,
+      42,
+      33
+    ],
+    [
+      211,
+      51,
+      239,
+      153,
+      94
+    ]
+  ],
+  "fighter": "sachiko",
+  "bodySHA256": "7f400f77004f00d67c438f8382f0d032bca1740107c5103afbac4a29f21bfeb4",
+  "portrait": "assets/busts/sachiko/neutral.png",
+  "portraitSHA256": "a285f6dd97dfbb41b0b6c5e570de4381aefa96c15ab6448b4e3ed778c3a6c370",
+  "pack": 2,
+  "zipSHA256": "8f94e6d5337853ba66aa404780106fcbcb70a1440173cfbe4de6b338c94e30ad",
+  "glbSHA256": "60cacc30a32171d94e8c1c82d8f56c9d71b5d732ea31c9a201c899083aa3e0a5",
+  "nodes": [
+    "Hair.dmx.103",
+    "Scalp.dmx.103"
+  ],
+  "meshes": [
+    7,
+    8
+  ],
+  "palette": [
+    [
+      55,
+      32,
+      21
+    ],
+    [
+      82,
+      50,
+      43
+    ],
+    [
+      208,
+      131,
+      80
+    ]
+  ],
+  "donorCrown": [
+    0.10000000149011612,
+    0.5167814493179321,
+    0.028205331414937973
+  ],
+  "nativeCrown": [
+    -0.012037232518196106,
+    1.8590010404586792,
+    0.041425712406635284
+  ],
+  "scale": [
+    1.8045328855514526,
+    1.3442951440811157,
+    1.5354546308517456
+  ],
+  "hairSHA256": "f95cf37fa6dd0f42a586af6adc8e8aa3a2af2d8cb36b86889c0d888b6da5b74a",
+  "frontLockRevision": {
+    "count": 5,
+    "originalBinSHA256": "008d6c394712896f22ba0d922d7ebc9b3dc278bb687aafa1fd6e81855109e2ba",
+    "originalBytes": 731648,
+    "previousHairSHA256": "88cb8b18c2421ba9cc9e20700cde263e53b344d242f696227ce278b9a2dabfb3"
+  },
+  "stockBand": {
+    "slot": "red-headband",
+    "file": "signature-band.glb",
+    "sha256": "fd65d521d4f09f0659a0920cb60f20355438f207210512a1b2aeacb4b5300a0b",
+    "source": "art/True3d/wardrobe/sachiko/01-wall-lamellar.glb",
+    "sourceSHA256": "989ff57624f63cc01a015f71019064795403ce6098364a55804c38f694b4e416",
+    "finish": "Portrait scarlet cloth / viewer-left bow, independently removable",
+    "triangleUnderlap": [
+      28,
+      0,
+      8
+    ]
+  }
+}

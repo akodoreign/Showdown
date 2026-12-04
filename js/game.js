@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Fighter, STAGE_HALF, MELEE_DEPTH } from './fighter.js';
 import { createFighterVisual } from './live-fighter.js';
 import { restoreOpponentGaze, applyOpponentGaze } from './anim/opponent-gaze.js';
+import { restoreEquippedStance, applyEquippedStance } from './anim/sachiko-equipped-stance.js';
 import { CommandReader } from './input.js';
 import { AI } from './ai.js';
 import { attackMaterial, guardSound, impactSound, releaseSound } from './audio.js';
@@ -629,10 +630,12 @@ export class Match {
     const [a, b] = this.f;
     const jit = this.f.map(f => (f.hitShake > 0 ? (f.hitShake--, (f.hitShake % 2 ? 1 : -1) * 0.035) : 0));
     this.f.forEach((f, i) => { f.x += jit[i]; });
+    restoreEquippedStance(this);
     restoreOpponentGaze(this);
     for (const s of this.sprites) s.update(this.time);
     this.f.forEach((f, i) => { f.x -= jit[i]; });
     applyOpponentGaze(this);
+    applyEquippedStance(this);
     for (const d of this.drops) {
       const inAir = d.t < 1;
       d.t = Math.min(1, d.t + 1 / 30);

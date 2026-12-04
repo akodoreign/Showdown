@@ -6,12 +6,22 @@ export async function loadPortraitHair(row,getScene) {
   try{return await getScene(`hair/${row.id}/portrait.glb`);}catch(e){console.warn(`Portrait hair unavailable: ${row.id}`,e);return null;}
 }
 
-export function mountPortraitHair(body,source,scale) {
+export async function loadSignatureBand(row,wardrobe,getScene){
+  const slot={sachiko:'red-headband',shizue:'headband'}[row.id];
+  if(!slot||row.glb_sha256!==portraitBodies[row.id]||wardrobe&&!wardrobe.row.slots.includes(slot))return null;
+  try{return await getScene(`hair/${row.id}/signature-band.glb`);}catch(e){console.warn('Stock band unavailable',e);return null;}
+}
+export function mountPortraitHair(body,source,scale,band,wardrobe,fit) {
   if(!source)return;
   const rig=body.skeleton,index=rig.bones.findIndex(b=>b.name==='Head');
   if(index<0)throw new Error('Missing native Head');
   const holder=new THREE.Group(),pieces=source.clone(true),owned=new Set(),materials=new Map(),textures=new Map();
   holder.name='PortraitHair';holder.add(pieces);
+  if(band&&!wardrobe){const extra=band.clone(true);extra.name='SignatureHeadband';pieces.add(extra);}
+  if(band&&wardrobe&&fit){
+    let dye;band.traverse(m=>{if(m.isMesh&&!dye)dye=m.material.clone();if(m.isMesh&&m.userData.bandTrim)pieces.add(m.clone());});
+    if(dye){owned.add(dye);if(dye.map){dye.map=dye.map.clone();dye.map.needsUpdate=true;owned.add(dye.map);}for(const m of wardrobe.children)if(['red-headband','headband'].includes(m.userData.wardrobeSlot))m.material=dye;}
+  }
   // The exported vertices use native bind coordinates, not a donor skeleton or grid offset.
   holder.matrixAutoUpdate=false;holder.matrix.copy(rig.boneInverses[index]).scale(new THREE.Vector3(scale,scale,scale));
   pieces.traverse(m=>{if(!m.isMesh)return;

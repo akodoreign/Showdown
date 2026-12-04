@@ -1,0 +1,110 @@
+{
+  "style": 13,
+  "match": "tied high back, parted front; ponytail shorter",
+  "samples": [
+    [
+      185,
+      83,
+      85,
+      68,
+      62
+    ],
+    [
+      161,
+      86,
+      159,
+      145,
+      135
+    ],
+    [
+      83,
+      42,
+      214,
+      201,
+      189
+    ],
+    [
+      153,
+      94,
+      165,
+      151,
+      139
+    ],
+    [
+      263,
+      83,
+      194,
+      179,
+      166
+    ],
+    [
+      228,
+      77,
+      222,
+      204,
+      187
+    ]
+  ],
+  "fighter": "yasurugi",
+  "bodySHA256": "2a8d062e2fd43479be4e323cc14c479076e9fe8faa84b1858ae5139aa3d48faf",
+  "portrait": "assets/busts/yasurugi/neutral.png",
+  "portraitSHA256": "a1a230c2add29a6f25a7ba5b785ceddb7967407110f07d23b269d52e1e1f117b",
+  "pack": 1,
+  "zipSHA256": "55dfd68c6f3e85cebd06c05dc238c247b0a56a9b35a6b13ca51d98f43ef06939",
+  "glbSHA256": "54c9bafe8ee3d71c650f09be5deff30f4a777c0e9eb52733f95783f407484770",
+  "nodes": [
+    "Hair01.dmx.013",
+    "Hair02.dmx.013",
+    "HairTie.dmx.013",
+    "Scalp01.dmx.013"
+  ],
+  "meshes": [
+    27,
+    28,
+    29,
+    30
+  ],
+  "palette": [
+    [
+      85,
+      68,
+      62
+    ],
+    [
+      159,
+      145,
+      135
+    ],
+    [
+      214,
+      201,
+      189
+    ]
+  ],
+  "donorCrown": [
+    0.4000000059604645,
+    0.24186646938323975,
+    0.02779291942715645
+  ],
+  "nativeCrown": [
+    -0.011467933654785156,
+    1.8080695867538452,
+    -0.02104179561138153
+  ],
+  "scale": [
+    1.5171093940734863,
+    1.307464838027954,
+    1.3805577754974365
+  ],
+  "hairSHA256": "79bd3d0c315c08afe7e6a88aa30815fd18703f157a58e813c78f2f24a8789a23",
+  "tailRevision": {
+    "originalTipY": 1.6266214847564697,
+    "newTipY": 1.5294766426086426,
+    "rearCollarY": 1.5174766778945923,
+    "tipVertex": 1081,
+    "movedVertices": 1666,
+    "candidateIslands": 93,
+    "tieAndFringePositionAccessorsUnchanged": true,
+    "previousHairSHA256": "086537ee48d76f15dd006583a0962493737ee651a749d8163f34ce372bf575fc"
+  }
+}

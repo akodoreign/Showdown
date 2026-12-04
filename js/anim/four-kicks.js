@@ -52,7 +52,7 @@ export function fourKicks(player,bank,entries){
     fallback.set(name,take(spec,publicChain(player,entries.get(spec[0]),bank.data,spec[1])));
   }
   const guardNodes=[model,hips,...player.bones.filter(b=>/Spine|Neck|Head|Shoulder|Arm|Hand/.test(b.name))];
-  const spine=player.byName.get('Spine'), pelvicLift={shogen:.48,tamotsu:.25}[f.def.id]??0;
+  const spine=player.byName.get('Spine'), pelvicLift={shogen:.48,tamotsu:.55,yosai:.10}[f.def.id]??0;
   const legs=Object.values(ik.legs).flatMap(l=>l.nodes);
   const poseNodes=[root,...guardNodes,...legs];
   const transforms=()=>poseNodes.map(n=>[n.position.clone(),n.quaternion.clone()]);
@@ -125,6 +125,14 @@ export function fourKicks(player,bank,entries){
       if(release)poseNodes.forEach((n,i)=>{recoveryBase[i][0].copy(n.position);recoveryBase[i][1].copy(n.quaternion);});
       guardNodes.forEach((n,i)=>n.quaternion.copy(guard[i]));
       root.quaternion.identity();root.position.set(f.x,f.y,f.z??0);root.scale.set(f.facing,1,1);
+      // Standing HK: turn the entered guard and hips together. The donor still
+      // times the lift and extension; the shin travels around, not straight out.
+      const roundhouse=move.name==='heavyKick', sign=side==='Right'?1:-1;
+      const across=clamp((frame-first)/Math.max(1,last-first),0,1);
+      const settle=1-smooth(recovery,.10,.84);
+      const yaw=roundhouse?sign*(.57*smooth(startup,.28,1)+.21*smooth(across,0,1))*settle:0;
+      const upAxis=v().set(0,1,0);
+      if(roundhouse)model.quaternion.premultiply(new Quaternion().setFromAxisAngle(upAxis,yaw));
       root.updateMatrixWorld(true);
       // These two native hip creases stretch when the entire left-leg lift
       // hinges at the femur. Share the lift with the pelvis, before fitting
@@ -132,6 +140,7 @@ export function fourKicks(player,bank,entries){
       if(side==='Left' && move.name==='heavyKick' && pelvicLift){
         const before=hips.quaternion.clone();
         hips.rotateX(-pelvicLift*load);
+        if(f.def.id==='shogen')hips.rotateZ(.40*load);
         spine.quaternion.premultiply(hips.quaternion.clone().invert().multiply(before));
         hips.updateWorldMatrix(true,true);
       }
@@ -150,12 +159,31 @@ export function fourKicks(player,bank,entries){
       const forward=Math.max(.09,(span.x*s.mid.x+span.z*s.mid.z)/s.radiusSq);
       const cross=(span.x*s.mid.z-span.z*s.mid.x)/s.radiusSq;
       const offset=v().set(forward,0,cross*(side==='Right'?1:-1)).clampLength(0,1.07);
+      if(roundhouse){
+        const angle=sign*(.70-.46*smooth(startup,.54,1)-.66*smooth(across,0,1));
+        const radius=clamp(Math.hypot(forward,cross),.09,1.02);
+        offset.set(radius*Math.cos(angle),0,radius*Math.sin(angle));
+      }
       const heading=offset.clone().normalize();
       const ankle=hip.clone().addScaledVector(offset,rule.reach*(limb.thigh+limb.shin));
       ankle.y=Math.max(limb.ankleHeight,(rule.height*h)+(span.y-s.mid.y));
       ankle.lerp(swing.ankle,1-load);
+      // Turn the instep across the lane with the shin, rather than pointing
+      // the toes straight at the opponent like a front kick.
+      if(roundhouse)heading.applyAxisAngle(upAxis,sign*.80);
       const toe=swing.toe.clone().lerp(heading,load).normalize();
-      ik.solve(support,plant.ankle,plant.toe,0);ik.solve(side,ankle,toe,load*(move.name==='heavyKick'?.34:.18));
+      let plantedToe=plant.toe,plantedAnkle=plant.ankle;
+      if(roundhouse){
+        // Pivot the heel about the ball of the planted foot as the hip turns.
+        plantedToe=plant.toe.clone().applyAxisAngle(upAxis,yaw*.40);
+        const restToe=leg.rest[3].clone().sub(leg.rest[2]);
+        plantedAnkle=plant.ankle.clone().addScaledVector(plant.toe.clone().sub(plantedToe),Math.hypot(restToe.x,restToe.z));
+        // Set the support foot back before loading it, not while the kick lands.
+        const step=smooth(startup,0,.47);
+        plantedAnkle.x-=.017*h*step*(1-smooth(recovery,.50,.96));
+        plantedAnkle.y+=.006*h*Math.sin(Math.PI*step);
+      }
+      ik.solve(support,plantedAnkle,plantedToe,0);ik.solve(side,ankle,toe,load*(roundhouse?.34:.18));
       // Crossfade IK orientation, not just endpoints, at both boundaries.
       const enter=smooth(startup,0,.42);
       if(enter<1||release){poseNodes.forEach((n,i)=>{

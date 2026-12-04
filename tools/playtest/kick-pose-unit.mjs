@@ -52,12 +52,17 @@ for(const id of actors)test(`${id} fitted combat kicks (${noPack?'public':'insta
     }
     for(const facing of [1,-1])for(const disarmed of [false,true])for(const name of ['sweep','kick','crKick','heavyKick']){
       Object.assign(f,{state:['sweep','crKick'].includes(name)?'crouch':'idle',facing,disarmed,x:.32,z:-.12,move:null});for(let j=0;j<8;j++){f.sf=j;tick();}
-      const neutral=ankles(),grip=palms();
+      const neutral=ankles(),grip=palms(),toeStart=['Left','Right'].map(side=>at(side+'ToeBase'));
       const guardEdge=crease?length():0;
       f.startNormal(name);
       const {startup,active,total}=f.move,feet=[],turn=[],torso=[],handFloor=[],balls=[],extension=[],reach=[];let lastKnees;
       for(let i=0;i<total;i++){
         f.mf=f.sf=i;tick();feet.push(ankles());
+        if(name==='heavyKick'){
+          balls.push(['Left','Right'].map(side=>at(side+'ToeBase')));
+          const hipLine=at('LeftUpLeg').sub(at('RightUpLeg'));
+          turn.push(Math.atan2(hipLine.x,hipLine.z));
+        }
         if(name==='sweep'){
           const side=at('LeftUpLeg').sub(at('RightUpLeg'));
           for(const [prop,m] of poleParts)if(prop.visible){const p=m.geometry.attributes.position,e=m.matrixWorld.elements;let y=Infinity;
@@ -120,6 +125,15 @@ for(const id of actors)test(`${id} fitted combat kicks (${noPack?'public':'insta
         assert.ok(Math.abs(angle)>1.68*Math.PI&&Math.abs(angle)<2.32*Math.PI,`${why}: not one full hip turn: ${angle}`);
         assert.ok(Math.min(...torso.slice(first,last+1))<.44,`${why}: torso remained upright`);
         if(disarmed||!held.length)assert.ok(Math.min(...handFloor.slice(first-3,last+3))<.18,`${why}: free hand did not reach low`);
+      }
+      if(name==='heavyKick'){
+        const sign=swing===1?1:-1, delta=turn[last]-turn[0];
+        const setback=toeStart[support].x-balls[first][support].x;
+        assert.ok(setback>.010*h && setback<.026*h,`${why}: expected a small rearward plant, got ${setback/h}`);
+        for(let i=first;i<=last;i++)assert.ok(balls[i][support].distanceTo(balls[first][support])<.009*h,`${why}: support toe slid during contact`);
+        if(id==='yosai' && installed)assert.ok(sign*(contact.z-feet[last][swing].z)>.265*h,`${why}: missing extra follow-through`);
+        assert.ok(sign*Math.atan2(Math.sin(delta),Math.cos(delta))>.48,`${why}: hips did not turn into roundhouse`);
+        assert.ok(sign*(contact.z-feet[last][swing].z)>.12*h,`${why}: striking ankle did not arc across the lane`);
       }
       if(name==='sweep')assert.ok((installed?1:-1)*(feet[last][swing].z-contact.z)>.09*h,`${why}: wrong or missing donor arc`);
       assert.ok(other.distanceTo(neutral[support])<.04*h,`${why}: lost planted ankle`);

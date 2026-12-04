@@ -109,8 +109,35 @@ function fitUpright(visual,ga,gb){
   };
 }
 
+// Eased intervals on the 60 Hz Training clock. Only the listed bodies were
+// approved for each beat. Leave You_Groove's later shoulder glance alone.
+const beatFit=(name,limit,windows,actors)=>({name,limit,windows,actors:new Set(actors.split(' '))});
+const previewBeats=new Map([
+  [66,beatFit('Boom_Dance', .83, [[215,221,227,233]], 'natsuko rensei gendo shizue haruki tamotsu sayo yosai yasurugi shogen chihaya')],
+  [297,beatFit('Personalized_Gesture', .83, [[-10,-1,3,10]], 'gendo shizue haruki tamotsu sayo yasurugi shogen chihaya')],
+  [594,beatFit('Hip_Hop_Dance_3', 1.02, [[141,147,151,158]], 'natsuko rensei gendo shizue haruki mitsue tamotsu sayo yosai yasurugi shogen chihaya')],
+  [76,beatFit('Love_You_Pop_Dance', 1.05, [[476,482,486,493]], 'natsuko rensei gendo shizue haruki mitsue tamotsu sayo yosai shogen chihaya')],
+  [65,beatFit('Bass_Beats', .96, [[-4,3,10,18],[341,347,358,366]], 'natsuko rensei gendo shizue haruki mitsue tamotsu sayo yosai chihaya katsuo akuro shogen yasurugi')],
+  [84,beatFit('You_Groove', 1.02, [[322,328,335,342]], 'natsuko rensei gendo shizue haruki mitsue sayo yosai yasurugi akuro chihaya katsuo')],
+]);
+function fitBeat(visual,{limit,windows}) {
+  const neck=visual.model.getObjectByName('Neck'), head=visual.model.getObjectByName('Head');
+  return seconds=>{
+    const t=seconds*60;
+    let weight=0;
+    for(const [a,b,c,d] of windows)weight=Math.max(weight,MathUtils.smoothstep(t,a,b)*(1-MathUtils.smoothstep(t,c,d)));
+    if(!weight)return;
+    const bend=neck.quaternion.angleTo(identity)+head.quaternion.angleTo(identity);
+    const gain=bend>.0001?Math.tanh(bend/limit)*limit/bend:1;
+    neck.quaternion.slerp(identity,weight*(1-gain));head.quaternion.slerp(identity,weight*(1-gain));
+    visual.root.updateMatrixWorld(true);
+  };
+}
+
 export function bindPreviewFit(visual,entry,record) {
   const actor=visual.f.def.id;
+  const beat=previewBeats.get(entry.id);
+  if(!entry.folder && beat?.name===entry.name && beat.actors.has(actor))return fitBeat(visual,beat);
   if(entry.folder && uprightSources.has(entry.id) && record?.source?.sha256===uprightSources.get(entry.id)){
     if(actor==='chihaya' && record.targetSha256===chihayaTarget)return fitUpright(visual,1,.60);
     if(actor==='yasurugi' && record.targetSha256===auTarget)return fitUpright(visual,.56,.72);

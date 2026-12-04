@@ -1,0 +1,118 @@
+{
+  "style": 104,
+  "match": "long brown lengths and fringe; stock does not include portrait straw hat",
+  "samples": [
+    [
+      121,
+      178,
+      68,
+      40,
+      7
+    ],
+    [
+      301,
+      141,
+      72,
+      42,
+      7
+    ],
+    [
+      327,
+      271,
+      61,
+      40,
+      10
+    ],
+    [
+      307,
+      184,
+      49,
+      27,
+      8
+    ],
+    [
+      336,
+      265,
+      0,
+      0,
+      0
+    ],
+    [
+      324,
+      196,
+      57,
+      34,
+      8
+    ]
+  ],
+  "fighter": "sayo",
+  "bodySHA256": "88376fe4780aaadaf87fbdcfafa2ef488bbc29926789de7d4f6d4bac32491a7d",
+  "portrait": "assets/busts/sayo/neutral.png",
+  "portraitSHA256": "57736b5e03bc7bfdc9b5d6deab0f64e00493ec78cb53a229116a1953ad319133",
+  "pack": 2,
+  "zipSHA256": "8f94e6d5337853ba66aa404780106fcbcb70a1440173cfbe4de6b338c94e30ad",
+  "glbSHA256": "60cacc30a32171d94e8c1c82d8f56c9d71b5d732ea31c9a201c899083aa3e0a5",
+  "nodes": [
+    "Hair.dmx.104",
+    "Scalp.dmx.104"
+  ],
+  "meshes": [
+    9,
+    10
+  ],
+  "palette": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      49,
+      27,
+      8
+    ],
+    [
+      72,
+      42,
+      7
+    ]
+  ],
+  "donorCrown": [
+    0.30000001192092896,
+    0.5165343880653381,
+    0.02824818715453148
+  ],
+  "nativeCrown": [
+    -0.013225853443145752,
+    0.9779779314994812,
+    -0.007994785904884338
+  ],
+  "scale": [
+    1.9583903551101685,
+    1.4300748109817505,
+    1.8305948972702026
+  ],
+  "hairSHA256": "6a2971172860c3f018f5e234e8f2127c012bb75fec8108f504fd9de2d59e3037",
+  "polish": {
+    "previousHairSHA256": "17ea8f90b5fe6bc1dfaf5985d33a843d70575cc582b8755ddf02339a3bd26abb",
+    "locks": 8,
+    "finish": "warm chestnut, tapered fringe; original back/side geometry unaltered",
+    "palette": [
+      [
+        34,
+        17,
+        12
+      ],
+      [
+        94,
+        51,
+        29
+      ],
+      [
+        160,
+        99,
+        58
+      ]
+    ]
+  }
+}

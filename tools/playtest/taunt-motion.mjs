@@ -74,6 +74,14 @@ for(const def of actors)test(`${def.id}: cue variants reach the mounted rig in b
       f.emoteCue={kind:'roundWin',index:2,startFrame:40};assert.ok(dist(sample(),noCue)<1e-4,'cue must start at its own zero');
       f.emoteCue.startFrame=0;const round=sample();assert.ok(dist(round,noCue)>.035,'round signature not posed');
       assert.ok(dist(sample(),round)<1e-4,'frozen round win');
+      if(def.id==='akuro'){
+        // Nonfinal stomp age 63, on the actual chest-to-skull skin. The face
+        // stays expressive; hand movement or a short bone alone is not a pass.
+        f.sf=63;game.pf=173;sample();const p=mesh.geometry.attributes.position;
+        const rest=v().fromBufferAttribute(p,11727).distanceTo(v().fromBufferAttribute(p,3802));
+        const posed=mesh.getVertexPosition(11727,v()).distanceTo(mesh.getVertexPosition(3802,v()));
+        assert.ok(posed/rest<1.68,`Akuro round-win neck folded onto chest: ${posed/rest}, facing ${face}`);
+      }
       f.state='taunt';game.phase='fight';const combat=[];
       for(let t=0;t<60;t++){f.sf=t;game.pf=200+t;const pose=sample();if([0,12,30,45,58].includes(t))combat.push(pose);}
       assert.ok(dist(combat[1],combat[3])>.035 || dist(combat[1],combat[2])>.035,'combat performance has no movement');
