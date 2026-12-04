@@ -9,6 +9,10 @@ import { mountMitsueFlow } from './mitsue-hair-flow.js';
 import { mountChihayaPonytail } from './chihaya-ponytail.js';
 import { loadPortraitHair, mountPortraitHair, loadSignatureBand } from './portrait-hair.js';
 import { loadHairDecal, mountHairDecal } from './decal-v2-hair.js';
+import { loadCharacterDecal, mountCharacterDecal } from './decal-v2-character.js';
+import { createOutfitDecalCache, loadOutfitDecal, mountOutfitDecal } from './decal-v2-outfits.js';
+import { createAccessoryDecalCache, mountAccessoryDecals } from './decal-v2-accessories.js';
+import { createWeaponDecalAdapter, disposeWeaponDecals, loadWeaponDecals, selectWeaponDecals } from './decal-v2-weapons.js';
 import { enableFighterNoon } from './fighter-noon.js';
 import { bindAxillaryFolds } from './axillary-fold.js';
 import { mountKatsuoInk } from './katsuo-ink-aura.js';
@@ -544,7 +548,7 @@ export function createFighterVisual(fighter, scene, view) {
   if (view.bindPose) {
     const model = view.body.clone(true);
     const skeletons = [];
-    let releaseWardrobe, releaseHair, releaseHairDecal;
+    let releaseWardrobe, releaseHair, releaseHairDecal, releaseCharacterDecal, outfitDecal, releaseAccessoryDecals;
     const correctiveUpdates = [];
     model.traverse(mesh => {
       if (!mesh.isSkinnedMesh) return;
@@ -578,6 +582,9 @@ export function createFighterVisual(fighter, scene, view) {
       f: fighter, root, model,
       update: animateBase(fighter, model, root, view),
       dispose() {
+        releaseAccessoryDecals?.();
+        outfitDecal?.dispose();
+        releaseCharacterDecal?.();
         releaseHairDecal?.();
         releaseHair?.();
         releaseWardrobe?.();
@@ -658,9 +665,13 @@ export function createFighterVisual(fighter, scene, view) {
     releaseHair=mountPortraitHair(model.getObjectByName('Body_Base'),view.portraitHair,view.bindScale,view.signatureBand,model.getObjectByName('Wardrobe'),view.headFit);
     releaseHairDecal=mountHairDecal(model.getObjectByName('PortraitHair'),view.hairDecal);
     applyHeadFit(model.getObjectByName('PortraitHair'),model.getObjectByName('Wardrobe'),view.headFit,view.bindScale);
+    releaseCharacterDecal=mountCharacterDecal(model,view.characterDecal,view.bindScale);
+    const worn=model.getObjectByName('Wardrobe');
+    outfitDecal=mountOutfitDecal(worn,view.outfitDecal,view.bindScale);
     if(fighter.def.id==='mitsue')mountMitsueFlow(visual,view.bindScale);
     if(fighter.def.id==='chihaya')mountChihayaPonytail(visual,view.bindScale);
     enableFighterNoon(root);
+    if(view.accessoryDecals?.length)releaseAccessoryDecals=mountAccessoryDecals(worn,view.accessoryDecals,view.bindScale,view.wardrobe.source);
     visual.update();
     return visual;
   }
@@ -691,10 +702,35 @@ function sizeBindPose(body, height) {
   return factor;
 }
 
+function nativeDecalChoices(def, side, query) {
+  const common=def.decals ?? query.get(`p${side}Decal`) ?? query.get('decal') ?? 'auto';
+  const pick=(key,param,automatic)=>{
+    if(common==='off'||common===false)return 'off';
+    if(common!=='auto'&&common!=='default')return common;
+    return def[key] ?? query.get(param) ?? automatic;
+  };
+  return {
+    hair:pick('hairDecal','hairDecal','auto'),
+    character:pick('characterDecal','characterDecal','off'),
+    outfit:pick('outfitDecal','outfitDecal','auto'),
+    accessory:pick('accessoryDecals','accessoryDecal','auto'),
+    weapon:pick('weaponDecals','weaponDecal','default'),
+  };
+}
+
 export async function loadFighters(defs, onProgress) {
   const requests=new Map(), owned=new Set();
-  const decalCache={textures:new Map()}, decalTextures=new Set();
-  const disposeDecals=()=>{for(const tex of decalTextures){tex.dispose();tex.image.close();}decalTextures.clear();};
+  const decalCache={textures:new Map()}, characterCache={textures:new Map()}, decalTextures=new Set();
+  const outfitCache=createOutfitDecalCache(), accessoryCache=createAccessoryDecalCache();
+  const weaponTextures=new Map(), weaponAdapters=[];
+  const query=new URLSearchParams(globalThis.location?.search);
+  const disposeDecals=()=>{
+    for(const a of weaponAdapters.splice(0))a.dispose();
+    disposeWeaponDecals(weaponTextures);
+    accessoryCache.dispose();outfitCache.dispose();
+    for(const tex of decalTextures){tex.dispose();tex.image.close();}
+    decalTextures.clear();
+  };
   let loaded=0;
   const getScene=path=>{
     if (!requests.has(path)) requests.set(path,loader.loadAsync(ART+path).then(({scene})=>{
@@ -706,28 +742,44 @@ export async function loadFighters(defs, onProgress) {
   };
   const index=await indices();
   const bindScales=new Map();
-  const pending=defs.map(async def=>{
+  const pending=defs.map(async (def, side)=>{
     const key=def.id;
     const source=index.fighters.find(row=>row.id===key);
     if (source?.bindPose) {
       const wearsKatana = def.weapon==='katana' && ['shizue','yasurugi','sayo','shogen','rensei'].includes(key);
-      const [body, motions, emoteTakes, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, harukiBo, yari, tamotsuKit] = await Promise.all([
+      const d=nativeDecalChoices(def,side+1,query), weaponPaths=[];
+      const prop=(enabled,id)=>{
+        if(!enabled)return null;
+        const path=`${key}/weapons/${key}_${id}.glb`;
+        weaponPaths.push(path);return path;
+      };
+      const nativePaths={
+        tetsubo:prop(key==='sachiko'&&def.weapon==='tetsubo','tetsubo'),
+        katana:prop(wearsKatana,'katana'),
+        tanto:prop(key==='mitsue'&&def.weapon==='tanto','tanto'),
+        saya:prop(wearsKatana||(key==='chihaya'&&def.weapon==='kodachi')||(key==='mitsue'&&def.weapon==='tanto'),'saya'),
+        nodachi:prop(key==='katsuo'&&def.weapon==='nodachi','nodachi'),
+        kodachi:prop(key==='chihaya'&&def.weapon==='kodachi','kodachi'),
+        shuriken:prop(key==='mitsue'&&def.weapon==='tanto','shuriken'),
+        harukiBo:prop(key==='haruki'&&def.weapon==='bo','bo'),
+        yari:prop(key==='natsuko'&&def.weapon==='yari','yari'),
+        gendoGear:key==='gendo'&&def.weapon==='bo'&&def.offhand==='jitte'?['bo','jitte'].map(id=>prop(true,id)):null,
+        tamotsuKit:key==='tamotsu'&&def.weapon==='yumi'?['scimitar','yumi','arrow','quiver'].map(id=>prop(true,id)):null,
+      };
+      const weaponChoice=d.weapon==='default'||d.weapon==='auto'
+        ? weaponPaths.flatMap(path=>selectWeaponDecals(path,'default'))[0]?.id ?? 'off' : d.weapon;
+      const [body, motions, emoteTakes, rigidArmor, nativeSources] = await Promise.all([
         getScene(source.file), loadMotionLibrary(), loadEmoteTakes(key), source.armor ? getScene(source.armor.file) : null,
-        key==='sachiko' && def.weapon==='tetsubo'? getScene('sachiko/weapons/sachiko_tetsubo.glb'):null,
-        wearsKatana ? getScene(`${key}/weapons/${key}_katana.glb`):null,
-        key==='mitsue' && def.weapon==='tanto'? getScene('mitsue/weapons/mitsue_tanto.glb'):null,
-        (wearsKatana || (key==='chihaya' && def.weapon==='kodachi') || (key==='mitsue' && def.weapon==='tanto'))? getScene(`${key}/weapons/${key}_saya.glb`):null,
-        key==='katsuo' && def.weapon==='nodachi'? getScene('katsuo/weapons/katsuo_nodachi.glb'):null,
-        key==='chihaya' && def.weapon==='kodachi'? getScene('chihaya/weapons/chihaya_kodachi.glb'):null,
-        key==='mitsue' && def.weapon==='tanto'? getScene('mitsue/weapons/mitsue_shuriken.glb'):null,
-        key==='gendo' && def.weapon==='bo' && def.offhand==='jitte'? Promise.all([
-          getScene('gendo/weapons/gendo_bo.glb'), getScene('gendo/weapons/gendo_jitte.glb'),
-        ]):null,
-        key==='haruki' && def.weapon==='bo' ? getScene('haruki/weapons/haruki_bo.glb') : null,
-        key==='natsuko' && def.weapon==='yari' ? getScene('natsuko/weapons/natsuko_yari.glb') : null,
-        key==='tamotsu' && def.weapon==='yumi' ? Promise.all(['scimitar','yumi','arrow','quiver'].map(
-          item=>getScene(`tamotsu/weapons/tamotsu_${item}.glb`))) : null,
+        Promise.all(weaponPaths.map(async path=>[path,await getScene(path)])).then(rows=>new Map(rows)),
       ]);
+      const weaponLooks=await loadWeaponDecals(weaponTextures,{weaponDecals:weaponChoice},weaponPaths);
+      const adapter=createWeaponDecalAdapter(weaponLooks);
+      weaponAdapters.push(adapter);
+      const decorated=path=>adapter.sourceFor(path,nativeSources.get(path))??null;
+      const weapons=Object.fromEntries(Object.entries(nativePaths).map(([slot,path])=>[
+        slot,Array.isArray(path)?path.map(decorated):decorated(path),
+      ]));
+      const {tamotsuKit,yari,gendoGear,harukiBo,kodachi,nodachi,tetsubo,katana,tanto}=weapons;
       if (!bindScales.has(body)) bindScales.set(body, sizeBindPose(body, standingHeight[key]));
       const geometry = body.getObjectByName('Body_Base').geometry;
       const bounds = geometry.boundingBox;
@@ -736,8 +788,15 @@ export async function loadFighters(defs, onProgress) {
       const portraitHair=await loadPortraitHair(source,getScene,wardrobe);
       const headFit=await loadHeadFit(source,wardrobe,portraitHair);
       const signatureBand=await loadSignatureBand(source,wardrobe,getScene);
-      const hairDecal=await loadHairDecal(decalCache,def,source,wardrobe,portraitHair,decalTextures);
-      return {signatureBand, headFit, portraitHair, hairDecal, wardrobe, body, motions, emoteTakes, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, harukiBo, yari, tamotsuKit, equippedWeapon:tamotsuKit?'scimitar':yari?'yari':(gendoGear || harukiBo)?'bo':kodachi?'kodachi':nodachi?'nodachi':tetsubo?'tetsubo':katana?'katana':tanto?'tanto':undefined,bindScale:bindScales.get(body), armorBone:source.armor?.bone, bank:index.rig.poses, classes:index.rig.classes, bindPose:true, floor:bounds.min.y, height:bounds.max.y-bounds.min.y, source:ART+source.file};
+      const [hairDecal,characterDecal,outfitDecal]=await Promise.all([
+        loadHairDecal(decalCache,{decals:d.hair},source,wardrobe,portraitHair,decalTextures),
+        loadCharacterDecal(characterCache,{characterDecal:d.character},source,wardrobe,decalTextures),
+        loadOutfitDecal(outfitCache,{...def,outfitDecal:d.outfit},wardrobe),
+      ]);
+      // One automatic wardrobe accent. Exact options never silently enable unrelated marks.
+      const accessories=await accessoryCache.load({accessoryDecals:d.accessory},wardrobe);
+      const accessoryDecals=d.accessory==='auto'?(outfitDecal?[]:accessories.slice(0,1)):accessories;
+      return {signatureBand, headFit, portraitHair, hairDecal, characterDecal, outfitDecal, accessoryDecals, wardrobe, body, motions, emoteTakes, rigidArmor, ...weapons, equippedWeapon:tamotsuKit?'scimitar':yari?'yari':(gendoGear || harukiBo)?'bo':kodachi?'kodachi':nodachi?'nodachi':tetsubo?'tetsubo':katana?'katana':tanto?'tanto':undefined,bindScale:bindScales.get(body), armorBone:source.armor?.bone, bank:index.rig.poses, classes:index.rig.classes, bindPose:true, floor:bounds.min.y, height:bounds.max.y-bounds.min.y, source:ART+source.file};
     }
     if (key==='shizue') throw new Error('Missing verified native model for shizue');
     if (key==='sayo') throw new Error('Missing verified native model for sayo');

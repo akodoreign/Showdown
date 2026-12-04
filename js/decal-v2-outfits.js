@@ -31,7 +31,7 @@ export async function loadOutfitDecal(cache,def,wardrobe) {
     const key=`${wardrobe.fighter}/${wardrobe.row.id}`;
     const choice=id==='auto'?m.defaults[key]:id;
     const fit=Object.hasOwn(m.options,choice)?m.options[choice]:null;
-    if(!fit || def.id!==wardrobe.fighter || fit.outfit!==key || fit.package!==wardrobe.row.file)return null;
+    if(!fit || def.id!==wardrobe.fighter || fit.outfit!==key || fit.package!==wardrobe.row.file || fit.glbSha256!==wardrobe.row.sha256)return null;
     const tex=(file,color)=>{
       if(!cache.files.has(file))cache.files.set(file,readTexture(file,color).then(t=>{
         if(cache.closed){t.dispose();t.image.close();throw Error('Outfit decal cache already closed');}
@@ -57,7 +57,7 @@ export function mountOutfitDecal(holder,loaded,scale) {
     sdOutfitRight:{value:new Vector3(...fit.right)},sdOutfitFwd:{value:new Vector3(...fit.forward)},
     sdOutfitBox:{value:new Vector4(...fit.box)},sdOutfitRect:{value:new Vector4(...fit.rect)},
     sdOutfitTurn:{value:new Vector4(...fit.turn)},sdOutfitZ:{value:new Vector3(...fit.z)},
-    sdOutfitStrength:{value:fit.opacity}
+    sdOutfitStrength:{value:fit.opacity},sdOutfitWinding:{value:fit.facing}
   };
   const owned=[];
   for(const mesh of candidates){
@@ -76,9 +76,11 @@ export function mountOutfitDecal(holder,loaded,scale) {
         uniform sampler2D sdOutfitAtlas, sdOutfitDepth;
         uniform vec3 sdOutfitRight, sdOutfitFwd, sdOutfitZ;
         uniform vec4 sdOutfitBox, sdOutfitRect, sdOutfitTurn;
-        uniform float sdOutfitStrength;
+        uniform float sdOutfitStrength, sdOutfitWinding;
         vec4 sdOutfitPigment() {
-          if (sdOutfitStrength <= 0. || !gl_FrontFacing) return vec4(0.);
+          // The four explicitly pinned cape fits have inward native winding.
+          // Their physically outward stock side is the raster back side.
+          if (sdOutfitStrength <= 0. || (sdOutfitWinding > 0. ? !gl_FrontFacing : gl_FrontFacing)) return vec4(0.);
           vec3 p=sdOutfitLocal;
           vec2 s=vec2(dot(p,sdOutfitRight),-p.y);
           vec2 d=(s-sdOutfitBox.xy)*sdOutfitBox.zw;

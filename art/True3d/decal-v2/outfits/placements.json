@@ -36,9 +36,11 @@
       "depthSha256": "e7bb2812def1da8a0daa12d57366949ee7ae22b08c8c569987527ba032f9842b",
       "package": "art/True3d/wardrobe/shizue/02-garrison-captain.glb",
       "glbSha256": "32121a02df43d7370fc3ec1f2bcd2664027d225a38634c8aed6bcc0542acf0b9",
+      "authoredGlbSha256": "32121a02df43d7370fc3ec1f2bcd2664027d225a38634c8aed6bcc0542acf0b9",
       "cellSha256": "a3c3159aad2014be39649ab20984c4ad4f9473a6c08a4d9d8175c41a38adde16",
       "outfit": "shizue/02-garrison-captain",
       "slot": "shoulder_epaulet_left",
+      "facing": 1,
       "vertices": [
         2442
       ],
@@ -109,9 +111,11 @@
       "depthSha256": "67794fd1bd1ad2be88eedb130338f2ad4073efc6ccd1614414f74f7c003b8592",
       "package": "art/True3d/wardrobe/natsuko/01-indigo-lamellar.glb",
       "glbSha256": "00874c58ca3a6598dd4cbda68cee1d5bbce7295aab742d6432504cc6adc65bcd",
+      "authoredGlbSha256": "00874c58ca3a6598dd4cbda68cee1d5bbce7295aab742d6432504cc6adc65bcd",
       "cellSha256": "3d8617d0e361f5f48dc49745c5860e6be6476fdf58ccf46662e35a5e478b61c8",
       "outfit": "natsuko/01-indigo-lamellar",
       "slot": "hip_tasset_left",
+      "facing": 1,
       "vertices": [
         2442
       ],
@@ -182,9 +186,11 @@
       "depthSha256": "c2cdceffa2be9c1fa378a388ab3018efb470253e866209dfecaec46067ffd023",
       "package": "art/True3d/wardrobe/shogen/02-showdown-default.glb",
       "glbSha256": "b13207e1844fc07318f638a2af0073ce903d5b384299c1d07e03f23bc6e88292",
+      "authoredGlbSha256": "b13207e1844fc07318f638a2af0073ce903d5b384299c1d07e03f23bc6e88292",
       "cellSha256": "920f9ed42e61d1cac256ca216d9a8999ddc24fad69b55cc9329ed43ee355a38c",
       "outfit": "shogen/02-showdown-default",
       "slot": "top",
+      "facing": 1,
       "vertices": [
         623,
         4886,
@@ -267,9 +273,11 @@
       "depthSha256": "157acee76c2b4e9d756f1a2819bde2b8248f3617981c7567dbe90cd28cf0f4e3",
       "package": "art/True3d/wardrobe/shizue/01-gold-lamellar.glb",
       "glbSha256": "8e21371d53aa6f1b8f5356640c245810c1a4b692158b382ef46bd1387de80716",
+      "authoredGlbSha256": "8e21371d53aa6f1b8f5356640c245810c1a4b692158b382ef46bd1387de80716",
       "cellSha256": "bcf76d558f183ca2a8c9c6fd49bd8b2672ecf0ede1b4e2b1a49b18c9b7caa49c",
       "outfit": "shizue/01-gold-lamellar",
       "slot": "sleeve_left",
+      "facing": 1,
       "vertices": [
         1221,
         1221
@@ -342,9 +350,11 @@
       "depthSha256": "5a1a683fa9c2901a4446ab645e1dd3ae17f05cc65374f957ea773360944c067c",
       "package": "art/True3d/wardrobe/sachiko/01-wall-lamellar.glb",
       "glbSha256": "989ff57624f63cc01a015f71019064795403ce6098364a55804c38f694b4e416",
+      "authoredGlbSha256": "989ff57624f63cc01a015f71019064795403ce6098364a55804c38f694b4e416",
       "cellSha256": "ff9d30bddfa26a1abdc1ed79173a7776ccfcaf82a7afed054d210afe0989050e",
       "outfit": "sachiko/01-wall-lamellar",
       "slot": "top",
+      "facing": 1,
       "vertices": [
         625,
         3075,
@@ -424,12 +434,14 @@
       "atlas": "armor-livery-fabric.png",
       "atlasSha256": "bfe520cd3486af481c08b0888c6a26b108c0999845cfa2147b2a8598e03c4073",
       "depth": "AR06-front.png",
-      "depthSha256": "39f5feda29be3f7d97ac44f8599bd0d0af05a8afa7422d1048e3fbed4f44cc70",
+      "depthSha256": "22e692a85395c381e657b4d9634fa04c77094b53593f7bea5f636465890fe042",
       "package": "art/True3d/wardrobe/tamotsu/02-caravan-rider.glb",
       "glbSha256": "0cd0af52f421aed5e9f3eb87052d509ac4135ebf33a2d91c1d62f431a1780087",
+      "authoredGlbSha256": "0cd0af52f421aed5e9f3eb87052d509ac4135ebf33a2d91c1d62f431a1780087",
       "cellSha256": "44df6eb8b4954394e909e2d4d0ee4228a32da90a30903079500e2e9257d92a2c",
       "outfit": "tamotsu/02-caravan-rider",
       "slot": "shoulder-mantle",
+      "facing": -1,
       "vertices": [
         1421,
         1421
@@ -451,9 +463,9 @@
       "anchor": [
         -0.27765918540501633,
         0.5459143810412725,
-        -0.24868819352440727
+        0.08694164115000884
       ],
-      "anchorPrimitive": 1,
+      "anchorPrimitive": 0,
       "box": [
         -0.3789414088427812,
         -0.594058292542807,
@@ -473,8 +485,8 @@
         1.6961508131843956
       ],
       "z": [
-        -0.2821289529878152,
-        0.30960591369900203,
+        -0.0462968294344966,
+        0.17078100656367506,
         0.0022040691110808944
       ],
       "opacity": 0.68,
@@ -502,9 +514,11 @@
       "depthSha256": "7ecdd2fa7051da46475403be45fe77b10225172b2ecd9862ee1fe76bede0006c",
       "package": "art/True3d/wardrobe/sayo/03-mountain-rain.glb",
       "glbSha256": "76093306cc84e71b9eb505e05f13b5fdcf53d85db3276b5a0690ebbff9cb8ac3",
+      "authoredGlbSha256": "76093306cc84e71b9eb505e05f13b5fdcf53d85db3276b5a0690ebbff9cb8ac3",
       "cellSha256": "7acfbe360f3cd8aa9a8d02ffa9e8b45c9c1f4cd7d46bae213525051a6c4dbbff",
       "outfit": "sayo/03-mountain-rain",
       "slot": "rain-cape",
+      "facing": 1,
       "vertices": [
         2920,
         2920
@@ -574,12 +588,14 @@
       "atlas": "armor-livery-fabric.png",
       "atlasSha256": "bfe520cd3486af481c08b0888c6a26b108c0999845cfa2147b2a8598e03c4073",
       "depth": "AR08-front.png",
-      "depthSha256": "eb27b2113e7df4c856045ea99fd04d09afd7d7ec9badf6c386c4fafb8b04acf8",
+      "depthSha256": "e18f786fd69414f7447646e2ab375977bde5fdee1fa367f5612d5fbc1a38c690",
       "package": "art/True3d/wardrobe/shogen/04-new-winter-watch.glb",
       "glbSha256": "a02dbf399b23873fbd9b30971b2e37ed07fe57855446b69f6aed50932eb0de69",
+      "authoredGlbSha256": "a02dbf399b23873fbd9b30971b2e37ed07fe57855446b69f6aed50932eb0de69",
       "cellSha256": "06f58984ea291c3bfb637bf15bedc0d841c7f035b613529ee87d4a393f10f22f",
       "outfit": "shogen/04-new-winter-watch",
       "slot": "fur-pelerine",
+      "facing": -1,
       "vertices": [
         1421,
         1421
@@ -601,9 +617,9 @@
       "anchor": [
         0.29445311876945945,
         0.5211787802414622,
-        -0.2346491268460548
+        0.1362468722994842
       ],
-      "anchorPrimitive": 1,
+      "anchorPrimitive": 0,
       "box": [
         0.20588211595965356,
         -0.5565182072411634,
@@ -623,8 +639,8 @@
         1.4293923076777397
       ],
       "z": [
-        -0.2504238178930486,
-        0.0516946279501142,
+        0.0827580066963076,
+        0.08915767753703967,
         0.0019076831374419732
       ],
       "opacity": 0.69,
@@ -652,9 +668,11 @@
       "depthSha256": "7fe18f9e0416712d6e1fbf1dea0d02e130465c0c95903c55915423212f540d70",
       "package": "art/True3d/wardrobe/sachiko/03-wall-repairs.glb",
       "glbSha256": "5ed492141b2de2e65036a3c3c23cb94482d6954102eb24494e12849ff0257a41",
+      "authoredGlbSha256": "5ed492141b2de2e65036a3c3c23cb94482d6954102eb24494e12849ff0257a41",
       "cellSha256": "0ab98f22f97ec121a5a353edf96f43fe691cc71771961016971bbf9a97b5030b",
       "outfit": "sachiko/03-wall-repairs",
       "slot": "leather-apron",
+      "facing": 1,
       "vertices": [
         3406
       ],
@@ -725,9 +743,11 @@
       "depthSha256": "26d8a346516a0a5828419f9564a8c33b66e40656253a97e9ca0c38f1cd165d78",
       "package": "art/True3d/wardrobe/natsuko/03-breakwater-watch.glb",
       "glbSha256": "b287765beac9761b540091d19ab4d646e8060ac59897662e7e4ac5a1deaeda62",
+      "authoredGlbSha256": "b287765beac9761b540091d19ab4d646e8060ac59897662e7e4ac5a1deaeda62",
       "cellSha256": "3e523f1160851b22ebe02b237b2bd6b68d707300525bc70bdf4cb47a57341b89",
       "outfit": "natsuko/03-breakwater-watch",
       "slot": "storm_mantle",
+      "facing": 1,
       "vertices": [
         2920,
         2920
@@ -800,9 +820,11 @@
       "depthSha256": "ff1231fb6a5c05c0cc6310988cb47ff2bd3d271c60fa7b646a0f519fe9f74064",
       "package": "art/True3d/wardrobe/haruki/03-sun-gate-rite.glb",
       "glbSha256": "793c1ddc578dcb25339ce8bbd36ffeb23f0f9ac1278cb02fccfc300fb94c36f2",
+      "authoredGlbSha256": "793c1ddc578dcb25339ce8bbd36ffeb23f0f9ac1278cb02fccfc300fb94c36f2",
       "cellSha256": "7daf678b5fc50aa1402c8d035937f00fce464d59803bf72b18c22b2c30f26b6a",
       "outfit": "haruki/03-sun-gate-rite",
       "slot": "belt",
+      "facing": 1,
       "vertices": [
         278,
         296,
@@ -874,12 +896,14 @@
       "atlas": "layered-accents.png",
       "atlasSha256": "11c897ef6064f04f73fb05a6ac8e5c95cb2fe0155b9243710ca46c28a47025c5",
       "depth": "LY04-front.png",
-      "depthSha256": "fe24d6699b6a81e9b81803149b155f3bd7930f9c32c8b284b644c084f9d7f18c",
+      "depthSha256": "56a7ad6164580a9a2c2e6d38f541abf1d30f45ce6cc47e5d436a8b619e32910d",
       "package": "art/True3d/wardrobe/tamotsu/02-caravan-rider.glb",
       "glbSha256": "0cd0af52f421aed5e9f3eb87052d509ac4135ebf33a2d91c1d62f431a1780087",
+      "authoredGlbSha256": "0cd0af52f421aed5e9f3eb87052d509ac4135ebf33a2d91c1d62f431a1780087",
       "cellSha256": "6d4f1a1148359de5f0110f0269c3196fe204d2c3ce065396d6b0beb1ef5ed5b7",
       "outfit": "tamotsu/02-caravan-rider",
       "slot": "shoulder-mantle",
+      "facing": -1,
       "vertices": [
         1421,
         1421
@@ -901,9 +925,9 @@
       "anchor": [
         0.2566155609252934,
         0.5809749050440222,
-        -0.235101561817698
+        0.05577861926652627
       ],
-      "anchorPrimitive": 1,
+      "anchorPrimitive": 0,
       "box": [
         0.16417827517217742,
         -0.6292313175677543,
@@ -923,8 +947,8 @@
         1.5916220637716183
       ],
       "z": [
-        -0.27453661107780586,
-        0.309873739895025,
+        -0.12204734063423038,
+        0.23359699324632455,
         0.002054161905624799
       ],
       "opacity": 0.69,
@@ -952,9 +976,11 @@
       "depthSha256": "094f2e3e25b136f2e58782d8a881739a56b2c1118ffcb6230b619c2276584fe8",
       "package": "art/True3d/wardrobe/sayo/04-apothecary-stall.glb",
       "glbSha256": "ea9a29690d648bc2fa3bd9f746c3a40092341aff04635ce8f707653564e029ba",
+      "authoredGlbSha256": "ea9a29690d648bc2fa3bd9f746c3a40092341aff04635ce8f707653564e029ba",
       "cellSha256": "cdfec11dd195b38f69d4374c4b029659517d16e6308117ce8483b16529b60b34",
       "outfit": "sayo/04-apothecary-stall",
       "slot": "work-apron",
+      "facing": 1,
       "vertices": [
         2046
       ],
@@ -1022,12 +1048,14 @@
       "atlas": "layered-accents.png",
       "atlasSha256": "11c897ef6064f04f73fb05a6ac8e5c95cb2fe0155b9243710ca46c28a47025c5",
       "depth": "LY06-front.png",
-      "depthSha256": "4029aa2697a34981bb89902da2797a2544a9700517ced61f236cd9ac76d46119",
+      "depthSha256": "1cea6f2f1eeff97b024d49e4955afde671af8e5aadcedc4aa39b6295195cddd2",
       "package": "art/True3d/wardrobe/rensei/02-moonlit-audience.glb",
-      "glbSha256": "b52308a603297c8f84726c5a0715b80577c4560196572b008b79bb05291f29c0",
+      "glbSha256": "cade71d1fb1c17ff2da969e792c4481da6e7058609a4da350e571a75e14f8254",
+      "authoredGlbSha256": "b52308a603297c8f84726c5a0715b80577c4560196572b008b79bb05291f29c0",
       "cellSha256": "6b9da265bb9c998da4c99af94998c38b5641b944a2814e649edf92d34c9747e6",
       "outfit": "rensei/02-moonlit-audience",
       "slot": "shoulder_stole",
+      "facing": 1,
       "vertices": [
         3150,
         625
@@ -1047,13 +1075,13 @@
         1.0
       ],
       "anchor": [
-        0.060395873386054066,
-        0.4201003038607921,
-        0.136924778768122
+        0.0603165843073416,
+        0.4210958111288143,
+        0.13762267183886495
       ],
       "anchorPrimitive": 0,
       "box": [
-        0.005711290830327079,
+        0.005632001751614615,
         -0.4912790735243765,
         10.143398268327987,
         6.975784775777115
@@ -1071,8 +1099,8 @@
         0.6216235240945234
       ],
       "z": [
-        0.10826208685264474,
-        0.04390164555591192,
+        0.1082579043219421,
+        0.04392966401871995,
         0.0020905652628465336
       ],
       "opacity": 0.7,
@@ -1086,7 +1114,7 @@
           0.1272658242745833,
           0.0635649282568031
         ],
-        "front_pixels": 7666,
+        "front_pixels": 7765,
         "projected_ink_pixels": 9253,
         "under_layer": false,
         "placement": "Fit only to one existing square tail of the pale stole; omit where it would contact the knot or torso overlap."
@@ -1100,9 +1128,11 @@
       "depthSha256": "01a3b75d4c52d0dbbc4040cba9a7110275ca407f3a0605bc0df2f59bc2b7e735",
       "package": "art/True3d/wardrobe/akuro/04-new-ash-vigil.glb",
       "glbSha256": "b25db50360f8d7da448ce9e025eb493c45610b4544462c3b302b05e5a56135e8",
+      "authoredGlbSha256": "b25db50360f8d7da448ce9e025eb493c45610b4544462c3b302b05e5a56135e8",
       "cellSha256": "ff55c45d823c984b6aef036146743d23e2e3c8a0d37f29b815e1da21ad7a6b79",
       "outfit": "akuro/04-new-ash-vigil",
       "slot": "one-shoulder-mantle",
+      "facing": 1,
       "vertices": [
         1575,
         625
@@ -1175,9 +1205,11 @@
       "depthSha256": "39f281a42ef16643373df2d32da0145fc426b5a7c8397f6fbc751fecd4205524",
       "package": "art/True3d/wardrobe/tamotsu/04-winter-crossing.glb",
       "glbSha256": "09a1e3b8454ea0a71687f0642474f6df1acc942eaa17ee2ba49a2233f57fde34",
+      "authoredGlbSha256": "09a1e3b8454ea0a71687f0642474f6df1acc942eaa17ee2ba49a2233f57fde34",
       "cellSha256": "7e01ae738e5a1270eca338d6b136ee6b1cedd2601df7f2629f9f24a42ffa42f4",
       "outfit": "tamotsu/04-winter-crossing",
       "slot": "neck-wrap",
+      "facing": 1,
       "vertices": [
         845,
         198
@@ -1250,9 +1282,11 @@
       "depthSha256": "73cce0b139f9963db7fd7519be7b39e0eabca2b57b02dded3c6ca65948954344",
       "package": "art/True3d/wardrobe/yasurugi/04-new-winter-court.glb",
       "glbSha256": "6ca686f2895b1321dc16b6a2877884a269e95b9e5aeb2bec7caa2c398f2d2367",
+      "authoredGlbSha256": "6ca686f2895b1321dc16b6a2877884a269e95b9e5aeb2bec7caa2c398f2d2367",
       "cellSha256": "af8e20008599f467936b1d0f856e3abf9d446b58e4fbbe4b062de814d14eb82f",
       "outfit": "yasurugi/04-new-winter-court",
       "slot": "hem-panel-screen-left",
+      "facing": 1,
       "vertices": [
         4184
       ],
@@ -1323,9 +1357,11 @@
       "depthSha256": "67f9c3b980181eabf2f97c3675ec5f5aac5484656371c0fc2bba133aeceda217",
       "package": "art/True3d/wardrobe/sachiko/03-wall-repairs.glb",
       "glbSha256": "5ed492141b2de2e65036a3c3c23cb94482d6954102eb24494e12849ff0257a41",
+      "authoredGlbSha256": "5ed492141b2de2e65036a3c3c23cb94482d6954102eb24494e12849ff0257a41",
       "cellSha256": "1a7f7c373ed077499f407dbf073c8f7500615473ab4772d1bbd6cfe3bd1d089b",
       "outfit": "sachiko/03-wall-repairs",
       "slot": "leather-apron",
+      "facing": 1,
       "vertices": [
         3406
       ],
@@ -1396,9 +1432,11 @@
       "depthSha256": "8332e4ce162b401835d2d02672ddd8e26173ecf159ca25b0bfcf957b72a5e76f",
       "package": "art/True3d/wardrobe/chihaya/04-new-harbor-relay.glb",
       "glbSha256": "d81c23121b3aadf608688bbb7d408c71ce85d00e9c2b245917f42a7049981493",
+      "authoredGlbSha256": "d81c23121b3aadf608688bbb7d408c71ce85d00e9c2b245917f42a7049981493",
       "cellSha256": "b0a71b354d2985406d634c34ef01a9625f1ab284da06837e7673e804c907cc3a",
       "outfit": "chihaya/04-new-harbor-relay",
       "slot": "rolled-gaiter-cuff-screen-left",
+      "facing": 1,
       "vertices": [
         296,
         296
@@ -1471,9 +1509,11 @@
       "depthSha256": "09e3546d57d4c8ac10dfe4dd0fe952333abbd37a2f31e41aeaf18499937bdbc3",
       "package": "art/True3d/wardrobe/gendo/01-pine-black-haori.glb",
       "glbSha256": "80a731103e64f22ebd6c4cba6b5f909d6337395bcb4c587b7e118a2238dd8e99",
+      "authoredGlbSha256": "80a731103e64f22ebd6c4cba6b5f909d6337395bcb4c587b7e118a2238dd8e99",
       "cellSha256": "b26dd1baaa0a681fe0873131ecd0fbd5d30231298b6965275e82fbc442ce1ca6",
       "outfit": "gendo/01-pine-black-haori",
       "slot": "03_Pleated_Hakama",
+      "facing": 1,
       "vertices": [
         30128
       ],
@@ -1541,12 +1581,14 @@
       "atlas": "tailoring-edgework.png",
       "atlasSha256": "6ec7f1d62d04527ae60faed901456ac6f664e63a3b486ef32d8826b2572bdcfe",
       "depth": "ED05-front.png",
-      "depthSha256": "d7dd122a44b4f990dc00458f73f769aee949766ef5728eec80a0dca8dcb24dbb",
+      "depthSha256": "fbc890759d2002f440b9addbe8f38184599b5cbd7401b5256626f7c554bb17a6",
       "package": "art/True3d/wardrobe/katsuo/04-new-bell-procession.glb",
       "glbSha256": "51685b728d68b580f550baca122709bbbcc63c15e99a80428690ee7378ec872b",
+      "authoredGlbSha256": "51685b728d68b580f550baca122709bbbcc63c15e99a80428690ee7378ec872b",
       "cellSha256": "9fe1d23ae08ea8b087e48e4b59586f58d7949da7ca5edd68c8d22a9081bf8d31",
       "outfit": "katsuo/04-new-bell-procession",
       "slot": "mourning-mantle",
+      "facing": -1,
       "vertices": [
         1421,
         1421
@@ -1568,9 +1610,9 @@
       "anchor": [
         -0.2040238747448091,
         1.3434666966008915,
-        -0.20005465232592742
+        0.08318362431618125
       ],
-      "anchorPrimitive": 1,
+      "anchorPrimitive": 0,
       "box": [
         -0.3292406605275534,
         -1.3986824875271195,
@@ -1590,8 +1632,8 @@
         1.5858509200707507
       ],
       "z": [
-        -0.20235081355509432,
-        0.07970084266963941,
+        -0.024407319520661795,
+        0.14350364013522132,
         0.0024460953501745405
       ],
       "opacity": 0.78,
@@ -1619,9 +1661,11 @@
       "depthSha256": "8c59e7e395c9681b3b24ecf2a130d82ea6f8e615192de4de0238569d111cf255",
       "package": "art/True3d/wardrobe/shogen/04-new-winter-watch.glb",
       "glbSha256": "a02dbf399b23873fbd9b30971b2e37ed07fe57855446b69f6aed50932eb0de69",
+      "authoredGlbSha256": "a02dbf399b23873fbd9b30971b2e37ed07fe57855446b69f6aed50932eb0de69",
       "cellSha256": "5ae23130349a4e83222a43966a0228de62a8d7b9e68601f6021a5d943497ec27",
       "outfit": "shogen/04-new-winter-watch",
       "slot": "obi-belt",
+      "facing": 1,
       "vertices": [
         235,
         259,
@@ -1696,9 +1740,11 @@
       "depthSha256": "a419a9cfe7ee14eb83a855162dd7da6f97f27305bf16319e18ba79dfd5ef25b0",
       "package": "art/True3d/wardrobe/sayo/04-apothecary-stall.glb",
       "glbSha256": "ea9a29690d648bc2fa3bd9f746c3a40092341aff04635ce8f707653564e029ba",
+      "authoredGlbSha256": "ea9a29690d648bc2fa3bd9f746c3a40092341aff04635ce8f707653564e029ba",
       "cellSha256": "5101567ed7582a199f2f8f8b9de63daea284bc9c0963de0428e6dc6ee3b5094b",
       "outfit": "sayo/04-apothecary-stall",
       "slot": "work-apron",
+      "facing": 1,
       "vertices": [
         2046
       ],
@@ -1769,9 +1815,11 @@
       "depthSha256": "ce234c6e7e9838da438a9a6c959a745d66c087cb3702b0c46fcdbc487c820db0",
       "package": "art/True3d/wardrobe/haruki/03-sun-gate-rite.glb",
       "glbSha256": "793c1ddc578dcb25339ce8bbd36ffeb23f0f9ac1278cb02fccfc300fb94c36f2",
+      "authoredGlbSha256": "793c1ddc578dcb25339ce8bbd36ffeb23f0f9ac1278cb02fccfc300fb94c36f2",
       "cellSha256": "b6e8ae9f3bea9d12d54ff466fa1480734dc4d40d9c0dd7a2ecad188be8570a40",
       "outfit": "haruki/03-sun-gate-rite",
       "slot": "sleeve_left",
+      "facing": 1,
       "vertices": [
         1554,
         1554
@@ -1844,9 +1892,11 @@
       "depthSha256": "e50f7014a1836d569eef6f351a6e17d119b3b0f825a50939617e42bc74d73796",
       "package": "art/True3d/wardrobe/rensei/01-snow-diamond-kimono.glb",
       "glbSha256": "fb4dcc6e605adca7e488d6e92d8a103da8fbfc263c379c2c65fa56f0ab043a59",
+      "authoredGlbSha256": "fb4dcc6e605adca7e488d6e92d8a103da8fbfc263c379c2c65fa56f0ab043a59",
       "cellSha256": "8e89ae5b24ee48d201a769a39f7e87f8b2be6790ad235f1f55710522c55ae969",
       "outfit": "rensei/01-snow-diamond-kimono",
       "slot": "sleeve_left",
+      "facing": 1,
       "vertices": [
         1623,
         1634
@@ -1919,9 +1969,11 @@
       "depthSha256": "e78c951ff03b60db09eca8ec060bd8a83712f59d2dc8470074180042da1e7adf",
       "package": "art/True3d/wardrobe/natsuko/03-breakwater-watch.glb",
       "glbSha256": "b287765beac9761b540091d19ab4d646e8060ac59897662e7e4ac5a1deaeda62",
+      "authoredGlbSha256": "b287765beac9761b540091d19ab4d646e8060ac59897662e7e4ac5a1deaeda62",
       "cellSha256": "89cf6318573ed93ff0f68487702fbc4081bf830dceae61cda2f9d90c9dacbf61",
       "outfit": "natsuko/03-breakwater-watch",
       "slot": "storm_mantle",
+      "facing": 1,
       "vertices": [
         2920,
         2920
@@ -1994,9 +2046,11 @@
       "depthSha256": "22904113f2f84b7bf86a93f5631fc6f92d13d228939625472094407aed6dc2bc",
       "package": "art/True3d/wardrobe/sayo/04-apothecary-stall.glb",
       "glbSha256": "ea9a29690d648bc2fa3bd9f746c3a40092341aff04635ce8f707653564e029ba",
+      "authoredGlbSha256": "ea9a29690d648bc2fa3bd9f746c3a40092341aff04635ce8f707653564e029ba",
       "cellSha256": "2b0e9d39575cb109c2dd87ca2b127718f43ac50bd860eafd9e385784834bf0fd",
       "outfit": "sayo/04-apothecary-stall",
       "slot": "lower-garment",
+      "facing": 1,
       "vertices": [
         555,
         555,
@@ -2081,9 +2135,11 @@
       "depthSha256": "45014afadff9f75b27011fbffc4ec9a60b52f2c13349be900755652a35c0c0bc",
       "package": "art/True3d/wardrobe/mitsue/03-lantern-festival.glb",
       "glbSha256": "7c92c0d3b6ac29b6abc2b0b645c3601d4eaa30850649a94f4692c5f6da0ae137",
+      "authoredGlbSha256": "7c92c0d3b6ac29b6abc2b0b645c3601d4eaa30850649a94f4692c5f6da0ae137",
       "cellSha256": "e83ea5ff288f119f3c90354096c03c7c22a25dfe46e0ea046f32c145fc703078",
       "outfit": "mitsue/03-lantern-festival",
       "slot": "lower-garment",
+      "facing": 1,
       "vertices": [
         1591,
         1591
@@ -2156,9 +2212,11 @@
       "depthSha256": "dad6c4bd49fa874500ae07ed701e0308907052e40bca360f405583b2de175d02",
       "package": "art/True3d/wardrobe/haruki/01-cinder-prayer-robes.glb",
       "glbSha256": "cb3bbd7cc9f02be3eb0df448ed23ff82aadebde8efa9cd57b0e79a89101dc3fb",
+      "authoredGlbSha256": "cb3bbd7cc9f02be3eb0df448ed23ff82aadebde8efa9cd57b0e79a89101dc3fb",
       "cellSha256": "661eec765851a4adc912e00a19190df4fdcaec74ff05fdb11edd81517a82ced3",
       "outfit": "haruki/01-cinder-prayer-robes",
       "slot": "lower_garment",
+      "facing": 1,
       "vertices": [
         1591,
         1591
@@ -2231,9 +2289,11 @@
       "depthSha256": "9058a307fd185e8f9fb8deb566f0997e0c08cbe0056f563d89c9f9f57b0584e6",
       "package": "art/True3d/wardrobe/gendo/02-ink-magistrate.glb",
       "glbSha256": "802051564b16ff706e34ddb89f74ee83bc4aec99401ec5e4cc28d7b44db66c60",
+      "authoredGlbSha256": "802051564b16ff706e34ddb89f74ee83bc4aec99401ec5e4cc28d7b44db66c60",
       "cellSha256": "7afa9fc68cb868bab1a7af00e2c83f055c7887e41d471d07d3e195c4e9240171",
       "outfit": "gendo/02-ink-magistrate",
       "slot": "04-sleeve-left",
+      "facing": 1,
       "vertices": [
         899,
         899
@@ -2306,9 +2366,11 @@
       "depthSha256": "c83688188ad21dafd054f824351b727ebd65f8fb75404eb844a3e9ad029b7f95",
       "package": "art/True3d/wardrobe/sachiko/04-barracks-off-duty.glb",
       "glbSha256": "752b1411393de1a7e03bde276c0c09fd322869da3bc0aebd760f2a6d99df3c7f",
+      "authoredGlbSha256": "752b1411393de1a7e03bde276c0c09fd322869da3bc0aebd760f2a6d99df3c7f",
       "cellSha256": "ef6a3652838eec07e68ed8e9f04838602793305e58a203ba81627219ea2c0344",
       "outfit": "sachiko/04-barracks-off-duty",
       "slot": "top",
+      "facing": 1,
       "vertices": [
         617,
         2584,
@@ -2391,9 +2453,11 @@
       "depthSha256": "595ab8268fe0501d14734800bf32de7da6cdb3e78fbbb4bba65b4026c164295e",
       "package": "art/True3d/wardrobe/mitsue/02-household-disguise.glb",
       "glbSha256": "edd9f7cc252969810cdae8f0dc7b4d87c2986fa94c52ffeeb218d1c47be16e9e",
+      "authoredGlbSha256": "edd9f7cc252969810cdae8f0dc7b4d87c2986fa94c52ffeeb218d1c47be16e9e",
       "cellSha256": "231521e4ae3a9239029d27449a5738a3b5901da3e4f0de4d72a10f57e824f52d",
       "outfit": "mitsue/02-household-disguise",
       "slot": "lower-garment",
+      "facing": 1,
       "vertices": [
         1591,
         1591
