@@ -8,6 +8,7 @@ import { loadHeadFit, applyHeadFit } from './portrait-headwear.js';
 import { mountMitsueFlow } from './mitsue-hair-flow.js';
 import { mountChihayaPonytail } from './chihaya-ponytail.js';
 import { loadPortraitHair, mountPortraitHair, loadSignatureBand } from './portrait-hair.js';
+import { loadHairDecal, mountHairDecal } from './decal-v2-hair.js';
 import { enableFighterNoon } from './fighter-noon.js';
 import { bindAxillaryFolds } from './axillary-fold.js';
 import { mountKatsuoInk } from './katsuo-ink-aura.js';
@@ -543,7 +544,7 @@ export function createFighterVisual(fighter, scene, view) {
   if (view.bindPose) {
     const model = view.body.clone(true);
     const skeletons = [];
-    let releaseWardrobe, releaseHair;
+    let releaseWardrobe, releaseHair, releaseHairDecal;
     const correctiveUpdates = [];
     model.traverse(mesh => {
       if (!mesh.isSkinnedMesh) return;
@@ -577,6 +578,7 @@ export function createFighterVisual(fighter, scene, view) {
       f: fighter, root, model,
       update: animateBase(fighter, model, root, view),
       dispose() {
+        releaseHairDecal?.();
         releaseHair?.();
         releaseWardrobe?.();
         inkAura?.dispose();
@@ -654,6 +656,7 @@ export function createFighterVisual(fighter, scene, view) {
       catch (error) { visual.dispose(); throw error; }
     }
     releaseHair=mountPortraitHair(model.getObjectByName('Body_Base'),view.portraitHair,view.bindScale,view.signatureBand,model.getObjectByName('Wardrobe'),view.headFit);
+    releaseHairDecal=mountHairDecal(model.getObjectByName('PortraitHair'),view.hairDecal);
     applyHeadFit(model.getObjectByName('PortraitHair'),model.getObjectByName('Wardrobe'),view.headFit,view.bindScale);
     if(fighter.def.id==='mitsue')mountMitsueFlow(visual,view.bindScale);
     if(fighter.def.id==='chihaya')mountChihayaPonytail(visual,view.bindScale);
@@ -690,6 +693,8 @@ function sizeBindPose(body, height) {
 
 export async function loadFighters(defs, onProgress) {
   const requests=new Map(), owned=new Set();
+  const decalCache={textures:new Map()}, decalTextures=new Set();
+  const disposeDecals=()=>{for(const tex of decalTextures){tex.dispose();tex.image.close();}decalTextures.clear();};
   let loaded=0;
   const getScene=path=>{
     if (!requests.has(path)) requests.set(path,loader.loadAsync(ART+path).then(({scene})=>{
@@ -731,7 +736,8 @@ export async function loadFighters(defs, onProgress) {
       const portraitHair=await loadPortraitHair(source,getScene,wardrobe);
       const headFit=await loadHeadFit(source,wardrobe,portraitHair);
       const signatureBand=await loadSignatureBand(source,wardrobe,getScene);
-      return {signatureBand, headFit, portraitHair, wardrobe, body, motions, emoteTakes, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, harukiBo, yari, tamotsuKit, equippedWeapon:tamotsuKit?'scimitar':yari?'yari':(gendoGear || harukiBo)?'bo':kodachi?'kodachi':nodachi?'nodachi':tetsubo?'tetsubo':katana?'katana':tanto?'tanto':undefined,bindScale:bindScales.get(body), armorBone:source.armor?.bone, bank:index.rig.poses, classes:index.rig.classes, bindPose:true, floor:bounds.min.y, height:bounds.max.y-bounds.min.y, source:ART+source.file};
+      const hairDecal=await loadHairDecal(decalCache,def,source,wardrobe,portraitHair,decalTextures);
+      return {signatureBand, headFit, portraitHair, hairDecal, wardrobe, body, motions, emoteTakes, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, harukiBo, yari, tamotsuKit, equippedWeapon:tamotsuKit?'scimitar':yari?'yari':(gendoGear || harukiBo)?'bo':kodachi?'kodachi':nodachi?'nodachi':tetsubo?'tetsubo':katana?'katana':tanto?'tanto':undefined,bindScale:bindScales.get(body), armorBone:source.armor?.bone, bank:index.rig.poses, classes:index.rig.classes, bindPose:true, floor:bounds.min.y, height:bounds.max.y-bounds.min.y, source:ART+source.file};
     }
     if (key==='shizue') throw new Error('Missing verified native model for shizue');
     if (key==='sayo') throw new Error('Missing verified native model for sayo');
@@ -755,6 +761,7 @@ export async function loadFighters(defs, onProgress) {
     await Promise.allSettled(pending);
     await Promise.allSettled(requests.values());
     disposeSources(owned);
+    disposeDecals();
     throw error;
   }
   let disposed=false;
@@ -762,6 +769,7 @@ export async function loadFighters(defs, onProgress) {
     if (disposed) return;
     disposed=true;
     disposeSources(owned);
+    disposeDecals();
   }};
 }
 

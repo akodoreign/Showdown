@@ -1,0 +1,2484 @@
+{
+  "version": 1,
+  "actors": {
+    "natsuko": {
+      "file": "natsuko/natsuko_base.glb",
+      "body": "e76012e2b8237987b7cdb10c0efce0831ffe34f66e3a3c842d33e0481b7512df",
+      "default": "off",
+      "options": {
+        "face-natsuko-lash": {
+          "atlas": "01-feature-structure.png",
+          "atlasSha256": "9ddef0f561f615e1d516fe152f85eadb980b32907e9b67a645e4ab68e23097be",
+          "cellSha256": "d26fab5b1bd25a7f353c09db32b6303e79ae8d7ddb82788121960274f7f22af5",
+          "field": "face-natsuko-lash-depth.png",
+          "fieldSha256": "f8386c1567628d991da836c4264845179da50a44c5c9de423dcb0e985d47d91c",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.07684210526315789,
+            0.8133507803866737,
+            0.0
+          ],
+          "aim": [
+            -0.07684210526315789,
+            0.8133507803866737,
+            0.09986266880292971
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.06,
+          "height": 0.02631578947368421,
+          "affine": [
+            [
+              3.680116707259355,
+              0.1928667441298806
+            ],
+            [
+              -0.4208001690106486,
+              8.029345543111319
+            ]
+          ],
+          "offset": [
+            0.125,
+            0.21419270833333334
+          ],
+          "rect": [
+            0.0003255208333333333,
+            0.0006510416666666666,
+            0.24967447916666666,
+            0.4993489583333333
+          ],
+          "opacity": 0.38,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.0016,
+          "source": "assets/busts/natsuko/neutral.png",
+          "sourceSha256": "113cfa5d18ca940891306d25f8bd0e99df4ffa54fc29f60018c1b7d76187cc30",
+          "registrationFrame": "face",
+          "alignment": [
+            "face",
+            97,
+            165,
+            48,
+            14,
+            3
+          ]
+        },
+        "body-natsuko-neck": {
+          "atlas": "04-neck-and-hands.png",
+          "atlasSha256": "8f9092f9f443fa3a67173431307465ee316989fa3113afae5fb306d7a266bcc7",
+          "cellSha256": "86177ff88c39e36a6bc323a7172b8d9cfdb910f82ea42aa00ab42c6d190761a0",
+          "field": "body-natsuko-neck-depth.png",
+          "fieldSha256": "5dabb441172c5e94d4b1166c02009f2cab4c6f60251e710bee240a6d91d97a5b",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.022222222222222223,
+            0.6616549121008979,
+            0.0
+          ],
+          "aim": [
+            -0.022222222222222223,
+            0.6616549121008979,
+            0.006279087510490555
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.12361111111111112,
+          "height": 0.1,
+          "affine": [
+            [
+              1.1921296296296298,
+              0.0
+            ],
+            [
+              0.0,
+              2.9150390625
+            ]
+          ],
+          "offset": [
+            0.37890625,
+            0.259765625
+          ],
+          "rect": [
+            0.2503255208333333,
+            0.0006510416666666666,
+            0.4996744791666667,
+            0.4993489583333333
+          ],
+          "opacity": 0.24,
+          "coverage": 0.9862573099415205,
+          "eligibleCoverage": 0.9755847953216374,
+          "epsilon": 0.002,
+          "source": "art/True3d/natsuko/reference-front.png",
+          "sourceSha256": "98e0a1bcea489b419c577141badebdddbb5385731b5b4a152584d2f3c4ca2c7b",
+          "registrationFrame": "upper",
+          "alignment": [
+            "upper",
+            249,
+            263,
+            81,
+            64,
+            0
+          ]
+        }
+      }
+    },
+    "shizue": {
+      "file": "shizue/shizue_base.glb",
+      "body": "303c8a6afaae9e2a3e1a1659e3bf79ab24f2aed82c35c26684be6bacf0f778cf",
+      "default": "off",
+      "options": {
+        "face-shizue-iris": {
+          "atlas": "01-feature-structure.png",
+          "atlasSha256": "9ddef0f561f615e1d516fe152f85eadb980b32907e9b67a645e4ab68e23097be",
+          "cellSha256": "cf165869eebf33a62bee55665ed9c4a29ee5068c9612c6dc2cb21b156f28a94b",
+          "field": "face-shizue-iris-depth.png",
+          "fieldSha256": "21f571224974bcbaca563f79f91520ecf974a880a3d4e8b406479bca15ee13fa",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            0.04421052631578947,
+            0.8022694261450517,
+            0.0
+          ],
+          "aim": [
+            0.04421052631578947,
+            0.8022694261450517,
+            0.09938963912413212
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.042105263157894736,
+          "height": 0.037894736842105266,
+          "affine": [
+            [
+              4.387410481770833,
+              0.0
+            ],
+            [
+              0.0,
+              9.984188988095237
+            ]
+          ],
+          "offset": [
+            0.3733723958333333,
+            0.24088541666666666
+          ],
+          "rect": [
+            0.2503255208333333,
+            0.0006510416666666666,
+            0.4996744791666667,
+            0.4993489583333333
+          ],
+          "opacity": 0.35,
+          "coverage": 1.0,
+          "eligibleCoverage": 0.8224956063268892,
+          "epsilon": 0.0016,
+          "source": "assets/busts/shizue/neutral.png",
+          "sourceSha256": "27c673a58777acd83592720f6692ad722c1a472461fa3b40d1cfa46f92d98441",
+          "registrationFrame": "face",
+          "alignment": [
+            "face",
+            212,
+            175,
+            32,
+            28,
+            0
+          ]
+        }
+      }
+    },
+    "rensei": {
+      "file": "rensei/rensei_base.glb",
+      "body": "74b8fe53087dbdf3ccd1788ba3f7a391e0311490418e01f9773536b3bc962f0c",
+      "default": "off",
+      "options": {
+        "face-rensei-lower-lid": {
+          "atlas": "01-feature-structure.png",
+          "atlasSha256": "9ddef0f561f615e1d516fe152f85eadb980b32907e9b67a645e4ab68e23097be",
+          "cellSha256": "32fe3ae81d6e2af3c21fe84ef36addb35b9a1b0a70741d4147e5c2e540385a50",
+          "field": "face-rensei-lower-lid-depth.png",
+          "fieldSha256": "63ddf17d5caf80ac71ecdd4d830936d57627af42072610b119e1d93f6daf6fc3",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.07368421052631578,
+            0.7827662904638993,
+            0.0
+          ],
+          "aim": [
+            -0.07368421052631578,
+            0.7827662904638993,
+            0.0708857862211032
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.05578947368421053,
+          "height": 0.02631578947368421,
+          "affine": [
+            [
+              3.5761711202453514,
+              0.3758707307725851
+            ],
+            [
+              -1.0667211339325966,
+              10.149173639256304
+            ]
+          ],
+          "offset": [
+            0.625,
+            0.2649739583333333
+          ],
+          "rect": [
+            0.5003255208333334,
+            0.0006510416666666666,
+            0.7496744791666666,
+            0.4993489583333333
+          ],
+          "opacity": 0.35,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.0016,
+          "source": "assets/busts/rensei/neutral.png",
+          "sourceSha256": "f12d9c8ca4d729efcc4d02e895f4fb9d43aaf822026146a9b02047630e4fba3e",
+          "registrationFrame": "face",
+          "alignment": [
+            "face",
+            100,
+            194,
+            43,
+            12,
+            6
+          ]
+        },
+        "body-rensei-thumb-web": {
+          "atlas": "04-neck-and-hands.png",
+          "atlasSha256": "8f9092f9f443fa3a67173431307465ee316989fa3113afae5fb306d7a266bcc7",
+          "cellSha256": "10c0826cc438ae9ff9a660fb0eaac338330a0b362bee0671e1bdfc52f35518b8",
+          "field": "body-rensei-thumb-web-depth.png",
+          "fieldSha256": "a6442f3f02765c9eb05a8c6d003004522d50adcc43217da6e6ee62d19e8123d8",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.4920691458995526,
+            -0.010900385666352052,
+            -0.06851550191640854
+          ],
+          "aim": [
+            -0.4920691458995526,
+            -0.010900385666352052,
+            -0.057521376639838806
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.04,
+          "height": 0.03307692307692308,
+          "affine": [
+            [
+              5.738909282949493,
+              -2.202960874055197
+            ],
+            [
+              5.349218565064201,
+              13.935190788505816
+            ]
+          ],
+          "offset": [
+            0.8717447916666666,
+            0.23697916666666666
+          ],
+          "rect": [
+            0.7503255208333334,
+            0.0006510416666666666,
+            0.9996744791666666,
+            0.4993489583333333
+          ],
+          "opacity": 0.31,
+          "coverage": 0.9807692307692307,
+          "eligibleCoverage": 0.9807692307692307,
+          "epsilon": 0.002,
+          "source": "art/True3d/rensei/reference-front.png",
+          "sourceSha256": "075bdd025b5f6d303cabf5bfc6fba06fdbba0fff2982995ec50378923f4be249",
+          "registrationFrame": "hand",
+          "alignment": [
+            "hand",
+            133,
+            136,
+            38,
+            22,
+            -21
+          ]
+        }
+      }
+    },
+    "gendo": {
+      "file": "gendo/gendo_base.glb",
+      "body": "3ae027c8b0c08cdf625f41f989c0d4918e6366da11bd89228c5e4934827e5204",
+      "default": "off",
+      "options": {
+        "face-gendo-lid-fold": {
+          "atlas": "01-feature-structure.png",
+          "atlasSha256": "9ddef0f561f615e1d516fe152f85eadb980b32907e9b67a645e4ab68e23097be",
+          "cellSha256": "80dfd8e487cfb5fb1e1bf38fefc9a422c57064ca4f6f44b847f2ca7086342d98",
+          "field": "face-gendo-lid-fold-depth.png",
+          "fieldSha256": "904d5c4db90981df53b69d7cc1ea5000f362ec5634f95a38eccb94b7b4ae763f",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.06842105263157895,
+            0.8017953172482942,
+            0.0
+          ],
+          "aim": [
+            -0.06842105263157895,
+            0.8017953172482942,
+            0.07216754406042569
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.061052631578947365,
+          "height": 0.031578947368421054,
+          "affine": [
+            [
+              2.832675994162288,
+              -0.3981066486609943
+            ],
+            [
+              0.9296328228191869,
+              6.6146812404222075
+            ]
+          ],
+          "offset": [
+            0.884765625,
+            0.2975260416666667
+          ],
+          "rect": [
+            0.7503255208333334,
+            0.0006510416666666666,
+            0.9996744791666666,
+            0.4993489583333333
+          ],
+          "opacity": 0.31,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.0016,
+          "source": "assets/busts/gendo/neutral.png",
+          "sourceSha256": "dc4b7c1f6bb60795bafd53fa79b8f2d4682506824c8cb6e9c4d573a4959f745f",
+          "registrationFrame": "face",
+          "alignment": [
+            "face",
+            105,
+            176,
+            48,
+            15,
+            -8
+          ]
+        }
+      }
+    },
+    "akuro": {
+      "file": "akuro/akuro_base.glb",
+      "body": "2ea673cf136a30d4bd0fccc4c572607f19434d1ce29a25365e8eaca3a0c657c4",
+      "default": "off",
+      "options": {
+        "face-akuro-mouth-seam": {
+          "atlas": "01-feature-structure.png",
+          "atlasSha256": "9ddef0f561f615e1d516fe152f85eadb980b32907e9b67a645e4ab68e23097be",
+          "cellSha256": "e8963df13a7a4ae41e85d525b9e40b07e76d2926dabb4f28251d754435729120",
+          "field": "face-akuro-mouth-seam-depth.png",
+          "fieldSha256": "f22ed24e592d7ba3981a9b7e47f935042122cb9eba692f47e67fdb5068568136",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.01368421052631579,
+            1.5649790108831305,
+            0.0
+          ],
+          "aim": [
+            -0.01368421052631579,
+            1.5649790108831305,
+            0.08387121385519192
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.04421052631578947,
+          "height": 0.015789473684210527,
+          "affine": [
+            [
+              5.002489276960784,
+              0.0
+            ],
+            [
+              0.0,
+              14.136904761904761
+            ]
+          ],
+          "offset": [
+            0.12662760416666666,
+            0.7578125
+          ],
+          "rect": [
+            0.0003255208333333333,
+            0.5006510416666666,
+            0.24967447916666666,
+            0.9993489583333334
+          ],
+          "opacity": 0.33,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.0016,
+          "source": "assets/busts/akuro/neutral.png",
+          "sourceSha256": "9c292357d8c769ee60cb5a63c2dc46680e4a235a292dfa68933fc49196958993",
+          "registrationFrame": "face",
+          "alignment": [
+            "face",
+            157,
+            239,
+            34,
+            7,
+            0
+          ]
+        },
+        "pigment-akuro-blossom": {
+          "atlas": "02-existing-pigment.png",
+          "atlasSha256": "7c17e1de94e83d8c23a94c0e8431dab48d53b4919c9ba6e4c418d3e11190d8da",
+          "cellSha256": "40e7fb49bf66bf9fa36dbb2bc2055c7601ab449b632d1548da4e07df8ac8a587",
+          "field": "pigment-akuro-blossom-depth.png",
+          "fieldSha256": "d6c47b406f501ce6d6f43fd4ad0696aa830a258ec47c6f14ade2abf729528d31",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.24381382764497248,
+            1.3328444268968371,
+            -0.15235178846704642
+          ],
+          "aim": [
+            -0.3015280070676397,
+            1.3328444268968371,
+            -0.05998979432168154
+          ],
+          "right": [
+            0.848048096156426,
+            0.0,
+            0.5299192642332049
+          ],
+          "down": [
+            -0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            -0.5299192642332049,
+            0.0,
+            0.848048096156426
+          ],
+          "width": 0.08888888888888889,
+          "height": 0.18194444444444444,
+          "affine": [
+            [
+              0.9626116071428571,
+              0.0
+            ],
+            [
+              0.0,
+              1.9512195121951221
+            ]
+          ],
+          "offset": [
+            0.6240234375,
+            0.7473958333333334
+          ],
+          "rect": [
+            0.5003255208333334,
+            0.5006510416666666,
+            0.7496744791666666,
+            0.9993489583333334
+          ],
+          "opacity": 0.4,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.002,
+          "source": "art/True3d/akuro/reference-front.png",
+          "sourceSha256": "77d442bb9d632503dfae098b0e0ed84156bcb4fce4a4dbcb0e25f3dea9e0e0d6",
+          "registrationFrame": "upper",
+          "alignment": [
+            "upper",
+            58,
+            377,
+            56,
+            123,
+            0,
+            -32,
+            0
+          ]
+        }
+      }
+    },
+    "sachiko": {
+      "file": "sachiko/sachiko_base.glb",
+      "body": "7f400f77004f00d67c438f8382f0d032bca1740107c5103afbac4a29f21bfeb4",
+      "default": "off",
+      "options": {
+        "face-sachiko-tooth-edge": {
+          "atlas": "01-feature-structure.png",
+          "atlasSha256": "9ddef0f561f615e1d516fe152f85eadb980b32907e9b67a645e4ab68e23097be",
+          "cellSha256": "3d32aea1c8be944e63950467aa384db3164820e3884e4a0cd1e492c8630c5c32",
+          "field": "face-sachiko-tooth-edge-depth.png",
+          "fieldSha256": "67ff35908761827434caca2c7514b8e720e62866b658d7875f0321bf5e240c2a",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.022105263157894735,
+            1.5789368714784322,
+            0.0
+          ],
+          "aim": [
+            -0.022105263157894735,
+            1.5789368714784322,
+            0.1209658960860609
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.037894736842105266,
+          "height": 0.01368421052631579,
+          "affine": [
+            [
+              6.339518229166667,
+              0.0
+            ],
+            [
+              0.0,
+              16.328125
+            ]
+          ],
+          "offset": [
+            0.3701171875,
+            0.7356770833333334
+          ],
+          "rect": [
+            0.2503255208333333,
+            0.5006510416666666,
+            0.4996744791666667,
+            0.9993489583333334
+          ],
+          "opacity": 0.32,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.0016,
+          "source": "assets/busts/sachiko/neutral.png",
+          "sourceSha256": "a285f6dd97dfbb41b0b6c5e570de4381aefa96c15ab6448b4e3ed778c3a6c370",
+          "registrationFrame": "face",
+          "alignment": [
+            "face",
+            149,
+            274,
+            28,
+            5,
+            0
+          ]
+        },
+        "planes-sachiko-brow-bone": {
+          "atlas": "03-facial-planes.png",
+          "atlasSha256": "c14af36a8063e8edb7d1eb872c1a5a8d452eecbc7bd2628303d2bbdc49cd88b2",
+          "cellSha256": "734a7c329aa5cf9e6dbdf8920b377a567533980802bf3ebe21c3e5b749bd0a59",
+          "field": "planes-sachiko-brow-bone-depth.png",
+          "fieldSha256": "caa080d208e80b38ee5c7774e6da7241854acaa1d513a5a9734cedbca579b83d",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            0.03368421052631579,
+            1.7052526609521164,
+            0.0
+          ],
+          "aim": [
+            0.03368421052631579,
+            1.7052526609521164,
+            0.1537422751201648
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.06315789473684211,
+          "height": 0.04631578947368421,
+          "affine": [
+            [
+              2.7986130932974356,
+              -1.4259645943233696
+            ],
+            [
+              2.9683344616527276,
+              5.82568439829262
+            ]
+          ],
+          "offset": [
+            0.8811848958333334,
+            0.78125
+          ],
+          "rect": [
+            0.7503255208333334,
+            0.5006510416666666,
+            0.9996744791666666,
+            0.9993489583333334
+          ],
+          "opacity": 0.23,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.0016,
+          "source": "assets/busts/sachiko/neutral.png",
+          "sourceSha256": "a285f6dd97dfbb41b0b6c5e570de4381aefa96c15ab6448b4e3ed778c3a6c370",
+          "registrationFrame": "face",
+          "alignment": [
+            "face",
+            202,
+            154,
+            51,
+            14,
+            -27
+          ]
+        },
+        "body-sachiko-clavicle": {
+          "atlas": "04-neck-and-hands.png",
+          "atlasSha256": "8f9092f9f443fa3a67173431307465ee316989fa3113afae5fb306d7a266bcc7",
+          "cellSha256": "42c17ab444458cc4e80a17f1e9a01fdc10bcbbb8ea9ae30eb6d8114463d1d0bb",
+          "field": "body-sachiko-clavicle-depth.png",
+          "fieldSha256": "e468c9eefef7bda54a4c23df7dc515db36a399dc86015ed557397746bd049e88",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.008333333333333333,
+            1.4989222897423637,
+            0.0
+          ],
+          "aim": [
+            -0.008333333333333333,
+            1.4989222897423637,
+            0.039513237201495355
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.18333333333333332,
+          "height": 0.029166666666666667,
+          "affine": [
+            [
+              1.1567540322580645,
+              0.0
+            ],
+            [
+              0.0,
+              2.019230769230769
+            ]
+          ],
+          "offset": [
+            0.12434895833333333,
+            0.24739583333333334
+          ],
+          "rect": [
+            0.0003255208333333333,
+            0.0006510416666666666,
+            0.24967447916666666,
+            0.4993489583333333
+          ],
+          "opacity": 0.26,
+          "coverage": 1.0,
+          "eligibleCoverage": 0.9996938150642989,
+          "epsilon": 0.002,
+          "source": "art/True3d/sachiko/reference-front.png",
+          "sourceSha256": "9c70e1bfbd85be22215a5dce363dbbb282a284c7039a7b0b2694c6bd26b0ee8a",
+          "registrationFrame": "upper",
+          "alignment": [
+            "upper",
+            259,
+            294,
+            124,
+            13,
+            0
+          ]
+        }
+      }
+    },
+    "chihaya": {
+      "file": "chihaya/chihaya_base.glb",
+      "body": "1da1c82f57bd9ae2a0f22147feef142e9e9619e43db0ed128f4705d5759d729f",
+      "default": "off",
+      "options": {
+        "face-chihaya-lip-light": {
+          "atlas": "01-feature-structure.png",
+          "atlasSha256": "9ddef0f561f615e1d516fe152f85eadb980b32907e9b67a645e4ab68e23097be",
+          "cellSha256": "dbc928d58bfbdd7d8099237d0663e7702fb24f39fbe03f5b22ba9a02be9fce0b",
+          "field": "face-chihaya-lip-light-depth.png",
+          "fieldSha256": "13ea7284d989857b9aa46c3b9dcb4f4307e1315db158697255a6942473d9258a",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.009473684210526316,
+            1.4560105389042906,
+            0.0
+          ],
+          "aim": [
+            -0.009473684210526316,
+            1.4560105389042906,
+            0.11156633859769594
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.02736842105263158,
+          "height": 0.016842105263157894,
+          "affine": [
+            [
+              7.417353794282352,
+              0.25901970208887437
+            ],
+            [
+              -0.41936523195341563,
+              12.009049000266662
+            ]
+          ],
+          "offset": [
+            0.6321614583333334,
+            0.75390625
+          ],
+          "rect": [
+            0.5003255208333334,
+            0.5006510416666666,
+            0.7496744791666666,
+            0.9993489583333334
+          ],
+          "opacity": 0.27,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.0016,
+          "source": "assets/busts/chihaya/neutral.png",
+          "sourceSha256": "f50d2c3c46f3b9a344b51c79f87bd835430101c0b6e0e3ca22a9a7e080c47146",
+          "registrationFrame": "face",
+          "alignment": [
+            "face",
+            161,
+            246,
+            17,
+            7,
+            2
+          ]
+        },
+        "body-chihaya-finger-folds": {
+          "atlas": "04-neck-and-hands.png",
+          "atlasSha256": "8f9092f9f443fa3a67173431307465ee316989fa3113afae5fb306d7a266bcc7",
+          "cellSha256": "07870f9eb62957356d56ebefea9a41beefae1ea537ae59ed73ad40c7f6feb676",
+          "field": "body-chihaya-finger-folds-depth.png",
+          "fieldSha256": "0663179885fffe932fc412f8f6711711b480b3ae7535f13f61878b504afa66c5",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            0.4239263758292565,
+            0.8399357691177955,
+            0.03395983204245567
+          ],
+          "aim": [
+            0.4239263758292565,
+            0.8399357691177955,
+            0.027009347568510478
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.07384615384615385,
+          "height": 0.040769230769230766,
+          "affine": [
+            [
+              2.1116925139338503,
+              0.7685932189946892
+            ],
+            [
+              -2.1710263004070764,
+              5.964845737410552
+            ]
+          ],
+          "offset": [
+            0.3655598958333333,
+            0.7265625
+          ],
+          "rect": [
+            0.2503255208333333,
+            0.5006510416666666,
+            0.4996744791666667,
+            0.9993489583333334
+          ],
+          "opacity": 0.3,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.002,
+          "source": "art/True3d/chihaya/reference-front.png",
+          "sourceSha256": "a24a5cb979625643b28ab2712e97f610244db78a4ac95dd5957916fab4ab6509",
+          "registrationFrame": "hand",
+          "alignment": [
+            "hand",
+            98,
+            153,
+            87,
+            16,
+            20
+          ]
+        }
+      }
+    },
+    "yasurugi": {
+      "file": "yasurugi/yasurugi_base.glb",
+      "body": "2a8d062e2fd43479be4e323cc14c479076e9fe8faa84b1858ae5139aa3d48faf",
+      "default": "off",
+      "options": {
+        "face-yasurugi-alar-shadow": {
+          "atlas": "01-feature-structure.png",
+          "atlasSha256": "9ddef0f561f615e1d516fe152f85eadb980b32907e9b67a645e4ab68e23097be",
+          "cellSha256": "c8fc2fde37fd6839e9e065da19d924abd33801c1721383fc00c69a13b1e883dc",
+          "field": "face-yasurugi-alar-shadow-depth.png",
+          "fieldSha256": "b56bc683c5dcdbccf5c9337bcf1f482b09b4ac7e3933acc8258a8f671acf0691",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.008421052631578947,
+            1.5828737477252357,
+            0.0
+          ],
+          "aim": [
+            -0.008421052631578947,
+            1.5828737477252357,
+            0.08121614404516675
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.034736842105263156,
+          "height": 0.015789473684210527,
+          "affine": [
+            [
+              6.778645833333333,
+              0.0
+            ],
+            [
+              0.0,
+              9.719122023809524
+            ]
+          ],
+          "offset": [
+            0.8723958333333334,
+            0.7571614583333334
+          ],
+          "rect": [
+            0.7503255208333334,
+            0.5006510416666666,
+            0.9996744791666666,
+            0.9993489583333334
+          ],
+          "opacity": 0.28,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.0016,
+          "source": "assets/busts/yasurugi/neutral.png",
+          "sourceSha256": "a1a230c2add29a6f25a7ba5b785ceddb7967407110f07d23b269d52e1e1f117b",
+          "registrationFrame": "face",
+          "alignment": [
+            "face",
+            162,
+            222,
+            25,
+            7,
+            0
+          ]
+        },
+        "planes-yasurugi-orbit": {
+          "atlas": "03-facial-planes.png",
+          "atlasSha256": "c14af36a8063e8edb7d1eb872c1a5a8d452eecbc7bd2628303d2bbdc49cd88b2",
+          "cellSha256": "83f2bc2068ad49855c888650192db52e6b3023d194c0c3d0b9fee2c36305bc47",
+          "field": "planes-yasurugi-orbit-depth.png",
+          "fieldSha256": "5072410ebca169d69b988922947f4db624293e9cffa62a109394fc2430b51e01",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            0.031578947368421054,
+            1.6386632214094463,
+            0.0
+          ],
+          "aim": [
+            0.031578947368421054,
+            1.6386632214094463,
+            0.06223392080567636
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.061052631578947365,
+          "height": 0.035789473684210524,
+          "affine": [
+            [
+              2.1109734623549277,
+              -0.44870126093482526
+            ],
+            [
+              1.2055426408500447,
+              5.671632206403292
+            ]
+          ],
+          "offset": [
+            0.6002604166666666,
+            0.7311197916666666
+          ],
+          "rect": [
+            0.5003255208333334,
+            0.5006510416666666,
+            0.7496744791666666,
+            0.9993489583333334
+          ],
+          "opacity": 0.25,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.0016,
+          "source": "assets/busts/yasurugi/neutral.png",
+          "sourceSha256": "a1a230c2add29a6f25a7ba5b785ceddb7967407110f07d23b269d52e1e1f117b",
+          "registrationFrame": "face",
+          "alignment": [
+            "face",
+            200,
+            169,
+            47,
+            16,
+            -12
+          ]
+        },
+        "body-yasurugi-forearm": {
+          "atlas": "04-neck-and-hands.png",
+          "atlasSha256": "8f9092f9f443fa3a67173431307465ee316989fa3113afae5fb306d7a266bcc7",
+          "cellSha256": "35168027ab66e92cd66a8cb7bb2c469f24cef8b482c14b2fadb53e2b33767fc4",
+          "field": "body-yasurugi-forearm-depth.png",
+          "fieldSha256": "233004ce65986479e8fc36adfed99cab51772e495a20676ec56711c14a9e6d2d",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            0.38838880467414855,
+            0.981120005607605,
+            0.023738060146570206
+          ],
+          "aim": [
+            0.38838880467414855,
+            0.981120005607605,
+            0.01126380974602087
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.057,
+          "height": 0.095,
+          "affine": [
+            [
+              2.4845875850340136,
+              0.0
+            ],
+            [
+              0.0,
+              4.23551245210728
+            ]
+          ],
+          "offset": [
+            0.6246744791666666,
+            0.24544270833333334
+          ],
+          "rect": [
+            0.5003255208333334,
+            0.0006510416666666666,
+            0.7496744791666666,
+            0.4993489583333333
+          ],
+          "opacity": 0.23,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.002,
+          "source": "art/True3d/yasurugi/reference-front.png",
+          "sourceSha256": "2ef489161aa84eb22c3221f2f5c6ba76c8f558177a109b5bef0a641fc7b8ff01",
+          "registrationFrame": "hand",
+          "alignment": [
+            "hand",
+            88,
+            74,
+            49,
+            87,
+            0
+          ]
+        }
+      }
+    },
+    "yosai": {
+      "file": "yosai/yosai_base.glb",
+      "body": "5d0f4fa7fe3bf5487855277bd077e9099afa7cf03287647cb583cd1f2a09aac2",
+      "default": "off",
+      "options": {
+        "pigment-yosai-forehead": {
+          "atlas": "02-existing-pigment.png",
+          "atlasSha256": "7c17e1de94e83d8c23a94c0e8431dab48d53b4919c9ba6e4c418d3e11190d8da",
+          "cellSha256": "24912d2996d86b6cdd0d53e965e50bbb66b062b94691e085d6fc88b52b12e253",
+          "field": "pigment-yosai-forehead-depth.png",
+          "fieldSha256": "846b6b57e3de339133f33c4eb0ad2f69dc6cc1b34ad2b6d47636b1e36dcdd21c",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.013888888888888888,
+            1.858855554792616,
+            0.0
+          ],
+          "aim": [
+            -0.013888888888888888,
+            1.858855554792616,
+            0.1605325398641947
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.22777777777777777,
+          "height": 0.12916666666666668,
+          "affine": [
+            [
+              0.8954326923076922,
+              0.0
+            ],
+            [
+              0.0,
+              1.6544117647058822
+            ]
+          ],
+          "offset": [
+            0.12760416666666666,
+            0.2565104166666667
+          ],
+          "rect": [
+            0.0003255208333333333,
+            0.0006510416666666666,
+            0.24967447916666666,
+            0.4993489583333333
+          ],
+          "opacity": 0.42,
+          "coverage": 1.0,
+          "eligibleCoverage": 0.6608642324747618,
+          "epsilon": 0.002,
+          "source": "art/True3d/yosai/reference-front.png",
+          "sourceSha256": "9acf948759f8a88757b529ff4cfb0b834cf9495abb814d3a6dd4d0943cf1f43d",
+          "registrationFrame": "upper",
+          "alignment": [
+            "upper",
+            255,
+            108,
+            156,
+            85,
+            0
+          ]
+        },
+        "pigment-yosai-cheeks": {
+          "atlas": "02-existing-pigment.png",
+          "atlasSha256": "7c17e1de94e83d8c23a94c0e8431dab48d53b4919c9ba6e4c418d3e11190d8da",
+          "cellSha256": "95abfc30abe6db474af9990c0df7f69cd604407a1a0a21d375f8f5157d809662",
+          "field": "pigment-yosai-cheeks-depth.png",
+          "fieldSha256": "97d1c9e657314f0b5787ebb789e732bf3fd4984e2025190bfe15cf38142eb502",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.011111111111111112,
+            1.7074666659037272,
+            0.0
+          ],
+          "aim": [
+            -0.011111111111111112,
+            1.7074666659037272,
+            0.1385595483329518
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.2111111111111111,
+          "height": 0.15694444444444444,
+          "affine": [
+            [
+              0.966796875,
+              0.0
+            ],
+            [
+              0.0,
+              1.75
+            ]
+          ],
+          "offset": [
+            0.3785807291666667,
+            0.24869791666666666
+          ],
+          "rect": [
+            0.2503255208333333,
+            0.0006510416666666666,
+            0.4996744791666667,
+            0.4993489583333333
+          ],
+          "opacity": 0.38,
+          "coverage": 1.0,
+          "eligibleCoverage": 0.5509746012994684,
+          "epsilon": 0.002,
+          "source": "art/True3d/yosai/reference-front.png",
+          "sourceSha256": "9acf948759f8a88757b529ff4cfb0b834cf9495abb814d3a6dd4d0943cf1f43d",
+          "registrationFrame": "upper",
+          "alignment": [
+            "upper",
+            257,
+            217,
+            144,
+            105,
+            0
+          ]
+        },
+        "pigment-yosai-chin": {
+          "atlas": "02-existing-pigment.png",
+          "atlasSha256": "7c17e1de94e83d8c23a94c0e8431dab48d53b4919c9ba6e4c418d3e11190d8da",
+          "cellSha256": "3d1244fcdbaa2e8b9fb9e994dd13b4c9c1f262bf81b1423b55a5b189edb4098d",
+          "field": "pigment-yosai-chin-depth.png",
+          "fieldSha256": "601be8ecaa9071e36300cf5d42f6068c507abb3c2122df6048b0410380b83e82",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.016666666666666666,
+            1.6338555547926161,
+            0.0
+          ],
+          "aim": [
+            -0.016666666666666666,
+            1.6338555547926161,
+            0.13871213855191877
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.06805555555555555,
+          "height": 0.07777777777777778,
+          "affine": [
+            [
+              3.1211890243902443,
+              0.0
+            ],
+            [
+              0.0,
+              3.69140625
+            ]
+          ],
+          "offset": [
+            0.6194661458333334,
+            0.2701822916666667
+          ],
+          "rect": [
+            0.5003255208333334,
+            0.0006510416666666666,
+            0.7496744791666666,
+            0.4993489583333333
+          ],
+          "opacity": 0.4,
+          "coverage": 1.0,
+          "eligibleCoverage": 0.6424953042290398,
+          "epsilon": 0.002,
+          "source": "art/True3d/yosai/reference-front.png",
+          "sourceSha256": "9acf948759f8a88757b529ff4cfb0b834cf9495abb814d3a6dd4d0943cf1f43d",
+          "registrationFrame": "upper",
+          "alignment": [
+            "upper",
+            253,
+            270,
+            41,
+            48,
+            0
+          ]
+        },
+        "pigment-yosai-neck": {
+          "atlas": "02-existing-pigment.png",
+          "atlasSha256": "7c17e1de94e83d8c23a94c0e8431dab48d53b4919c9ba6e4c418d3e11190d8da",
+          "cellSha256": "e6fc3787aecfc0fee4362c3848519f9fc59c337fbc65da53568ff13a0c2875d0",
+          "field": "pigment-yosai-neck-depth.png",
+          "fieldSha256": "dd243a51d5ec825c0478dd86592b06a08a98578e05f5d40cb16c14c3f9321b89",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.016666666666666666,
+            1.5894111103481716,
+            0.0
+          ],
+          "aim": [
+            -0.016666666666666666,
+            1.5894111103481716,
+            0.12207980468451973
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.32916666666666666,
+          "height": 0.1125,
+          "affine": [
+            [
+              0.5424399563318777,
+              0.0
+            ],
+            [
+              0.0,
+              1.733732876712329
+            ]
+          ],
+          "offset": [
+            0.8766276041666666,
+            0.248046875
+          ],
+          "rect": [
+            0.7503255208333334,
+            0.0006510416666666666,
+            0.9996744791666666,
+            0.4993489583333333
+          ],
+          "opacity": 0.39,
+          "coverage": 1.0,
+          "eligibleCoverage": 0.29259956553222305,
+          "epsilon": 0.002,
+          "source": "art/True3d/yosai/reference-front.png",
+          "sourceSha256": "9acf948759f8a88757b529ff4cfb0b834cf9495abb814d3a6dd4d0943cf1f43d",
+          "registrationFrame": "upper",
+          "alignment": [
+            "upper",
+            253,
+            302,
+            229,
+            73,
+            0
+          ]
+        },
+        "pigment-yosai-clavicle": {
+          "atlas": "02-existing-pigment.png",
+          "atlasSha256": "7c17e1de94e83d8c23a94c0e8431dab48d53b4919c9ba6e4c418d3e11190d8da",
+          "cellSha256": "f35d916222f6c027e1c55ad72ed5206ce47f81f5d83efbc6572f167d65580a85",
+          "field": "pigment-yosai-clavicle-depth.png",
+          "fieldSha256": "50f30e4cdd0d81a84db51a05e06dbf63a78853937054dbd79f3673890081f82a",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.020833333333333332,
+            1.4657999992370605,
+            0.0
+          ],
+          "aim": [
+            -0.020833333333333332,
+            1.4657999992370605,
+            0.12578774700541695
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.3597222222222222,
+          "height": 0.1388888888888889,
+          "affine": [
+            [
+              0.4986304780876494,
+              0.0
+            ],
+            [
+              0.0,
+              0.8344780219780219
+            ]
+          ],
+          "offset": [
+            0.12662760416666666,
+            0.7532552083333334
+          ],
+          "rect": [
+            0.0003255208333333333,
+            0.5006510416666666,
+            0.24967447916666666,
+            0.9993489583333334
+          ],
+          "opacity": 0.43,
+          "coverage": 1.0,
+          "eligibleCoverage": 0.6516610258600861,
+          "epsilon": 0.002,
+          "source": "art/True3d/yosai/reference-front.png",
+          "sourceSha256": "9acf948759f8a88757b529ff4cfb0b834cf9495abb814d3a6dd4d0943cf1f43d",
+          "registrationFrame": "upper",
+          "alignment": [
+            "upper",
+            250,
+            391,
+            251,
+            91,
+            0
+          ]
+        },
+        "pigment-yosai-dragon": {
+          "atlas": "02-existing-pigment.png",
+          "atlasSha256": "7c17e1de94e83d8c23a94c0e8431dab48d53b4919c9ba6e4c418d3e11190d8da",
+          "cellSha256": "4a1b719d3baa1568beda9fb553ec16abb1201c383f693ecaba68c3b8c3619878",
+          "field": "pigment-yosai-dragon-depth.png",
+          "fieldSha256": "24b10beb0a5a3b7a2508a8e1266c38892ff74ae00040a828c13b9b007732b0c2",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.15222437650543733,
+            1.4019111103481716,
+            -0.15222437650543733
+          ],
+          "aim": [
+            -0.3419676633072384,
+            1.4019111103481716,
+            0.037518910296363756
+          ],
+          "right": [
+            0.7071067811865476,
+            0.0,
+            0.7071067811865476
+          ],
+          "down": [
+            -0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            -0.7071067811865476,
+            0.0,
+            0.7071067811865476
+          ],
+          "width": 0.19166666666666668,
+          "height": 0.2722222222222222,
+          "affine": [
+            [
+              0.9437647004484789,
+              -0.14947764387858595
+            ],
+            [
+              0.2577099568581838,
+              1.627116630460198
+            ]
+          ],
+          "offset": [
+            0.37890625,
+            0.7552083333333334
+          ],
+          "rect": [
+            0.2503255208333333,
+            0.5006510416666666,
+            0.4996744791666667,
+            0.9993489583333334
+          ],
+          "opacity": 0.42,
+          "coverage": 1.0,
+          "eligibleCoverage": 0.2068944515500335,
+          "epsilon": 0.002,
+          "source": "art/True3d/yosai/reference-front.png",
+          "sourceSha256": "9acf948759f8a88757b529ff4cfb0b834cf9495abb814d3a6dd4d0943cf1f43d",
+          "registrationFrame": "upper",
+          "alignment": [
+            "upper",
+            110,
+            437,
+            104,
+            173,
+            -9,
+            -45,
+            0
+          ]
+        }
+      }
+    },
+    "sayo": {
+      "file": "sayo/sayo_base.glb",
+      "body": "88376fe4780aaadaf87fbdcfafa2ef488bbc29926789de7d4f6d4bac32491a7d",
+      "default": "off",
+      "options": {
+        "pigment-sayo-freckles": {
+          "atlas": "02-existing-pigment.png",
+          "atlasSha256": "7c17e1de94e83d8c23a94c0e8431dab48d53b4919c9ba6e4c418d3e11190d8da",
+          "cellSha256": "7e71987d163fd90b8bf8c96ed6bf28d502d48bd0ba55b30f0ff2e3cb4163165f",
+          "field": "pigment-sayo-freckles-depth.png",
+          "fieldSha256": "23aa721bee22d104dfad54a45f7f193c47159b60634d75fffb49474156d2ad41",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.01368421052631579,
+            0.7249757560930754,
+            0.0
+          ],
+          "aim": [
+            -0.01368421052631579,
+            0.7249757560930754,
+            0.12282749675745785
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.19473684210526315,
+          "height": 0.09789473684210526,
+          "affine": [
+            [
+              0.9039024818361953,
+              0.1921304036241013
+            ],
+            [
+              -0.4577847254854572,
+              2.15370780317821
+            ]
+          ],
+          "offset": [
+            0.8854166666666666,
+            0.7649739583333334
+          ],
+          "rect": [
+            0.7503255208333334,
+            0.5006510416666666,
+            0.9996744791666666,
+            0.9993489583333334
+          ],
+          "opacity": 0.36,
+          "coverage": 1.0,
+          "eligibleCoverage": 0.9729885057471265,
+          "epsilon": 0.0016,
+          "source": "assets/busts/sayo/neutral.png",
+          "sourceSha256": "57736b5e03bc7bfdc9b5d6deab0f64e00493ec78cb53a229116a1953ad319133",
+          "registrationFrame": "face",
+          "alignment": [
+            "face",
+            157,
+            248,
+            170,
+            50,
+            12
+          ]
+        },
+        "planes-sayo-cheek": {
+          "atlas": "03-facial-planes.png",
+          "atlasSha256": "c14af36a8063e8edb7d1eb872c1a5a8d452eecbc7bd2628303d2bbdc49cd88b2",
+          "cellSha256": "de2ca0553deb3e71f23c1e2facf72cb753e9a645ffcc45405220982390dace47",
+          "field": "planes-sayo-cheek-depth.png",
+          "fieldSha256": "8e2297d4979ad08e532d19cb932015304ceb991832b6d63f673a3af4d3e634cf",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.08526315789473685,
+            0.7218178613562333,
+            0.0
+          ],
+          "aim": [
+            -0.08526315789473685,
+            0.7218178613562333,
+            0.09316395819028
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.06,
+          "height": 0.04421052631578947,
+          "affine": [
+            [
+              3.87348761466122,
+              -0.9657689310012779
+            ],
+            [
+              2.1197041091225226,
+              8.501668825606197
+            ]
+          ],
+          "offset": [
+            0.126953125,
+            0.75
+          ],
+          "rect": [
+            0.0003255208333333333,
+            0.5006510416666666,
+            0.24967447916666666,
+            0.9993489583333334
+          ],
+          "opacity": 0.22,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.0016,
+          "source": "assets/busts/sayo/neutral.png",
+          "sourceSha256": "57736b5e03bc7bfdc9b5d6deab0f64e00493ec78cb53a229116a1953ad319133",
+          "registrationFrame": "face",
+          "alignment": [
+            "face",
+            89,
+            251,
+            44,
+            24,
+            -14
+          ]
+        },
+        "body-sayo-thenar": {
+          "atlas": "04-neck-and-hands.png",
+          "atlasSha256": "8f9092f9f443fa3a67173431307465ee316989fa3113afae5fb306d7a266bcc7",
+          "cellSha256": "6cee14ce17767770e161f02f376f4a952c5336f63b41b192a0ac7e00c1cd50a9",
+          "field": "body-sayo-thenar-depth.png",
+          "fieldSha256": "0cc3c53f9387f91b8dd271032d95f9e7ea008b6126ca0c9dce1eb953edeb3a71",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            0.5086776881951552,
+            -0.03130420926671762,
+            -0.04988578334450722
+          ],
+          "aim": [
+            0.5086776881951552,
+            -0.03130420926671762,
+            -0.015224915106161307
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.04230769230769231,
+          "height": 0.03,
+          "affine": [
+            [
+              5.403020377439074,
+              0.6634074845933026
+            ],
+            [
+              -1.146968247568237,
+              9.34130675008265
+            ]
+          ],
+          "offset": [
+            0.6233723958333334,
+            0.7467447916666666
+          ],
+          "rect": [
+            0.5003255208333334,
+            0.5006510416666666,
+            0.7496744791666666,
+            0.9993489583333334
+          ],
+          "opacity": 0.24,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.002,
+          "source": "art/True3d/sayo/reference-front.png",
+          "sourceSha256": "09da89ca2db918c0bfa9f4e2d987d47ed78af6bce19b74ba5fedcf3768e143b2",
+          "registrationFrame": "hand",
+          "alignment": [
+            "hand",
+            129,
+            111,
+            44,
+            25,
+            7
+          ]
+        }
+      }
+    },
+    "shogen": {
+      "file": "shogen/shogen_base.glb",
+      "body": "1bae8fc30cbc69d7cf204341bee909bf25d0201e5785a04ce992b39bd44fbcea",
+      "default": "off",
+      "options": {
+        "planes-shogen-brow": {
+          "atlas": "03-facial-planes.png",
+          "atlasSha256": "c14af36a8063e8edb7d1eb872c1a5a8d452eecbc7bd2628303d2bbdc49cd88b2",
+          "cellSha256": "82983c16bc254247f35744720d9f0657183c25b23a32173824369a4b6fa98ac0",
+          "field": "planes-shogen-brow-depth.png",
+          "fieldSha256": "9483477b3611cfe85bd76df0e7bffd47eabc2db7c728d7583e8d7317ec936703",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.06526315789473684,
+            0.819557493360419,
+            0.0
+          ],
+          "aim": [
+            -0.06526315789473684,
+            0.819557493360419,
+            0.23186846723125043
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.09052631578947369,
+          "height": 0.05052631578947368,
+          "affine": [
+            [
+              2.456329027716669,
+              0.21490094381486377
+            ],
+            [
+              -0.47370989439275224,
+              5.4145288692447116
+            ]
+          ],
+          "offset": [
+            0.12141927083333333,
+            0.248046875
+          ],
+          "rect": [
+            0.0003255208333333333,
+            0.0006510416666666666,
+            0.24967447916666666,
+            0.4993489583333333
+          ],
+          "opacity": 0.34,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.0016,
+          "source": "assets/busts/shogen/neutral.png",
+          "sourceSha256": "c1259d63087e318d58cc225341146c6d201a9bb5f01e2762f75e8a6a2f62e857",
+          "registrationFrame": "face",
+          "alignment": [
+            "face",
+            108,
+            159,
+            75,
+            33,
+            5
+          ]
+        },
+        "body-shogen-palm": {
+          "atlas": "04-neck-and-hands.png",
+          "atlasSha256": "8f9092f9f443fa3a67173431307465ee316989fa3113afae5fb306d7a266bcc7",
+          "cellSha256": "dc5889a1f0ffd0da304ed80b903401841b8e5daf3d68cd52519f154b62cdc7bc",
+          "field": "body-shogen-palm-depth.png",
+          "fieldSha256": "7eb6aee56e5b9b5b5fa2389816f7ff7cad9765c9eee36c09d486c2d9f18f9feb",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.5629953560462365,
+            -0.03690397901030687,
+            0.10990529507398605
+          ],
+          "aim": [
+            -0.5629953560462365,
+            -0.03690397901030687,
+            0.06041265755205122
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.04461538461538461,
+          "height": 0.027692307692307693,
+          "affine": [
+            [
+              5.053249006200024,
+              -1.1666344573684488
+            ],
+            [
+              2.1726660503034143,
+              9.410850579765485
+            ]
+          ],
+          "offset": [
+            0.12630208333333334,
+            0.7415364583333334
+          ],
+          "rect": [
+            0.0003255208333333333,
+            0.5006510416666666,
+            0.24967447916666666,
+            0.9993489583333334
+          ],
+          "opacity": 0.28,
+          "coverage": 0.9863654070899883,
+          "eligibleCoverage": 0.9863654070899883,
+          "epsilon": 0.002,
+          "source": "art/True3d/shogen/reference-front.png",
+          "sourceSha256": "6cbf451ab0fb4b85037f6a8c95a032f91768d7a4f91ab1de7e710bdf8a31898d",
+          "registrationFrame": "hand",
+          "alignment": [
+            "hand",
+            136,
+            139,
+            47,
+            17,
+            -13
+          ]
+        }
+      }
+    },
+    "tamotsu": {
+      "file": "tamotsu/tamotsu_base.glb",
+      "body": "d836d185141f46220e2e863d2983ab313b2c5f15b4eec4571e47648a5c9d9463",
+      "default": "off",
+      "options": {
+        "planes-tamotsu-moustache": {
+          "atlas": "03-facial-planes.png",
+          "atlasSha256": "c14af36a8063e8edb7d1eb872c1a5a8d452eecbc7bd2628303d2bbdc49cd88b2",
+          "cellSha256": "fc07c506d5c94c22fe18d707b9281ff3c00a3b170e45a050195207c00588123f",
+          "field": "planes-tamotsu-moustache-depth.png",
+          "fieldSha256": "fec484b1124680861b81d591ef10a8857d3f729ef2325fe7b84e404672516f35",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.04736842105263158,
+            0.6961366229308279,
+            0.0
+          ],
+          "aim": [
+            -0.04736842105263158,
+            0.6961366229308279,
+            0.17554741741054403
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.07473684210526316,
+          "height": 0.03263157894736842,
+          "affine": [
+            [
+              2.9089701737310194,
+              0.2545019127365018
+            ],
+            [
+              -0.7293018455255557,
+              8.335958238857474
+            ]
+          ],
+          "offset": [
+            0.375,
+            0.244140625
+          ],
+          "rect": [
+            0.2503255208333333,
+            0.0006510416666666666,
+            0.4996744791666667,
+            0.4993489583333333
+          ],
+          "opacity": 0.36,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.0016,
+          "source": "assets/busts/tamotsu/neutral.png",
+          "sourceSha256": "51dd7900bb62a2d8aa7903613f22c442bb5534e14e1c507483a9f064681f3582",
+          "registrationFrame": "face",
+          "alignment": [
+            "face",
+            125,
+            276,
+            61,
+            17,
+            5
+          ]
+        },
+        "body-tamotsu-wrist": {
+          "atlas": "04-neck-and-hands.png",
+          "atlasSha256": "8f9092f9f443fa3a67173431307465ee316989fa3113afae5fb306d7a266bcc7",
+          "cellSha256": "82debbdd2e0319381fbcf358b8bc98d2772bbb4407eb716568c48a2764ce091a",
+          "field": "body-tamotsu-wrist-depth.png",
+          "fieldSha256": "293f1f37f611c363e8d8f7c16a31d0260aba9f61c969130b8216304803740786",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            0.5180139229847834,
+            -0.04181875710303967,
+            0.15939785540103912
+          ],
+          "aim": [
+            0.5180139229847834,
+            -0.04181875710303967,
+            0.19971982076305939
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.02923076923076923,
+          "height": 0.036153846153846154,
+          "affine": [
+            [
+              4.784324112574244,
+              -0.3345525324967816
+            ],
+            [
+              0.6925077858677419,
+              9.903322725869103
+            ]
+          ],
+          "offset": [
+            0.8701171875,
+            0.7337239583333334
+          ],
+          "rect": [
+            0.7503255208333334,
+            0.5006510416666666,
+            0.9996744791666666,
+            0.9993489583333334
+          ],
+          "opacity": 0.26,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.002,
+          "source": "art/True3d/tamotsu/reference-front.png",
+          "sourceSha256": "f435066e1c833e933372943cb901592ab64f620a98504dfb9d7fee21e303acd6",
+          "registrationFrame": "hand",
+          "alignment": [
+            "hand",
+            100,
+            82,
+            27,
+            37,
+            -4
+          ]
+        }
+      }
+    },
+    "katsuo": {
+      "file": "katsuo/katsuo_base.glb",
+      "body": "dea9414863a2163181f4fb7eaa36bba94e2e8a94dcb438b45cad3578971ea859",
+      "default": "off",
+      "options": {
+        "planes-katsuo-mandible": {
+          "atlas": "03-facial-planes.png",
+          "atlasSha256": "c14af36a8063e8edb7d1eb872c1a5a8d452eecbc7bd2628303d2bbdc49cd88b2",
+          "cellSha256": "9dd69b99de5a9a2eff708d8aec3107615eabb8e9d59d23e3336165e23f662904",
+          "field": "planes-katsuo-mandible-depth.png",
+          "fieldSha256": "894d2608f81c3dc5b601fce00fa68b154dddd40f8bf0ad40202a690c34e55419",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.05789473684210526,
+            1.5976105898304989,
+            0.0
+          ],
+          "aim": [
+            -0.05789473684210526,
+            1.5976105898304989,
+            0.07198443579766534
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.06210526315789474,
+          "height": 0.0968421052631579,
+          "affine": [
+            [
+              2.9795612609214928,
+              0.36584412110555026
+            ],
+            [
+              -0.5495690327605542,
+              4.475880588888873
+            ]
+          ],
+          "offset": [
+            0.6123046875,
+            0.24088541666666666
+          ],
+          "rect": [
+            0.5003255208333334,
+            0.0006510416666666666,
+            0.7496744791666666,
+            0.4993489583333333
+          ],
+          "opacity": 0.2,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.0016,
+          "source": "assets/busts/katsuo/neutral.png",
+          "sourceSha256": "95d3c2d4da6eade01ab42903e9328d2c7bc77ad9aa386b3a232c22c782b44872",
+          "registrationFrame": "face",
+          "alignment": [
+            "face",
+            115,
+            208,
+            41,
+            79,
+            7
+          ]
+        }
+      }
+    },
+    "haruki": {
+      "file": "haruki/haruki_base.glb",
+      "body": "d5add07e63f98740e449c8c2ec139800b420c7f44f0123f88a333055e4d4a0fe",
+      "default": "off",
+      "options": {
+        "planes-haruki-bridge": {
+          "atlas": "03-facial-planes.png",
+          "atlasSha256": "c14af36a8063e8edb7d1eb872c1a5a8d452eecbc7bd2628303d2bbdc49cd88b2",
+          "cellSha256": "af451c8e2c6521f22ef9f417600b62e3becf06fd5d2f420605ff51f7964146df",
+          "field": "planes-haruki-bridge-depth.png",
+          "fieldSha256": "9d4cdad39f5828793192c6e8e0b732bb6fc3b4b0f6bb030ff611f4aca676dad9",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.01263157894736842,
+            0.77081803271645,
+            0.0
+          ],
+          "aim": [
+            -0.01263157894736842,
+            0.77081803271645,
+            0.0948577096208133
+          ],
+          "right": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "down": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "width": 0.03368421052631579,
+          "height": 0.030526315789473683,
+          "affine": [
+            [
+              7.349645822691343,
+              1.0329253586879859
+            ],
+            [
+              -1.7789270066293088,
+              12.657723361301755
+            ]
+          ],
+          "offset": [
+            0.875,
+            0.23567708333333334
+          ],
+          "rect": [
+            0.7503255208333334,
+            0.0006510416666666666,
+            0.9996744791666666,
+            0.4993489583333333
+          ],
+          "opacity": 0.3,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.0016,
+          "source": "assets/busts/haruki/neutral.png",
+          "sourceSha256": "9b6eb738db3363037dee32bfc501ea8ba923b837a51e68c8173b8608cdf31e43",
+          "registrationFrame": "face",
+          "alignment": [
+            "face",
+            158,
+            205,
+            21,
+            18,
+            8
+          ]
+        }
+      }
+    },
+    "mitsue": {
+      "file": "mitsue/mitsue_base.glb",
+      "body": "2ad35db6806ba4cf82e7e28c070be723dda3bd53a354e6792def8a961a938246",
+      "default": "off",
+      "options": {
+        "planes-mitsue-ear": {
+          "atlas": "03-facial-planes.png",
+          "atlasSha256": "c14af36a8063e8edb7d1eb872c1a5a8d452eecbc7bd2628303d2bbdc49cd88b2",
+          "cellSha256": "0f0b26187c4db267a3c9e7f67e6afb1a1b265e6b2d9e21e34286570607dd9857",
+          "field": "planes-mitsue-ear-depth.png",
+          "fieldSha256": "5986307acecfdac04268726203154f7c50e09c93cc4bdaab01e0948ff2afd98b",
+          "meshes": [
+            "Body_Base"
+          ],
+          "primitive": 0,
+          "material": 0,
+          "anchor": [
+            -0.09870871545178937,
+            0.7793363601283023,
+            -0.07711970059342456
+          ],
+          "aim": [
+            -0.12205847660112824,
+            0.7793363601283023,
+            -0.04723336919662123
+          ],
+          "right": [
+            0.7880107536067219,
+            0.0,
+            0.6156614753256583
+          ],
+          "down": [
+            -0.0,
+            -1.0,
+            0.0
+          ],
+          "front": [
+            -0.6156614753256583,
+            0.0,
+            0.7880107536067219
+          ],
+          "width": 0.04421052631578947,
+          "height": 0.06,
+          "affine": [
+            [
+              2.5212906219032374,
+              -0.3095755619190003
+            ],
+            [
+              0.9413489936922489,
+              7.666672314254946
+            ]
+          ],
+          "offset": [
+            0.3902994791666667,
+            0.736328125
+          ],
+          "rect": [
+            0.2503255208333333,
+            0.5006510416666666,
+            0.4996744791666667,
+            0.9993489583333334
+          ],
+          "opacity": 0.32,
+          "coverage": 1.0,
+          "eligibleCoverage": 1.0,
+          "epsilon": 0.0016,
+          "source": "assets/busts/mitsue/neutral.png",
+          "sourceSha256": "2368547e4f99b612c1ea2f6a3043a32dbbd096bc55f910a45251050fae57803d",
+          "registrationFrame": "face",
+          "alignment": [
+            "face",
+            51,
+            197,
+            28,
+            45,
+            -7,
+            -38,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

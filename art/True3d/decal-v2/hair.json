@@ -1,0 +1,891 @@
+{
+  "version": 1,
+  "actors": {
+    "akuro": {
+      "body": "2ea673cf136a30d4bd0fccc4c572607f19434d1ce29a25365e8eaca3a0c657c4",
+      "hair": "cc0d14dde60ac3173d73a9b90a2b9fad88365b610b26851fb96121c70b7e2e60",
+      "view": 35,
+      "origin": [
+        -0.01141145274043083,
+        1.6359343528747559,
+        -0.006828135848045348
+      ],
+      "scale": 573.7044067382812,
+      "frame": [
+        246,
+        246
+      ],
+      "front": "hair-front-akuro.png",
+      "names": [
+        "Hair.dmx.005",
+        "Scalp.dmx.005"
+      ],
+      "options": {
+        "hair-v2-bundles-shag": {
+          "atlas": "bundles.png",
+          "rect": [
+            0.01611328125,
+            0.0322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            35.0,
+            -51.0
+          ],
+          "size": [
+            94.0,
+            115.0
+          ],
+          "angle": -7.0,
+          "strength": 0.32
+        },
+        "hair-v2-filaments-shag": {
+          "atlas": "filaments.png",
+          "rect": [
+            0.01611328125,
+            0.0322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            35.0,
+            -51.0
+          ],
+          "size": [
+            94.0,
+            115.0
+          ],
+          "angle": -7.0,
+          "strength": 0.28
+        },
+        "hair-v2-breakup-shag": {
+          "atlas": "breakup.png",
+          "rect": [
+            0.01611328125,
+            0.0322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            35.0,
+            -49.0
+          ],
+          "size": [
+            94.0,
+            115.0
+          ],
+          "angle": -7.0,
+          "strength": -0.3
+        },
+        "hair-v2-gloss-shag": {
+          "atlas": "gloss.png",
+          "rect": [
+            0.01611328125,
+            0.0322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            35.0,
+            -56.0
+          ],
+          "size": [
+            96.82000000000001,
+            108.1
+          ],
+          "angle": -7.0,
+          "strength": 0.26
+        }
+      },
+      "default": "hair-v2-bundles-shag"
+    },
+    "shizue": {
+      "body": "303c8a6afaae9e2a3e1a1659e3bf79ab24f2aed82c35c26684be6bacf0f778cf",
+      "hair": "57389bf896886691a50cee7d73592dd51c94e5a0e98bef57327b635da5011f43",
+      "view": 35,
+      "origin": [
+        -0.010638846457004546,
+        0.7870272397994995,
+        0.0012132510542869623
+      ],
+      "scale": 536.2281494140625,
+      "frame": [
+        246,
+        246
+      ],
+      "front": "hair-front-shizue.png",
+      "names": [
+        "Hair.dmx.106",
+        "Scalp.dmx.106"
+      ],
+      "options": {
+        "hair-v2-bundles-bob": {
+          "atlas": "bundles.png",
+          "rect": [
+            0.26611328125,
+            0.0322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            35.0,
+            -4.0
+          ],
+          "size": [
+            61.0,
+            110.0
+          ],
+          "angle": 0.0,
+          "strength": 0.32
+        },
+        "hair-v2-filaments-bob": {
+          "atlas": "filaments.png",
+          "rect": [
+            0.26611328125,
+            0.0322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            35.0,
+            -4.0
+          ],
+          "size": [
+            61.0,
+            110.0
+          ],
+          "angle": 0.0,
+          "strength": 0.28
+        },
+        "hair-v2-breakup-bob": {
+          "atlas": "breakup.png",
+          "rect": [
+            0.26611328125,
+            0.0322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            35.0,
+            -2.0
+          ],
+          "size": [
+            61.0,
+            110.0
+          ],
+          "angle": 0.0,
+          "strength": -0.3
+        },
+        "hair-v2-gloss-bob": {
+          "atlas": "gloss.png",
+          "rect": [
+            0.26611328125,
+            0.0322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            35.0,
+            -9.0
+          ],
+          "size": [
+            62.83,
+            103.39999999999999
+          ],
+          "angle": 0.0,
+          "strength": 0.26
+        }
+      },
+      "default": "hair-v2-bundles-bob"
+    },
+    "gendo": {
+      "body": "3ae027c8b0c08cdf625f41f989c0d4918e6366da11bd89228c5e4934827e5204",
+      "hair": "1d91828fdf022ba5bc2e201ff58bf713a56c3db22ec6bb63e4c24c68601b0f0f",
+      "view": 0,
+      "origin": [
+        -0.015635882467031473,
+        0.7910912036895752,
+        -0.013284640759229659
+      ],
+      "scale": 522.5889892578125,
+      "frame": [
+        246,
+        246
+      ],
+      "front": "hair-front-gendo.png",
+      "names": [
+        "Hair.dmx.006",
+        "Scalp.dmx.006",
+        "gendo_brow_lock_0",
+        "gendo_brow_lock_1",
+        "gendo_brow_lock_2",
+        "gendo_brow_lock_3",
+        "gendo_brow_lock_4",
+        "gendo_brow_lock_5",
+        "gendo_brow_lock_6",
+        "gendo_brow_lock_7"
+      ],
+      "options": {
+        "hair-v2-bundles-fringe": {
+          "atlas": "bundles.png",
+          "rect": [
+            0.51611328125,
+            0.0322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            -4.0,
+            -53.0
+          ],
+          "size": [
+            112.0,
+            68.0
+          ],
+          "angle": 0.0,
+          "strength": 0.32
+        },
+        "hair-v2-filaments-fringe": {
+          "atlas": "filaments.png",
+          "rect": [
+            0.51611328125,
+            0.0322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            -4.0,
+            -53.0
+          ],
+          "size": [
+            112.0,
+            68.0
+          ],
+          "angle": 0.0,
+          "strength": 0.28
+        },
+        "hair-v2-breakup-fringe": {
+          "atlas": "breakup.png",
+          "rect": [
+            0.51611328125,
+            0.0322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            -4.0,
+            -51.0
+          ],
+          "size": [
+            112.0,
+            68.0
+          ],
+          "angle": 0.0,
+          "strength": -0.3
+        },
+        "hair-v2-gloss-fringe": {
+          "atlas": "gloss.png",
+          "rect": [
+            0.51611328125,
+            0.0322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            -4.0,
+            -58.0
+          ],
+          "size": [
+            115.36,
+            63.919999999999995
+          ],
+          "angle": 0.0,
+          "strength": 0.26
+        }
+      },
+      "default": "hair-v2-bundles-fringe"
+    },
+    "mitsue": {
+      "body": "2ad35db6806ba4cf82e7e28c070be723dda3bd53a354e6792def8a961a938246",
+      "hair": "2719c75af126c45015a838928fb68ddb8d9073d36520ef0a2098b7daa59c84b6",
+      "view": 35,
+      "origin": [
+        -0.01372603788971901,
+        0.47559264302253723,
+        -0.06211022198200226
+      ],
+      "scale": 212.44766235351562,
+      "frame": [
+        246,
+        246
+      ],
+      "front": "hair-front-mitsue.png",
+      "names": [
+        "BlueBlackCrown",
+        "ContinuousFall_Inner",
+        "ContinuousFall_Outer",
+        "FaceLayer_-1_0",
+        "FaceLayer_-1_1",
+        "FaceLayer_-1_2",
+        "FaceLayer_-1_3",
+        "FaceLayer_-1_4",
+        "FaceLayer_1_0",
+        "FaceLayer_1_1",
+        "FaceLayer_1_2",
+        "FaceLayer_1_3",
+        "FaceLayer_1_4",
+        "SideSweepFringe0",
+        "SideSweepFringe1",
+        "SideSweepFringe2",
+        "SideSweepFringe3",
+        "SideSweepFringe4",
+        "SideSweepFringe5"
+      ],
+      "options": {
+        "hair-v2-bundles-longflow": {
+          "atlas": "bundles.png",
+          "rect": [
+            0.76611328125,
+            0.0322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            17.0,
+            -15.0
+          ],
+          "size": [
+            66.0,
+            189.0
+          ],
+          "angle": -9.0,
+          "strength": 0.32
+        },
+        "hair-v2-filaments-longflow": {
+          "atlas": "filaments.png",
+          "rect": [
+            0.76611328125,
+            0.0322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            17.0,
+            -15.0
+          ],
+          "size": [
+            66.0,
+            189.0
+          ],
+          "angle": -9.0,
+          "strength": 0.28
+        },
+        "hair-v2-breakup-longflow": {
+          "atlas": "breakup.png",
+          "rect": [
+            0.76611328125,
+            0.0322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            17.0,
+            -13.0
+          ],
+          "size": [
+            66.0,
+            189.0
+          ],
+          "angle": -9.0,
+          "strength": -0.3
+        },
+        "hair-v2-gloss-longflow": {
+          "atlas": "gloss.png",
+          "rect": [
+            0.76611328125,
+            0.0322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            17.0,
+            -20.0
+          ],
+          "size": [
+            67.98,
+            177.66
+          ],
+          "angle": -9.0,
+          "strength": 0.26
+        }
+      },
+      "default": "hair-v2-bundles-longflow"
+    },
+    "natsuko": {
+      "body": "e76012e2b8237987b7cdb10c0efce0831ffe34f66e3a3c842d33e0481b7512df",
+      "hair": "01cb0223fb402ab7f626d81c434b8839acb84563b8327490d9d8e6a761286bd1",
+      "view": 90,
+      "origin": [
+        -0.01408183455467222,
+        0.8266863226890564,
+        -0.07091944873332975
+      ],
+      "scale": 368.8821105957031,
+      "frame": [
+        246,
+        246
+      ],
+      "front": "hair-front-natsuko.png",
+      "names": [
+        "Hair.dmx.010",
+        "Scalp.dmx.010"
+      ],
+      "options": {
+        "hair-v2-bundles-pony": {
+          "atlas": "bundles.png",
+          "rect": [
+            0.01611328125,
+            0.5322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            48.0,
+            -9.0
+          ],
+          "size": [
+            74.0,
+            157.0
+          ],
+          "angle": 0.0,
+          "strength": 0.32
+        },
+        "hair-v2-filaments-pony": {
+          "atlas": "filaments.png",
+          "rect": [
+            0.01611328125,
+            0.5322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            48.0,
+            -9.0
+          ],
+          "size": [
+            74.0,
+            157.0
+          ],
+          "angle": 0.0,
+          "strength": 0.28
+        },
+        "hair-v2-breakup-pony": {
+          "atlas": "breakup.png",
+          "rect": [
+            0.01611328125,
+            0.5322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            48.0,
+            -7.0
+          ],
+          "size": [
+            74.0,
+            157.0
+          ],
+          "angle": 0.0,
+          "strength": -0.3
+        },
+        "hair-v2-gloss-pony": {
+          "atlas": "gloss.png",
+          "rect": [
+            0.01611328125,
+            0.5322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            48.0,
+            -14.0
+          ],
+          "size": [
+            76.22,
+            147.57999999999998
+          ],
+          "angle": 0.0,
+          "strength": 0.26
+        }
+      },
+      "default": "hair-v2-bundles-pony"
+    },
+    "shogen": {
+      "body": "1bae8fc30cbc69d7cf204341bee909bf25d0201e5785a04ce992b39bd44fbcea",
+      "hair": "7ddc0d63fbe0aefa83295140f9fc80f4a5f7573fd2d3600034eb5d891024d921",
+      "view": 90,
+      "origin": [
+        -0.010052692592143989,
+        0.8228336572647095,
+        0.033106269240379335
+      ],
+      "scale": 377.18212890625,
+      "frame": [
+        246,
+        246
+      ],
+      "front": "hair-front-shogen.png",
+      "names": [
+        "Hair01.dmx.014",
+        "Scalp01.dmx.014"
+      ],
+      "options": {
+        "hair-v2-bundles-white": {
+          "atlas": "bundles.png",
+          "rect": [
+            0.26611328125,
+            0.5322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            1.0,
+            -31.0
+          ],
+          "size": [
+            167.0,
+            95.0
+          ],
+          "angle": 7.0,
+          "strength": 0.32
+        },
+        "hair-v2-filaments-white": {
+          "atlas": "filaments.png",
+          "rect": [
+            0.26611328125,
+            0.5322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            1.0,
+            -31.0
+          ],
+          "size": [
+            167.0,
+            95.0
+          ],
+          "angle": 7.0,
+          "strength": 0.28
+        },
+        "hair-v2-breakup-white": {
+          "atlas": "breakup.png",
+          "rect": [
+            0.26611328125,
+            0.5322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            1.0,
+            -29.0
+          ],
+          "size": [
+            167.0,
+            95.0
+          ],
+          "angle": 7.0,
+          "strength": -0.3
+        },
+        "hair-v2-gloss-white": {
+          "atlas": "gloss.png",
+          "rect": [
+            0.26611328125,
+            0.5322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            1.0,
+            -36.0
+          ],
+          "size": [
+            172.01,
+            89.3
+          ],
+          "angle": 7.0,
+          "strength": 0.26
+        }
+      },
+      "default": "hair-v2-bundles-white"
+    },
+    "sachiko": {
+      "body": "7f400f77004f00d67c438f8382f0d032bca1740107c5103afbac4a29f21bfeb4",
+      "hair": "29c05ec1e58e5473c36d8a4ced2300ef3acc86c8997b2c14b1e9cfbceb1aae05",
+      "view": 35,
+      "origin": [
+        -0.011586024612188314,
+        1.675830602645874,
+        -0.0035598292946815435
+      ],
+      "scale": 585.7801513671875,
+      "frame": [
+        246,
+        246
+      ],
+      "front": "hair-front-sachiko.png",
+      "names": [
+        "FringeOverCloth00",
+        "FringeOverCloth01",
+        "FringeOverCloth02",
+        "FringeOverCloth03",
+        "FringeOverCloth04",
+        "FringeOverCloth05",
+        "FringeOverCloth06",
+        "JawLayers00",
+        "JawLayers01",
+        "JawLayers02",
+        "JawLayers03",
+        "JawLayers04",
+        "JawLayers05",
+        "JawLayers06",
+        "JawLayers07",
+        "JawLayers08",
+        "JawLayers09",
+        "JawLayers10",
+        "JawLayers11",
+        "JawLayers12",
+        "JawLayers13",
+        "JawLayers14",
+        "JawLayers15",
+        "JawLayers16",
+        "JawLayers17",
+        "JawLayers18",
+        "JawLayers19",
+        "JawLayers20",
+        "JawLayers21",
+        "JawLayers22",
+        "RoundedChestnutBob"
+      ],
+      "options": {
+        "hair-v2-bundles-parted": {
+          "atlas": "bundles.png",
+          "rect": [
+            0.51611328125,
+            0.5322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            29.0,
+            -16.0
+          ],
+          "size": [
+            102.0,
+            145.0
+          ],
+          "angle": -22.0,
+          "strength": 0.32
+        },
+        "hair-v2-filaments-parted": {
+          "atlas": "filaments.png",
+          "rect": [
+            0.51611328125,
+            0.5322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            29.0,
+            -16.0
+          ],
+          "size": [
+            102.0,
+            145.0
+          ],
+          "angle": -22.0,
+          "strength": 0.28
+        },
+        "hair-v2-breakup-parted": {
+          "atlas": "breakup.png",
+          "rect": [
+            0.51611328125,
+            0.5322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            29.0,
+            -14.0
+          ],
+          "size": [
+            102.0,
+            145.0
+          ],
+          "angle": -22.0,
+          "strength": -0.3
+        },
+        "hair-v2-gloss-parted": {
+          "atlas": "gloss.png",
+          "rect": [
+            0.51611328125,
+            0.5322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            29.0,
+            -21.0
+          ],
+          "size": [
+            105.06,
+            136.29999999999998
+          ],
+          "angle": -22.0,
+          "strength": 0.26
+        }
+      },
+      "default": "hair-v2-bundles-parted"
+    },
+    "haruki": {
+      "body": "d5add07e63f98740e449c8c2ec139800b420c7f44f0123f88a333055e4d4a0fe",
+      "hair": "a70b6e7b89aec5eace938b7e8e79c330a748e62723916dc7fd99c1a1c510df79",
+      "view": 35,
+      "origin": [
+        -0.008291215300559998,
+        0.7939934730529785,
+        -0.03596902161836624
+      ],
+      "scale": 468.93902587890625,
+      "frame": [
+        246,
+        246
+      ],
+      "front": "hair-front-haruki.png",
+      "names": [
+        "Hair003_underlayer",
+        "crown_cowlick_0",
+        "crown_cowlick_1",
+        "layer0_lock00",
+        "layer0_lock01",
+        "layer0_lock02",
+        "layer0_lock03",
+        "layer0_lock04",
+        "layer0_lock05",
+        "layer0_lock06",
+        "layer0_lock07",
+        "layer0_lock08",
+        "layer0_lock09",
+        "layer0_lock10",
+        "layer0_lock11",
+        "layer0_lock12",
+        "layer0_lock13",
+        "layer0_lock14",
+        "layer0_lock15",
+        "layer0_lock16",
+        "layer0_lock17",
+        "layer0_lock18",
+        "layer1_lock00",
+        "layer1_lock01",
+        "layer1_lock02",
+        "layer1_lock03",
+        "layer1_lock04",
+        "layer1_lock05",
+        "layer1_lock06",
+        "layer1_lock07",
+        "layer1_lock08",
+        "layer1_lock09",
+        "layer1_lock10",
+        "layer1_lock11",
+        "layer1_lock12",
+        "layer1_lock13",
+        "layer1_lock14",
+        "waved_grp_1",
+        "waved_grp_5",
+        "waved_grp_6",
+        "waved_grp_7",
+        "waved_grp_8"
+      ],
+      "options": {
+        "hair-v2-bundles-crop": {
+          "atlas": "bundles.png",
+          "rect": [
+            0.76611328125,
+            0.5322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            -2.0,
+            -46.0
+          ],
+          "size": [
+            123.0,
+            77.0
+          ],
+          "angle": 0.0,
+          "strength": 0.32
+        },
+        "hair-v2-filaments-crop": {
+          "atlas": "filaments.png",
+          "rect": [
+            0.76611328125,
+            0.5322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            -2.0,
+            -46.0
+          ],
+          "size": [
+            123.0,
+            77.0
+          ],
+          "angle": 0.0,
+          "strength": 0.28
+        },
+        "hair-v2-breakup-crop": {
+          "atlas": "breakup.png",
+          "rect": [
+            0.76611328125,
+            0.5322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            -2.0,
+            -44.0
+          ],
+          "size": [
+            123.0,
+            77.0
+          ],
+          "angle": 0.0,
+          "strength": -0.3
+        },
+        "hair-v2-gloss-crop": {
+          "atlas": "gloss.png",
+          "rect": [
+            0.76611328125,
+            0.5322265625,
+            0.2177734375,
+            0.435546875
+          ],
+          "anchor": [
+            -2.0,
+            -51.0
+          ],
+          "size": [
+            126.69,
+            72.38
+          ],
+          "angle": 0.0,
+          "strength": 0.26
+        }
+      },
+      "default": "hair-v2-bundles-crop"
+    }
+  }
+}

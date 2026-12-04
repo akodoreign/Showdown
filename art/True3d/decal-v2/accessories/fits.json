@@ -1,0 +1,2292 @@
+{
+  "version": 1,
+  "looks": {
+    "sachiko/02-fortress-drill": [
+      {
+        "id": "SDV2-W01",
+        "site": "W01",
+        "slot": "red-headband",
+        "meshes": [
+          "red-headband_1"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "d51557e71bcfc89f7d39e6aebe14318f777c56b0afcf56c41d03b5e5987671da",
+        "sheet": "01-woven-bands-and-ties.png",
+        "cell": "bf6f00d8754b8781e6344e4125114c48afd36d41b0094d6f84c9fa905de64116",
+        "atlasFit": [
+          0.035546875,
+          0.1923828125,
+          0.1796875,
+          0.107421875
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            -0.012245997786521912,
+            1.7023410201072693,
+            0.03839271515607834
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.29672152176499367
+        },
+        "xywh": [
+          122,
+          77,
+          178,
+          18
+        ],
+        "rotation": [
+          0.9993908270190958,
+          0.03489949670250097
+        ],
+        "fit": [
+          31,
+          63,
+          182,
+          28
+        ],
+        "depth": [
+          -0.29672152176499367,
+          0.5934430435299873,
+          0.0017617840354796498
+        ],
+        "fitFile": "SDV2-W01.png",
+        "fitSha256": "2928b09332651d1a101bbfeb8a67961ba298f76cd5fd20da1ff4934732a651a5",
+        "protection": null,
+        "surveyCoverage": 2529
+      },
+      {
+        "id": "SDV2-W06",
+        "site": "W06",
+        "slot": "forearm-wraps",
+        "meshes": [
+          "forearm-wraps_3"
+        ],
+        "primitives": [
+          2
+        ],
+        "glb": "d51557e71bcfc89f7d39e6aebe14318f777c56b0afcf56c41d03b5e5987671da",
+        "sheet": "01-woven-bands-and-ties.png",
+        "cell": "44f3e8a5730da43803bc27a535fbd44ea13edc50c0d786b5f8349180bc337375",
+        "atlasFit": [
+          0.300390625,
+          0.6689453125,
+          0.1484375,
+          0.162109375
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            -0.012721925973892212,
+            1.0800549983978271,
+            -0.028353288769721985
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 1.1037744775414466
+        },
+        "xywh": [
+          276,
+          124,
+          44,
+          15
+        ],
+        "rotation": [
+          0.992546151641322,
+          -0.12186934340514748
+        ],
+        "fit": [
+          251,
+          112,
+          50,
+          24
+        ],
+        "depth": [
+          -1.1037744775414466,
+          2.2075489550828933,
+          0.0065536609604023395
+        ],
+        "fitFile": "SDV2-W06.png",
+        "fitSha256": "d23eda1a007fe109a2d9077282934dc9a552bbf442f7e411e5afbbed7adebba2",
+        "protection": null,
+        "surveyCoverage": 543
+      },
+      {
+        "id": "SDV2-M05",
+        "site": "M05",
+        "slot": "belt",
+        "meshes": [
+          "belt_1"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "d51557e71bcfc89f7d39e6aebe14318f777c56b0afcf56c41d03b5e5987671da",
+        "sheet": "03-metal-rims-and-inlay.png",
+        "cell": "01fb88818afb2c7fb9978b6ecc0c97222d7cca520bc1da5fa1f74c5863d6611c",
+        "atlasFit": [
+          0.043359375,
+          0.6220703125,
+          0.16328125,
+          0.2578125
+        ],
+        "opacity": 0.67,
+        "p": {
+          "origin": [
+            -0.012257963418960571,
+            1.0674021244049072,
+            -0.026031941175460815
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.5995984718203544
+        },
+        "xywh": [
+          160.5,
+          124,
+          40,
+          30
+        ],
+        "rotation": [
+          1.0,
+          0.0
+        ],
+        "fit": [
+          138,
+          108,
+          45,
+          33
+        ],
+        "depth": [
+          -0.5995984718203544,
+          1.1991969436407088,
+          0.003560115926433354
+        ],
+        "fitFile": "SDV2-M05.png",
+        "fitSha256": "c522ee425e309ffc440faff9be0de22c5669b6c17aa613c0cb2681d64df7fcd0",
+        "protection": null,
+        "surveyCoverage": 708
+      }
+    ],
+    "rensei/01-snow-diamond-kimono": [
+      {
+        "id": "SDV2-W02",
+        "site": "W02",
+        "slot": "hair_ribbon",
+        "meshes": [
+          "hair_ribbon"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "fb4dcc6e605adca7e488d6e92d8a103da8fbfc263c379c2c65fa56f0ab043a59",
+        "sheet": "01-woven-bands-and-ties.png",
+        "cell": "a31251e6a54eb249e34ea701d3a833644197230da5011bff059d55e205f8b8ae",
+        "atlasFit": [
+          0.280859375,
+          0.1923828125,
+          0.18828125,
+          0.111328125
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            -0.04250608989968896,
+            0.8583813309669495,
+            -0.12590930238366127
+          ],
+          "right": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            -1
+          ],
+          "w": 0.1838449954986572
+        },
+        "xywh": [
+          109,
+          140,
+          125,
+          22
+        ],
+        "rotation": [
+          0.4067366430758002,
+          -0.9135454576426009
+        ],
+        "fit": [
+          72,
+          76,
+          74,
+          123
+        ],
+        "depth": [
+          -0.1838449954986572,
+          0.3676899909973144,
+          0.001091579660773277
+        ],
+        "fitFile": "SDV2-W02.png",
+        "fitSha256": "095ee13f73ed7f8a976d004adb7f3ff2050913a3dffdc2d78e870420cfc56ffe",
+        "protection": null,
+        "surveyCoverage": 1983
+      },
+      {
+        "id": "SDV2-W05",
+        "site": "W05",
+        "slot": "torso",
+        "meshes": [
+          "torso_1",
+          "torso_2"
+        ],
+        "primitives": [
+          0,
+          1
+        ],
+        "glb": "fb4dcc6e605adca7e488d6e92d8a103da8fbfc263c379c2c65fa56f0ab043a59",
+        "sheet": "01-woven-bands-and-ties.png",
+        "cell": "cc0299e0623e33fd3379e6b5ce8395bf1ee0bf2fcc1d67ea8f0fd57f6257b54e",
+        "atlasFit": [
+          0.034765625,
+          0.7080078125,
+          0.18046875,
+          0.083984375
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            -0.013082042336463928,
+            0.3549830634146929,
+            -0.018163613975048065
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.8781078781932592
+        },
+        "xywh": [
+          145,
+          108,
+          98,
+          9
+        ],
+        "rotation": [
+          0.42261826174069944,
+          -0.9063077870366499
+        ],
+        "fit": [
+          121,
+          61,
+          51,
+          91
+        ],
+        "depth": [
+          -0.8781078781932592,
+          1.7562157563865184,
+          0.005213765526772476
+        ],
+        "fitFile": "SDV2-W05.png",
+        "fitSha256": "eac291fa8bce0ffc0688f99075e1dd5d4e4b019742118076fb974a674e725cc4",
+        "protection": null,
+        "surveyCoverage": 683
+      },
+      {
+        "id": "SDV2-L06",
+        "site": "L06",
+        "slot": "footwear_right",
+        "meshes": [
+          "footwear_right_1",
+          "footwear_right_3",
+          "footwear_right_7",
+          "footwear_right_8",
+          "footwear_right_9"
+        ],
+        "primitives": [
+          0,
+          2,
+          6,
+          7,
+          8
+        ],
+        "glb": "fb4dcc6e605adca7e488d6e92d8a103da8fbfc263c379c2c65fa56f0ab043a59",
+        "sheet": "02-leather-and-cordwork.png",
+        "cell": "e54e097f23b8cbba4e18ea827726d44b494683112cc0aa9941f4116efc158ba0",
+        "atlasFit": [
+          0.279296875,
+          0.6376953125,
+          0.19140625,
+          0.20703125
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            0.17485994473099709,
+            -0.9429867716797393,
+            -0.010678238217056768
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            0.7249994335944139,
+            -0.6887494619146931
+          ],
+          "forward": [
+            0,
+            0.6887494619146931,
+            0.7249994335944139
+          ],
+          "w": 0.4465909005309265
+        },
+        "xywh": [
+          159,
+          153,
+          74,
+          31
+        ],
+        "rotation": [
+          0.9510565162951535,
+          -0.3090169943749474
+        ],
+        "fit": [
+          117,
+          125,
+          75,
+          44
+        ],
+        "depth": [
+          -0.4465909005309265,
+          0.893181801061853,
+          0.0026516334719023757
+        ],
+        "fitFile": "SDV2-L06.png",
+        "fitSha256": "51ddbdd80b006ca9745c28915757ed3d106d2ab9e48d950357233c98d5c4148b",
+        "protection": null,
+        "surveyCoverage": 338
+      }
+    ],
+    "sayo/01-road-herbalist": [
+      {
+        "id": "SDV2-W03",
+        "site": "W03",
+        "slot": "belt",
+        "meshes": [
+          "belt_1",
+          "belt_3"
+        ],
+        "primitives": [
+          0,
+          2
+        ],
+        "glb": "9f80f3e0f660381ee3a6ca0cd480ab042d35cdf19c0f8961e6d6eed9144d35be",
+        "sheet": "01-woven-bands-and-ties.png",
+        "cell": "3e61d3789a5b881b7c928482553b74daff23d3a1072e4dc67c1c0d0deaf08027",
+        "atlasFit": [
+          0.538671875,
+          0.1513671875,
+          0.16875,
+          0.220703125
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            -0.013201706111431122,
+            0.10006723506376147,
+            -0.021854445338249207
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.4569217715412378
+        },
+        "xywh": [
+          165,
+          132,
+          148,
+          101
+        ],
+        "rotation": [
+          1.0,
+          0.0
+        ],
+        "fit": [
+          89,
+          80,
+          152,
+          105
+        ],
+        "depth": [
+          -0.4569217715412378,
+          0.9138435430824756,
+          0.0027129730185260995
+        ],
+        "fitFile": "SDV2-W03.png",
+        "fitSha256": "b4fae3c8da9f6b77378dfe89991409d829c686231ea95087a3071dd1467e351b",
+        "protection": null,
+        "surveyCoverage": 5746
+      },
+      {
+        "id": "SDV2-F03",
+        "site": "F03",
+        "slot": "herb-basket",
+        "meshes": [
+          "herb-basket"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "9f80f3e0f660381ee3a6ca0cd480ab042d35cdf19c0f8961e6d6eed9144d35be",
+        "sheet": "04-straw-and-field-accessories.png",
+        "cell": "fbea4fd487053f17cc437d826d52e023affd5585c96ef688d8bb3ab0bfe61706",
+        "atlasFit": [
+          0.552734375,
+          0.1728515625,
+          0.14453125,
+          0.1484375
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            0.16663409862667322,
+            0.3302598390728235,
+            -0.19810089841485023
+          ],
+          "right": [
+            -0.8384436163006371,
+            0,
+            -0.5449883505954141
+          ],
+          "up": [
+            -0.04553442993101843,
+            0.9965034857980573,
+            0.07005296912464375
+          ],
+          "forward": [
+            0.5430827910876639,
+            0.08355119862887138,
+            -0.8355119862887137
+          ],
+          "w": 0.8726498585704596
+        },
+        "xywh": [
+          176,
+          89,
+          73,
+          34
+        ],
+        "rotation": [
+          0.9993908270190958,
+          0.03489949670250097
+        ],
+        "fit": [
+          138,
+          75,
+          76,
+          34
+        ],
+        "depth": [
+          -0.8726498585704596,
+          1.7452997171409192,
+          0.005181358535262104
+        ],
+        "fitFile": "SDV2-F03.png",
+        "fitSha256": "abb210fcafa0f564a7bd4ff9602ee2809a7f1443445ddfd343a8b53ee605f465",
+        "protection": null,
+        "surveyCoverage": 1788
+      },
+      {
+        "id": "SDV2-F08",
+        "site": "F08",
+        "slot": "footwear",
+        "meshes": [
+          "footwear_1",
+          "footwear_2",
+          "footwear_3",
+          "footwear_4",
+          "footwear_5",
+          "footwear_6",
+          "footwear_7",
+          "footwear_8",
+          "footwear_9"
+        ],
+        "primitives": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "glb": "9f80f3e0f660381ee3a6ca0cd480ab042d35cdf19c0f8961e6d6eed9144d35be",
+        "sheet": "04-straw-and-field-accessories.png",
+        "cell": "f3b22d0085213231fb34f0afbf5cc4dd308067e723987827e8b3ad5bee84fa12",
+        "atlasFit": [
+          0.791015625,
+          0.6708984375,
+          0.16953125,
+          0.154296875
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            -0.24642009288072586,
+            -0.939815948111417,
+            -0.0008064353333087637
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            0.6097107608496923,
+            -0.7926239891046001
+          ],
+          "forward": [
+            0,
+            0.7926239891046001,
+            0.6097107608496923
+          ],
+          "w": 0.485354247901752
+        },
+        "xywh": [
+          165,
+          172,
+          93,
+          39
+        ],
+        "rotation": [
+          0.9876883405951378,
+          0.15643446504023087
+        ],
+        "fit": [
+          114,
+          144,
+          99,
+          55
+        ],
+        "depth": [
+          -0.485354247901752,
+          0.970708495803504,
+          0.0028817908469166527
+        ],
+        "fitFile": "SDV2-F08.png",
+        "fitSha256": "7011bdd6d3cc1f5d3302f621723b21386c33d00792da3c2ad127645a16e71482",
+        "protection": null,
+        "surveyCoverage": 2574
+      }
+    ],
+    "natsuko/01-indigo-lamellar": [
+      {
+        "id": "SDV2-W04",
+        "site": "W04",
+        "slot": "belt",
+        "meshes": [
+          "belt_1",
+          "belt_3"
+        ],
+        "primitives": [
+          0,
+          2
+        ],
+        "glb": "00874c58ca3a6598dd4cbda68cee1d5bbce7295aab742d6432504cc6adc65bcd",
+        "sheet": "01-woven-bands-and-ties.png",
+        "cell": "a0f73b65718638a25aef08dd4e1055ef181226616593d5e425381847e07ecc13",
+        "atlasFit": [
+          0.822265625,
+          0.1162109375,
+          0.10390625,
+          0.29296875
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            -0.013894587755203247,
+            0.031993016600608826,
+            -0.04544774442911148
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.4712211795151233
+        },
+        "xywh": [
+          203,
+          132,
+          65,
+          137
+        ],
+        "rotation": [
+          0.9993908270190958,
+          -0.03489949670250097
+        ],
+        "fit": [
+          169,
+          61,
+          69,
+          143
+        ],
+        "depth": [
+          -0.4712211795151233,
+          0.9424423590302466,
+          0.0027978757533710444
+        ],
+        "fitFile": "SDV2-W04.png",
+        "fitSha256": "6baf301e59cce8d99a32a3b88659433e6e5bf369994e93b19aefac0b8fd03e72",
+        "protection": null,
+        "surveyCoverage": 4613
+      },
+      {
+        "id": "SDV2-L03",
+        "site": "L03",
+        "slot": "chest_lamellar",
+        "meshes": [
+          "chest_lamellar_1"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "00874c58ca3a6598dd4cbda68cee1d5bbce7295aab742d6432504cc6adc65bcd",
+        "sheet": "02-leather-and-cordwork.png",
+        "cell": "5b10e5e3bb9d642c86dc955ddda72d2fce41131dd9e217d6c8f5b8341ab8a9db",
+        "atlasFit": [
+          0.524609375,
+          0.2255859375,
+          0.2,
+          0.08203125
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            -0.0011782869696617126,
+            0.32311010360717773,
+            0.1380838304758072
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.45197927753130596
+        },
+        "xywh": [
+          153,
+          116,
+          129,
+          10
+        ],
+        "rotation": [
+          1.0,
+          0.0
+        ],
+        "fit": [
+          86,
+          109,
+          134,
+          14
+        ],
+        "depth": [
+          -0.45197927753130596,
+          0.9039585550626119,
+          0.0026836269603421293
+        ],
+        "fitFile": "SDV2-L03.png",
+        "fitSha256": "22799ca8c62878c1f6ff0fecbaf5802f37d38770672276ae19655e6542fa7594",
+        "protection": null,
+        "surveyCoverage": 544
+      },
+      {
+        "id": "SDV2-M01",
+        "site": "M01",
+        "slot": "chest_lamellar",
+        "meshes": [
+          "chest_lamellar_1"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "00874c58ca3a6598dd4cbda68cee1d5bbce7295aab742d6432504cc6adc65bcd",
+        "sheet": "03-metal-rims-and-inlay.png",
+        "cell": "5173d46e7476244117e62fbcece58a62e195cf0a3a12c8c5b5bcaff455f18e1b",
+        "atlasFit": [
+          0.058203125,
+          0.0830078125,
+          0.13359375,
+          0.333984375
+        ],
+        "opacity": 0.57,
+        "p": {
+          "origin": [
+            -0.0011782869696617126,
+            0.32311010360717773,
+            0.1380838304758072
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.45197927753130596
+        },
+        "xywh": [
+          151,
+          86,
+          35,
+          30
+        ],
+        "rotation": [
+          1.0,
+          0.0
+        ],
+        "fit": [
+          131,
+          69,
+          40,
+          34
+        ],
+        "depth": [
+          -0.45197927753130596,
+          0.9039585550626119,
+          0.0026836269603421293
+        ],
+        "fitFile": "SDV2-M01.png",
+        "fitSha256": "95b7c12ecf51c4932e83a8c65c02a9398661b976e1c5cffaa73e06d03cb7100b",
+        "protection": [
+          0.51,
+          0.51,
+          0.381,
+          0.365
+        ],
+        "surveyCoverage": 340
+      }
+    ],
+    "natsuko/03-breakwater-watch": [
+      {
+        "id": "SDV2-W07",
+        "site": "W07",
+        "slot": "belt",
+        "meshes": [
+          "belt_1"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "b287765beac9761b540091d19ab4d646e8060ac59897662e7e4ac5a1deaeda62",
+        "sheet": "01-woven-bands-and-ties.png",
+        "cell": "866f9422ae4979685bf1029495e6f47bc4a6e147965acf23170e9d1bbc376d89",
+        "atlasFit": [
+          0.531640625,
+          0.6904296875,
+          0.18671875,
+          0.11328125
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            -0.013824641704559326,
+            0.08188040554523468,
+            -0.04849575087428093
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.4911484062671661
+        },
+        "xywh": [
+          89,
+          122,
+          96,
+          21
+        ],
+        "rotation": [
+          0.9961946980917455,
+          0.08715574274765817
+        ],
+        "fit": [
+          38,
+          105,
+          102,
+          34
+        ],
+        "depth": [
+          -0.4911484062671661,
+          0.9822968125343322,
+          0.0029161936622112985
+        ],
+        "fitFile": "SDV2-W07.png",
+        "fitSha256": "2b425e0fd2c92043fb4cb8e329add78879e45d0a524c6c0dca1a45b2700d1a9a",
+        "protection": null,
+        "surveyCoverage": 1640
+      },
+      {
+        "id": "SDV2-M02",
+        "site": "M02",
+        "slot": "storm_mantle",
+        "meshes": [
+          "storm_mantle_1"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "b287765beac9761b540091d19ab4d646e8060ac59897662e7e4ac5a1deaeda62",
+        "sheet": "03-metal-rims-and-inlay.png",
+        "cell": "aaccf41b018559e0520cf75d5b8942cf2f8a638db14452ad0f1e0e604edc4587",
+        "atlasFit": [
+          0.308203125,
+          0.0830078125,
+          0.13359375,
+          0.333984375
+        ],
+        "opacity": 0.7,
+        "p": {
+          "origin": [
+            -0.01100669801235199,
+            0.45987096428871155,
+            -0.011446170508861542
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.7373395554721355
+        },
+        "xywh": [
+          163,
+          79,
+          18,
+          21
+        ],
+        "rotation": [
+          1.0,
+          0.0
+        ],
+        "fit": [
+          152,
+          66,
+          22,
+          26
+        ],
+        "depth": [
+          -0.7373395554721355,
+          1.474679110944271,
+          0.004377953610615804
+        ],
+        "fitFile": "SDV2-M02.png",
+        "fitSha256": "a6d69f0a4e7de2c6b962506dd60208636b86c7f6f6d32e8402b42bc0ec74ebb0",
+        "protection": [
+          0.5,
+          0.5,
+          0.36,
+          0.32
+        ],
+        "surveyCoverage": 101
+      }
+    ],
+    "natsuko/02-reedbank-recon": [
+      {
+        "id": "SDV2-W08",
+        "site": "W08",
+        "slot": "leg_binding_left",
+        "meshes": [
+          "leg_binding_left_1"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "5de72d01bfa9ab722bce725d08d1b20f8add1ae90952e624fc1a103ed1cb859c",
+        "sheet": "01-woven-bands-and-ties.png",
+        "cell": "eba79fe9c5c326096e679e9923a7134fb1f1b04bdaf39d7b181a6c7282c26975",
+        "atlasFit": [
+          0.786328125,
+          0.6884765625,
+          0.178125,
+          0.12890625
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            -0.2094562128186226,
+            -0.7910039126873016,
+            -0.089331979455892
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.2079212168852488
+        },
+        "xywh": [
+          161,
+          172,
+          168,
+          23
+        ],
+        "rotation": [
+          0.9986295347545738,
+          -0.052335956242943835
+        ],
+        "fit": [
+          75,
+          154,
+          172,
+          36
+        ],
+        "depth": [
+          -0.2079212168852488,
+          0.4158424337704976,
+          0.0012345322252561646
+        ],
+        "fitFile": "SDV2-W08.png",
+        "fitSha256": "2a216626bdcb9de875b46c6ff3129dc168befa8101f92b03c1207efaa3fc0213",
+        "protection": null,
+        "surveyCoverage": 2536
+      },
+      {
+        "id": "SDV2-L05",
+        "site": "L05",
+        "slot": "map_pouch",
+        "meshes": [
+          "map_pouch"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "5de72d01bfa9ab722bce725d08d1b20f8add1ae90952e624fc1a103ed1cb859c",
+        "sheet": "02-leather-and-cordwork.png",
+        "cell": "95231ad30868c35b8f1dd4facf00d35144a4cc043f39029f51120f7b4112f58b",
+        "atlasFit": [
+          0.077734375,
+          0.6162109375,
+          0.0953125,
+          0.28515625
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            0.17202162742614746,
+            0.06324200239032507,
+            0.048817165894433856
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.20213388074189423
+        },
+        "xywh": [
+          212,
+          111,
+          24,
+          42
+        ],
+        "rotation": [
+          0.9986295347545738,
+          -0.052335956242943835
+        ],
+        "fit": [
+          197,
+          87,
+          30,
+          48
+        ],
+        "depth": [
+          -0.20213388074189423,
+          0.40426776148378846,
+          0.001200169916904997
+        ],
+        "fitFile": "SDV2-L05.png",
+        "fitSha256": "cdbc6992fb26bb5ca0351f9a63b07f5622fa3a0e1bf57ddab5f05f6d0ca05794",
+        "protection": null,
+        "surveyCoverage": 862
+      },
+      {
+        "id": "SDV2-M08",
+        "site": "M08",
+        "slot": "shoulder_strap",
+        "meshes": [
+          "shoulder_strap"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "5de72d01bfa9ab722bce725d08d1b20f8add1ae90952e624fc1a103ed1cb859c",
+        "sheet": "03-metal-rims-and-inlay.png",
+        "cell": "4e12757ad02a1d4ba319e822abba3fd84fd778627a25be77e5022ab6dbfe0016",
+        "atlasFit": [
+          0.816796875,
+          0.6103515625,
+          0.1125,
+          0.279296875
+        ],
+        "opacity": 0.67,
+        "p": {
+          "origin": [
+            -0.019712060689926147,
+            0.34400705993175507,
+            0.11074686050415039
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.6258047809203466
+        },
+        "xywh": [
+          182.5,
+          123.5,
+          17,
+          18
+        ],
+        "rotation": [
+          0.882947592858927,
+          -0.4694715627858908
+        ],
+        "fit": [
+          169,
+          110,
+          25,
+          26
+        ],
+        "depth": [
+          -0.6258047809203466,
+          1.2516095618406933,
+          0.003715715886714558
+        ],
+        "fitFile": "SDV2-M08.png",
+        "fitSha256": "3768cb08bae5b7811fb10462310ee75889c63566f88d675dd77ef318aab49fbb",
+        "protection": null,
+        "surveyCoverage": 240
+      }
+    ],
+    "gendo/03-mountain-ledger": [
+      {
+        "id": "SDV2-L01",
+        "site": "L01",
+        "slot": "shoulder_strap",
+        "meshes": [
+          "shoulder_strap"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "bf720f61c9e2c633dca9a32607bc09ec4338590c6de4418aeaa62faa6af2f542",
+        "sheet": "02-leather-and-cordwork.png",
+        "cell": "e16c879ecab94826fe132b5d7a8548d1dafaa466c31461c25f8e17d3b41084cf",
+        "atlasFit": [
+          0.026953125,
+          0.2080078125,
+          0.19609375,
+          0.080078125
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            0.02315758913755417,
+            0.35952865704894066,
+            -0.046967729926109314
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.8729821510612964
+        },
+        "xywh": [
+          177,
+          173,
+          101,
+          6
+        ],
+        "rotation": [
+          0.5299192642332049,
+          0.8480480961564261
+        ],
+        "fit": [
+          146,
+          127,
+          61,
+          92
+        ],
+        "depth": [
+          -0.8729821510612964,
+          1.7459643021225928,
+          0.005183331521926448
+        ],
+        "fitFile": "SDV2-L01.png",
+        "fitSha256": "b93f507c31c8aaf243b56be794378ccf41f67a9468b7df6d8e81fbb5aad28f13",
+        "protection": null,
+        "surveyCoverage": 467
+      },
+      {
+        "id": "SDV2-F05",
+        "site": "F05",
+        "slot": "ledger_satchel",
+        "meshes": [
+          "ledger_satchel"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "bf720f61c9e2c633dca9a32607bc09ec4338590c6de4418aeaa62faa6af2f542",
+        "sheet": "04-straw-and-field-accessories.png",
+        "cell": "176ed57fc75bb3fcce95147111e7ab5b3d15f8417bdbdddcc8c44c5186cd134f",
+        "atlasFit": [
+          0.076171875,
+          0.6162109375,
+          0.09921875,
+          0.27734375
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            0.1683499999344349,
+            0.03850000165402889,
+            0.10200000181794167
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.1992333366225163
+        },
+        "xywh": [
+          160,
+          176,
+          167,
+          99
+        ],
+        "rotation": [
+          1.0,
+          0.0
+        ],
+        "fit": [
+          74,
+          124,
+          172,
+          104
+        ],
+        "depth": [
+          -0.1992333366225163,
+          0.3984666732450326,
+          0.0011829479361961904
+        ],
+        "fitFile": "SDV2-F05.png",
+        "fitSha256": "885ee69d66f2bdcb550a53c66e28a01d2b1feba1c3e53677e5600c914eeb480b",
+        "protection": null,
+        "surveyCoverage": 16225
+      }
+    ],
+    "tamotsu/02-caravan-rider": [
+      {
+        "id": "SDV2-L02",
+        "site": "L02",
+        "slot": "satchel",
+        "meshes": [
+          "satchel"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "0cd0af52f421aed5e9f3eb87052d509ac4135ebf33a2d91c1d62f431a1780087",
+        "sheet": "02-leather-and-cordwork.png",
+        "cell": "83f591014e970c32c85707fb0a8eba1d912278764873a15802787b6e91df3739",
+        "atlasFit": [
+          0.303515625,
+          0.1826171875,
+          0.14140625,
+          0.140625
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            0.2607591301202774,
+            0.19583626091480255,
+            0.07691784389317036
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 1.1846939533948897
+        },
+        "xywh": [
+          164,
+          139,
+          32,
+          8
+        ],
+        "rotation": [
+          0.29237170472273677,
+          0.9563047559630354
+        ],
+        "fit": [
+          154,
+          121,
+          19,
+          36
+        ],
+        "depth": [
+          -1.1846939533948897,
+          2.3693879067897794,
+          0.007034120348282157
+        ],
+        "fitFile": "SDV2-L02.png",
+        "fitSha256": "9ec65479ffad9be9128b6fdf6a1a76cca0563115a245f385c8b115b651331ba5",
+        "protection": null,
+        "surveyCoverage": 220
+      },
+      {
+        "id": "SDV2-M07",
+        "site": "M07",
+        "slot": "shoulder-mantle",
+        "meshes": [
+          "shoulder-mantle_1"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "0cd0af52f421aed5e9f3eb87052d509ac4135ebf33a2d91c1d62f431a1780087",
+        "sheet": "03-metal-rims-and-inlay.png",
+        "cell": "4acf055de7b24d67262a8878dcf2d654448a8f2746ff02d9fc21a384949c4599",
+        "atlasFit": [
+          0.571484375,
+          0.6474609375,
+          0.10703125,
+          0.205078125
+        ],
+        "opacity": 0.67,
+        "p": {
+          "origin": [
+            -0.013151362538337708,
+            0.5081335604190826,
+            -0.052854567766189575
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 1.0542628653347492
+        },
+        "xywh": [
+          159,
+          113.5,
+          11,
+          6
+        ],
+        "rotation": [
+          1.0,
+          0.0
+        ],
+        "fit": [
+          153,
+          109,
+          14,
+          10
+        ],
+        "depth": [
+          -1.0542628653347492,
+          2.1085257306694984,
+          0.006259685762925073
+        ],
+        "fitFile": "SDV2-M07.png",
+        "fitSha256": "a2d14c54c3611179357e54df835465e76c17ed59ab09b450f2ac1763b3f0e32c",
+        "protection": null,
+        "surveyCoverage": 37
+      },
+      {
+        "id": "SDV2-F04",
+        "site": "F04",
+        "slot": "satchel",
+        "meshes": [
+          "satchel"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "0cd0af52f421aed5e9f3eb87052d509ac4135ebf33a2d91c1d62f431a1780087",
+        "sheet": "04-straw-and-field-accessories.png",
+        "cell": "c63d66e69c3061d18a30b361fa4f3ccae84058a577e165ce3cdf8d5d39895840",
+        "atlasFit": [
+          0.794140625,
+          0.1513671875,
+          0.1625,
+          0.228515625
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            0.2607591301202774,
+            0.19583626091480252,
+            0.07691784389317036
+          ],
+          "right": [
+            0.11914522061843062,
+            0,
+            -0.992876838486922
+          ],
+          "up": [
+            -0.04922959471077754,
+            0.9987700174922548,
+            -0.005907551365293304
+          ],
+          "forward": [
+            0.9916556173432378,
+            0.04958278086716189,
+            0.11899867408118853
+          ],
+          "w": 1.2083152483280128
+        },
+        "xywh": [
+          171,
+          183,
+          42,
+          31
+        ],
+        "rotation": [
+          0.9993908270190958,
+          -0.03489949670250097
+        ],
+        "fit": [
+          148,
+          166,
+          47,
+          35
+        ],
+        "depth": [
+          -1.2083152483280128,
+          2.4166304966560257,
+          0.007174371786947575
+        ],
+        "fitFile": "SDV2-F04.png",
+        "fitSha256": "a50e75865cd462901b90fc6cf57975052366e53ac0b017ceada9b4ce3e1b21d1",
+        "protection": null,
+        "surveyCoverage": 1126
+      }
+    ],
+    "yosai/03-arrowroot-pilgrim": [
+      {
+        "id": "SDV2-L04",
+        "site": "L04",
+        "slot": "gourd",
+        "meshes": [
+          "gourd"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "dffb691b09cc20edbf0df5ecf9d4b4b9df33025f9f04c2f83417a2f7b9113fe2",
+        "sheet": "02-leather-and-cordwork.png",
+        "cell": "e0eb440369ae2d01c3024bcc6f10bb2cfe00449f2a4532d1c265b22322e77d2a",
+        "atlasFit": [
+          0.799609375,
+          0.1826171875,
+          0.16171875,
+          0.17578125
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            0.1829538531601429,
+            0.9973042905330658,
+            0.1568580511957407
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.5354059437910715
+        },
+        "xywh": [
+          153,
+          62,
+          29,
+          8
+        ],
+        "rotation": [
+          0.9975640502598242,
+          0.0697564737441253
+        ],
+        "fit": [
+          136,
+          55,
+          34,
+          14
+        ],
+        "depth": [
+          -0.5354059437910715,
+          1.070811887582143,
+          0.003178972791259487
+        ],
+        "fitFile": "SDV2-L04.png",
+        "fitSha256": "492add71d960a15d4229713ed3c936b77ebc9d2475a54f65813f15a496b0a553",
+        "protection": null,
+        "surveyCoverage": 97
+      },
+      {
+        "id": "SDV2-F07",
+        "site": "F07",
+        "slot": "gourd",
+        "meshes": [
+          "gourd"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "dffb691b09cc20edbf0df5ecf9d4b4b9df33025f9f04c2f83417a2f7b9113fe2",
+        "sheet": "04-straw-and-field-accessories.png",
+        "cell": "8b63cb9ce4489f605b1dcad24c438526ed939ab47bb0af5ee76263c9a434cd95",
+        "atlasFit": [
+          0.560546875,
+          0.6904296875,
+          0.1296875,
+          0.125
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            0.1829538531601429,
+            0.9973042905330658,
+            0.1568580511957407
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.5354059437910715
+        },
+        "xywh": [
+          155,
+          180,
+          92,
+          37
+        ],
+        "rotation": [
+          0.992546151641322,
+          -0.12186934340514748
+        ],
+        "fit": [
+          105,
+          154,
+          100,
+          52
+        ],
+        "depth": [
+          -0.5354059437910715,
+          1.070811887582143,
+          0.003178972791259487
+        ],
+        "fitFile": "SDV2-F07.png",
+        "fitSha256": "f4539cfb1c415072e8d8138fe93d70163313b079e600eea20a26b5bdd71c09e0",
+        "protection": null,
+        "surveyCoverage": 2662
+      }
+    ],
+    "yosai/02-high-house-vigil": [
+      {
+        "id": "SDV2-L07",
+        "site": "L07",
+        "slot": "prayer-beads",
+        "meshes": [
+          "prayer-beads"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "6054042308204d322ba3c922dc29840754c4555ccc87f781a49fa84c8c2e4bf9",
+        "sheet": "02-leather-and-cordwork.png",
+        "cell": "2df92bf4c15fff141a4332ca392babdbf7cc9de79c7c0a14d9f86e7101687ee7",
+        "atlasFit": [
+          0.525390625,
+          0.6748046875,
+          0.19765625,
+          0.142578125
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            -0.010729089379310608,
+            1.360311508178711,
+            0.14580614492297173
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.8082350112497806
+        },
+        "xywh": [
+          151,
+          157,
+          106,
+          32
+        ],
+        "rotation": [
+          0.984807753012208,
+          0.17364817766693033
+        ],
+        "fit": [
+          96,
+          130,
+          112,
+          48
+        ],
+        "depth": [
+          -0.8082350112497806,
+          1.6164700224995612,
+          0.0047988953792955725
+        ],
+        "fitFile": "SDV2-L07.png",
+        "fitSha256": "566a25ef4ce238374739c8bc4391d0673c62234fe1d2d601544bc48bbf7c85d7",
+        "protection": null,
+        "surveyCoverage": 723
+      }
+    ],
+    "sayo/04-apothecary-stall": [
+      {
+        "id": "SDV2-L08",
+        "site": "L08",
+        "slot": "belt",
+        "meshes": [
+          "belt_1",
+          "belt_3"
+        ],
+        "primitives": [
+          0,
+          2
+        ],
+        "glb": "ea9a29690d648bc2fa3bd9f746c3a40092341aff04635ce8f707653564e029ba",
+        "sheet": "02-leather-and-cordwork.png",
+        "cell": "9e6350e4a4a62102f2bff1318dd802e0e1ec7a68ee1509b3297519f37d74a925",
+        "atlasFit": [
+          0.808203125,
+          0.6240234375,
+          0.13515625,
+          0.236328125
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            -0.013852536678314209,
+            0.08645258052274585,
+            -0.016013577580451965
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.4373124688863754
+        },
+        "xywh": [
+          166,
+          108,
+          41,
+          30
+        ],
+        "rotation": [
+          1.0,
+          0.0
+        ],
+        "fit": [
+          143,
+          95,
+          44,
+          23
+        ],
+        "depth": [
+          -0.4373124688863754,
+          0.8746249377727509,
+          0.0025965427840128536
+        ],
+        "fitFile": "SDV2-L08.png",
+        "fitSha256": "35ce78986c6290e192bdf3567b7d2802e1eaca7dd81ea21443a40f45a41e5a57",
+        "protection": null,
+        "surveyCoverage": 241
+      },
+      {
+        "id": "SDV2-F06",
+        "site": "F06",
+        "slot": "herb-pouch",
+        "meshes": [
+          "herb-pouch"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "ea9a29690d648bc2fa3bd9f746c3a40092341aff04635ce8f707653564e029ba",
+        "sheet": "04-straw-and-field-accessories.png",
+        "cell": "5715c70de8bfb8e02a8335e3e6aa6048b8e748a774c0bc6f24ea53c3be3ab7f6",
+        "atlasFit": [
+          0.314453125,
+          0.6318359375,
+          0.121875,
+          0.244140625
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            0.1750348098576069,
+            0.09434658847749233,
+            0.07118063094094396
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.34154994077980516
+        },
+        "xywh": [
+          160,
+          123,
+          92,
+          68
+        ],
+        "rotation": [
+          0.9702957262759965,
+          0.24192189559966773
+        ],
+        "fit": [
+          114,
+          86,
+          93,
+          68
+        ],
+        "depth": [
+          -0.34154994077980516,
+          0.6830998815596103,
+          0.002027952773380093
+        ],
+        "fitFile": "SDV2-F06.png",
+        "fitSha256": "e10e82b406b0b9b7855b0a3bb5c98725ba4cdebc8645b25c6a33b177b7633833",
+        "protection": null,
+        "surveyCoverage": 3755
+      }
+    ],
+    "gendo/02-ink-magistrate": [
+      {
+        "id": "SDV2-M03",
+        "site": "M03",
+        "slot": "08-badge-cord",
+        "meshes": [
+          "08-badge-cord_1"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "802051564b16ff706e34ddb89f74ee83bc4aec99401ec5e4cc28d7b44db66c60",
+        "sheet": "03-metal-rims-and-inlay.png",
+        "cell": "807da7f4ec24c1582cb38b63fde5c6af2a36a6442c45b72ce1571c7282293060",
+        "atlasFit": [
+          0.558203125,
+          0.0830078125,
+          0.13359375,
+          0.333984375
+        ],
+        "opacity": 0.59,
+        "p": {
+          "origin": [
+            0.012711014598608017,
+            0.3817441761493683,
+            0.11056145280599594
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.11180001298586527
+        },
+        "xywh": [
+          160,
+          120,
+          219,
+          217
+        ],
+        "rotation": [
+          1.0,
+          0.0
+        ],
+        "fit": [
+          48,
+          9,
+          224,
+          222
+        ],
+        "depth": [
+          -0.11180001298586527,
+          0.22360002597173054,
+          0.0009
+        ],
+        "fitFile": "SDV2-M03.png",
+        "fitSha256": "8be6d997d92319ed561689a78d8f29c1a92d59bd2754641c45b5fcd9dd5bb58e",
+        "protection": [
+          0.499,
+          0.495,
+          0.433,
+          0.431
+        ],
+        "surveyCoverage": 10241
+      }
+    ],
+    "rensei/03-frost-pass": [
+      {
+        "id": "SDV2-M04",
+        "site": "M04",
+        "slot": "belt",
+        "meshes": [
+          "belt_1"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "81545c85cca9d02142e114b289036fdc0ce91948151cf9d9ac9a40badfb56bd2",
+        "sheet": "03-metal-rims-and-inlay.png",
+        "cell": "adacb23013ef6a4679e367533f4986fa4fd1dd40cd796aa28d7cb2772ef73865",
+        "atlasFit": [
+          0.817578125,
+          0.0830078125,
+          0.11484375,
+          0.333984375
+        ],
+        "opacity": 0.67,
+        "p": {
+          "origin": [
+            -0.01312345266342163,
+            0.10257068835198879,
+            -0.017965830862522125
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.5160789608955383
+        },
+        "xywh": [
+          167.5,
+          121.5,
+          33,
+          43
+        ],
+        "rotation": [
+          1.0,
+          0.0
+        ],
+        "fit": [
+          149,
+          99,
+          37,
+          45
+        ],
+        "depth": [
+          -0.5160789608955383,
+          1.0321579217910766,
+          0.0030642188303172586
+        ],
+        "fitFile": "SDV2-M04.png",
+        "fitSha256": "504612d1f47fe8c6d91e70a55f9ab992f1f899e97366db323c95e592534f85fe",
+        "protection": null,
+        "surveyCoverage": 572
+      }
+    ],
+    "sachiko/04-barracks-off-duty": [
+      {
+        "id": "SDV2-M06",
+        "site": "M06",
+        "slot": "belt",
+        "meshes": [
+          "belt_1",
+          "belt_3"
+        ],
+        "primitives": [
+          0,
+          2
+        ],
+        "glb": "752b1411393de1a7e03bde276c0c09fd322869da3bc0aebd760f2a6d99df3c7f",
+        "sheet": "03-metal-rims-and-inlay.png",
+        "cell": "16fb5bbf36a6b357b6d7a2f8ec51562af8a4e85e82774ce97f57b1903001b6d0",
+        "atlasFit": [
+          0.304296875,
+          0.6376953125,
+          0.14296875,
+          0.2265625
+        ],
+        "opacity": 0.67,
+        "p": {
+          "origin": [
+            0.012692257761955261,
+            1.0269112288951874,
+            -0.02549726516008377
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.6464628897607326
+        },
+        "xywh": [
+          170,
+          110.5,
+          30,
+          21
+        ],
+        "rotation": [
+          1.0,
+          0.0
+        ],
+        "fit": [
+          153,
+          98,
+          34,
+          25
+        ],
+        "depth": [
+          -0.6464628897607326,
+          1.2929257795214653,
+          0.0038383734079543495
+        ],
+        "fitFile": "SDV2-M06.png",
+        "fitSha256": "417e130e37738eb6a5aaf186c4934bd6354642878c2bf6118cb17690e2ea67a3",
+        "protection": null,
+        "surveyCoverage": 485
+      }
+    ],
+    "sayo/03-mountain-rain": [
+      {
+        "id": "SDV2-F01",
+        "site": "F01",
+        "slot": "straw-kasa",
+        "meshes": [
+          "straw-kasa_1"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "76093306cc84e71b9eb505e05f13b5fdcf53d85db3276b5a0690ebbff9cb8ac3",
+        "sheet": "04-straw-and-field-accessories.png",
+        "cell": "b11cf84808fd80dcc98cda97da8edeb21b83026799f6a6f8e2c0c829f9bb0b7d",
+        "atlasFit": [
+          0.043359375,
+          0.1591796875,
+          0.16484375,
+          0.173828125
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            -0.013059794902801514,
+            0.9738568067550659,
+            -0.0064244866371154785
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.6566081076860427
+        },
+        "xywh": [
+          159,
+          109,
+          205,
+          86
+        ],
+        "rotation": [
+          1.0,
+          0.0
+        ],
+        "fit": [
+          54,
+          64,
+          210,
+          90
+        ],
+        "depth": [
+          -0.6566081076860427,
+          1.3132162153720854,
+          0.0038986106393858787
+        ],
+        "fitFile": "SDV2-F01.png",
+        "fitSha256": "8709edc18445fe03824733cc70e6905377f860a46d0000dce6de7ced29640243",
+        "protection": null,
+        "surveyCoverage": 9252
+      },
+      {
+        "id": "SDV2-F02",
+        "site": "F02",
+        "slot": "rain-cape",
+        "meshes": [
+          "rain-cape_1"
+        ],
+        "primitives": [
+          0
+        ],
+        "glb": "76093306cc84e71b9eb505e05f13b5fdcf53d85db3276b5a0690ebbff9cb8ac3",
+        "sheet": "04-straw-and-field-accessories.png",
+        "cell": "cf15bf91687b2db31f282e4ebe1069233407e0dcae7b6f737a3092699293f9c5",
+        "atlasFit": [
+          0.282421875,
+          0.1845703125,
+          0.184375,
+          0.140625
+        ],
+        "opacity": 0.65,
+        "p": {
+          "origin": [
+            -0.011937454342842102,
+            0.40439291298389435,
+            -0.017844855785369873
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "w": 0.8001008190214633
+        },
+        "xywh": [
+          110,
+          191,
+          68,
+          20
+        ],
+        "rotation": [
+          0.9612616959383189,
+          -0.27563735581699916
+        ],
+        "fit": [
+          73,
+          172,
+          72,
+          39
+        ],
+        "depth": [
+          -0.8001008190214633,
+          1.6002016380429267,
+          0.004750598612939938
+        ],
+        "fitFile": "SDV2-F02.png",
+        "fitSha256": "674f1eee2ce8898dd6148bab718de61b683c175b135fc88fe5f5bd65d6b0a33e",
+        "protection": null,
+        "surveyCoverage": 825
+      }
+    ]
+  }
+}

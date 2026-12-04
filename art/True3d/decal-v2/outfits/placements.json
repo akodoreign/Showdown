@@ -1,0 +1,2462 @@
+{
+  "version": 1,
+  "defaults": {
+    "shizue/02-garrison-captain": "AR01",
+    "natsuko/01-indigo-lamellar": "AR02",
+    "shogen/02-showdown-default": "AR03",
+    "shizue/01-gold-lamellar": "AR04",
+    "sachiko/01-wall-lamellar": "AR05",
+    "tamotsu/02-caravan-rider": "AR06",
+    "sayo/03-mountain-rain": "AR07",
+    "shogen/04-new-winter-watch": "AR08",
+    "sachiko/03-wall-repairs": "LY01",
+    "natsuko/03-breakwater-watch": "LY02",
+    "haruki/03-sun-gate-rite": "LY03",
+    "sayo/04-apothecary-stall": "LY05",
+    "rensei/02-moonlit-audience": "LY06",
+    "akuro/04-new-ash-vigil": "LY07",
+    "tamotsu/04-winter-crossing": "LY08",
+    "yasurugi/04-new-winter-court": "ED01",
+    "chihaya/04-new-harbor-relay": "ED03",
+    "gendo/01-pine-black-haori": "ED04",
+    "katsuo/04-new-bell-procession": "ED05",
+    "rensei/01-snow-diamond-kimono": "TX01",
+    "mitsue/03-lantern-festival": "TX04",
+    "haruki/01-cinder-prayer-robes": "TX05",
+    "gendo/02-ink-magistrate": "TX06",
+    "sachiko/04-barracks-off-duty": "TX07",
+    "mitsue/02-household-disguise": "TX08"
+  },
+  "options": {
+    "AR01": {
+      "title": "Woven epaulet stop",
+      "atlas": "armor-livery-fabric.png",
+      "atlasSha256": "bfe520cd3486af481c08b0888c6a26b108c0999845cfa2147b2a8598e03c4073",
+      "depth": "AR01-front.png",
+      "depthSha256": "e7bb2812def1da8a0daa12d57366949ee7ae22b08c8c569987527ba032f9842b",
+      "package": "art/True3d/wardrobe/shizue/02-garrison-captain.glb",
+      "glbSha256": "32121a02df43d7370fc3ec1f2bcd2664027d225a38634c8aed6bcc0542acf0b9",
+      "cellSha256": "a3c3159aad2014be39649ab20984c4ad4f9473a6c08a4d9d8175c41a38adde16",
+      "outfit": "shizue/02-garrison-captain",
+      "slot": "shoulder_epaulet_left",
+      "vertices": [
+        2442
+      ],
+      "materials": [
+        "shoulder_epaulet_left"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.30310500673379953,
+        0.48899817787266553,
+        -0.02805549644183945
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        -0.3479342246495033,
+        -0.5420773336044061,
+        11.095349338206818,
+        8.961982116832838
+      ],
+      "rect": [
+        0.044849537037037035,
+        0.12775735294117646,
+        0.16087962962962962,
+        0.25
+      ],
+      "turn": [
+        0.4599447510447755,
+        -0.8768498101974709,
+        2.127030891173638,
+        1.7101258320209431
+      ],
+      "z": [
+        -0.09164633027054638,
+        0.1246416731920898,
+        0.0016272441903161352
+      ],
+      "opacity": 0.7,
+      "registration": {
+        "bind_screen_px": [
+          77,
+          46
+        ],
+        "clockwise_deg": -57,
+        "tight_size_native": [
+          0.10672400561246005,
+          0.03553666141298083
+        ],
+        "front_pixels": 6829,
+        "projected_ink_pixels": 8077,
+        "under_layer": false,
+        "placement": "Use one scaled stop on the existing cloth face of the shoulder epaulet, between the existing trim and pin. No new device."
+      }
+    },
+    "AR02": {
+      "title": "Chevron tasset binding",
+      "atlas": "armor-livery-fabric.png",
+      "atlasSha256": "bfe520cd3486af481c08b0888c6a26b108c0999845cfa2147b2a8598e03c4073",
+      "depth": "AR02-front.png",
+      "depthSha256": "67794fd1bd1ad2be88eedb130338f2ad4073efc6ccd1614414f74f7c003b8592",
+      "package": "art/True3d/wardrobe/natsuko/01-indigo-lamellar.glb",
+      "glbSha256": "00874c58ca3a6598dd4cbda68cee1d5bbce7295aab742d6432504cc6adc65bcd",
+      "cellSha256": "3d8617d0e361f5f48dc49745c5860e6be6476fdf58ccf46662e35a5e478b61c8",
+      "outfit": "natsuko/01-indigo-lamellar",
+      "slot": "hip_tasset_left",
+      "vertices": [
+        2442
+      ],
+      "materials": [
+        "hip_tasset_left"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.22837295234097063,
+        -0.10610295541574644,
+        0.06765234504052331
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        -0.2496148302598205,
+        0.04484333722366934,
+        21.944662101634588,
+        8.105303174122547
+      ],
+      "rect": [
+        0.27922453703703703,
+        0.18658088235294118,
+        0.1909722222222222,
+        0.13419117647058823
+      ],
+      "turn": [
+        0.026910695084311168,
+        1.0419354655444206,
+        -1.2520705068602853,
+        0.23704573640017604
+      ],
+      "z": [
+        0.053333745972555476,
+        0.058569117661913105,
+        0.001799233541305761
+      ],
+      "opacity": 0.68,
+      "registration": {
+        "bind_screen_px": [
+          86,
+          115
+        ],
+        "clockwise_deg": 86,
+        "tight_size_native": [
+          0.11812197641892869,
+          0.03630639314651489
+        ],
+        "front_pixels": 16772,
+        "projected_ink_pixels": 16860,
+        "under_layer": false,
+        "placement": "Clip a short braid into the textile binding on the bottom of the left hip tasset. Keep visible red lacing and plate face unaltered."
+      }
+    },
+    "AR03": {
+      "title": "Padded underplate ribs",
+      "atlas": "armor-livery-fabric.png",
+      "atlasSha256": "bfe520cd3486af481c08b0888c6a26b108c0999845cfa2147b2a8598e03c4073",
+      "depth": "AR03-front.png",
+      "depthSha256": "c2cdceffa2be9c1fa378a388ab3018efb470253e866209dfecaec46067ffd023",
+      "package": "art/True3d/wardrobe/shogen/02-showdown-default.glb",
+      "glbSha256": "b13207e1844fc07318f638a2af0073ce903d5b384299c1d07e03f23bc6e88292",
+      "cellSha256": "920f9ed42e61d1cac256ca216d9a8999ddc24fad69b55cc9329ed43ee355a38c",
+      "outfit": "shogen/02-showdown-default",
+      "slot": "top",
+      "vertices": [
+        623,
+        4886,
+        1403,
+        922,
+        761,
+        1096,
+        911
+      ],
+      "materials": [
+        "top",
+        "top",
+        "top",
+        "top",
+        "top",
+        "top",
+        "top"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.3426085851792446,
+        0.3471593065396397,
+        0.09212452308348437
+      ],
+      "anchorPrimitive": 3,
+      "box": [
+        -0.40906823362348066,
+        -0.37738693389963873,
+        7.405809562970781,
+        15.50733686165222
+      ],
+      "rect": [
+        0.5390625,
+        0.1332720588235294,
+        0.1724537037037037,
+        0.21323529411764705
+      ],
+      "turn": [
+        1.0476132148426445,
+        0.09724976391168735,
+        -0.6523301517079564,
+        1.6026936026389134
+      ],
+      "z": [
+        -0.10786426482450236,
+        0.2610445788702053,
+        0.0014768810765385804
+      ],
+      "opacity": 0.65,
+      "registration": {
+        "bind_screen_px": [
+          68,
+          43
+        ],
+        "clockwise_deg": 11,
+        "tight_size_native": [
+          0.12652404507723722,
+          0.0394965218173133
+        ],
+        "front_pixels": 12494,
+        "projected_ink_pixels": 13710,
+        "under_layer": false,
+        "placement": "Paint within the exposed textile below the shoulder sode, not over armor slats; scale so all three ribs remain within the cloth strip."
+      }
+    },
+    "AR04": {
+      "title": "Elbow corner darning",
+      "atlas": "armor-livery-fabric.png",
+      "atlasSha256": "bfe520cd3486af481c08b0888c6a26b108c0999845cfa2147b2a8598e03c4073",
+      "depth": "AR04-front.png",
+      "depthSha256": "157acee76c2b4e9d756f1a2819bde2b8248f3617981c7567dbe90cd28cf0f4e3",
+      "package": "art/True3d/wardrobe/shizue/01-gold-lamellar.glb",
+      "glbSha256": "8e21371d53aa6f1b8f5356640c245810c1a4b692158b382ef46bd1387de80716",
+      "cellSha256": "bcf76d558f183ca2a8c9c6fd49bd8b2672ecf0ede1b4e2b1a49b18c9b7caa49c",
+      "outfit": "shizue/01-gold-lamellar",
+      "slot": "sleeve_left",
+      "vertices": [
+        1221,
+        1221
+      ],
+      "materials": [
+        "sleeve_left",
+        "sleeve_left"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.329443852755808,
+        0.27817173148772717,
+        0.03068608588440981
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        -0.40461382313703687,
+        -0.3701141983931106,
+        6.686236060991915,
+        6.306782171810086
+      ],
+      "rect": [
+        0.7994791666666666,
+        0.12224264705882353,
+        0.1568287037037037,
+        0.25183823529411764
+      ],
+      "turn": [
+        0.6755926834897887,
+        -0.8535820655983922,
+        1.612002239973994,
+        1.4340128578653903
+      ],
+      "z": [
+        -0.06751954724612759,
+        0.11518322197731201,
+        0.0023123255149856913
+      ],
+      "opacity": 0.72,
+      "registration": {
+        "bind_screen_px": [
+          74,
+          68
+        ],
+        "clockwise_deg": -50,
+        "tight_size_native": [
+          0.14229867414994674,
+          0.07107332282596165
+        ],
+        "front_pixels": 5817,
+        "projected_ink_pixels": 5848,
+        "under_layer": false,
+        "placement": "Follow the elbow bend on the exposed brown sleeve under the guard; omit any paint that would land on gold plate or fasteners."
+      }
+    },
+    "AR05": {
+      "title": "Channel-quilted flank",
+      "atlas": "armor-livery-fabric.png",
+      "atlasSha256": "bfe520cd3486af481c08b0888c6a26b108c0999845cfa2147b2a8598e03c4073",
+      "depth": "AR05-front.png",
+      "depthSha256": "5a1a683fa9c2901a4446ab645e1dd3ae17f05cc65374f957ea773360944c067c",
+      "package": "art/True3d/wardrobe/sachiko/01-wall-lamellar.glb",
+      "glbSha256": "989ff57624f63cc01a015f71019064795403ce6098364a55804c38f694b4e416",
+      "cellSha256": "ff9d30bddfa26a1abdc1ed79173a7776ccfcaf82a7afed054d210afe0989050e",
+      "outfit": "sachiko/01-wall-lamellar",
+      "slot": "top",
+      "vertices": [
+        625,
+        3075,
+        1478,
+        843,
+        888,
+        888,
+        888
+      ],
+      "materials": [
+        "top",
+        "top",
+        "top",
+        "top",
+        "top",
+        "top",
+        "top"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.3516307223821412,
+        1.2047484155785835,
+        0.06388679329639498
+      ],
+      "anchorPrimitive": 3,
+      "box": [
+        -0.4320959902995004,
+        -1.2933348685398554,
+        6.1814972621998505,
+        5.76179144332384
+      ],
+      "rect": [
+        0.04079861111111111,
+        0.6167279411764706,
+        0.1701388888888889,
+        0.25919117647058826
+      ],
+      "turn": [
+        0.664484629249994,
+        -0.9124545722396534,
+        1.532540102842714,
+        1.2845701598530546
+      ],
+      "z": [
+        -0.03846438090806463,
+        0.150807175666388,
+        0.002531041513179199
+      ],
+      "opacity": 0.65,
+      "registration": {
+        "bind_screen_px": [
+          69,
+          69
+        ],
+        "clockwise_deg": -52,
+        "tight_size_native": [
+          0.14988678976893427,
+          0.08318147461654413
+        ],
+        "front_pixels": 6149,
+        "projected_ink_pixels": 6149,
+        "under_layer": false,
+        "placement": "Use on exposed textile alongside the cuirass or short sleeve panel. Clip out the separate sode and the red lacquer cuirass."
+      }
+    },
+    "AR06": {
+      "title": "Herringbone mantle stay",
+      "atlas": "armor-livery-fabric.png",
+      "atlasSha256": "bfe520cd3486af481c08b0888c6a26b108c0999845cfa2147b2a8598e03c4073",
+      "depth": "AR06-front.png",
+      "depthSha256": "39f5feda29be3f7d97ac44f8599bd0d0af05a8afa7422d1048e3fbed4f44cc70",
+      "package": "art/True3d/wardrobe/tamotsu/02-caravan-rider.glb",
+      "glbSha256": "0cd0af52f421aed5e9f3eb87052d509ac4135ebf33a2d91c1d62f431a1780087",
+      "cellSha256": "44df6eb8b4954394e909e2d4d0ee4228a32da90a30903079500e2e9257d92a2c",
+      "outfit": "tamotsu/02-caravan-rider",
+      "slot": "shoulder-mantle",
+      "vertices": [
+        1421,
+        1421
+      ],
+      "materials": [
+        "shoulder-mantle",
+        "shoulder-mantle"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.27765918540501633,
+        0.5459143810412725,
+        -0.24868819352440727
+      ],
+      "anchorPrimitive": 1,
+      "box": [
+        -0.3789414088427812,
+        -0.594058292542807,
+        4.962412451139591,
+        10.45765095771613
+      ],
+      "rect": [
+        0.28096064814814814,
+        0.6645220588235294,
+        0.1886574074074074,
+        0.1636029411764706
+      ],
+      "turn": [
+        1.0414257456741869,
+        -0.10504165159052081,
+        0.7597667191007298,
+        1.6961508131843956
+      ],
+      "z": [
+        -0.2821289529878152,
+        0.30960591369900203,
+        0.0022040691110808944
+      ],
+      "opacity": 0.68,
+      "registration": {
+        "bind_screen_px": [
+          76,
+          17
+        ],
+        "clockwise_deg": -12,
+        "tight_size_native": [
+          0.18927062936262654,
+          0.0551449550025993
+        ],
+        "front_pixels": 11293,
+        "projected_ink_pixels": 11293,
+        "under_layer": true,
+        "placement": "Treat as a drape stay under the mantle fold, angled with the fabric. Keep both existing decorative marks and strap visible."
+      }
+    },
+    "AR07": {
+      "title": "Storm-cape underbinding",
+      "atlas": "armor-livery-fabric.png",
+      "atlasSha256": "bfe520cd3486af481c08b0888c6a26b108c0999845cfa2147b2a8598e03c4073",
+      "depth": "AR07-front.png",
+      "depthSha256": "7ecdd2fa7051da46475403be45fe77b10225172b2ecd9862ee1fe76bede0006c",
+      "package": "art/True3d/wardrobe/sayo/03-mountain-rain.glb",
+      "glbSha256": "76093306cc84e71b9eb505e05f13b5fdcf53d85db3276b5a0690ebbff9cb8ac3",
+      "cellSha256": "7acfbe360f3cd8aa9a8d02ffa9e8b45c9c1f4cd7d46bae213525051a6c4dbbff",
+      "outfit": "sayo/03-mountain-rain",
+      "slot": "rain-cape",
+      "vertices": [
+        2920,
+        2920
+      ],
+      "materials": [
+        "rain-cape",
+        "rain-cape"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        0.1839833177899977,
+        0.28339388937043697,
+        0.11727455868452034
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        0.06264115142998888,
+        -0.3413046785271213,
+        4.099117794366838,
+        7.734597873546089
+      ],
+      "rect": [
+        0.5373263888888888,
+        0.6424632352941176,
+        0.1730324074074074,
+        0.20955882352941177
+      ],
+      "turn": [
+        1.054088477457819,
+        -0.03906370699770975,
+        0.1542837489656183,
+        1.1693085194257278
+      ],
+      "z": [
+        0.039315204681672336,
+        0.1179960704141431,
+        0.0026682570613195664
+      ],
+      "opacity": 0.65,
+      "registration": {
+        "bind_screen_px": [
+          129,
+          86
+        ],
+        "clockwise_deg": -4,
+        "tight_size_native": [
+          0.23087309516559948,
+          0.11029959976673126
+        ],
+        "front_pixels": 13196,
+        "projected_ink_pixels": 13211,
+        "under_layer": false,
+        "placement": "Align underbinding to three existing folds on one cape half. Do not repaint the straw hat or bridge the neckline."
+      }
+    },
+    "AR08": {
+      "title": "Notched felt weather facing",
+      "atlas": "armor-livery-fabric.png",
+      "atlasSha256": "bfe520cd3486af481c08b0888c6a26b108c0999845cfa2147b2a8598e03c4073",
+      "depth": "AR08-front.png",
+      "depthSha256": "eb27b2113e7df4c856045ea99fd04d09afd7d7ec9badf6c386c4fafb8b04acf8",
+      "package": "art/True3d/wardrobe/shogen/04-new-winter-watch.glb",
+      "glbSha256": "a02dbf399b23873fbd9b30971b2e37ed07fe57855446b69f6aed50932eb0de69",
+      "cellSha256": "06f58984ea291c3bfb637bf15bedc0d841c7f035b613529ee87d4a393f10f22f",
+      "outfit": "shogen/04-new-winter-watch",
+      "slot": "fur-pelerine",
+      "vertices": [
+        1421,
+        1421
+      ],
+      "materials": [
+        "fur-pelerine",
+        "fur-pelerine"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        0.29445311876945945,
+        0.5211787802414622,
+        -0.2346491268460548
+      ],
+      "anchorPrimitive": 1,
+      "box": [
+        0.20588211595965356,
+        -0.5565182072411634,
+        5.733394495831304,
+        12.674700884947976
+      ],
+      "rect": [
+        0.7826967592592593,
+        0.6277573529411765,
+        0.1840277777777778,
+        0.23897058823529413
+      ],
+      "turn": [
+        1.0521843597098977,
+        0.06689112137312092,
+        -0.444099069340963,
+        1.4293923076777397
+      ],
+      "z": [
+        -0.2504238178930486,
+        0.0516946279501142,
+        0.0019076831374419732
+      ],
+      "opacity": 0.69,
+      "registration": {
+        "bind_screen_px": [
+          148,
+          19
+        ],
+        "clockwise_deg": 8,
+        "tight_size_native": [
+          0.1641531074263833,
+          0.05465924339161979
+        ],
+        "front_pixels": 11793,
+        "projected_ink_pixels": 11793,
+        "under_layer": true,
+        "placement": "Tint the existing inward fleece edge; trace its stepped outline locally and preserve the two original closure rings and cord."
+      }
+    },
+    "LY01": {
+      "title": "Overlapped work patch",
+      "atlas": "layered-accents.png",
+      "atlasSha256": "11c897ef6064f04f73fb05a6ac8e5c95cb2fe0155b9243710ca46c28a47025c5",
+      "depth": "LY01-front.png",
+      "depthSha256": "7fe18f9e0416712d6e1fbf1dea0d02e130465c0c95903c55915423212f540d70",
+      "package": "art/True3d/wardrobe/sachiko/03-wall-repairs.glb",
+      "glbSha256": "5ed492141b2de2e65036a3c3c23cb94482d6954102eb24494e12849ff0257a41",
+      "cellSha256": "0ab98f22f97ec121a5a353edf96f43fe691cc71771961016971bbf9a97b5030b",
+      "outfit": "sachiko/03-wall-repairs",
+      "slot": "leather-apron",
+      "vertices": [
+        3406
+      ],
+      "materials": [
+        "leather-apron"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.12414791144204623,
+        0.6440504181373518,
+        0.15974496695300341
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        -0.20114261181615103,
+        -0.7055294797031118,
+        6.392485425731127,
+        8.415240863065637
+      ],
+      "rect": [
+        0.05005787037037037,
+        0.1130514705882353,
+        0.1417824074074074,
+        0.2775735294117647
+      ],
+      "turn": [
+        1.108159944858609,
+        -0.1333270156560767,
+        0.2567967062610607,
+        1.2316296354635932
+      ],
+      "z": [
+        0.11821182242189539,
+        0.07457514935763639,
+        0.001732966836081824
+      ],
+      "opacity": 0.72,
+      "registration": {
+        "bind_screen_px": [
+          102,
+          126
+        ],
+        "clockwise_deg": -9,
+        "tight_size_native": [
+          0.13942727267606694,
+          0.0952956870995048
+        ],
+        "front_pixels": 16393,
+        "projected_ink_pixels": 16393,
+        "under_layer": false,
+        "placement": "Place below and to the screen-left of the pocket as a flat patch; preserve the pocket, neck strap, and existing apron stitching."
+      }
+    },
+    "LY02": {
+      "title": "Contrast reveal lining",
+      "atlas": "layered-accents.png",
+      "atlasSha256": "11c897ef6064f04f73fb05a6ac8e5c95cb2fe0155b9243710ca46c28a47025c5",
+      "depth": "LY02-front.png",
+      "depthSha256": "26d8a346516a0a5828419f9564a8c33b66e40656253a97e9ca0c38f1cd165d78",
+      "package": "art/True3d/wardrobe/natsuko/03-breakwater-watch.glb",
+      "glbSha256": "b287765beac9761b540091d19ab4d646e8060ac59897662e7e4ac5a1deaeda62",
+      "cellSha256": "3e523f1160851b22ebe02b237b2bd6b68d707300525bc70bdf4cb47a57341b89",
+      "outfit": "natsuko/03-breakwater-watch",
+      "slot": "storm_mantle",
+      "vertices": [
+        2920,
+        2920
+      ],
+      "materials": [
+        "storm_mantle",
+        "storm_mantle"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        0.12630112244567662,
+        0.3617952727863744,
+        0.1259456597145164
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        0.023958188193765537,
+        -0.39506924920404957,
+        4.961871610501704,
+        12.417946062645973
+      ],
+      "rect": [
+        0.28096064814814814,
+        0.13511029411764705,
+        0.1886574074074074,
+        0.2757352941176471
+      ],
+      "turn": [
+        1.025,
+        0.0,
+        -0.0,
+        1.025
+      ],
+      "z": [
+        0.10075725948043035,
+        0.06625120002247481,
+        0.002204309353118085
+      ],
+      "opacity": 0.72,
+      "registration": {
+        "bind_screen_px": [
+          127,
+          41
+        ],
+        "clockwise_deg": 0,
+        "tight_size_native": [
+          0.19662132208997551,
+          0.07856450262996886
+        ],
+        "front_pixels": 12389,
+        "projected_ink_pixels": 12389,
+        "under_layer": false,
+        "placement": "Use at an existing low mantle point as a turned lining; isolate from the collar, source gold outline and the neighboring textile repeat."
+      }
+    },
+    "LY03": {
+      "title": "Crossed sash returns",
+      "atlas": "layered-accents.png",
+      "atlasSha256": "11c897ef6064f04f73fb05a6ac8e5c95cb2fe0155b9243710ca46c28a47025c5",
+      "depth": "LY03-front.png",
+      "depthSha256": "ff1231fb6a5c05c0cc6310988cb47ff2bd3d271c60fa7b646a0f519fe9f74064",
+      "package": "art/True3d/wardrobe/haruki/03-sun-gate-rite.glb",
+      "glbSha256": "793c1ddc578dcb25339ce8bbd36ffeb23f0f9ac1278cb02fccfc300fb94c36f2",
+      "cellSha256": "7daf678b5fc50aa1402c8d035937f00fce464d59803bf72b18c22b2c30f26b6a",
+      "outfit": "haruki/03-sun-gate-rite",
+      "slot": "belt",
+      "vertices": [
+        278,
+        296,
+        115
+      ],
+      "materials": [
+        "belt",
+        "belt",
+        "belt"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.13291545997027246,
+        0.10301473215429936,
+        0.10716455099835859
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        -0.2084453732547305,
+        -0.1276863263251179,
+        6.171671766360323,
+        19.56253355771199
+      ],
+      "rect": [
+        0.5413773148148148,
+        0.11488970588235294,
+        0.16956018518518517,
+        0.2849264705882353
+      ],
+      "turn": [
+        1.030047863775533,
+        0.00567226608096013,
+        -0.05999593936372847,
+        1.0843715370583014
+      ],
+      "z": [
+        0.062152766350019456,
+        0.06898568054155593,
+        0.0017722102558364464
+      ],
+      "opacity": 0.62,
+      "registration": {
+        "bind_screen_px": [
+          95,
+          73
+        ],
+        "clockwise_deg": 1,
+        "tight_size_native": [
+          0.15728004455566408,
+          0.047133603096008295
+        ],
+        "front_pixels": 14697,
+        "projected_ink_pixels": 14697,
+        "under_layer": false,
+        "placement": "Flatten to the existing non-knot side of the broad red waist tie; clip within the belt and keep the real knot and hanging tails intact."
+      }
+    },
+    "LY04": {
+      "title": "Stepped storm flap",
+      "atlas": "layered-accents.png",
+      "atlasSha256": "11c897ef6064f04f73fb05a6ac8e5c95cb2fe0155b9243710ca46c28a47025c5",
+      "depth": "LY04-front.png",
+      "depthSha256": "fe24d6699b6a81e9b81803149b155f3bd7930f9c32c8b284b644c084f9d7f18c",
+      "package": "art/True3d/wardrobe/tamotsu/02-caravan-rider.glb",
+      "glbSha256": "0cd0af52f421aed5e9f3eb87052d509ac4135ebf33a2d91c1d62f431a1780087",
+      "cellSha256": "6d4f1a1148359de5f0110f0269c3196fe204d2c3ce065396d6b0beb1ef5ed5b7",
+      "outfit": "tamotsu/02-caravan-rider",
+      "slot": "shoulder-mantle",
+      "vertices": [
+        1421,
+        1421
+      ],
+      "materials": [
+        "shoulder-mantle",
+        "shoulder-mantle"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        0.2566155609252934,
+        0.5809749050440222,
+        -0.235101561817698
+      ],
+      "anchorPrimitive": 1,
+      "box": [
+        0.16417827517217742,
+        -0.6292313175677543,
+        5.324555951529644,
+        9.713734931486526
+      ],
+      "rect": [
+        0.7884837962962963,
+        0.11672794117647059,
+        0.1707175925925926,
+        0.2536764705882353
+      ],
+      "turn": [
+        1.054741107198405,
+        0.1334772097417589,
+        -0.6703581663149724,
+        1.5916220637716183
+      ],
+      "z": [
+        -0.27453661107780586,
+        0.309873739895025,
+        0.002054161905624799
+      ],
+      "opacity": 0.69,
+      "registration": {
+        "bind_screen_px": [
+          144,
+          13
+        ],
+        "clockwise_deg": 13,
+        "tight_size_native": [
+          0.17349807691574098,
+          0.06302280571725634
+        ],
+        "front_pixels": 11791,
+        "projected_ink_pixels": 11791,
+        "under_layer": true,
+        "placement": "Use as a localized fold panel below the mantle crest and above the front edge, away from the clasp and shoulder mark."
+      }
+    },
+    "LY05": {
+      "title": "Box-pocket mouth",
+      "atlas": "layered-accents.png",
+      "atlasSha256": "11c897ef6064f04f73fb05a6ac8e5c95cb2fe0155b9243710ca46c28a47025c5",
+      "depth": "LY05-front.png",
+      "depthSha256": "094f2e3e25b136f2e58782d8a881739a56b2c1118ffcb6230b619c2276584fe8",
+      "package": "art/True3d/wardrobe/sayo/04-apothecary-stall.glb",
+      "glbSha256": "ea9a29690d648bc2fa3bd9f746c3a40092341aff04635ce8f707653564e029ba",
+      "cellSha256": "cdfec11dd195b38f69d4374c4b029659517d16e6308117ce8483b16529b60b34",
+      "outfit": "sayo/04-apothecary-stall",
+      "slot": "work-apron",
+      "vertices": [
+        2046
+      ],
+      "materials": [
+        "work-apron"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.00595359722510982,
+        -0.12363770978383191,
+        0.12548135306100144
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        -0.05321134597799143,
+        0.10023184236113838,
+        10.414958667915558,
+        20.323726348344053
+      ],
+      "rect": [
+        0.044849537037037035,
+        0.6369485294117647,
+        0.15914351851851852,
+        0.23897058823529413
+      ],
+      "turn": [
+        1.0336212403943643,
+        0.009245642699791258,
+        -0.03612244407932246,
+        1.0604980417738956
+      ],
+      "z": [
+        0.12304097074663319,
+        0.004329600398699299,
+        0.0010501721945084801
+      ],
+      "opacity": 0.77,
+      "registration": {
+        "bind_screen_px": [
+          111,
+          101
+        ],
+        "clockwise_deg": 1,
+        "tight_size_native": [
+          0.09287843175367877,
+          0.04638960132996241
+        ],
+        "front_pixels": 22525,
+        "projected_ink_pixels": 22525,
+        "under_layer": false,
+        "placement": "Reface the existing pocket within its original boundaries. Preserve the apron outer seam and do not create pocket geometry."
+      }
+    },
+    "LY06": {
+      "title": "Overfolded stole tail",
+      "atlas": "layered-accents.png",
+      "atlasSha256": "11c897ef6064f04f73fb05a6ac8e5c95cb2fe0155b9243710ca46c28a47025c5",
+      "depth": "LY06-front.png",
+      "depthSha256": "4029aa2697a34981bb89902da2797a2544a9700517ced61f236cd9ac76d46119",
+      "package": "art/True3d/wardrobe/rensei/02-moonlit-audience.glb",
+      "glbSha256": "b52308a603297c8f84726c5a0715b80577c4560196572b008b79bb05291f29c0",
+      "cellSha256": "6b9da265bb9c998da4c99af94998c38b5641b944a2814e649edf92d34c9747e6",
+      "outfit": "rensei/02-moonlit-audience",
+      "slot": "shoulder_stole",
+      "vertices": [
+        3150,
+        625
+      ],
+      "materials": [
+        "shoulder_stole",
+        "shoulder_stole"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        0.060395873386054066,
+        0.4201003038607921,
+        0.136924778768122
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        0.005711290830327079,
+        -0.4912790735243765,
+        10.143398268327987,
+        6.975784775777115
+      ],
+      "rect": [
+        0.3029513888888889,
+        0.6663602941176471,
+        0.1440972222222222,
+        0.24448529411764705
+      ],
+      "turn": [
+        0.2135220854579454,
+        1.082771384018282,
+        -1.49087282265486,
+        0.6216235240945234
+      ],
+      "z": [
+        0.10826208685264474,
+        0.04390164555591192,
+        0.0020905652628465336
+      ],
+      "opacity": 0.7,
+      "registration": {
+        "bind_screen_px": [
+          117,
+          57
+        ],
+        "clockwise_deg": 74,
+        "tight_size_native": [
+          0.1272658242745833,
+          0.0635649282568031
+        ],
+        "front_pixels": 7666,
+        "projected_ink_pixels": 9253,
+        "under_layer": false,
+        "placement": "Fit only to one existing square tail of the pale stole; omit where it would contact the knot or torso overlap."
+      }
+    },
+    "LY07": {
+      "title": "Rolled ash facing",
+      "atlas": "layered-accents.png",
+      "atlasSha256": "11c897ef6064f04f73fb05a6ac8e5c95cb2fe0155b9243710ca46c28a47025c5",
+      "depth": "LY07-front.png",
+      "depthSha256": "01a3b75d4c52d0dbbc4040cba9a7110275ca407f3a0605bc0df2f59bc2b7e735",
+      "package": "art/True3d/wardrobe/akuro/04-new-ash-vigil.glb",
+      "glbSha256": "b25db50360f8d7da448ce9e025eb493c45610b4544462c3b302b05e5a56135e8",
+      "cellSha256": "ff55c45d823c984b6aef036146743d23e2e3c8a0d37f29b815e1da21ad7a6b79",
+      "outfit": "akuro/04-new-ash-vigil",
+      "slot": "one-shoulder-mantle",
+      "vertices": [
+        1575,
+        625
+      ],
+      "materials": [
+        "one-shoulder-mantle",
+        "one-shoulder-mantle"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        0.04362837009153009,
+        1.1564038550284876,
+        0.09950471900263119
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        -0.058175178430151325,
+        -1.2671557771155604,
+        5.192803600758043,
+        4.232432188684459
+      ],
+      "rect": [
+        0.5361689814814815,
+        0.5928308823529411,
+        0.17592592592592593,
+        0.31985294117647056
+      ],
+      "turn": [
+        0.4688497623374267,
+        -0.8528215205887367,
+        2.2266936910125015,
+        1.842721932761191
+      ],
+      "z": [
+        0.027173634181323944,
+        0.07522819310870206,
+        0.003445615353820041
+      ],
+      "opacity": 0.68,
+      "registration": {
+        "bind_screen_px": [
+          114,
+          53
+        ],
+        "clockwise_deg": -56,
+        "tight_size_native": [
+          0.22968152011795478,
+          0.07169879183703516
+        ],
+        "front_pixels": 3492,
+        "projected_ink_pixels": 3679,
+        "under_layer": false,
+        "placement": "Under the controlled front roll only; align its rising bias with the existing mantle and do not paint over the beads."
+      }
+    },
+    "LY08": {
+      "title": "Quilted scarf hinge",
+      "atlas": "layered-accents.png",
+      "atlasSha256": "11c897ef6064f04f73fb05a6ac8e5c95cb2fe0155b9243710ca46c28a47025c5",
+      "depth": "LY08-front.png",
+      "depthSha256": "39f281a42ef16643373df2d32da0145fc426b5a7c8397f6fbc751fecd4205524",
+      "package": "art/True3d/wardrobe/tamotsu/04-winter-crossing.glb",
+      "glbSha256": "09a1e3b8454ea0a71687f0642474f6df1acc942eaa17ee2ba49a2233f57fde34",
+      "cellSha256": "7e01ae738e5a1270eca338d6b136ee6b1cedd2601df7f2629f9f24a42ffa42f4",
+      "outfit": "tamotsu/04-winter-crossing",
+      "slot": "neck-wrap",
+      "vertices": [
+        845,
+        198
+      ],
+      "materials": [
+        "neck-wrap",
+        "neck-wrap"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        0.04701492236609817,
+        0.5810386758552608,
+        0.07365737099875624
+      ],
+      "anchorPrimitive": 1,
+      "box": [
+        -0.02222328916793051,
+        -0.6455234121546755,
+        6.205930085135437,
+        7.0537795021616585
+      ],
+      "rect": [
+        0.7913773148148148,
+        0.6240808823529411,
+        0.16493055555555555,
+        0.25
+      ],
+      "turn": [
+        0.8383092525975754,
+        0.5557809628851513,
+        -1.6863652256724484,
+        1.9688935153848726
+      ],
+      "z": [
+        -0.0181505165746029,
+        0.2062005555144782,
+        0.002067449560744593
+      ],
+      "opacity": 0.72,
+      "registration": {
+        "bind_screen_px": [
+          117,
+          49
+        ],
+        "clockwise_deg": 37,
+        "tight_size_native": [
+          0.15351028511740947,
+          0.057504854400952654
+        ],
+        "front_pixels": 6291,
+        "projected_ink_pixels": 8514,
+        "under_layer": false,
+        "placement": "Reface a visible lower scarf turn. Fit inside one existing wrap half; do not bridge the gap, cap or neighboring coat."
+      }
+    },
+    "ED01": {
+      "title": "Mitred double welt",
+      "atlas": "tailoring-edgework.png",
+      "atlasSha256": "6ec7f1d62d04527ae60faed901456ac6f664e63a3b486ef32d8826b2572bdcfe",
+      "depth": "ED01-front.png",
+      "depthSha256": "73cce0b139f9963db7fd7519be7b39e0eabca2b57b02dded3c6ca65948954344",
+      "package": "art/True3d/wardrobe/yasurugi/04-new-winter-court.glb",
+      "glbSha256": "6ca686f2895b1321dc16b6a2877884a269e95b9e5aeb2bec7caa2c398f2d2367",
+      "cellSha256": "af8e20008599f467936b1d0f856e3abf9d446b58e4fbbe4b062de814d14eb82f",
+      "outfit": "yasurugi/04-new-winter-court",
+      "slot": "hem-panel-screen-left",
+      "vertices": [
+        4184
+      ],
+      "materials": [
+        "hem-panel-screen-left"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.22711423793682825,
+        0.28049921312679754,
+        0.05615464323664339
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        -0.34153191549424333,
+        -0.31953316199843534,
+        4.165112508605672,
+        13.965763256020157
+      ],
+      "rect": [
+        0.026331018518518517,
+        0.13511029411764705,
+        0.19618055555555555,
+        0.18198529411764705
+      ],
+      "turn": [
+        1.0355708722822412,
+        -0.016185929529761174,
+        0.21732005837560317,
+        1.2367050011280833
+      ],
+      "z": [
+        -0.013241767176878722,
+        0.08617199927748252,
+        0.0026259794849242805
+      ],
+      "opacity": 0.69,
+      "registration": {
+        "bind_screen_px": [
+          80,
+          174
+        ],
+        "clockwise_deg": -3,
+        "tight_size_native": [
+          0.23152497326514937,
+          0.05781940438112038
+        ],
+        "front_pixels": 10195,
+        "projected_ink_pixels": 10299,
+        "under_layer": false,
+        "placement": "Set the mitre over the local turn of the pale hem-panel binding. Trim excess to fit the existing angle and leave bird marks untouched."
+      }
+    },
+    "ED02": {
+      "title": "Open ladder repair",
+      "atlas": "tailoring-edgework.png",
+      "atlasSha256": "6ec7f1d62d04527ae60faed901456ac6f664e63a3b486ef32d8826b2572bdcfe",
+      "depth": "ED02-front.png",
+      "depthSha256": "67f9c3b980181eabf2f97c3675ec5f5aac5484656371c0fc2bba133aeceda217",
+      "package": "art/True3d/wardrobe/sachiko/03-wall-repairs.glb",
+      "glbSha256": "5ed492141b2de2e65036a3c3c23cb94482d6954102eb24494e12849ff0257a41",
+      "cellSha256": "1a7f7c373ed077499f407dbf073c8f7500615473ab4772d1bbd6cfe3bd1d089b",
+      "outfit": "sachiko/03-wall-repairs",
+      "slot": "leather-apron",
+      "vertices": [
+        3406
+      ],
+      "materials": [
+        "leather-apron"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.019758955508443823,
+        0.6969047515674184,
+        0.1917898829022013
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        -0.10292896712811825,
+        -0.7124539329907857,
+        6.043093620871543,
+        33.27256252432803
+      ],
+      "rect": [
+        0.27922453703703703,
+        0.16268382352941177,
+        0.19155092592592593,
+        0.15441176470588236
+      ],
+      "turn": [
+        1.025,
+        0.0,
+        -0.0,
+        1.025
+      ],
+      "z": [
+        0.17918880504612533,
+        0.01669108962124835,
+        0.0018099173513089774
+      ],
+      "opacity": 0.7,
+      "registration": {
+        "bind_screen_px": [
+          116,
+          119
+        ],
+        "clockwise_deg": 0,
+        "tight_size_native": [
+          0.16144210520386698,
+          0.029321749876770706
+        ],
+        "front_pixels": 22220,
+        "projected_ink_pixels": 22220,
+        "under_layer": false,
+        "placement": "Use just over the pocket lower topstitch or one worn apron seam; avoid the rag and the existing outer apron seam."
+      }
+    },
+    "ED03": {
+      "title": "Cut-back cuff piping",
+      "atlas": "tailoring-edgework.png",
+      "atlasSha256": "6ec7f1d62d04527ae60faed901456ac6f664e63a3b486ef32d8826b2572bdcfe",
+      "depth": "ED03-front.png",
+      "depthSha256": "8332e4ce162b401835d2d02672ddd8e26173ecf159ca25b0bfcf957b72a5e76f",
+      "package": "art/True3d/wardrobe/chihaya/04-new-harbor-relay.glb",
+      "glbSha256": "d81c23121b3aadf608688bbb7d408c71ce85d00e9c2b245917f42a7049981493",
+      "cellSha256": "b0a71b354d2985406d634c34ef01a9625f1ab284da06837e7673e804c907cc3a",
+      "outfit": "chihaya/04-new-harbor-relay",
+      "slot": "rolled-gaiter-cuff-screen-left",
+      "vertices": [
+        296,
+        296
+      ],
+      "materials": [
+        "rolled-gaiter-cuff-screen-left",
+        "rolled-gaiter-cuff-screen-left"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.1582504643863117,
+        0.44679500124396193,
+        0.03640678725199949
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        -0.2332386423951105,
+        -0.47125036470880655,
+        6.4940791948502445,
+        22.007215113286573
+      ],
+      "rect": [
+        0.5292245370370371,
+        0.15165441176470587,
+        0.19328703703703703,
+        0.17463235294117646
+      ],
+      "turn": [
+        1.0331494700064345,
+        0.010646318490114654,
+        -0.13724445175971842,
+        1.1597476032760383
+      ],
+      "z": [
+        -0.04442311320719715,
+        0.10118221657671965,
+        0.00168422645795163
+      ],
+      "opacity": 0.72,
+      "registration": {
+        "bind_screen_px": [
+          91,
+          156
+        ],
+        "clockwise_deg": 2,
+        "tight_size_native": [
+          0.14895484062521297,
+          0.039156763378478995
+        ],
+        "front_pixels": 8997,
+        "projected_ink_pixels": 8997,
+        "under_layer": false,
+        "placement": "Follow the front turn of the screen-left gaiter cuff and angle the tapered return toward the outer side; clip to the roll."
+      }
+    },
+    "ED04": {
+      "title": "Fan-set pleat falls",
+      "atlas": "tailoring-edgework.png",
+      "atlasSha256": "6ec7f1d62d04527ae60faed901456ac6f664e63a3b486ef32d8826b2572bdcfe",
+      "depth": "ED04-front.png",
+      "depthSha256": "09e3546d57d4c8ac10dfe4dd0fe952333abbd37a2f31e41aeaf18499937bdbc3",
+      "package": "art/True3d/wardrobe/gendo/01-pine-black-haori.glb",
+      "glbSha256": "80a731103e64f22ebd6c4cba6b5f909d6337395bcb4c587b7e118a2238dd8e99",
+      "cellSha256": "b26dd1baaa0a681fe0873131ecd0fbd5d30231298b6965275e82fbc442ce1ca6",
+      "outfit": "gendo/01-pine-black-haori",
+      "slot": "03_Pleated_Hakama",
+      "vertices": [
+        30128
+      ],
+      "materials": [
+        "pants_front"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.03527453700433168,
+        -0.7660660370457679,
+        -0.024160416042735843
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        -0.26634585505766356,
+        0.6773961302306007,
+        1.8820848775050403,
+        5.599732712167977
+      ],
+      "rect": [
+        0.7855902777777778,
+        0.14613970588235295,
+        0.17824074074074073,
+        0.23529411764705882
+      ],
+      "turn": [
+        1.0346467616324306,
+        -0.012143610116110946,
+        0.11855493920609184,
+        1.1410580907224117
+      ],
+      "z": [
+        -0.04602093264688705,
+        0.14403535537691844,
+        0.00581137446601194
+      ],
+      "opacity": 0.63,
+      "registration": {
+        "bind_screen_px": [
+          111,
+          184
+        ],
+        "clockwise_deg": -2,
+        "tight_size_native": [
+          0.5132205656225031,
+          0.15640848398208618
+        ],
+        "front_pixels": 7510,
+        "projected_ink_pixels": 7546,
+        "under_layer": false,
+        "placement": "Register the folds within the front hakama above its hem, matching existing ridges. Do not introduce creases on the back."
+      }
+    },
+    "ED05": {
+      "title": "Notched mantle facing",
+      "atlas": "tailoring-edgework.png",
+      "atlasSha256": "6ec7f1d62d04527ae60faed901456ac6f664e63a3b486ef32d8826b2572bdcfe",
+      "depth": "ED05-front.png",
+      "depthSha256": "d7dd122a44b4f990dc00458f73f769aee949766ef5728eec80a0dca8dcb24dbb",
+      "package": "art/True3d/wardrobe/katsuo/04-new-bell-procession.glb",
+      "glbSha256": "51685b728d68b580f550baca122709bbbcc63c15e99a80428690ee7378ec872b",
+      "cellSha256": "9fe1d23ae08ea8b087e48e4b59586f58d7949da7ca5edd68c8d22a9081bf8d31",
+      "outfit": "katsuo/04-new-bell-procession",
+      "slot": "mourning-mantle",
+      "vertices": [
+        1421,
+        1421
+      ],
+      "materials": [
+        "mourning-mantle",
+        "mourning-mantle"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.2040238747448091,
+        1.3434666966008915,
+        -0.20005465232592742
+      ],
+      "anchorPrimitive": 1,
+      "box": [
+        -0.3292406605275534,
+        -1.3986824875271195,
+        4.471411958335785,
+        8.6151884536075
+      ],
+      "rect": [
+        0.026909722222222224,
+        0.6461397058823529,
+        0.19502314814814814,
+        0.2261029411764706
+      ],
+      "turn": [
+        1.0524954345874729,
+        -0.11611134050380699,
+        0.6494668259870844,
+        1.5858509200707507
+      ],
+      "z": [
+        -0.20235081355509432,
+        0.07970084266963941,
+        0.0024460953501745405
+      ],
+      "opacity": 0.78,
+      "registration": {
+        "bind_screen_px": [
+          80,
+          26
+        ],
+        "clockwise_deg": -12,
+        "tight_size_native": [
+          0.20784495595072142,
+          0.07159410323236243
+        ],
+        "front_pixels": 4952,
+        "projected_ink_pixels": 4952,
+        "under_layer": true,
+        "placement": "Align the inside bias turn to the existing mantle front tip. Keep the pale outline and clasp readable."
+      }
+    },
+    "ED06": {
+      "title": "Cross-grain waist facing",
+      "atlas": "tailoring-edgework.png",
+      "atlasSha256": "6ec7f1d62d04527ae60faed901456ac6f664e63a3b486ef32d8826b2572bdcfe",
+      "depth": "ED06-front.png",
+      "depthSha256": "8c59e7e395c9681b3b24ecf2a130d82ea6f8e615192de4de0238569d111cf255",
+      "package": "art/True3d/wardrobe/shogen/04-new-winter-watch.glb",
+      "glbSha256": "a02dbf399b23873fbd9b30971b2e37ed07fe57855446b69f6aed50932eb0de69",
+      "cellSha256": "5ae23130349a4e83222a43966a0228de62a8d7b9e68601f6021a5d943497ec27",
+      "outfit": "shogen/04-new-winter-watch",
+      "slot": "obi-belt",
+      "vertices": [
+        235,
+        259,
+        83
+      ],
+      "materials": [
+        "obi-belt",
+        "obi-belt",
+        "obi-belt"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.09368153092193154,
+        0.12094999500220338,
+        0.21215081845127517
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        -0.15784200655059372,
+        -0.13484526396956706,
+        8.32060799792731,
+        31.23565141467899
+      ],
+      "rect": [
+        0.28153935185185186,
+        0.6939338235294118,
+        0.1880787037037037,
+        0.12316176470588236
+      ],
+      "turn": [
+        1.025,
+        0.0,
+        -0.0,
+        1.025
+      ],
+      "z": [
+        0.18515734274951676,
+        0.036998013857761886,
+        0.0013145073055628347
+      ],
+      "opacity": 0.73,
+      "registration": {
+        "bind_screen_px": [
+          98,
+          70
+        ],
+        "clockwise_deg": 0,
+        "tight_size_native": [
+          0.11725221959027378,
+          0.03123385336663988
+        ],
+        "front_pixels": 17311,
+        "projected_ink_pixels": 18868,
+        "under_layer": false,
+        "placement": "Set the diagonal grain along the front fabric belt on one side of the clasp; no wrap onto exposed body or hardware."
+      }
+    },
+    "ED07": {
+      "title": "Three set-in darts",
+      "atlas": "tailoring-edgework.png",
+      "atlasSha256": "6ec7f1d62d04527ae60faed901456ac6f664e63a3b486ef32d8826b2572bdcfe",
+      "depth": "ED07-front.png",
+      "depthSha256": "a419a9cfe7ee14eb83a855162dd7da6f97f27305bf16319e18ba79dfd5ef25b0",
+      "package": "art/True3d/wardrobe/sayo/04-apothecary-stall.glb",
+      "glbSha256": "ea9a29690d648bc2fa3bd9f746c3a40092341aff04635ce8f707653564e029ba",
+      "cellSha256": "5101567ed7582a199f2f8f8b9de63daea284bc9c0963de0428e6dc6ee3b5094b",
+      "outfit": "sayo/04-apothecary-stall",
+      "slot": "work-apron",
+      "vertices": [
+        2046
+      ],
+      "materials": [
+        "work-apron"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        0.004725154267680032,
+        -0.2889345391333267,
+        0.10419849308485872
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        -0.08151195757820816,
+        0.2266999850236999,
+        5.948956572782004,
+        11.102710256509077
+      ],
+      "rect": [
+        0.5361689814814815,
+        0.6369485294117647,
+        0.17708333333333334,
+        0.22977941176470587
+      ],
+      "turn": [
+        1.0340466423727963,
+        -0.009671044678223535,
+        0.03449470576447659,
+        1.0588703034590496
+      ],
+      "z": [
+        0.09366391133309299,
+        0.029930074389443492,
+        0.001838557714480865
+      ],
+      "opacity": 0.75,
+      "registration": {
+        "bind_screen_px": [
+          112,
+          120
+        ],
+        "clockwise_deg": -1,
+        "tight_size_native": [
+          0.16253725556893783,
+          0.08504760243826441
+        ],
+        "front_pixels": 4622,
+        "projected_ink_pixels": 4622,
+        "under_layer": false,
+        "placement": "Use only on the lower work-apron canvas, with the darts rising from its existing hem turn; protect the rectangular pocket."
+      }
+    },
+    "ED08": {
+      "title": "Couch-bound sleeve turn",
+      "atlas": "tailoring-edgework.png",
+      "atlasSha256": "6ec7f1d62d04527ae60faed901456ac6f664e63a3b486ef32d8826b2572bdcfe",
+      "depth": "ED08-front.png",
+      "depthSha256": "ce234c6e7e9838da438a9a6c959a745d66c087cb3702b0c46fcdbc487c820db0",
+      "package": "art/True3d/wardrobe/haruki/03-sun-gate-rite.glb",
+      "glbSha256": "793c1ddc578dcb25339ce8bbd36ffeb23f0f9ac1278cb02fccfc300fb94c36f2",
+      "cellSha256": "b6e8ae9f3bea9d12d54ff466fa1480734dc4d40d9c0dd7a2ecad188be8570a40",
+      "outfit": "haruki/03-sun-gate-rite",
+      "slot": "sleeve_left",
+      "vertices": [
+        1554,
+        1554
+      ],
+      "materials": [
+        "sleeve_left",
+        "sleeve_left"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.37866458287137056,
+        0.13249972744739494,
+        -0.04361268509522944
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        -0.45536056192311697,
+        -0.1723614571064841,
+        5.942021632701087,
+        10.714119457080583
+      ],
+      "rect": [
+        0.7803819444444444,
+        0.6773897058823529,
+        0.19039351851851852,
+        0.15073529411764705
+      ],
+      "turn": [
+        1.023265810239551,
+        0.17350229837063358,
+        -1.0439278190919843,
+        1.8936913309609018
+      ],
+      "z": [
+        -0.10701971277436773,
+        0.0734403631818629,
+        0.0018407034972419143
+      ],
+      "opacity": 0.68,
+      "registration": {
+        "bind_screen_px": [
+          64,
+          70
+        ],
+        "clockwise_deg": 17,
+        "tight_size_native": [
+          0.15728004455566408,
+          0.047133603096008295
+        ],
+        "front_pixels": 7878,
+        "projected_ink_pixels": 8631,
+        "under_layer": false,
+        "placement": "Clip the broad couching around the existing pale cuff turn. Keep the sleeve face and the stole independent."
+      }
+    },
+    "TX01": {
+      "title": "Stepped resist diamonds",
+      "atlas": "textile-motifs.png",
+      "atlasSha256": "e04005d8bf390e0b310fe45c20a4c026e8e28e53582ef09d757723d17ab73269",
+      "depth": "TX01-front.png",
+      "depthSha256": "e50f7014a1836d569eef6f351a6e17d119b3b0f825a50939617e42bc74d73796",
+      "package": "art/True3d/wardrobe/rensei/01-snow-diamond-kimono.glb",
+      "glbSha256": "fb4dcc6e605adca7e488d6e92d8a103da8fbfc263c379c2c65fa56f0ab043a59",
+      "cellSha256": "8e89ae5b24ee48d201a769a39f7e87f8b2be6790ad235f1f55710522c55ae969",
+      "outfit": "rensei/01-snow-diamond-kimono",
+      "slot": "sleeve_left",
+      "vertices": [
+        1623,
+        1634
+      ],
+      "materials": [
+        "sleeve_left",
+        "sleeve_left"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.2819431209121947,
+        0.30987309759553977,
+        0.01991709568581912
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        -0.3818122033363728,
+        -0.4202187052916095,
+        4.980478655253117,
+        4.5626847568682605
+      ],
+      "rect": [
+        0.035590277777777776,
+        0.15165441176470587,
+        0.17650462962962962,
+        0.18566176470588236
+      ],
+      "turn": [
+        0.5915635586417585,
+        -0.7695529407503621,
+        2.11725601443384,
+        1.9392666323252366
+      ],
+      "z": [
+        -0.08123042003153108,
+        0.15833040804528487,
+        0.0031962176022309846
+      ],
+      "opacity": 0.68,
+      "registration": {
+        "bind_screen_px": [
+          80,
+          69
+        ],
+        "clockwise_deg": -50,
+        "tight_size_native": [
+          0.21816998447071423,
+          0.07264563229348925
+        ],
+        "front_pixels": 2121,
+        "projected_ink_pixels": 2121,
+        "under_layer": false,
+        "placement": "Use only as a replacement for one existing outer-sleeve field repeat. Align the rows across the sleeve; leave the lapel and wrist binding blank."
+      }
+    },
+    "TX02": {
+      "title": "Breakwater rollers",
+      "atlas": "textile-motifs.png",
+      "atlasSha256": "e04005d8bf390e0b310fe45c20a4c026e8e28e53582ef09d757723d17ab73269",
+      "depth": "TX02-front.png",
+      "depthSha256": "e78c951ff03b60db09eca8ec060bd8a83712f59d2dc8470074180042da1e7adf",
+      "package": "art/True3d/wardrobe/natsuko/03-breakwater-watch.glb",
+      "glbSha256": "b287765beac9761b540091d19ab4d646e8060ac59897662e7e4ac5a1deaeda62",
+      "cellSha256": "89cf6318573ed93ff0f68487702fbc4081bf830dceae61cda2f9d90c9dacbf61",
+      "outfit": "natsuko/03-breakwater-watch",
+      "slot": "storm_mantle",
+      "vertices": [
+        2920,
+        2920
+      ],
+      "materials": [
+        "storm_mantle",
+        "storm_mantle"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        0.12408560330822901,
+        0.4337205457212932,
+        0.10765159414401111
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        0.001652224088276616,
+        -0.48392805809542927,
+        4.062583557705765,
+        9.889511634787928
+      ],
+      "rect": [
+        0.27633101851851855,
+        0.15165441176470587,
+        0.20775462962962962,
+        0.22242647058823528
+      ],
+      "turn": [
+        1.041814126038375,
+        -0.022429183285895087,
+        0.14906607163638033,
+        1.1684510143888605
+      ],
+      "z": [
+        0.06392170503414837,
+        0.10379026914410466,
+        0.002692252317925655
+      ],
+      "opacity": 0.62,
+      "registration": {
+        "bind_screen_px": [
+          127,
+          31
+        ],
+        "clockwise_deg": -3,
+        "tight_size_native": [
+          0.23594558650797062,
+          0.08642095289296574
+        ],
+        "front_pixels": 9313,
+        "projected_ink_pixels": 9313,
+        "under_layer": false,
+        "placement": "Replace one row of existing mantle waves above the pointed binding; do not cut through closure or collar."
+      }
+    },
+    "TX03": {
+      "title": "Trailing herb sprig",
+      "atlas": "textile-motifs.png",
+      "atlasSha256": "e04005d8bf390e0b310fe45c20a4c026e8e28e53582ef09d757723d17ab73269",
+      "depth": "TX03-front.png",
+      "depthSha256": "22904113f2f84b7bf86a93f5631fc6f92d13d228939625472094407aed6dc2bc",
+      "package": "art/True3d/wardrobe/sayo/04-apothecary-stall.glb",
+      "glbSha256": "ea9a29690d648bc2fa3bd9f746c3a40092341aff04635ce8f707653564e029ba",
+      "cellSha256": "2b0e9d39575cb109c2dd87ca2b127718f43ac50bd860eafd9e385784834bf0fd",
+      "outfit": "sayo/04-apothecary-stall",
+      "slot": "lower-garment",
+      "vertices": [
+        555,
+        555,
+        962,
+        962,
+        657,
+        999,
+        999,
+        657
+      ],
+      "materials": [
+        "lower-garment",
+        "lower-garment",
+        "lower-garment",
+        "lower-garment",
+        "lower-garment",
+        "lower-garment",
+        "lower-garment",
+        "lower-garment"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        0.23155467535723184,
+        -0.4924856541926848,
+        0.059888314684691746
+      ],
+      "anchorPrimitive": 5,
+      "box": [
+        0.11270498861558044,
+        0.42475267205205,
+        4.097437528171478,
+        8.971093102430375
+      ],
+      "rect": [
+        0.5292245370370371,
+        0.06893382352941177,
+        0.19791666666666666,
+        0.33088235294117646
+      ],
+      "turn": [
+        1.0485123896387303,
+        -0.033487619178621,
+        0.18349386217781527,
+        1.1985186326379247
+      ],
+      "z": [
+        -0.09612121124324105,
+        0.21351854459410166,
+        0.002669351253021048
+      ],
+      "opacity": 0.72,
+      "registration": {
+        "bind_screen_px": [
+          142,
+          147
+        ],
+        "clockwise_deg": -4,
+        "tight_size_native": [
+          0.2321960793841969,
+          0.09277920265992481
+        ],
+        "front_pixels": 2857,
+        "projected_ink_pixels": 3274,
+        "under_layer": false,
+        "placement": "Use one spray above an existing lower-leg herb repeat; keep the apron, side seam and hem clear."
+      }
+    },
+    "TX04": {
+      "title": "Folded petal fans",
+      "atlas": "textile-motifs.png",
+      "atlasSha256": "e04005d8bf390e0b310fe45c20a4c026e8e28e53582ef09d757723d17ab73269",
+      "depth": "TX04-front.png",
+      "depthSha256": "45014afadff9f75b27011fbffc4ec9a60b52f2c13349be900755652a35c0c0bc",
+      "package": "art/True3d/wardrobe/mitsue/03-lantern-festival.glb",
+      "glbSha256": "7c92c0d3b6ac29b6abc2b0b645c3601d4eaa30850649a94f4692c5f6da0ae137",
+      "cellSha256": "e83ea5ff288f119f3c90354096c03c7c22a25dfe46e0ea046f32c145fc703078",
+      "outfit": "mitsue/03-lantern-festival",
+      "slot": "lower-garment",
+      "vertices": [
+        1591,
+        1591
+      ],
+      "materials": [
+        "lower-garment",
+        "lower-garment"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.0521326787518727,
+        -0.7265714766486883,
+        0.04023809006025608
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        -0.22461672754429626,
+        0.660485845646377,
+        2.8535247371907677,
+        7.408317449767722
+      ],
+      "rect": [
+        0.7763310185185185,
+        0.13878676470588236,
+        0.1886574074074074,
+        0.18933823529411764
+      ],
+      "turn": [
+        1.0431204969127648,
+        -0.02809572645265531,
+        0.22514531990631825,
+        1.2401700903664274
+      ],
+      "z": [
+        -0.008038095702174381,
+        0.06051489719776922,
+        0.003832978862053857
+      ],
+      "opacity": 0.68,
+      "registration": {
+        "bind_screen_px": [
+          105,
+          184
+        ],
+        "clockwise_deg": -4,
+        "tight_size_native": [
+          0.33513876802271064,
+          0.10857752879460654
+        ],
+        "front_pixels": 9568,
+        "projected_ink_pixels": 9568,
+        "under_layer": false,
+        "placement": "Substitute a short cluster for existing festival florals along one lower panel; do not add a chest mark."
+      }
+    },
+    "TX05": {
+      "title": "Kiln-bank scallops",
+      "atlas": "textile-motifs.png",
+      "atlasSha256": "e04005d8bf390e0b310fe45c20a4c026e8e28e53582ef09d757723d17ab73269",
+      "depth": "TX05-front.png",
+      "depthSha256": "dad6c4bd49fa874500ae07ed701e0308907052e40bca360f405583b2de175d02",
+      "package": "art/True3d/wardrobe/haruki/01-cinder-prayer-robes.glb",
+      "glbSha256": "cb3bbd7cc9f02be3eb0df448ed23ff82aadebde8efa9cd57b0e79a89101dc3fb",
+      "cellSha256": "661eec765851a4adc912e00a19190df4fdcaec74ff05fdb11edd81517a82ced3",
+      "outfit": "haruki/01-cinder-prayer-robes",
+      "slot": "lower_garment",
+      "vertices": [
+        1591,
+        1591
+      ],
+      "materials": [
+        "lower_garment",
+        "lower_garment"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        0.0017034337995658821,
+        -0.7922270101657494,
+        0.04928895124864254
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        -0.2149895619538697,
+        0.745590573222273,
+        2.3434652247727246,
+        12.43364950486902
+      ],
+      "rect": [
+        0.026331018518518517,
+        0.7306985294117647,
+        0.19039351851851852,
+        0.15625
+      ],
+      "turn": [
+        1.025,
+        0.0,
+        -0.0,
+        1.025
+      ],
+      "z": [
+        -0.008756487119036324,
+        0.07461269841404065,
+        0.004667233754689382
+      ],
+      "opacity": 0.7,
+      "registration": {
+        "bind_screen_px": [
+          111,
+          186
+        ],
+        "clockwise_deg": 0,
+        "tight_size_native": [
+          0.41631074606288565,
+          0.07846527728769515
+        ],
+        "front_pixels": 18327,
+        "projected_ink_pixels": 18327,
+        "under_layer": false,
+        "placement": "Use over the existing scalloped border on the front robe hem. Keep the band above the turned hem and offset repeats at pleats."
+      }
+    },
+    "TX06": {
+      "title": "Split lattice inlay",
+      "atlas": "textile-motifs.png",
+      "atlasSha256": "e04005d8bf390e0b310fe45c20a4c026e8e28e53582ef09d757723d17ab73269",
+      "depth": "TX06-front.png",
+      "depthSha256": "9058a307fd185e8f9fb8deb566f0997e0c08cbe0056f563d89c9f9f57b0584e6",
+      "package": "art/True3d/wardrobe/gendo/02-ink-magistrate.glb",
+      "glbSha256": "802051564b16ff706e34ddb89f74ee83bc4aec99401ec5e4cc28d7b44db66c60",
+      "cellSha256": "7afa9fc68cb868bab1a7af00e2c83f055c7887e41d471d07d3e195c4e9240171",
+      "outfit": "gendo/02-ink-magistrate",
+      "slot": "04-sleeve-left",
+      "vertices": [
+        899,
+        899
+      ],
+      "materials": [
+        "04-sleeve-left front",
+        "04-sleeve-left back"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.320862319872386,
+        0.33706637827236635,
+        0.01620551637921478
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        -0.4227047216009353,
+        -0.4517222441930941,
+        4.6794114426938735,
+        4.2094565769760255
+      ],
+      "rect": [
+        0.2717013888888889,
+        0.6240808823529411,
+        0.19212962962962962,
+        0.25
+      ],
+      "turn": [
+        0.5975766506404162,
+        -0.9143190698747374,
+        1.6467467408830112,
+        1.3300043216486899
+      ],
+      "z": [
+        -0.08996555142492638,
+        0.12962645214511032,
+        0.003464421847964436
+      ],
+      "opacity": 0.64,
+      "registration": {
+        "bind_screen_px": [
+          75,
+          60
+        ],
+        "clockwise_deg": -54,
+        "tight_size_native": [
+          0.2102005426233465,
+          0.10498798469702403
+        ],
+        "front_pixels": 3514,
+        "projected_ink_pixels": 3514,
+        "under_layer": false,
+        "placement": "Substitute two ranks for local sleeve lattice, front face only. Align the rows to the woven panel, not the shoulder slope."
+      }
+    },
+    "TX07": {
+      "title": "Broken-dye weft",
+      "atlas": "textile-motifs.png",
+      "atlasSha256": "e04005d8bf390e0b310fe45c20a4c026e8e28e53582ef09d757723d17ab73269",
+      "depth": "TX07-front.png",
+      "depthSha256": "c83688188ad21dafd054f824351b727ebd65f8fb75404eb844a3e9ad029b7f95",
+      "package": "art/True3d/wardrobe/sachiko/04-barracks-off-duty.glb",
+      "glbSha256": "752b1411393de1a7e03bde276c0c09fd322869da3bc0aebd760f2a6d99df3c7f",
+      "cellSha256": "ef6a3652838eec07e68ed8e9f04838602793305e58a203ba81627219ea2c0344",
+      "outfit": "sachiko/04-barracks-off-duty",
+      "slot": "top",
+      "vertices": [
+        617,
+        2584,
+        1508,
+        1200,
+        1116,
+        1281,
+        1125
+      ],
+      "materials": [
+        "top",
+        "top",
+        "top",
+        "top",
+        "top",
+        "top",
+        "top"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        -0.3565369994654664,
+        1.188987863644164,
+        0.07721657209900058
+      ],
+      "anchorPrimitive": 3,
+      "box": [
+        -0.4465359736163845,
+        -1.284441853262339,
+        5.121586155271729,
+        5.2017498667571305
+      ],
+      "rect": [
+        0.5292245370370371,
+        0.6204044117647058,
+        0.19270833333333334,
+        0.21691176470588236
+      ],
+      "turn": [
+        0.7271708342371408,
+        -0.6913988501170775,
+        1.8277265504798144,
+        1.863498534599878
+      ],
+      "z": [
+        -0.03565682625169585,
+        0.16165599419545312,
+        0.0028035437510233185
+      ],
+      "opacity": 0.68,
+      "registration": {
+        "bind_screen_px": [
+          64,
+          54
+        ],
+        "clockwise_deg": -44,
+        "tight_size_native": [
+          0.1931493075788021,
+          0.07420882749267751
+        ],
+        "front_pixels": 3515,
+        "projected_ink_pixels": 3515,
+        "under_layer": false,
+        "placement": "Lay one staggered field on the broad sleeve face; recess under the dark cuff and do not continue across the wrap."
+      }
+    },
+    "TX08": {
+      "title": "Feathered twill trail",
+      "atlas": "textile-motifs.png",
+      "atlasSha256": "e04005d8bf390e0b310fe45c20a4c026e8e28e53582ef09d757723d17ab73269",
+      "depth": "TX08-front.png",
+      "depthSha256": "595ab8268fe0501d14734800bf32de7da6cdb3e78fbbb4bba65b4026c164295e",
+      "package": "art/True3d/wardrobe/mitsue/02-household-disguise.glb",
+      "glbSha256": "edd9f7cc252969810cdae8f0dc7b4d87c2986fa94c52ffeeb218d1c47be16e9e",
+      "cellSha256": "231521e4ae3a9239029d27449a5738a3b5901da3e4f0de4d72a10f57e824f52d",
+      "outfit": "mitsue/02-household-disguise",
+      "slot": "lower-garment",
+      "vertices": [
+        1591,
+        1591
+      ],
+      "materials": [
+        "lower-garment",
+        "lower-garment"
+      ],
+      "right": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "forward": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "anchor": [
+        0.13021236569252376,
+        -0.6355849466005002,
+        0.028182237853539332
+      ],
+      "anchorPrimitive": 0,
+      "box": [
+        0.010132325034249962,
+        0.5980456424502448,
+        4.185576253234188,
+        13.96684268458895
+      ],
+      "rect": [
+        0.7763310185185185,
+        0.6148897058823529,
+        0.19849537037037038,
+        0.22977941176470587
+      ],
+      "turn": [
+        1.025,
+        0.0,
+        -0.0,
+        1.025
+      ],
+      "z": [
+        0.00013390153872691254,
+        0.04693410885326749,
+        0.002613140781164508
+      ],
+      "opacity": 0.64,
+      "registration": {
+        "bind_screen_px": [
+          128,
+          167
+        ],
+        "clockwise_deg": 0,
+        "tight_size_native": [
+          0.23308851567181677,
+          0.0698518468439579
+        ],
+        "front_pixels": 5982,
+        "projected_ink_pixels": 5982,
+        "under_layer": false,
+        "placement": "One low-contrast diagonal weave interruption on a lower skirt panel, above the fine pinstripe hem. Do not tile across pleats."
+      }
+    }
+  }
+}
