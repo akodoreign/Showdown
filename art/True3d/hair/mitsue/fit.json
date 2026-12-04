@@ -1,6 +1,5 @@
 {
-  "style": 109,
-  "match": "Blue-black asymmetric fringe; one long tapered fall over anatomical left shoulder nearly to obi, opposite curtain tucked behind shoulder, longer loose rear.",
+  "match": "Smooth continuous rear curtain with full lower shape and rounded central taper, asymmetrical sweeping fringe and graduated shorter side locks.",
   "samples": [
     [
       181,
@@ -49,140 +48,198 @@
   "bodySHA256": "2ad35db6806ba4cf82e7e28c070be723dda3bd53a354e6792def8a961a938246",
   "portrait": "assets/busts/mitsue/neutral.png",
   "portraitSHA256": "2368547e4f99b612c1ea2f6a3043a32dbbd096bc55f910a45251050fae57803d",
-  "pack": 2,
-  "zipSHA256": "8f94e6d5337853ba66aa404780106fcbcb70a1440173cfbe4de6b338c94e30ad",
-  "glbSHA256": "60cacc30a32171d94e8c1c82d8f56c9d71b5d732ea31c9a201c899083aa3e0a5",
-  "nodes": [
-    "Hair.dmx.109",
-    "Scalp.dmx.109"
-  ],
-  "meshes": [
-    22,
-    23
-  ],
-  "palette": [
-    [
-      5,
-      8,
-      8
-    ],
-    [
-      16,
-      24,
-      26
-    ],
-    [
-      28,
-      47,
-      51
-    ]
-  ],
-  "donorCrown": [
-    0.0,
-    0.24178147315979004,
-    -0.17179468274116516
-  ],
   "nativeCrown": [
     -0.012648027390241623,
     0.9786563515663147,
     -0.0026610195636749268
   ],
-  "scale": [
-    1.826310396194458,
-    1.430642008781433,
-    1.8354517221450806
-  ],
-  "hairSHA256": "9448f0d290867da33b9ce8cc1be791c91f3151b75c9850a901aabd78cecfe469",
-  "frontFringe": {
-    "baseHairSHA256": "c5f546b9229c183e12b7d038484d99a77068a2f1f2db39c2d03e7df01506b00a",
-    "originalBinPrefixSHA256": "8f1fa9b3ae8f48a04cf48459babe83ef0d5cb80051f192b1bb4393d8816c6c0d",
-    "originalBinPrefixBytes": 821952,
-    "locks": [
-      "temple sweep",
-      "temple point",
-      "inner sweep",
-      "center tip",
-      "brow sweep",
-      "outer temple"
+  "hairSHA256": "2719c75af126c45015a838928fb68ddb8d9073d36520ef0a2098b7daa59c84b6",
+  "supersededShoulderDesign": {
+    "style": 109,
+    "pack": 2,
+    "zipSHA256": "8f94e6d5337853ba66aa404780106fcbcb70a1440173cfbe4de6b338c94e30ad",
+    "glbSHA256": "60cacc30a32171d94e8c1c82d8f56c9d71b5d732ea31c9a201c899083aa3e0a5",
+    "nodes": [
+      "Hair.dmx.109",
+      "Scalp.dmx.109"
     ],
-    "nativeBodySHA256": "2ad35db6806ba4cf82e7e28c070be723dda3bd53a354e6792def8a961a938246",
-    "sameCamera": {
-      "0": {
-        "skinPixelsROI": [
-          40380,
-          12949
-        ],
-        "redEyePixels": [
-          [
-            645,
-            721
+    "meshes": [
+      22,
+      23
+    ],
+    "donorCrown": [
+      0.0,
+      0.24178147315979004,
+      -0.17179468274116516
+    ],
+    "scale": [
+      1.826310396194458,
+      1.430642008781433,
+      1.8354517221450806
+    ],
+    "frontFringe": {
+      "baseHairSHA256": "c5f546b9229c183e12b7d038484d99a77068a2f1f2db39c2d03e7df01506b00a",
+      "originalBinPrefixSHA256": "8f1fa9b3ae8f48a04cf48459babe83ef0d5cb80051f192b1bb4393d8816c6c0d",
+      "originalBinPrefixBytes": 821952,
+      "locks": [
+        "temple sweep",
+        "temple point",
+        "inner sweep",
+        "center tip",
+        "brow sweep",
+        "outer temple"
+      ],
+      "nativeBodySHA256": "2ad35db6806ba4cf82e7e28c070be723dda3bd53a354e6792def8a961a938246",
+      "sameCamera": {
+        "0": {
+          "skinPixelsROI": [
+            40380,
+            12949
           ],
-          [
-            645,
-            721
-          ]
-        ],
-        "roiYX": [
-          [
-            120,
-            342
+          "redEyePixels": [
+            [
+              645,
+              721
+            ],
+            [
+              645,
+              721
+            ]
           ],
-          [
-            150,
-            390
+          "roiYX": [
+            [
+              120,
+              342
+            ],
+            [
+              150,
+              390
+            ]
           ]
-        ]
-      },
-      "35": {
-        "skinPixelsROI": [
-          33346,
-          9699
-        ],
-        "redEyePixels": [
-          [
-            382,
-            767
+        },
+        "35": {
+          "skinPixelsROI": [
+            33346,
+            9699
           ],
-          [
-            382,
-            767
-          ]
-        ],
-        "roiYX": [
-          [
-            120,
-            342
+          "redEyePixels": [
+            [
+              382,
+              767
+            ],
+            [
+              382,
+              767
+            ]
           ],
-          [
-            28,
-            310
-          ]
-        ],
-        "eyeSplitX": 173
+          "roiYX": [
+            [
+              120,
+              342
+            ],
+            [
+              28,
+              310
+            ]
+          ],
+          "eyeSplitX": 173
+        }
       }
-    }
-  },
-  "flow": {
-    "beforeSHA256": "96d3a3f5912c32be5a3fd5e315876066baffdd038b260699d84ea660fdb9212c",
-    "obiTopsNativeY": [
-      0.2032737135887146,
-      0.2032737135887146,
-      0.21144574880599976,
-      0.2032737135887146
-    ],
-    "locks": [
+    },
+    "flow": {
+      "beforeSHA256": "96d3a3f5912c32be5a3fd5e315876066baffdd038b260699d84ea660fdb9212c",
+      "obiTopsNativeY": [
+        0.2032737135887146,
+        0.2032737135887146,
+        0.21144574880599976,
+        0.2032737135887146
+      ],
+      "locks": [
+        [
+          "MitsueFlow_LeftShoulder",
+          0.23513585329055786,
+          1800
+        ],
+        [
+          "MitsueFlow_RearFall",
+          0.2529190480709076,
+          3150
+        ]
+      ],
+      "sameMaterialsAndFringe": true,
+      "rootToTip": "Head -> Spine2 -> Spine1, actor-local bounded damped tip lag"
+    },
+    "palette": [
       [
-        "MitsueFlow_LeftShoulder",
-        0.23513585329055786,
-        1800
+        5,
+        8,
+        8
       ],
       [
-        "MitsueFlow_RearFall",
-        0.2529190480709076,
-        3150
+        16,
+        24,
+        26
+      ],
+      [
+        28,
+        47,
+        51
       ]
+    ]
+  },
+  "style": "Continuous blue-black turnaround",
+  "turnaround": {
+    "referenceSHA256": "c4f6c99c7065080eaf05351bb455dae341c2d06a1972ba3c1c3c527db5f83d17",
+    "referenceLandmarksPixels": {
+      "crownY": 151,
+      "centralTipY": 1013,
+      "headBoundsX": [
+        47,
+        276
+      ]
+    },
+    "crownToTipPerHeadWidth": 3.7641921397379914,
+    "nativeHeadWidth": 0.289,
+    "centralTipNativeY": -0.10085152838427935,
+    "resultSHA256": "2719c75af126c45015a838928fb68ddb8d9073d36520ef0a2098b7daa59c84b6",
+    "previousSHA256": "9448f0d290867da33b9ce8cc1be791c91f3151b75c9850a901aabd78cecfe469"
+  },
+  "nodes": [
+    "ContinuousFall_Outer",
+    "ContinuousFall_Inner",
+    "BlueBlackCrown",
+    "SideSweepFringe0",
+    "SideSweepFringe1",
+    "SideSweepFringe2",
+    "SideSweepFringe3",
+    "SideSweepFringe4",
+    "SideSweepFringe5",
+    "FaceLayer_-1_0",
+    "FaceLayer_-1_1",
+    "FaceLayer_-1_2",
+    "FaceLayer_-1_3",
+    "FaceLayer_-1_4",
+    "FaceLayer_1_0",
+    "FaceLayer_1_1",
+    "FaceLayer_1_2",
+    "FaceLayer_1_3",
+    "FaceLayer_1_4"
+  ],
+  "palette": [
+    [
+      6,
+      10,
+      15
     ],
-    "sameMaterialsAndFringe": true,
-    "rootToTip": "Head -> Spine2 -> Spine1, actor-local bounded damped tip lag"
-  }
+    [
+      26,
+      36,
+      47
+    ],
+    [
+      45,
+      58,
+      70
+    ]
+  ]
 }

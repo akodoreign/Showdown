@@ -240,7 +240,7 @@
         "id": "03-breakwater-watch",
         "name": "Breakwater Watch (preview)",
         "file": "art/True3d/wardrobe/natsuko/03-breakwater-watch.glb",
-        "sha256": "ebcdb12eb07803af161389c0397f6c3f353f1fc57f631a191db83693accc510b",
+        "sha256": "b287765beac9761b540091d19ab4d646e8060ac59897662e7e4ac5a1deaeda62",
         "slots": [
           "footwear_left",
           "footwear_right",
@@ -304,7 +304,7 @@
         "id": "01-snow-diamond-kimono",
         "name": "Snow-Diamond Kimono (preview)",
         "file": "art/True3d/wardrobe/rensei/01-snow-diamond-kimono.glb",
-        "sha256": "bedcdd30f982bb7fbd3b6e198466738a0aae6d9b828fd9c07ca1d59aece66c59",
+        "sha256": "fb4dcc6e605adca7e488d6e92d8a103da8fbfc263c379c2c65fa56f0ab043a59",
         "slots": [
           "footwear_left",
           "footwear_right",
@@ -755,7 +755,7 @@
         "id": "04-rooftop-courier",
         "name": "Rooftop Courier (preview)",
         "file": "art/True3d/wardrobe/mitsue/04-rooftop-courier.glb",
-        "sha256": "8f1077dd8a4336320ae845c29b9697d4c979caf503da1bb5eb1f7c2fdf4f3240",
+        "sha256": "fdf9cd051252249fb660cdf439bfc781ecf8f339b0e7280dcafe02d2ed4833bf",
         "slots": [
           "footwear",
           "lower-garment",
@@ -782,7 +782,7 @@
         "id": "01-unicorn-emissary",
         "name": "Unicorn Emissary (preview)",
         "file": "art/True3d/wardrobe/tamotsu/01-unicorn-emissary.glb",
-        "sha256": "03310583dfeb45a7178dca2d08467bcc5f044790c072606720c27d6ec196f6b4",
+        "sha256": "8ff54f675aa020f46065071f9ddbbe2e7c529059d53a2908256eef27ccdf7560",
         "slots": [
           "footwear",
           "lower-garment",
@@ -1091,7 +1091,7 @@
         "id": "02-fortress-drill",
         "name": "Fortress Drill (preview)",
         "file": "art/True3d/wardrobe/sachiko/02-fortress-drill.glb",
-        "sha256": "c06ced40bd0761bd7b6ba8d2908a389c6e077a4ff6aa9b423c85f95b17ecba45",
+        "sha256": "d51557e71bcfc89f7d39e6aebe14318f777c56b0afcf56c41d03b5e5987671da",
         "slots": [
           "footwear",
           "lower-garment",
@@ -1139,7 +1139,7 @@
         "id": "04-barracks-off-duty",
         "name": "Barracks Off Duty (preview)",
         "file": "art/True3d/wardrobe/sachiko/04-barracks-off-duty.glb",
-        "sha256": "7136ed335323580fa051d2a2ed83828a5f85e34b31fba9bf9399f570a5895010",
+        "sha256": "752b1411393de1a7e03bde276c0c09fd322869da3bc0aebd760f2a6d99df3c7f",
         "slots": [
           "footwear",
           "lower-garment",
@@ -1162,7 +1162,7 @@
         "id": "01-rpg-duelist",
         "name": "Crane Duelist (preview)",
         "file": "art/True3d/wardrobe/yasurugi/01-rpg-duelist.glb",
-        "sha256": "7ec85ef35f39d1166a5eeb9524756a29273d7aeffd73be968e41a5efdaa560a0",
+        "sha256": "2ad30870dc3a8180fd9af0a833ab8ff908e7f0214a0bd6b675a4678bc373a7ad",
         "slots": [
           "footwear-screen-left",
           "footwear-screen-right",
@@ -1214,7 +1214,7 @@
         "id": "03-showdown-field",
         "name": "Showdown / Field (preview)",
         "file": "art/True3d/wardrobe/yasurugi/03-showdown-field.glb",
-        "sha256": "bc410c0c541533d21875e265fe650c578a372c061c6dae204b33b3562105a6d5",
+        "sha256": "2eabaf85e76e7150c0b40be6472e9fd315040ebaa8107aa29d6aa75b9f556ae6",
         "slots": [
           "footwear-screen-left",
           "footwear-screen-right",
@@ -1239,7 +1239,7 @@
         "id": "04-new-winter-court",
         "name": "Winter Crane Court (preview)",
         "file": "art/True3d/wardrobe/yasurugi/04-new-winter-court.glb",
-        "sha256": "9510900f319fc783083877b8188f704cab34835887d6a443f5adc3fc0d7afcd9",
+        "sha256": "6ca686f2895b1321dc16b6a2877884a269e95b9e5aeb2bec7caa2c398f2d2367",
         "slots": [
           "footwear-screen-left",
           "footwear-screen-right",
@@ -1268,7 +1268,7 @@
         "id": "01-rpg-veteran",
         "name": "Lion Veteran (preview)",
         "file": "art/True3d/wardrobe/shogen/01-rpg-veteran.glb",
-        "sha256": "09667b5a3d3ed1e08243359ece952888d10e5c5412bdb9c3c7d879c8b201a227",
+        "sha256": "ef7ded4eceb71b876ee07fc3a28813b2cb2b525ab3c2bad51748385026b315a2",
         "slots": [
           "footwear-screen-left",
           "footwear-screen-right",
@@ -1295,7 +1295,7 @@
         "id": "02-showdown-default",
         "name": "Showdown / Default (preview)",
         "file": "art/True3d/wardrobe/shogen/02-showdown-default.glb",
-        "sha256": "b3c0f8df8385a23eadc5f931d2f783a0c32997c0f40291f558cb00b27aacd576",
+        "sha256": "b13207e1844fc07318f638a2af0073ce903d5b384299c1d07e03f23bc6e88292",
         "slots": [
           "footwear-screen-left",
           "footwear-screen-right",
@@ -1330,7 +1330,7 @@
         "id": "03-showdown-field",
         "name": "Showdown / Field (preview)",
         "file": "art/True3d/wardrobe/shogen/03-showdown-field.glb",
-        "sha256": "d0fac4d223e4eb3064809107e2c8a68a373a581e82b459a14389a45095b67624",
+        "sha256": "070f6aba583a79ab9b998e604b936aa33981919b6e0b8700708267673164b8e0",
         "slots": [
           "footwear-screen-left",
           "footwear-screen-right",

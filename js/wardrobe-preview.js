@@ -1,5 +1,6 @@
 // Garment templates stay off-scene. Only their materials, UVs and skinned surfaces are worn.
 import * as THREE from 'three';
+import { mountBreakwaterWrap } from './breakwater-wrap.js';
 const ART = 'art/True3d/', identity = new THREE.Matrix4();
 let catalog;
 function requireFit(ok, reason) { if (!ok) throw new Error('Wardrobe preview: ' + reason); }
@@ -153,7 +154,8 @@ function mount(body, {row,source,fighter}, scale) {
   const holder=new THREE.Group(), geometries=[];
   holder.name='Wardrobe';holder.userData.outfit=row.id;
   const counts=new Map(row.slots.map(slot=>[slot,0]));
-  const release=()=>{holder.removeFromParent();for(const g of geometries.splice(0)) g.dispose();};
+  let releaseWrap;
+  const release=()=>{releaseWrap?.();holder.removeFromParent();for(const g of geometries.splice(0)) g.dispose();};
   try {
     source.updateMatrixWorld(true);
     source.traverse(mesh=>{
@@ -185,6 +187,6 @@ function mount(body, {row,source,fighter}, scale) {
       holder.add(piece);
     });
     for(const [slot,count] of counts) requireFit(count>0 && count===row.primitives[slot], 'incomplete '+slot);
-    body.parent.add(holder);release.update=fitFall(body,holder,fighter,row);return release;
+    body.parent.add(holder);releaseWrap=mountBreakwaterWrap(body,holder,fighter,row.id,scale);release.update=fitFall(body,holder,fighter,row);return release;
   } catch(error){release();throw error;}
 }

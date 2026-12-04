@@ -12,6 +12,7 @@ import {fileURLToPath} from 'node:url';
 const repo=new URL('../../',import.meta.url),three=new URL('vendor/three.module.js',repo).href;
 const sha=v=>createHash('sha256').update(v).digest('hex'),pins={};
 registerHooks({resolve(s,c,next){return s==='three'?{url:three,shortCircuit:true}:next(s,c);},load(u,c,next){const r=next(u,c);if(u.startsWith(repo.href+'js/')&&r.source!=null)pins[u.slice(repo.href.length)]=sha(r.source);
+ if(process.env.YAS_NECK_ISOLATE==='1' && u===repo.href+'js/anim/yasurugi-chest-cap.js')return {...r,source:String(r.source).replace('    limitNeck();','')};
  if(u===repo.href+'js/anim/native-motion.js' && process.env.YAS_NECK_BEFORE==='1')return {...r,source:String(r.source).replace('if (upperBody) fitYasurugiNeckTracks(clip, record);','')};return r;}});
 const T=await import(three),nativeFetch=fetch,Req=Request;
 Object.assign(globalThis,{self:globalThis,location:{href:repo.href},ProgressEvent:class{},Request:class extends Req{constructor(u,o){super(typeof u==='string'?new URL(u,repo):u,o);}},createImageBitmap:async()=>({width:1,height:1,close(){}}),document:{createElement:()=>({getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})})},async fetch(req){assert.ok(freemem()>8.4*2**30,'RAM floor');const u=new URL(req?.url??req,repo);if(u.protocol==='blob:')return nativeFetch(req);assert.ok(u.href.startsWith(repo.href));try{const b=readFileSync(u);pins[u.href.slice(repo.href.length)]=sha(b);return new Response(b);}catch(e){if(e.code!=='ENOENT')throw e;return new Response(null,{status:404});}}});
@@ -111,6 +112,10 @@ if(child){console.log(JSON.stringify(rows.map(norm)));}else{
     if(!(peak<21 && r.probe.allPx<43 && r.probe.p90<1.32 && r.probe.core>.80))failures.push(face);
   }
   assert.deepEqual(failures,[],'marked nape-to-shoulder silhouette stays long');
+  // The installed capped assembly must still pass the registered nape gates
+  // above. Test the earlier donor edit independently, so its stock red still
+  // measures that edit instead of the later Match constraint masking it.
+  if(!process.env.YAS_NECK_ISOLATE&&!before){const d=spawnSync(process.execPath,[fileURLToPath(import.meta.url)],{stdio:'inherit',env:{...process.env,YAS_NECK_ISOLATE:'1',YAS_NECK_OUT:''}});assert.equal(d.status,0);process.exit(0);}
   const cmp=spawnSync(process.execPath,[fileURLToPath(import.meta.url)],{encoding:'utf8',maxBuffer:4*1024*1024,env:{...process.env,YAS_NECK_OUT:'',YAS_NECK_BEFORE:'1',YAS_NECK_CHILD:'1'}});
   assert.equal(cmp.status,0,cmp.stderr);const ref=JSON.parse(cmp.stdout);assert.equal(rows.length,ref.length);
   let affected=0,headChange=0;const rot=q=>new T.Quaternion().fromArray(q).normalize();

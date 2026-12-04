@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import {portraitBodies} from './portrait-hair-index.js';
 
-export async function loadPortraitHair(row,getScene) {
+export async function loadPortraitHair(row,getScene,wardrobe) {
   if(portraitBodies[row.id]!==row.glb_sha256 || !Object.hasOwn(portraitBodies,row.id))return null;
-  try{return await getScene(`hair/${row.id}/portrait.glb`);}catch(e){console.warn(`Portrait hair unavailable: ${row.id}`,e);return null;}
+  const legacyCourier=row.id==='mitsue' && wardrobe?.row.id==='04-rooftop-courier' && wardrobe.row.sha256==='8f1077dd8a4336320ae845c29b9697d4c979caf503da1bb5eb1f7c2fdf4f3240';
+  try{return await getScene(`hair/${row.id}/${legacyCourier?'courier-previous':'portrait'}.glb`);}catch(e){console.warn(`Portrait hair unavailable: ${row.id}`,e);return null;}
 }
 
 export async function loadSignatureBand(row,wardrobe,getScene){

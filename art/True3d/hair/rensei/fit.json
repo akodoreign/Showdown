@@ -1,6 +1,5 @@
 {
-  "style": 12,
-  "match": "white topknot; looser front bob absent",
+  "match": "Icy layered bob, central overlapping fringe, long jaw locks, indigo nape and blue-bound seven-lock crown fan.",
   "samples": [
     [
       210,
@@ -49,50 +48,112 @@
   "bodySHA256": "74b8fe53087dbdf3ccd1788ba3f7a391e0311490418e01f9773536b3bc962f0c",
   "portrait": "assets/busts/rensei/neutral.png",
   "portraitSHA256": "f12d9c8ca4d729efcc4d02e895f4fb9d43aaf822026146a9b02047630e4fba3e",
-  "pack": 1,
-  "zipSHA256": "55dfd68c6f3e85cebd06c05dc238c247b0a56a9b35a6b13ca51d98f43ef06939",
-  "glbSHA256": "54c9bafe8ee3d71c650f09be5deff30f4a777c0e9eb52733f95783f407484770",
-  "nodes": [
-    "Hair.dmx.012",
-    "HairTie.dmx.012",
-    "Scalp01.dmx.012"
-  ],
-  "meshes": [
-    24,
-    25,
-    26
-  ],
   "palette": [
     [
-      152,
-      165,
-      180
+      121,
+      145,
+      170
     ],
     [
-      229,
-      231,
-      231
+      227,
+      239,
+      248
     ],
     [
-      247,
-      246,
-      246
+      23,
+      38,
+      79
+    ],
+    [
+      26,
+      52,
+      103
     ]
-  ],
-  "donorCrown": [
-    0.20000000298023224,
-    0.2420593947172165,
-    0.02792694792151451
   ],
   "nativeCrown": [
     -0.012574434280395508,
     0.9789283275604248,
     -0.011267747730016708
   ],
-  "scale": [
-    1.6649044752120972,
-    1.4306362867355347,
-    1.6165637969970703
-  ],
-  "hairSHA256": "8327ae09a3b233ab37fe90967c8c3264123faad69cbf80ab21a5bf554d03afaa"
+  "hairSHA256": "d1db80b1e640e113092ba5d2d2839def4fc4f2c98d172d31c997900f7725cefa",
+  "previousDonor": {
+    "style": 12,
+    "pack": 1,
+    "zipSHA256": "55dfd68c6f3e85cebd06c05dc238c247b0a56a9b35a6b13ca51d98f43ef06939",
+    "glbSHA256": "54c9bafe8ee3d71c650f09be5deff30f4a777c0e9eb52733f95783f407484770",
+    "nodes": [
+      "Hair.dmx.012",
+      "HairTie.dmx.012",
+      "Scalp01.dmx.012"
+    ],
+    "meshes": [
+      24,
+      25,
+      26
+    ],
+    "donorCrown": [
+      0.20000000298023224,
+      0.2420593947172165,
+      0.02792694792151451
+    ],
+    "scale": [
+      1.6649044752120972,
+      1.4306362867355347,
+      1.6165637969970703
+    ]
+  },
+  "previousHairSHA256": "8327ae09a3b233ab37fe90967c8c3264123faad69cbf80ab21a5bf554d03afaa",
+  "style": "Turnaround sculpt",
+  "turnaroundSHA256": "c41cf0a06ebe92571ae4963b694baccf7f77d11410a7b22ce034281c627cbbed",
+  "nodes": [
+    "PearlUndercap",
+    "IndigoNape00",
+    "IndigoNape01",
+    "IndigoNape02",
+    "IndigoNape03",
+    "IndigoNape04",
+    "IndigoNape05",
+    "IndigoNape06",
+    "IndigoNape07",
+    "IndigoNape08",
+    "IndigoNape09",
+    "IndigoNape10",
+    "IndigoNape11",
+    "IndigoNape12",
+    "IndigoNape13",
+    "IndigoNape14",
+    "IndigoNape15",
+    "IndigoNape16",
+    "FaceFrame00",
+    "FaceFrame01",
+    "FaceFrame02",
+    "RoundedBob03",
+    "RoundedBob04",
+    "RoundedBob05",
+    "RoundedBob06",
+    "RoundedBob07",
+    "RoundedBob08",
+    "RoundedBob09",
+    "RoundedBob10",
+    "RoundedBob11",
+    "RoundedBob12",
+    "RoundedBob13",
+    "RoundedBob14",
+    "RoundedBob15",
+    "FaceFrame16",
+    "FaceFrame17",
+    "FaceFrame18",
+    "CentralFringe0",
+    "CentralFringe1",
+    "CentralFringe2",
+    "CentralFringe3",
+    "HighBlueTie",
+    "FanLock0",
+    "FanLock1",
+    "FanLock2",
+    "FanLock3",
+    "FanLock4",
+    "FanLock5",
+    "FanLock6"
+  ]
 }

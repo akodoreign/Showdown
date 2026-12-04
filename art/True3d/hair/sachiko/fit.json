@@ -1,6 +1,5 @@
 {
-  "style": 103,
-  "match": "parted medium bob; less blunt ends",
+  "match": "Rounded chestnut bob and graduated jaw locks with an offset fringe layered over scarlet cloth.",
   "samples": [
     [
       188,
@@ -49,67 +48,88 @@
   "bodySHA256": "7f400f77004f00d67c438f8382f0d032bca1740107c5103afbac4a29f21bfeb4",
   "portrait": "assets/busts/sachiko/neutral.png",
   "portraitSHA256": "a285f6dd97dfbb41b0b6c5e570de4381aefa96c15ab6448b4e3ed778c3a6c370",
-  "pack": 2,
-  "zipSHA256": "8f94e6d5337853ba66aa404780106fcbcb70a1440173cfbe4de6b338c94e30ad",
-  "glbSHA256": "60cacc30a32171d94e8c1c82d8f56c9d71b5d732ea31c9a201c899083aa3e0a5",
-  "nodes": [
-    "Hair.dmx.103",
-    "Scalp.dmx.103"
-  ],
-  "meshes": [
-    7,
-    8
-  ],
-  "palette": [
-    [
-      55,
-      32,
-      21
-    ],
-    [
-      82,
-      50,
-      43
-    ],
-    [
-      208,
-      131,
-      80
-    ]
-  ],
-  "donorCrown": [
-    0.10000000149011612,
-    0.5167814493179321,
-    0.028205331414937973
-  ],
   "nativeCrown": [
     -0.012037232518196106,
     1.8590010404586792,
     0.041425712406635284
   ],
-  "scale": [
-    1.8045328855514526,
-    1.3442951440811157,
-    1.5354546308517456
-  ],
-  "hairSHA256": "f95cf37fa6dd0f42a586af6adc8e8aa3a2af2d8cb36b86889c0d888b6da5b74a",
-  "frontLockRevision": {
-    "count": 5,
-    "originalBinSHA256": "008d6c394712896f22ba0d922d7ebc9b3dc278bb687aafa1fd6e81855109e2ba",
-    "originalBytes": 731648,
-    "previousHairSHA256": "88cb8b18c2421ba9cc9e20700cde263e53b344d242f696227ce278b9a2dabfb3"
-  },
+  "hairSHA256": "29c05ec1e58e5473c36d8a4ced2300ef3acc86c8997b2c14b1e9cfbceb1aae05",
   "stockBand": {
-    "slot": "red-headband",
     "file": "signature-band.glb",
-    "sha256": "fd65d521d4f09f0659a0920cb60f20355438f207210512a1b2aeacb4b5300a0b",
-    "source": "art/True3d/wardrobe/sachiko/01-wall-lamellar.glb",
-    "sourceSHA256": "989ff57624f63cc01a015f71019064795403ce6098364a55804c38f694b4e416",
-    "finish": "Portrait scarlet cloth / viewer-left bow, independently removable",
-    "triangleUnderlap": [
-      28,
-      0,
-      8
+    "sha256": "725b852fc4555384012a8384863eca751960cfb872b47d80938c7b056ba3ae9a",
+    "slot": "red-headband",
+    "mount": "rear offset knot with two short folded tails; stock only; exact wardrobe band reused on banded outfits"
+  },
+  "previousDesign": {
+    "style": "Reference turnaround sculpt",
+    "nodes": [
+      "RoundedChestnutBob",
+      "JawLayers00",
+      "JawLayers01",
+      "JawLayers02",
+      "JawLayers03",
+      "JawLayers04",
+      "JawLayers05",
+      "JawLayers06",
+      "JawLayers07",
+      "JawLayers08",
+      "JawLayers09",
+      "JawLayers10",
+      "JawLayers11",
+      "JawLayers12",
+      "JawLayers13",
+      "JawLayers14",
+      "JawLayers15",
+      "JawLayers16",
+      "JawLayers17",
+      "JawLayers18",
+      "JawLayers19",
+      "JawLayers20",
+      "JawLayers21",
+      "JawLayers22",
+      "FringeOverCloth00",
+      "FringeOverCloth01",
+      "FringeOverCloth02",
+      "FringeOverCloth03",
+      "FringeOverCloth04",
+      "FringeOverCloth05",
+      "FringeOverCloth06"
     ]
-  }
+  },
+  "previousHairSHA256": "f95cf37fa6dd0f42a586af6adc8e8aa3a2af2d8cb36b86889c0d888b6da5b74a",
+  "referenceSHA256": "adfc6cf2400d76ba54403387d21a44569c75a22dda7145a620519fe4d4e349fb",
+  "style": "Reference turnaround sculpt",
+  "nodes": [
+    "RoundedChestnutBob",
+    "JawLayers00",
+    "JawLayers01",
+    "JawLayers02",
+    "JawLayers03",
+    "JawLayers04",
+    "JawLayers05",
+    "JawLayers06",
+    "JawLayers07",
+    "JawLayers08",
+    "JawLayers09",
+    "JawLayers10",
+    "JawLayers11",
+    "JawLayers12",
+    "JawLayers13",
+    "JawLayers14",
+    "JawLayers15",
+    "JawLayers16",
+    "JawLayers17",
+    "JawLayers18",
+    "JawLayers19",
+    "JawLayers20",
+    "JawLayers21",
+    "JawLayers22",
+    "FringeOverCloth00",
+    "FringeOverCloth01",
+    "FringeOverCloth02",
+    "FringeOverCloth03",
+    "FringeOverCloth04",
+    "FringeOverCloth05",
+    "FringeOverCloth06"
+  ]
 }
