@@ -17,7 +17,7 @@ Get-FileHash .\Rokugan-Showdown.91-Windows-x64.zip -Algorithm SHA256
 
 Both the Rust source **and** game files come from the specified commit, not local edits. Git writes the selected assets directly to a ZIP without staging an extra copy of the game; the package includes the original True3D fighter bodies, live rigs, weapons, demo and credits. The packager records the full SHA and Cargo version in `game\build.json`, checks the ZIP's CRCs and the 2 GiB limit, writes a `.zip.sha256` sidecar, and refuses to overwrite an existing output. Set `CARGO_TARGET_DIR` to an absolute directory to reuse compiled dependencies between releases.
 
-The full package also includes the wardrobe catalog and outfits, fitted hair and headwear, and decal assets. It excludes the optional private motion pack. Packaging fails before compilation if a roster member lacks an original True3D model, rig or referenced weapon.
+The full package also includes the wardrobe catalog and outfits, fitted hair and headwear, decal assets, and the bundled motion pack — 68 clip sets retargeted to the committed fighter models, with the full licensing record in `game\CREDITS.md`. Packaging fails before compilation if a roster member lacks an original True3D model, rig or referenced weapon.
 
 ## Developer checks
 
