@@ -21,7 +21,8 @@ function bind(s){
   const pos=n=>root.worldToLocal(n.getWorldPosition(vec()));
   const orient=(n,q)=>{n.quaternion.copy(rot(n.parent).invert().multiply(q)).normalize();n.updateWorldMatrix(false,false);};
   const aim=(n,a,b)=>{if(a.lengthSq()>1e-14&&b.lengthSq()>1e-14)orient(n,quat().setFromUnitVectors(a.normalize(),b.normalize()).multiply(rot(n)));};
-  const nodes=[sp,mid,ch,neck,...arms.flat(),...(club?[club]:[])],save=nodes.map(()=>[vec(),quat()]);let applied=false;
+  const pelvicSockets=hip.children.filter(n=>n!==sp);
+  const nodes=[hip,...pelvicSockets,sp,mid,ch,neck,...arms.flat(),...(club?[club]:[])],save=nodes.map(()=>[vec(),quat()]);let applied=false;
   return {restore(){if(!applied)return;nodes.forEach((n,i)=>{n.position.copy(save[i][0]);n.quaternion.copy(save[i][1]);});applied=false;},apply(f){
     root.updateWorldMatrix(true,true);nodes.forEach((n,i)=>{save[i][0].copy(n.position);save[i][1].copy(n.quaternion);});applied=true;
     const h=pos(hip), origin=hip.getWorldPosition(vec());
@@ -41,15 +42,27 @@ function bind(s){
     // Calibrate the neutral curve of THIS rig (not straight individual bone
     // axes). A monotone soft band retains small pitch changes at both limits.
     const target=(2.5+2.35*Math.tanh((raw/rad-2.5)/4))*rad;
-    let a=target;for(let i=0;i<5;i++)a+=wrap(target-pitch(ref.clone().applyQuaternion(frame(a))));
-    const basis=frame(a);
     // Keep a little authored articulation instead of treating the three spine
     // links as one rigid bar. Progressively flex (never extend) from the
     // lumbar socket, with most of the movement still in the native hip turn.
     const flex=.6*rad*(.5+.5*Math.tanh((pitch(pos(ch).sub(pos(mid)))-pitch(pos(mid).sub(pos(sp))))/.8));
+    const calibrate=()=>{let a=target;for(let i=0;i<5;i++)a+=wrap(target-pitch(ref.clone().applyQuaternion(frame(a))));return a;};
+    const a=calibrate(),basis=frame(a);
     // Swing the lumbar socket about the unmoved pelvis at its native radius;
     // legs, foot plants, the hip-mounted scabbard and hip travel are untouched.
-    sp.position.copy(base).applyQuaternion(basis).applyQuaternion(inv);
+    // Chihaya's sampled pelvis can still pitch forward beneath an upright
+    // lumbar segment. Take the excess out of the pelvis, rather than hiding
+    // extension at L5. The thigh and sheath sockets counter-pivot at the
+    // original radius: no hip travel, ankle shift, draw or sheath drift.
+    const hipPitch=pitch(up.clone().applyQuaternion(hipQ)),backPitch=pitch(up.clone().applyQuaternion(basis));
+    if(f.def.id==='chihaya' && hipPitch>backPitch-.15*rad){
+      const nq=quat().setFromAxisAngle(side,hipPitch-backPitch+.15*rad).multiply(hipQ);
+      const thorax=frame(a+flex),extra=wrap(twist(nq.clone().invert().multiply(thorax))-yaw);
+      nq.multiply(quat().setFromAxisAngle(up,extra));const counter=nq.clone().invert().multiply(hipQ);
+      pelvicSockets.forEach(n=>{n.position.applyQuaternion(counter);n.quaternion.premultiply(counter);});
+      orient(hip,nq);
+    }
+    sp.position.copy(base).applyQuaternion(basis).applyQuaternion(rot(hip).invert());
     orient(sp,basis);orient(mid,frame(a+flex*.5));orient(ch,frame(a+flex));orient(neck,nq);
     // Preserve the original wrist frames and prop direction. Borrow reach
     // from the clavicle before moving a grip. Both club palms share a single
