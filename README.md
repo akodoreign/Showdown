@@ -47,25 +47,33 @@ in-game skills.
 S is any slash button. A light slash makes a special shorter and quicker; a heavy slash makes it longer, faster or
 farther-reaching.
 
-## Samurai Shodown rules
+## Rokugan Showdown combat guide
 
-- Heavy slashes are slow but do huge damage, and two normal slashes that meet on the same frame clash.
-- Taking damage fills the Rage gauge (怒). A full gauge starts 10 seconds of Rage, with 30% more damage and the
-  super on C+D. A super that lands knocks the opponent's weapon away. A disarmed fighter fights bare-handed until
-  they walk over the weapon to pick it up.
-- **Taunt:** From standing neutral, press **A + B** (light + medium slash) together. Default P1: **J + K**; Xbox: **X + Y**; PlayStation: **□ + △**. Finish the one-second gesture to gain **15 Rage**. A hit or grab interrupts it: no taunt bonus. Holding the buttons does not repeat it, and taunting cannot extend active Rage.
-- Hold back to guard, and crouch to guard low attacks. Jump attacks must be guarded standing.
-- Every fighter has four grounded kicks: **D** is a quick mid, **↓ + D** is a quick low, **HK** is a slower,
-  longer-reaching mid, and **↓ + HK** is a low sweep that knocks down on hit. Both heavy kicks leave time for
-  a punish on block or whiff. In the air, either kick button uses the existing jump kick. HK never triggers a special.
-- **Grasp and throw:** At close range, press **left or right + C** (heavy slash) to grasp. Once you have the opponent, release C and press it again with **left or right** to choose which way to throw. If you wait too long, the opponent gets free. Natural fist fighters get a longer window to catch an opponent; losing a weapon does not grant that bonus. The catch is not a dice roll.
-- **Throw break:** Tap light slash just after an ordinary grasp catches you. Holding the button beforehand does not count. This does not break command grabs.
-- **Tracking strike:** Press **toward + Heavy Kick** while standing for a blockable mid that catches a lateral dodge. It has limited reach; a backward roll can still escape. Neutral Heavy Kick and down + Heavy Kick are unchanged.
-- **Rising mid:** Release crouch and tap **medium slash** as you stand. Use it after guarding a low; keep holding down for your usual crouching medium instead.
-- 66 dashes forward and 44 backsteps.
-- Tap **Evade** while holding a depth direction to dodge near or far, or while holding toward/away to roll.
-  Neutral Evade dodges near; depth wins if both directions are held. Both moves briefly avoid hits, but their
-  startup and recovery are vulnerable, even if you hold back. Holding Evade does not repeat the move.
+Inputs use action names: **A** is light slash, **B** is medium slash, **C** is heavy slash, **D** is light kick, and **HK** is heavy kick. See [Controls](#controls) for keyboard bindings and Modern, Classic, and custom controller layouts. **Toward** and **away** are relative to your opponent; **near** and **far** move across the depth of the arena.
+
+### Footwork and defense
+
+- **Walk, dash, or backstep.** Hold near or far to keep sidestepping; combine depth with toward or away to walk diagonally. Double-tap toward to dash or away to backstep. Neither double-tap uses the Evade button.
+- **Dodge or roll.** Tap **Evade** with near or far to dodge sideways, or with toward or away to roll. With no direction, you dodge near. If you hold both a depth and a toward/away direction, depth takes priority. Dodges and rolls briefly avoid hits, but you can be hit at the start or during recovery, even if you hold back. Holding Evade does not repeat it.
+- **Guard for the attack.** Hold away to block. Hold down and away against lows; stay standing against jump attacks.
+
+### Strikes and counters
+
+- **Slashes.** Heavy slashes hit hard but start slowly and leave you open if you miss. Two normal weapon strikes can clash when both would connect on the same frame. Kicks and bare-handed strikes do not trigger a weapon clash.
+- **Kicks.** Standing **D** is a quick mid; **down + D** is a quick low. Neutral **HK** is a slower, longer-reaching mid; **down + HK** is a low sweep that knocks down on hit. Both have enough recovery to punish on block or miss. In the air, either kick button gives you the same jump kick. HK does not trigger specials.
+- **Tracking strike.** Press **toward + HK** while standing to catch an opponent's sideways dodge. It's a short-range mid: it can be blocked, and a backward roll can still carry the opponent out of reach.
+- **Rising mid.** Release down and tap **B** as you rise from crouch. Try it after blocking a low. Keep holding down if you want your regular crouching medium instead.
+
+### Grasp, throw, and escape
+
+- **Catch first, throw second.** At close range, press **toward or away + C** to grasp. The catch deals no damage. Release **C**, then press it again with toward or away to choose the throw direction; a second press without a direction throws forward. If you wait too long, the opponent gets free unharmed. Fighters who start bare-handed have a longer catch window; getting disarmed doesn't give you that advantage.
+- **Break an ordinary grasp.** Tap **A** as soon as you're caught. The break needs a fresh press during the opening window; holding A in advance won't work. This does not break command grabs.
+
+### Rage, taunts, and disarms
+
+- **Rage and supers.** Taking damage builds Rage (怒). A full gauge starts a 10-second Rage window and boosts damage by 30%. Press **C + D** or your mapped **Super** button during Rage to spend it on your fighter's super.
+- **Taunt for meter.** From standing neutral, press **A + B** together (default P1: **J + K**; Xbox: **X + Y**; PlayStation: **□ + △**). Finish the one-second gesture to earn **15 Rage**. You can't guard during it; a hit or grasp interrupts the gesture and cancels the bonus. Holding the buttons won't repeat it, and a taunt won't extend active Rage. Intro and victory gestures don't award meter.
+- **Recover your weapon.** A landed super disarms a weapon user who survives the hit. Fight bare-handed until you can move close to the dropped weapon while grounded and free to act; pickup is automatic.
 
 ## Controls
 
