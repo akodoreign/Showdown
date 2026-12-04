@@ -101,8 +101,9 @@ export class ImpactRecovery {
     // Shogen's launch and impact takes both fold the rear neck nearly twice
     // its bind span. Share the recoil with the existing torso motion; retain
     // independent neck and skull movement and the original floor/hand solve.
-    const shogenLaunch = f.def.id === 'shogen' && f.state === 'knockdown' &&
-      !(f.game?.koLoser === f && f.hp <= 0 && f.visualGroundKO) && (id === 7 || id === 366);
+    // Native ground KO is selected before this sampler; when its record is absent,
+    // a grounded lethal hit uses these same two legacy falls and needs the same fit.
+    const shogenLaunch = f.def.id === 'shogen' && f.state === 'knockdown' && (id === 7 || id === 366);
     if (shogenLaunch) {
       const neck = pose.angles[p.bones.indexOf(p.byName.get('Neck'))];
       const head = pose.angles[p.bones.indexOf(p.byName.get('Head'))];

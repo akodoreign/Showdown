@@ -118,6 +118,12 @@ export function emotePlayback(visual,view,play){
       // chain after the shaft solver. The guide hand is free for the line.
       if(!f.disarmed && view.yari && b.name.startsWith('Spine'))continue;
       if(b.name.startsWith('Spine'))mix*=.75;
+      // Yosai's deep breath folds the skull under the chest at the middle nod.
+      // Ease just its two cervical channels; retain the bow and the speaking handoff.
+      if(take===breath && f.def.id==='yosai' && kind==='intro' &&
+         (b.name==='Neck' || b.name==='Head')){
+        mix*=1-.65*MathUtils.smoothstep(age,31,39)*(1-MathUtils.smoothstep(age,42,54));
+      }
       b.quaternion.slerp(q.fromArray(sampler.evaluate(time)),mix);
     }
     visual.root.updateMatrixWorld(true);

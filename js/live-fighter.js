@@ -4,6 +4,7 @@ import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js';
 import { tamotsuScimitarPose } from './anim/tamotsu-scimitar.js';
 import { drawingYumi, fitYumiDraw, mountTamotsuEquipment } from './tamotsu-visual.js';
 import { LiveSkin } from './live-skin.js';
+import { loadPortraitHair, mountPortraitHair } from './portrait-hair.js';
 import { enableFighterNoon } from './fighter-noon.js';
 import { bindAxillaryFolds } from './axillary-fold.js';
 import { mountKatsuoInk } from './katsuo-ink-aura.js';
@@ -538,7 +539,7 @@ export function createFighterVisual(fighter, scene, view) {
   if (view.bindPose) {
     const model = view.body.clone(true);
     const skeletons = [];
-    let releaseWardrobe;
+    let releaseWardrobe, releaseHair;
     const correctiveUpdates = [];
     model.traverse(mesh => {
       if (!mesh.isSkinnedMesh) return;
@@ -572,6 +573,7 @@ export function createFighterVisual(fighter, scene, view) {
       f: fighter, root, model,
       update: animateBase(fighter, model, root, view),
       dispose() {
+        releaseHair?.();
         releaseWardrobe?.();
         inkAura?.dispose();
         scene.remove(root,shadow);
@@ -644,6 +646,7 @@ export function createFighterVisual(fighter, scene, view) {
       try { releaseWardrobe=view.wardrobe.mount(model.getObjectByName('Body_Base'),view.wardrobe,view.bindScale); }
       catch (error) { visual.dispose(); throw error; }
     }
+    releaseHair=mountPortraitHair(model.getObjectByName('Body_Base'),view.portraitHair,view.bindScale);
     enableFighterNoon(root);
     visual.update();
     return visual;
@@ -715,7 +718,8 @@ export async function loadFighters(defs, onProgress) {
       const bounds = geometry.boundingBox;
       const costume=selectOutfit(key,def.costume);
       const wardrobe=costume==='default' ? null : await (await import('./wardrobe-preview.js')).loadPreview(key,costume,getScene);
-      return {wardrobe, body, motions, emoteTakes, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, harukiBo, yari, tamotsuKit, equippedWeapon:tamotsuKit?'scimitar':yari?'yari':(gendoGear || harukiBo)?'bo':kodachi?'kodachi':nodachi?'nodachi':tetsubo?'tetsubo':katana?'katana':tanto?'tanto':undefined,bindScale:bindScales.get(body), armorBone:source.armor?.bone, bank:index.rig.poses, classes:index.rig.classes, bindPose:true, floor:bounds.min.y, height:bounds.max.y-bounds.min.y, source:ART+source.file};
+      const portraitHair=await loadPortraitHair(source,getScene);
+      return {portraitHair, wardrobe, body, motions, emoteTakes, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, harukiBo, yari, tamotsuKit, equippedWeapon:tamotsuKit?'scimitar':yari?'yari':(gendoGear || harukiBo)?'bo':kodachi?'kodachi':nodachi?'nodachi':tetsubo?'tetsubo':katana?'katana':tanto?'tanto':undefined,bindScale:bindScales.get(body), armorBone:source.armor?.bone, bank:index.rig.poses, classes:index.rig.classes, bindPose:true, floor:bounds.min.y, height:bounds.max.y-bounds.min.y, source:ART+source.file};
     }
     if (key==='shizue') throw new Error('Missing verified native model for shizue');
     if (key==='sayo') throw new Error('Missing verified native model for sayo');

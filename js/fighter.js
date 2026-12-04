@@ -46,7 +46,7 @@ export class Fighter {
     this.buffs = {}; this.focus = 0;
     this.disarmed = false; this.weaponDrop = null;
     this.combo = 0; this.airAttackUsed = false;
-    this.countering = false; this.buffer = null; this.riseDown = false; this.riseTicks = 0;
+    this.countering = false; this.buffer = null; this.riseDown = false; this.riseTicks = 0; this.visualHeadHit = null;
     this.frame = 'idle'; this.flash = 0; this.afterimage = 0;
     this.intent = { x: 0, up: false, down: false };
   }

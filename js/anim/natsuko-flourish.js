@@ -93,6 +93,13 @@ export function natsukoFlourish(model,prop,f,play){
     const k=(a*a-b*b+d*d)/(2*d);elbow.copy(wrist).multiplyScalar(k).addScaledVector(bend,Math.sqrt(Math.max(0,a*a-k*k)));
     aim(h.upper,h.lower,elbow,untwist);aim(h.lower,h.hand,wrist.multiplyScalar(d).sub(elbow),untwist);
   }
+  // One forearm-local hand pose for the whole reach. The spin pivot, not
+  // the wrist or its IK target, owns all shaft turns.
+  const foreRay=right.hand.position.clone().normalize();
+  const padRay=get('RightHandMiddle1').position.clone().normalize();
+  const roundHand=Q().setFromUnitVectors(padRay,foreRay);
+  const padUp=Z.clone().applyQuaternion(roundHand).projectOnPlane(foreRay).normalize();
+  roundHand.premultiply(Q().setFromAxisAngle(V().crossVectors(padUp,foreRay).normalize(),0.43));
   const left=arm('Left'),head=watch('Head'),hip=get('LeftUpLeg');
   const leftPole=V(-.13,-.20,-.38),pole=V(-.16,-.28,-.20),caught=V(),park=V();
   // Wall stands: erect salute / goblin in a hat: cheeky back tilt /
@@ -121,11 +128,11 @@ export function natsukoFlourish(model,prop,f,play){
       entryOffset.copy(point(prop,tmp)).sub(point(right.hand,socket)).applyQuaternion(q);
     }
     const duration=Math.min(64,age+remaining);if(!(age>0)||intro&&(age<=1||!(age<duration)))return;
-    const u=intro?age/duration:age/34,weight=intro?S(u,0,.22)*(1-S(u,.78,1)):S(age,0,7);
+    const u=intro?age/duration:0,weight=intro?S(u,0,.22)*(1-S(u,.78,1)):S(age,0,7);
     const reverse=intro&&cue.index===1;
-    const roll=final?TAU*turn(age,10,50):(reverse?-1:1)*TAU*turn(u,.22,.78);
+    const roll=round?Math.max(0,age-5)*TAU/32:final?TAU*turn(age,10,50):(reverse?-1:1)*TAU*turn(u,.22,.78);
     const lock=final?S(age,50,63):0;
-    const catchAngle=final?finishes[cue.index]*lock:round?.42*S(u,.77,1):0,angle=roll+catchAngle;
+    const catchAngle=final?finishes[cue.index]*lock:0,angle=roll+catchAngle;
     watched.forEach((b,i)=>saved[i].copy(b.quaternion));applied=true;
     const seeded=round&&entryCue===cue;
     if(seeded)pickup.forEach((b,i)=>b.quaternion.copy(original[i]));
@@ -153,7 +160,10 @@ export function natsukoFlourish(model,prop,f,play){
     const sign=round?-1:stockLocal.dot(barrel)<0?-1:1;
     // Independent wrist-local spin channel. On the wheel the axis crosses
     // the pads; on the eight it fans through the web as the blade rolls.
-    const phase=final?-.36*Math.sin(roll):-roll;
+    // Keep the approved pickup; seat the wheel farther out, with the palm
+    // turned toward the forearm rather than folded back across the ribs.
+    const openRound=round?S(age,4,8):0;
+    const phase=final?-.36*Math.sin(roll):-roll+.645*openRound;
     spinQ.setFromAxisAngle(Z,phase);pure.copy(barrel).multiplyScalar(sign).applyQuaternion(spinQ);
     const step=phase*passes.length/Math.PI,whole=Math.floor(step),i=MathUtils.euclideanModulo(whole,passes.length),j=(i+1)%passes.length,t=step-whole;
     const pad=k=>MathUtils.lerp(passes[i][k],passes[j][k],t);
@@ -173,6 +183,7 @@ export function natsukoFlourish(model,prop,f,play){
       normal.copy(Z).projectOnPlane(along).normalize();
       q.setFromRotationMatrix(basis.makeBasis(along,tangent.crossVectors(normal,along),normal)).invert();
       normal.copy(Z).applyAxisAngle(Y,bank);
+      if(round)normal.set(0,0,1).applyAxisAngle(Y,MathUtils.lerp(bank,.112-bank,openRound)).projectOnPlane(axis).normalize();
       targetFrame.setFromRotationMatrix(basis.makeBasis(axis,tangent.crossVectors(normal,axis),normal)).multiply(q);
     }
     along.copy(barrel).multiplyScalar(sign);normal.copy(Z).projectOnPlane(along).normalize();
@@ -188,6 +199,7 @@ export function natsukoFlourish(model,prop,f,play){
     // Fade the original attachment offset, never the unwrapped rotation.
     if(weight<1)pivot.quaternion.premultiply(delta.setFromUnitVectors(tmp.copy(Y).applyQuaternion(pivot.quaternion),blended));
     point(right.upper,goal).add(tmp.set(sign*.12+.035*Math.sin(angle),(intro?-.16:-.07)+.045*Math.cos(angle),.33));
+    
     if(reverse)goal.add(tmp.set(-.035,.105,.015).multiplyScalar((1-Math.cos(roll))*.5));
     if(final){
       // The crossing lies out in front of her shoulder: the blade goes across
@@ -195,9 +207,32 @@ export function natsukoFlourish(model,prop,f,play){
       point(right.upper,goal).add(tmp.set(.38+.03*Math.sin(roll),-.12+.035*Math.sin(2*roll),.30));
       goal.add(tmp.set(-.22,.055,.01).multiplyScalar(lock));
     }
-    if(final)pole.set(-.24,-.31,.12);else if(round)pole.set(.22,-.27,-.18);else pole.set(-sign*.30,-.17,-.20);
-    goal.sub(tmp.copy(rollGrip).applyQuaternion(frame));reach(right,goal,pole,weight,round?weight:0);
-    right.hand.quaternion.copy(rotation(right.lower,parent).invert()).multiply(frame);
+    if(final)pole.set(-.24,-.31,.12);else if(round)pole.set(.22,-.27,-.18).lerp(tmp.set(.285,-1,-.886),openRound);else pole.set(-sign*.30,-.17,-.20);
+    if(round){
+      // Shoulder-relative start and end keep the arm line intact in either facing.
+      const t=S(age,6,58),ext=S(age,5,16);
+      goal.add(tmp.set(.002,.075,.075).multiplyScalar(openRound)).sub(tmp.copy(rollGrip).applyQuaternion(frame));
+      goal.lerp(point(right.upper,shoulder).add(tmp.set(MathUtils.lerp(.10,0.477,t),MathUtils.lerp(-.14,-0.123,t),MathUtils.lerp(.35,-0.07,t)+0.14*Math.sin(Math.PI*t))),ext);
+      pole.lerp(tmp.set(-0.03,-.48,0.5),ext);
+      reach(right,goal,pole,weight,weight);
+      right.hand.quaternion.copy(rotation(right.lower,parent).invert()).multiply(frame);
+      if(ext){
+        // Roll the forearm toward the clear, audience-facing plane as the arm
+        // extends. Hand and forearm move together, independently of shaft angle.
+        const fore=point(right.hand,wrist).sub(point(right.lower,elbow)).normalize();
+        rotation(right.lower,frame);startHand.copy(frame).multiply(roundHand);
+        normal.copy(Z).applyQuaternion(startHand).projectOnPlane(fore).normalize();
+        tangent.set(MathUtils.lerp(0.35,0.8,t),0.32,1).projectOnPlane(fore)
+          .addScaledVector(tmp.crossVectors(fore,Y),2*(1-S(age,16,38))).normalize();
+        const twist=Math.atan2(tmp.crossVectors(normal,tangent).dot(fore),normal.dot(tangent));
+        delta.setFromAxisAngle(fore,twist*ext);frame.premultiply(delta);
+        right.lower.quaternion.copy(rotation(right.upper,parent).invert()).multiply(frame);
+        right.hand.quaternion.slerp(roundHand,ext);
+      }
+    }else{
+      goal.sub(tmp.copy(rollGrip).applyQuaternion(frame));reach(right,goal,pole,weight);
+      right.hand.quaternion.copy(rotation(right.lower,parent).invert()).multiply(frame);
+    }
     for(let d=0;d<5;d++){
       const k=2+3*d,open=weight*pad(k);for(let n=0;n<3;n++)digits[3*d+n].quaternion.slerp(identity,open);
       digits[3*d].quaternion.premultiply(q.setFromAxisAngle(Z,weight*pad(k+1))).premultiply(q.setFromAxisAngle(X,weight*(pad(k+2)+(final&&d===0?.40*Math.min(1,Math.abs(phase)*9):0))));
@@ -224,8 +259,8 @@ export function natsukoFlourish(model,prop,f,play){
     // translating by the inverse grip station leaves its shaft seated.
     prop.quaternion.copy(rotation(model,parent).invert()).multiply(rotation(pivot,q));
     axis.copy(Y).applyQuaternion(prop.quaternion);
-    const slide=offset.dot(baseAxis),caughtWeight=final?lock:round?S(u,.85,1):0;
-    const station=MathUtils.lerp(-slide/prop.scale.y,MathUtils.lerp(mid,catchStation,caughtWeight),weight);
+    const slide=offset.dot(baseAxis);
+    const station=MathUtils.lerp(-slide/prop.scale.y,MathUtils.lerp(mid,catchStation,lock),weight);
     point(pivot,socket).addScaledVector(offset.addScaledVector(baseAxis,-slide),1-weight);
     prop.position.copy(model.worldToLocal(root.localToWorld(socket))).addScaledVector(axis,-station*prop.scale.y);
   };

@@ -1,0 +1,98 @@
+{
+  "style": 10,
+  "match": "high tied pony and swept fringe; longer and more jagged tail",
+  "samples": [
+    [
+      126,
+      54,
+      15,
+      10,
+      7
+    ],
+    [
+      112,
+      86,
+      9,
+      4,
+      2
+    ],
+    [
+      182,
+      68,
+      60,
+      49,
+      28
+    ],
+    [
+      132,
+      77,
+      7,
+      3,
+      1
+    ],
+    [
+      121,
+      68,
+      55,
+      43,
+      30
+    ],
+    [
+      193,
+      91,
+      71,
+      51,
+      31
+    ]
+  ],
+  "fighter": "natsuko",
+  "bodySHA256": "e76012e2b8237987b7cdb10c0efce0831ffe34f66e3a3c842d33e0481b7512df",
+  "portrait": "assets/busts/natsuko/neutral.png",
+  "portraitSHA256": "113cfa5d18ca940891306d25f8bd0e99df4ffa54fc29f60018c1b7d76187cc30",
+  "pack": 1,
+  "zipSHA256": "55dfd68c6f3e85cebd06c05dc238c247b0a56a9b35a6b13ca51d98f43ef06939",
+  "glbSHA256": "54c9bafe8ee3d71c650f09be5deff30f4a777c0e9eb52733f95783f407484770",
+  "nodes": [
+    "Hair.dmx.010",
+    "HairTie.dmx.010",
+    "Scalp.dmx.010"
+  ],
+  "meshes": [
+    21,
+    22,
+    23
+  ],
+  "palette": [
+    [
+      9,
+      4,
+      2
+    ],
+    [
+      15,
+      10,
+      7
+    ],
+    [
+      71,
+      51,
+      31
+    ]
+  ],
+  "donorCrown": [
+    -3.725290298461914e-09,
+    0.24236151576042175,
+    0.026743274182081223
+  ],
+  "nativeCrown": [
+    -0.013461615890264511,
+    0.9789842367172241,
+    -0.005717173218727112
+  ],
+  "scale": [
+    1.7127556800842285,
+    1.4299895763397217,
+    1.6447534561157227
+  ],
+  "hairSHA256": "01cb0223fb402ab7f626d81c434b8839acb84563b8327490d9d8e6a761286bd1"
+}

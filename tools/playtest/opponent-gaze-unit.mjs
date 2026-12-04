@@ -31,7 +31,10 @@ function sprite(id,face){
   const root=new T.Group(),model=new T.Group();root.add(model);model.rotation.y=Math.PI/2;
   const bone=(name,parent,y)=>{const b=new T.Bone();b.name=name;b.position.y=y;parent.add(b);return b;};
   const hips=bone('Hips',model,.9),chest=bone('Spine2',hips,.5),neck=bone('Neck',chest,.15),head=bone('Head',neck,.12);
-  const base=Q();return {f,root,model,chest,neck,head,base,update(){
+  const limbs={};for(const [name,sign] of [['Left',1],['Right',-1]]){
+    for(const [kind,y] of [['Hand',-.05],['Foot',-.9]]){const b=bone(name+kind,chest,y);b.position.x=sign*.22;limbs[name+kind]=b;}
+  }
+  const base=Q();return {f,root,model,chest,neck,head,limbs,base,update(){
     // Intentional partial sampler: it reads the previous base rather than rekeying Neck.
     assert.deepEqual(neck.quaternion.toArray(),base.toArray(),'presentation leaked into next base sample');
     root.position.set(f.x,f.y,f.z);root.scale.x=f.facing;
@@ -72,9 +75,11 @@ test('slot order cannot change either aim, including a moving, rolled base pose'
 test('eligible attacks track more lightly; authored and paired states are exact stock',()=>{
   const m=fixture(),[s,d]=m.sprites;d.f.z=1;tick(m,50);
   const walk=s.neck.quaternion.angleTo(Q());s.f.state='attack';s.f.move={name:'medium'};tick(m,50);
-  const attack=s.neck.quaternion.angleTo(Q());assert.ok(attack>.04 && attack<walk*.5);
+  const attack=s.neck.quaternion.angleTo(Q());assert.ok(attack>walk*.52 && attack<walk, `attack should follow the opponent without steering as hard as walk: ${attack}/${walk}`);
   for(const state of ['idle','crouch','hitstun','blockstun','stunned','knockdown','down','ko','getup','graspHold','grasped','intro','win']){
-    s.f.state=state;tick(m);assert.deepEqual(s.neck.quaternion.toArray(),s.base.toArray(),state);
+    s.f.state=state;tick(m);
+    if(state==='idle'){const residual=s.neck.quaternion.angleTo(Q());assert.ok(residual>0&&residual<attack,'ease out instead of snapping at the stop');tick(m,16);}
+    assert.deepEqual(s.neck.quaternion.toArray(),s.base.toArray(),state);
     s.f.state='walk';tick(m,3);assert.ok(s.neck.quaternion.angleTo(Q())>.02);
   }
   s.f.state='attack';s.f.def.id='sachiko';
@@ -97,6 +102,31 @@ test('target crosses in depth, passes behind, then is reacquired without a head 
   s.chest.rotation.y=0;tick(m,40);assert.ok(look(s).distanceTo(before)<.002);
 });
 
+
+for(const face of [1,-1])test(`walking looks toward the opponent; attack banks toward the striking limb without losing aim (${face})`,()=>{
+  const m=fixture(face),[s,d]=m.sprites;d.f.z=.9;d.f.y=-.45;tick(m,35);
+  const desired=d.neck.getWorldPosition(V()).sub(s.neck.getWorldPosition(V())).normalize();
+  assert.ok(look(s).angleTo(desired)<rad(5),'skull still points past a reachable opponent');
+  for(const name of ['Left','Right']){
+    s.f.state='walk';s.f.move=null;for(const h of Object.values(s.limbs))h.position.z=0;tick(m,20);
+    s.f.state='attack';s.f.move={name:'medium',startup:8,active:4,total:26};
+    for(let t=0;t<=11;t++){s.f.mf=t;s.limbs[name+'Hand'].position.z=.035*t;tick(m);}
+    const tilt=s.neck.quaternion; // native chest-local +X is anatomical left
+    const roll=new T.Euler().setFromQuaternion(tilt,'YXZ').z;
+    assert.ok(name==='Left'?roll < -rad(1.5):roll>rad(1.5),`${name} strike: ${roll}`);
+    assert.ok(look(s).angleTo(desired)<rad(13),'attack lost the eyeline');
+    const hold=tilt.clone();m.render();assert.ok(hold.angleTo(s.neck.quaternion)<1e-7);
+  }
+});
+for(const face of [1,-1])test(`standing impact tips the chin up and away, settles before hitstun ends (${face})`,()=>{
+  const m=fixture(face),[s]=m.sprites;s.f.def.id='gendo';s.f.state='hitstun';s.f.visualHitRole='side-reaction';
+  for(const z of [-.6,.6]){s.f.visualHeadHit={x:s.f.x+face*.20,z:s.f.z+z,heavy:true,ticks:20,kick:false};s.f.sf=0;tick(m);
+    const q=s.neck.quaternion.clone();m.render();assert.ok(q.angleTo(s.neck.quaternion)<1e-7);
+    s.f.sf=3;tick(m);const ray=look(s);assert.ok(ray.y>.055&&ray.z*z<-.026,`incoming z=${z}: ${ray.toArray()}`);
+    s.f.sf=19;tick(m);assert.ok(s.neck.quaternion.angleTo(Q())<1e-7,'head still displaced at recovery');
+    s.f.state='blockstun';tick(m);assert.ok(s.neck.quaternion.angleTo(Q())<1e-7);s.f.state='hitstun';
+  }
+});
 test('idle breathing and impact spine bends do not drag the attacking opponent with them',()=>{
   for(const state of ['idle','hitstun']){
     const plain=fixture(),bent=fixture();for(const m of [plain,bent]){

@@ -398,6 +398,8 @@ export class Match {
     } else {
       def.visualHitRole = m.guard==='low' ? 'low-reaction' : heavy && !proj ? 'side-reaction' : 'standing-reaction';
       def.state = 'hitstun'; def.sf = 0; def.stun = m.hs ?? 16; def.vx = dir * (m.push ?? 0.8) * 4 / 60;
+      // Presentation cue only. Record the incoming side before either fighter moves.
+      def.visualHeadHit = {x:proj?.x ?? att.x, z:proj?.z ?? att.z, ticks:def.stun, heavy:!!heavy, kick:!!m.kick, projectile:!!proj};
     }
     if (!proj) this.trainFrames(att, def, m, false, dmg, wasHurt);
     const ci = att.side - 1;

@@ -1,6 +1,7 @@
 const library = new URL('./local-motions-pack/', import.meta.url);
 import * as THREE from 'three';
 import { supportSurface } from './impact-recovery.js';
+import { fitChihayaDefeated } from './chihaya-defeated.js';
 import { bindNativeMotion } from './native-motion.js';
 let manifest, targets;
 const records = new Map();
@@ -72,6 +73,9 @@ export function nativeRecord(entry, fighter) {
 
 // Root movement belongs to the match. The model keeps its animation's pelvis offsets.
 export function nativePose(visual, record, {travel = false, support} = {}) {
+  // Round bindings sample in place; the motion browser explicitly requests
+  // travel and must continue to audition the untouched native record.
+  if (!travel && visual.f?.def?.id==='chihaya') record=fitChihayaDefeated('chihaya',record);
   const binding = bindNativeMotion(visual.model, record, {travel});
   const mesh = visual.model.getObjectByName('Body_Base');
   const skin = mesh.geometry.attributes.skinWeight;

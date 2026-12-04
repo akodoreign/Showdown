@@ -1,6 +1,7 @@
 import { bindNativeMotion } from './native-motion.js';
 import { fitGroundKO } from './ko-body-fit.js';
 import { sachikoRibFit } from './sachiko-rib-fit.js';
+import { sachikoStrikeSupport } from './sachiko-strike-support.js';
 import { fourKicks } from './four-kicks.js';
 import { evasionPose } from './evasion-pose.js';
 import { EVADE } from '../evasion.js';
@@ -628,6 +629,7 @@ export function combatPlayback(visual, bank, updateBase) {
     const binding=bindNativeMotion(visual.model,record,{upperBody:true});
     if(!club)return binding;
     binding.fitRecoil=sachikoRibFit(record,player.byName);
+    binding.fitStrike=sachikoStrikeSupport(record,player.byName);
     const track=record.clip.tracks.find(t=>t.name==='Hips.quaternion');
     const hip=stance ? new THREE.QuaternionKeyframeTrack(track.name,track.times,track.values).createInterpolant() : null;
     const sample=binding.sample, pelvis=new THREE.Vector3(), pivot=new THREE.Vector3(), neck=new THREE.Vector3(), side=new THREE.Vector3(), up=new THREE.Vector3(), axis=new THREE.Vector3();
@@ -991,6 +993,7 @@ export function combatPlayback(visual, bank, updateBase) {
     motion.sample(time);
     if(leadWeight)upperBones.forEach((bone,i)=>bone.quaternion.slerp(leadPose[i],leadWeight));
     upperBones.forEach((bone,i)=>bone.quaternion.slerp(bowShot?shotGuard[i]:upperPose[i],1-weight));
+    if(mapped)motion.fitStrike?.(f,weight);
     if(f.state==='hitstun')motion.fitRecoil?.(weight);
     visual.root.updateMatrixWorld(true);applied=true;
   }

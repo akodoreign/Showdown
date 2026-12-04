@@ -1,0 +1,96 @@
+{
+  "style": 6,
+  "match": "short side-swept fringe; less tousled near temples",
+  "samples": [
+    [
+      280,
+      51,
+      39,
+      48,
+      50
+    ],
+    [
+      202,
+      77,
+      5,
+      7,
+      7
+    ],
+    [
+      245,
+      33,
+      40,
+      48,
+      50
+    ],
+    [
+      225,
+      86,
+      84,
+      116,
+      83
+    ],
+    [
+      205,
+      65,
+      135,
+      172,
+      121
+    ],
+    [
+      190,
+      106,
+      41,
+      49,
+      50
+    ]
+  ],
+  "fighter": "gendo",
+  "bodySHA256": "3ae027c8b0c08cdf625f41f989c0d4918e6366da11bd89228c5e4934827e5204",
+  "portrait": "assets/busts/gendo/neutral.png",
+  "portraitSHA256": "dc4b7c1f6bb60795bafd53fa79b8f2d4682506824c8cb6e9c4d573a4959f745f",
+  "pack": 1,
+  "zipSHA256": "55dfd68c6f3e85cebd06c05dc238c247b0a56a9b35a6b13ca51d98f43ef06939",
+  "glbSHA256": "54c9bafe8ee3d71c650f09be5deff30f4a777c0e9eb52733f95783f407484770",
+  "nodes": [
+    "Hair.dmx.006",
+    "Scalp.dmx.006"
+  ],
+  "meshes": [
+    12,
+    13
+  ],
+  "palette": [
+    [
+      5,
+      7,
+      7
+    ],
+    [
+      39,
+      48,
+      50
+    ],
+    [
+      84,
+      116,
+      83
+    ]
+  ],
+  "donorCrown": [
+    0.6000000238418579,
+    0.49161237478256226,
+    0.02824818715453148
+  ],
+  "nativeCrown": [
+    -0.013153377920389175,
+    0.9790104031562805,
+    -0.02265409380197525
+  ],
+  "scale": [
+    1.6875654458999634,
+    1.4307457208633423,
+    1.6190468072891235
+  ],
+  "hairSHA256": "477e7fbac836eb729c3fe43cdb88bdc879b797a1dcc54a6b9614c9c469cd86ac"
+}

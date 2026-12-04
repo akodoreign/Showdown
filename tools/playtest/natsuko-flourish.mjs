@@ -60,16 +60,20 @@ test('second intro reverses the wheel and returns to the planted shaft before Fi
 });
 function ko(m,side){while(m.phase!=='fight')m.step();m.f[1-side].hp=1;m.timeUp();}
 function toPF(m,pf){while(m.pf<pf)m.step();}
-test('intermediate KO: one quick palm wheel then a steady catch',async()=>{
-  const m=match();try{await new Promise(setImmediate);ko(m,0);toPF(m,110);
-    const a=rig(m.sprites[0]),series=[];assert.equal(m.f[0].emoteCue.kind,'roundWin');
-    for(let t=0;t<=60;t++){
-      if(t)m.step();series.push(a.axis());
-
+test('intermediate KO: the mounted shaft keeps turning through the last visible round-win tick',async()=>{
+  for(const side of [0,1]){const m=match();try{await new Promise(setImmediate);ko(m,side);toPF(m,110);
+    const r=rig(m.sprites[side]),hand=r.get('RightHand'),series=[],world=[];assert.equal(m.f[side].emoteCue.kind,'roundWin');
+    for(let age=0;age<110;age++){
+      if(age)m.step();const transform=hand.matrixWorld.clone().invert().multiply(r.prop.matrixWorld);
+      const axis=v(0,1).transformDirection(transform);series.push(Math.atan2(axis.y,axis.x));world.push(r.axis());
+      if(age===50){m.hitstop=2;m.step();m.step();assert.ok(r.axis().angleTo(world.at(-1))<1e-6,'spin advanced in hitstop');}
     }
-    assert.ok(travel(series.slice(0,35))>5.9,`round flourish travel: ${travel(series.slice(0,35))}`);
-    assert.ok(travel(series.slice(36))<.08,`shaft not caught: ${travel(series.slice(36))}`);
-  }finally{m.dispose();}
+    const worldSteps=world.slice(1).map((a,i)=>a.angleTo(world[i]));
+    assert.ok(worldSteps.every(d=>d>.015&&d<.50),'visible spear paused or snapped between ticks');
+    const steps=series.slice(1).map((x,i)=>Math.atan2(Math.sin(x-series[i]),Math.cos(x-series[i])));
+    assert.ok(steps.slice(8).every(d=>d<-.12&&d>-.30),'shaft stalled, reversed or jumped during the reach or end pose');
+    assert.ok(-steps.slice(8).reduce((a,b)=>a+b,0)>Math.PI*5.8,'fewer than about three continuous turns');
+  }finally{m.dispose();}}
 });
 test('displayed quote: quick two-lobed blade path, catch, then three distinct hip finishes in both facings',async t=>{
   let index=0;t.mock.method(Math,'random',()=>(index+.5)/3);
@@ -279,17 +283,17 @@ test('voiced first round retains both speakers, handoff and fight stamps',async 
     m.step();assert.equal(m.phase,'fight');assert.equal(m.f[1].emoteCue,null);
   }finally{m.dispose();}
 });
-test('round wheel and catch keep the spear elbow down and open outside the ribs',async()=>{
+test('round win extends forward and slightly across; the hand follows the forearm',async()=>{
   for(const side of [0,1]){const m=match();try{await new Promise(setImmediate);ko(m,side);toPF(m,110);
     const r=rig(m.sprites[side]),rows=[];
     for(let age=0;age<110;age++){
-      if(age)m.step();const s=r.at('RightArm'),e=r.at('RightForeArm'),w=r.at('RightHand'),finger=r.at('RightHandMiddle1').sub(w);
-      const fore=w.clone().sub(e),upper=e.clone().sub(s);rows.push({age,lift:fore.y,forward:fore.x,elbow: Math.PI-upper.angleTo(fore),wrist:fore.angleTo(finger),out:e.z-r.at('Spine1').z});
-      if(process.env.ROUND_ARM_TRACE && [0,4,7,9,18,27,36,72].includes(age))console.log('arm',side,JSON.stringify(rows.at(-1)),JSON.stringify([s,e,w,finger].map(p=>p.toArray())));
+      if(age)m.step();const s=r.at('RightArm'), e=r.at('RightForeArm'), w=r.at('RightHand'), knuckle=r.at('RightHandMiddle1');
+      const arm=w.clone().sub(s), fore=w.clone().sub(e);
+      rows.push({arm, wrist:fore.angleTo(knuckle.sub(w)), elbow:s.clone().sub(e).angleTo(fore), q:r.get('RightHand').quaternion.clone()});
     }
-    const ready=rows.slice(8);
-    assert.ok(ready.every(p=>p.lift>.12&&p.forward>-.065),`cramped backward forearm: ${JSON.stringify(ready.find(p=>p.lift<=.12||p.forward<=-.065))}`);
-    assert.ok(ready.every(p=>p.elbow>1.0&&p.elbow<2.60&&p.out>.24),'elbow tucked in or locked');
-    assert.ok(ready.every(p=>p.wrist<1.12),'wrist folded at wheel/catch');
+    const end=rows.slice(65);assert.ok(end.every(p=>p.arm.x>.44 && p.arm.y<-.04 && p.arm.y>-.20 && p.arm.z<-.025 && p.arm.z>-.17),'missed the forward, slightly down and cross-body line');
+    assert.ok(rows[55].arm.x-rows[12].arm.x>.21,'no visible extension during the spin');
+    assert.ok(end.every(p=>p.elbow>2.25 && p.elbow<3.05 && p.wrist<.55),'locked elbow or bent wrist at extension');
+    assert.ok(rows.slice(18).every(p=>p.q.angleTo(rows[18].q)<.012),'hand orientation drifted relative to the forearm');
   }finally{m.dispose();}}
 });
