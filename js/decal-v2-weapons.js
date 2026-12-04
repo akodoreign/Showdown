@@ -32,12 +32,18 @@ export async function loadWeaponDecals(cache, def, propPaths, opts={}) {
     const rows=selectWeaponDecals(prop,selection,opts);
     if(!rows.length)return;
     const looks=(await Promise.all(rows.map(async row=>{
-      if (!cache.has(row.id)) cache.set(row.id,new THREE.TextureLoader().loadAsync(new URL(`${row.id}.png`,ART).href).then(texture=>{
+      if (!cache.has(row.id)) cache.set(row.id,(async()=>{
+        const response=await fetch(new URL(`${row.id}.png`,ART));
+        if(!response.ok)throw Error('Weapon decal image unavailable');
+        const image=await createImageBitmap(await response.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
+        const texture=new THREE.Texture(image);
         texture.colorSpace=THREE.SRGBColorSpace;
         texture.flipY=false; // placements and the unmodified crop use top-left V
         texture.anisotropy=4;
+        texture.userData.showdownWeaponId=row.id;
+        texture.needsUpdate=true;
         return texture;
-      }).catch(()=>null));
+      })().catch(()=>null));
       const texture=await cache.get(row.id);
       return texture ? {row,texture} : null;
     }))).filter(Boolean);
@@ -47,7 +53,7 @@ export async function loadWeaponDecals(cache, def, propPaths, opts={}) {
 }
 
 export function disposeWeaponDecals(cache) {
-  for (const texture of cache.values()) Promise.resolve(texture).then(tex=>tex?.dispose());
+  for (const texture of cache.values()) Promise.resolve(texture).then(tex=>{if(tex){tex.dispose();tex.image.close();}});
   cache.clear();
 }
 

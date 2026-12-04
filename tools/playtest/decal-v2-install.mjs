@@ -53,3 +53,22 @@ test('ordinary defaults limit each axis; player-specific URL choices suppress ot
  try{await bout(select('natsuko','default',undefined),select('natsuko','default',undefined),m=>{assert.deepEqual(ids(m.sprites[0].model),['hair-v2-gloss-pony']);assert.deepEqual(ids(m.sprites[1].model),['sdw-04-yari-fold']);});}
  finally{globalThis.location.search='';}
 });
+
+test('installed weapon looks survive disarm, pickup and native shot copies only on the selected actor',async()=>{
+ const choices=['sdw-02-crescent-shade','sdw-06-limb-glaze','sdw-06-arrowhead-light','sdw-06-quiver-lip'];
+ await bout({...BY_ID.tamotsu,weaponDecals:choices},select('tamotsu','default','off'),m=>{
+  const [v,stock]=m.sprites, f=m.f[0];
+  const names=['Held_Scimitar','Ranged_Yumi','Nocked_Arrow','Back_Quiver'];
+  const parts=names.map(name=>v.model.getObjectByName(name));
+  parts.forEach((o,i)=>assert.deepEqual(ids(o),[choices[i]]));
+  assert.deepEqual(ids(stock.model),[]);
+  m.disarm(f);m.render();const drop=f.weaponDrop;
+  assert.deepEqual(ids(drop.mesh),[choices[0]]);assert.equal(parts[0].visible,false);
+  f.toNeutral();f.x=drop.x;f.z=drop.z;f.update({x:0},m.f[1]);m.render();
+  assert.equal(parts[0].visible,true);assert.equal(drop.mesh.parent,null);
+  f.state='attack';f.move={name:'horsearcher',startup:99,total:130,def:{id:'horsearcher',proj:{kind:'arrow'}}};f.mf=1;
+  v.syncEquipment();assert(parts[1].visible&&parts[2].visible&&!parts[0].visible);
+  const shot=v.projectile('arrow');assert.deepEqual(ids(shot),[choices[2]]);
+  assert.deepEqual(ids(stock.projectile('arrow')),[]);
+ });
+});

@@ -64,7 +64,8 @@ const noop=new Proxy({},{get:()=>()=>0});
 for(const [left,right] of [[0,1],[1,0],[2,3],[3,2],[0,0]]){
   test(`mirror: ${ids[left]} / ${ids[right]}`,async()=>{
     await loadOutfitCatalog(); requests.length=0;
-    const defs=[left,right].map(i=>({...BY_ID.gendo,costume:selectOutfit('gendo',ids[i])}));
+    // This stock wardrobe baseline explicitly excludes actor-owned cosmetic layers.
+    const defs=[left,right].map(i=>({...BY_ID.gendo,costume:selectOutfit('gendo',ids[i]),decals:'off'}));
     const views=await loadFighters(defs), input={cur:{1:{},2:{}},prev:{},pressed(){return false;},rumble(){}};
     const m=new Match({p1:defs[0],p2:defs[1],training:true,cpu:{},timer:0,rounds:1},
       {scene:new T.Scene(),camera:new T.PerspectiveCamera(),visuals:views,input,fx:noop,hud:noop,audio:noop});
