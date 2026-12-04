@@ -31,3 +31,16 @@ from text descriptions of each character (`tools/gen_voices.py`).
 
 ## Depth and pose models
 Depth Anything V2 (stage parallax) and ViTPose-Plus (sprite joints), run locally.
+
+## Motion pack
+The optional motion pack in `js/anim/local-motions-pack/` ships retargeted animation clips for the live
+fighters. Every clip source is licensed for bundling into this game, and no raw third-party animation file
+is redistributed — the pack contains only game-format clips retargeted to the committed fighter models
+(each clip records its target model's SHA-256):
+
+- 66 clip sets derive from animations downloaded from Mixamo (mixamo.com), © Adobe. Mixamo's license is
+  royalty-free for commercial and non-commercial projects, video games included. Attribution is not
+  required by the license; it is given here as a courtesy.
+- The female and male Talk01 clips are from [Human Basic Motions FREE](https://kevdev.itch.io/basic-motions-free)
+  by Kevin Iglesias, under the Standard Asset Store EULA / Fab Standard License: royalty-free, commercial
+  use allowed, resale not allowed, attribution not required.

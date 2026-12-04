@@ -18,5 +18,4 @@ desktop.ini
 desktop/node_modules/
 tools/playtest/.tailor-work/
 
-# Locally licensed animation data
-/js/anim/local-motions-pack/
+# The motion pack is tracked: every clip source is licensed for bundling into releases (see CREDITS.md).
