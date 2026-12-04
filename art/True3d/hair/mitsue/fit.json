@@ -1,6 +1,6 @@
 {
   "style": 109,
-  "match": "Long blue-black curtain with overlapping asymmetric forehead fringe. Back remains wavier and shorter than portrait.",
+  "match": "Blue-black asymmetric fringe; one long tapered fall over anatomical left shoulder nearly to obi, opposite curtain tucked behind shoulder, longer loose rear.",
   "samples": [
     [
       181,
@@ -92,7 +92,7 @@
     1.430642008781433,
     1.8354517221450806
   ],
-  "hairSHA256": "96d3a3f5912c32be5a3fd5e315876066baffdd038b260699d84ea660fdb9212c",
+  "hairSHA256": "9448f0d290867da33b9ce8cc1be791c91f3151b75c9850a901aabd78cecfe469",
   "frontFringe": {
     "baseHairSHA256": "c5f546b9229c183e12b7d038484d99a77068a2f1f2db39c2d03e7df01506b00a",
     "originalBinPrefixSHA256": "8f1fa9b3ae8f48a04cf48459babe83ef0d5cb80051f192b1bb4393d8816c6c0d",
@@ -161,5 +161,28 @@
         "eyeSplitX": 173
       }
     }
+  },
+  "flow": {
+    "beforeSHA256": "96d3a3f5912c32be5a3fd5e315876066baffdd038b260699d84ea660fdb9212c",
+    "obiTopsNativeY": [
+      0.2032737135887146,
+      0.2032737135887146,
+      0.21144574880599976,
+      0.2032737135887146
+    ],
+    "locks": [
+      [
+        "MitsueFlow_LeftShoulder",
+        0.23513585329055786,
+        1800
+      ],
+      [
+        "MitsueFlow_RearFall",
+        0.2529190480709076,
+        3150
+      ]
+    ],
+    "sameMaterialsAndFringe": true,
+    "rootToTip": "Head -> Spine2 -> Spine1, actor-local bounded damped tip lag"
   }
 }

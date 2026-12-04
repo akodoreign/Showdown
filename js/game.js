@@ -639,6 +639,7 @@ export class Match {
     applyOpponentGaze(this);
     applyEquippedStance(this);
     applyStandingBack(this);
+    for (const sprite of this.sprites) sprite.finishPortraitHair?.(this.time);
     for (const d of this.drops) {
       const inAir = d.t < 1;
       d.t = Math.min(1, d.t + 1 / 30);

@@ -5,6 +5,7 @@ import { tamotsuScimitarPose } from './anim/tamotsu-scimitar.js';
 import { drawingYumi, fitYumiDraw, mountTamotsuEquipment } from './tamotsu-visual.js';
 import { LiveSkin } from './live-skin.js';
 import { loadHeadFit, applyHeadFit } from './portrait-headwear.js';
+import { mountMitsueFlow } from './mitsue-hair-flow.js';
 import { loadPortraitHair, mountPortraitHair, loadSignatureBand } from './portrait-hair.js';
 import { enableFighterNoon } from './fighter-noon.js';
 import { bindAxillaryFolds } from './axillary-fold.js';
@@ -653,6 +654,7 @@ export function createFighterVisual(fighter, scene, view) {
     }
     releaseHair=mountPortraitHair(model.getObjectByName('Body_Base'),view.portraitHair,view.bindScale,view.signatureBand,model.getObjectByName('Wardrobe'),view.headFit);
     applyHeadFit(model.getObjectByName('PortraitHair'),model.getObjectByName('Wardrobe'),view.headFit,view.bindScale);
+    if(fighter.def.id==='mitsue')mountMitsueFlow(visual,view.bindScale);
     enableFighterNoon(root);
     visual.update();
     return visual;
