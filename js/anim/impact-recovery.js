@@ -7,6 +7,7 @@ const smooth=THREE.MathUtils.smoothstep;
 const clamp=THREE.MathUtils.clamp;
 const v3=()=>new THREE.Vector3();
 const rot=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z,'YXZ'));
+const neutralRotation=new THREE.Quaternion();
 const groundedStates=new Set(['down','ko','getup']);
 
 function mixPose(first,second,weight) {
@@ -97,6 +98,16 @@ export class ImpactRecovery {
     const f=p.visual.f;
     if((f.def.id==='chihaya'||f.def.id==='sachiko') && f.game?.koLoser===f && f.hp<=0 && (id===7||id===366))
       fitFallNeck(f.def.id,pose.angles[p.bones.indexOf(p.byName.get('Neck'))],pose.angles[p.bones.indexOf(p.byName.get('Head'))]);
+    // Shogen's launch and impact takes both fold the rear neck nearly twice
+    // its bind span. Share the recoil with the existing torso motion; retain
+    // independent neck and skull movement and the original floor/hand solve.
+    const shogenLaunch = f.def.id === 'shogen' && f.state === 'knockdown' &&
+      !(f.game?.koLoser === f && f.hp <= 0 && f.visualGroundKO) && (id === 7 || id === 366);
+    if (shogenLaunch) {
+      const neck = pose.angles[p.bones.indexOf(p.byName.get('Neck'))];
+      const head = pose.angles[p.bones.indexOf(p.byName.get('Head'))];
+      neck.slerp(neutralRotation, .75); head.slerp(neutralRotation, .70);
+    }
     if(across){
       const shoulder=p.byName.get('LeftShoulder').getWorldPosition(v3())
         .sub(p.byName.get('RightShoulder').getWorldPosition(v3()));
@@ -105,6 +116,23 @@ export class ImpactRecovery {
       pose.angles[this.hips].premultiply(new THREE.Quaternion().setFromAxisAngle(v3().set(0,1,0),yaw));
     }
     return pose;
+  }
+
+  // On Sachiko the native fall ends supported by her shoulders and toes with
+  // the pelvis bridged. Keep the fall, then ease onto the existing floor-fit
+  // resting pose without turning her feet back toward the attacker.
+  settleGround(weight) {
+    const p=this.player,f=p.visual.f,pose=this.capture();
+    const heading=()=>{
+      const feet=p.byName.get('LeftFoot').getWorldPosition(v3()).lerp(p.byName.get('RightFoot').getWorldPosition(v3()),.5);
+      const d=p.byName.get('Head').getWorldPosition(v3()).sub(feet);
+      return Math.atan2(f.facing*d.x,d.z);
+    };
+    const toward=heading(),rest=this.supine();
+    if(this.restHeading===undefined){this.display(rest);this.restHeading=heading();}
+    const angles=rest.angles.slice();
+    angles[this.hips]=angles[this.hips].clone().premultiply(rot(0,toward-this.restHeading,0));
+    this.display(mixPose(pose,{angles,offset:pose.offset},weight));
   }
 
   supine() {

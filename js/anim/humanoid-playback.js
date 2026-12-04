@@ -231,6 +231,7 @@ class WalkingFeet {
     this.step=null;
     this.lastFrame=-1;
     this.hipHeight=this.stance.hips.y;
+    this.previousPelvis=player.hips.getWorldPosition(vec());
     this.settling=0;
     this.lower=[player.visual.root,player.hips,...Object.values(player.kickSolver.legs).flatMap(l=>l.nodes)]
       .map(b=>[b,vec(),quat(),vec()]);
@@ -377,7 +378,7 @@ class WalkingFeet {
     mid.y=0;pelvis.add(mid);
     const sway=targets[support].clone().sub(pelvis);sway.y=0;
     if(sway.length()>.043*h)sway.setLength(.043*h);
-    pelvis.addScaledVector(sway,lift);pelvis.y=Math.min(pelvis.y,.437*h)+.005*h*lift;
+    pelvis.addScaledVector(sway,retreat?.25*lift:lift);pelvis.y=Math.min(pelvis.y,.437*h)+.005*h*lift;
     pelvis.lerp(neutral.hips,this.settling);
     pelvis.y=Math.max(pelvis.y,this.hipHeight-(tick?.013*h:0));
     const setHips=()=>{
@@ -403,7 +404,27 @@ class WalkingFeet {
       const [hip,knee,ankle]=player.kickSolver.legs[support].nodes;
       const at=root.worldToLocal(hip.getWorldPosition(vec())),fixed=root.worldToLocal(plant.point.clone());
       const ray=fixed.clone().sub(at).normalize();
-      pelvis.add(fixed.clone().addScaledVector(ray,-player.kickSolver.legs[support].thigh).sub(at));
+      // Changing support is not permission to teleport the pelvis across the
+      // new thigh sphere. Move along it from the last displayed hip.
+      const former=here(this.previousPelvis).add(at).sub(pelvis);
+      const priorRay=fixed.clone().sub(former).normalize();
+      const travel=ray.distanceTo(priorRay)*player.kickSolver.legs[support].thigh;
+      const cap=Math.max(.008*h,1.4*distance);
+      if(travel>cap)ray.copy(priorRay.lerp(ray,cap/travel).normalize());
+      // The other leg must still reach its touchdown. Intersect the support
+      // thigh sphere with the swing leg's reachable ball; keep flexion for
+      // the per-rig sole correction instead of suspending a foot at the rail.
+      const swingLeg=player.kickSolver.legs[leg],thigh=player.kickSolver.legs[support].thigh;
+      const offset=root.worldToLocal(swingLeg.nodes[0].getWorldPosition(vec())).sub(at);
+      const toward=fixed.clone().add(offset).sub(targets[leg]),d=toward.length();
+      if(d>1e-6){
+        toward.divideScalar(d);
+        const reach=.965*(swingLeg.thigh+swingLeg.shin);
+        const cosine=THREE.MathUtils.clamp((d*d+thigh*thigh-reach*reach)/(2*d*thigh),-1,1);
+        const delta=ray.angleTo(toward)-Math.acos(cosine);
+        if(delta>0)ray.applyAxisAngle(ray.clone().cross(toward).normalize(),delta);
+      }
+      pelvis.add(fixed.clone().addScaledVector(ray,-thigh).sub(at));
       setHips();
       const inverse=root.matrixWorld.clone().invert();
       const orient=(b,q)=>{
@@ -431,6 +452,7 @@ class WalkingFeet {
       }
     }
     if(!back)player.kickSolver.seatSoles();
+    player.hips.getWorldPosition(this.previousPelvis);
     if(back){
       for(const [b,p,q,s] of this.lower){p.copy(b.position);q.copy(b.quaternion);s.copy(b.scale);}
       this.cachedBack=true;
@@ -693,7 +715,9 @@ export function combatPlayback(visual, bank, updateBase) {
         if(swordGuard || entry.role==='straight-punch' || entry.role.endsWith('-reaction')) roundPoses.set(entry.role,bindStandingUpper(record));
         else {
           const take=entry.role==='ground-ko' ? fitGroundKO(fighter.id,visual.model,record) : record;
-          roundPoses.set(entry.role,nativePose(visual,take,{travel:entry.role==='unarmed-intro',support:entry.support}));
+          const binding=nativePose(visual,take,{travel:entry.role==='unarmed-intro',support:entry.support});
+          binding.settleGround=take!==record && fighter.id==='sachiko';
+          roundPoses.set(entry.role,binding);
         }
       }).catch(()=>{});
     }
@@ -741,7 +765,9 @@ export function combatPlayback(visual, bank, updateBase) {
         node.position.lerp(saved[i][0],1-weight);
         node.quaternion.slerp(saved[i][1],1-weight);
       });
-      visual.root.updateMatrixWorld(true);applied=true;gait=undefined;return;
+      visual.root.updateMatrixWorld(true);
+      if(roundPose.settleGround && frame>24)impact.settleGround(THREE.MathUtils.smoothstep(frame,24,42));
+      applied=true;gait=undefined;return;
     }
     if(groundAction){
       saveBase();groundedKick.apply();applied=true;gait=exit=undefined;return;

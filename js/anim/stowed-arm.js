@@ -5,7 +5,7 @@ import {MathUtils, Quaternion, Vector3} from 'three';
 const widths={rensei:.145,shogen:.214,sayo:.145,mitsue:.145,shizue:.145,yasurugi:.17,chihaya:.154};
 
 export function freeMotion(f){
-  if(f.game?.phase!=='fight'||!f.grounded||f.hidden||f.disarmed||
+  if((f.game?.phase!=='fight'&&!(f.titleShowcase&&f.state==='idle'))||!f.grounded||f.hidden||f.disarmed||
     (f.state!=='idle'&&f.state!=='walk'))return false;
   // Holding away during an incoming strike uses the original guard.
   return !(f.intent?.x<0&&(f.game.f?.some(o=>o!==f&&o.state==='attack')||f.game.projectiles?.length||f.game.pillars?.length));
@@ -26,7 +26,10 @@ export function scimitarFreeArm(model,f,height){
       model.worldToLocal(hand.getWorldPosition(ray)).sub(elbow);
       const fold=MathUtils.smoothstep(ray.y/height,-.06,.055);
       if(!fold)return;
-      target.copy(ray);target.x=Math.max(target.x,-.055*height);target.y=Math.min(target.y,-.07*height);
+      target.copy(ray);
+      // The menu's procedural idle holds the wrist farther across the ribs.
+      target.x=Math.max(target.x,-(f.titleShowcase ? .035 : .055)*height);
+      target.y=Math.min(target.y,-.07*height);
       parent.identity();for(let b=fore.parent;b&&b!==model;b=b.parent)parent.premultiply(b.quaternion);
       parent.invert();ray.normalize().applyQuaternion(parent);target.normalize().applyQuaternion(parent);
       saved.copy(fore.quaternion);applied=true;

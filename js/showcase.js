@@ -67,6 +67,8 @@ export class Showcase {
     }
     if (!view || !this.mode) return;
     const f = new Fighter(def, i + 1, this.game);
+    // Title travelers are idle previews, not Match intro/VS poses. Set before the first visual update.
+    f.titleShowcase = this.mode === 'title';
     const lf = createFighterVisual(f, this.scene, view);
     // Include the weapon and victory pose; a fighter's face must stay inside its panel when confirmed.
     const height = (view.height ?? view.rig.height) * Math.abs(lf.root.scale.y), halfWidth = .65;

@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {freemem,homedir} from 'node:os';
 import path from 'node:path';
+import {upper,lower} from './wardrobe-roster-surface.mjs';
 export const root=new URL('../../',import.meta.url), catalogPath='art/True3d/wardrobe/catalog.json';
 export const indexPath=process.env.WARDROBE_TEST_INDEX || path.join(homedir(),'Documents/Codex/2026-12-01/c-users-akodo-onedrive-documents-github/outputs/Traveler-outfits-for-Showdown/Wardrobe-index.json');
 export const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -22,8 +23,8 @@ export function scope(bytes){
     for(const r of rows){assert.equal(r.file,`art/True3d/wardrobe/${f}/${r.id}.glb`);assert.match(r.sha256,/^[0-9a-f]{64}$/);assert(r.name?.trim());
       assert.equal(new Set(r.slots).size,r.slots.length);assert.deepEqual(Object.keys(r.primitives).sort(),r.slots.slice().sort());
       for(const n of Object.values(r.primitives))assert(Number.isSafeInteger(n)&&n>0);
-      assert(r.slots.some(s=>/(torso|top|kimono|haori|robe|cuirass|jacket|tunic)/i.test(s)),f+'/'+r.id+' missing main upper garment');
-      assert(r.slots.some(s=>/(lower|hakama|skirt|trousers|pants|loincloth)/i.test(s)),f+'/'+r.id+' missing main lower garment');
+      assert(r.slots.some(upper),f+'/'+r.id+' missing main upper garment');
+      assert(r.slots.some(lower),f+'/'+r.id+' missing main lower garment');
     }
   }
   return {catalog, fighters, canonical:[...registered.keys()], catalogSha:sha(bytes),indexSha:sha(indexBytes),mode:only?'fighter':'full'};

@@ -23,8 +23,8 @@ export function fitGroundKO(id,model,record){
   const times=originals[0]?.times;
   if(!times || originals.some(t=>!t||t.values.length!==4*times.length||t.times.length!==times.length||!t.times.every((v,i)=>v===times[i])))return record;
   const channels=originals.map(t=>({...t,values:t.values.slice()}));
-  const [hip,a,b,c,neck,head,leftThigh,rightThigh,leftCollar,rightCollar,leftArm,rightArm]=driven.map(()=>new Quaternion());
-  const rotations=[hip,a,b,c,neck,head,leftThigh,rightThigh,leftCollar,rightCollar,leftArm,rightArm];
+  const rotations=driven.map(()=>new Quaternion());
+  const [hip,a,b,c,neck,head,leftThigh,rightThigh,leftCollar,rightCollar,leftArm,rightArm]=rotations;
   const oldHip=new Quaternion(),chest=new Quaternion(),share=new Quaternion(),delta=new Quaternion(),oldCollar=new Quaternion();
   const offsets=chain.map(n=>model.getObjectByName(n).position),ray=new Vector3(),tmp=new Vector3(),axis=new Vector3(),basis=new Quaternion();
   for(let k=0;k<times.length;k++){
@@ -56,9 +56,9 @@ export function fitGroundKO(id,model,record){
   return {...record,clip:{...record.clip,tracks:record.clip.tracks.map(t=>fitted.get(t.name)??t)}};
 }
 
-// A lethal launcher can capture the standing kodachi overlay, including its
-// opposing spine bends, as the entry to the public fall. Use the existing KO
-// base core for that entry only; do not retune Chihaya's ordinary idle.
+// A lethal launcher can capture the equipped idle's opposing bends (kodachi
+// at the waist, tetsubo at the upper spine/neck). Use the KO base for that
+// entry only; do not retune either fighter's standing pose or grip.
 export function fitKOEntry(player,entry,base){
   const index=name=>player.bones.indexOf(player.byName.get(name));
   const pivots=player.visual.f.def.id==='sachiko'?['Spine2','Neck']:['Spine','Spine1'];

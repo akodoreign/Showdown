@@ -16,6 +16,8 @@ if(!process.env.KO_FIGHTER){
   }
   process.exit(0);
 }
+let minFree=Infinity;
+function ramGuard(){minFree=Math.min(minFree,freemem());assert.ok(minFree>8.4*2**30,'RAM headroom');}
 const stock=process.env.KO_STOCK==='1',noPack=process.env.KO_PUBLIC==='1';
 const repo=new URL('../../',import.meta.url),three=new URL('vendor/three.module.js',repo).href;
 const sha=v=>createHash('sha256').update(v).digest('hex'),pins={};
@@ -27,6 +29,7 @@ const v=()=>new T.Vector3(), noop=new Proxy({},{get:()=>()=>0}),q=(a,p)=>a[Math.
 if(out){const rel=relative(fileURLToPath(repo),resolve(out));assert.ok(isAbsolute(rel)||rel.startsWith('..'+sep),'Evidence must be outside checkout');}
 const actor=process.env.KO_FIGHTER??'chihaya';assert.ok(['chihaya','sachiko'].includes(actor));
 const defs=[BY_ID[actor],BY_ID.yasurugi],visuals=await loadFighters(defs),rows=[],controls=[];
+let restPivots,stations=[];
 const boneNames=['Spine','Spine1','Spine2','Neck','Head'];
 // Pin extrema in bind-space bands. Score both anterior and posterior stations;
 // pair distances and individual triangle edges are normalized by their own bind lengths.
@@ -49,6 +52,7 @@ function surface(mesh){
      if(!allowed.has(i)||!allowed.has(n)||seen.has(key))continue;seen.add(key);
      const d=base[i].distanceTo(base[n]);if(d>.0006*h)edges.push([i,n,d]);
    }
+   if(stations.length<2)stations.push({low,high,edges:edges.length,pairs});
    const posed=ids.map(()=>v()),points=new Map(ids.map((id,i)=>[id,posed[i]]));
    return ()=>{for(const [i,p] of points)mesh.getVertexPosition(i,p).applyMatrix4(mesh.matrixWorld);
      const ratio=([a,b,d])=>points.get(a).distanceTo(points.get(b))/d;
@@ -65,6 +69,7 @@ function jointProbe(mesh){
    const local=boneInverses[parent].clone().multiply(boneInverses[i].clone().invert()),p=v(),s=v();
    local.decompose(p,new T.Quaternion(),s);states.push([b,p,s]);
  }
+ restPivots??=Object.fromEntries(states.filter(([b])=>boneNames.includes(b.name)).map(([b,p,s])=>[b.name,{parent:b.parent.name,offset:p.toArray(),scale:s.toArray(),length:p.length()}]));
  const a=v(),c=v();
  return ()=>{let localPosition=0,localScale=0,pivotDistance=0;
    for(const [b,p,s] of states){localPosition=Math.max(localPosition,b.position.distanceTo(p));localScale=Math.max(localScale,b.scale.distanceTo(s));
@@ -82,7 +87,7 @@ for(const route of ['ground','air','launch'])for(const face of [1,-1]){
    for(let i=0;i<12;i++)await new Promise(setImmediate);
    m.phase='fight';m.pf=100;m.f.forEach(f=>f.toNeutral());const [a,b]=m.f;
    a.x=-face*.36;b.x=face*.36;a.facing=face;b.facing=-face;m.render();
-   const tick=(one={},two={})=>{input.prev=input.cur;input.cur={1:one,2:two};m.step();};
+   const tick=(one={},two={})=>{input.prev=input.cur;input.cur={1:one,2:two};ramGuard();m.step();};
    for(let i=0;i<20;i++)tick();
    controls.push([route,face,'idle',poseHash(m.sprites[0])]);a.hp=1;
    const vis=m.sprites[0],mesh=vis.model.getObjectByName('Body_Base'),[waist,neck]=surface(mesh);
@@ -100,7 +105,7 @@ for(const route of ['ground','air','launch'])for(const face of [1,-1]){
      tick();if(m.phase!=='ko')continue;
      assert.equal(m.koLoser,a);assert.equal(a.visualGroundKO,route==='ground');
      if(seen.has(m.pf))continue;seen.add(m.pf);vis.root.updateMatrixWorld(true);
-     const row={route,face,pf:m.pf,state:a.state,sf:a.sf,waist:waist(),neck:neck(),support:contacts(),angles:boneNames.map(n=>vis.model.getObjectByName(n).quaternion.toArray()),combat:[m.hitstop,m.clock,...m.f.flatMap(f=>[f.hp,f.x,f.y,f.z,f.vy,f.state,f.sf,f.mf])]};row.bind=joints();row.rootScale=vis.root.scale.toArray();row.modelScale=vis.model.scale.toArray();row.pose=poseHash(vis);
+     const row={route,face,pf:m.pf,state:a.state,sf:a.sf,waist:waist(),neck:neck(),support:contacts(),angles:boneNames.map(n=>vis.model.getObjectByName(n).quaternion.toArray()),combat:[m.hitstop,m.clock,...m.f.flatMap(f=>[f.hp,f.x,f.y,f.z,f.vy,f.state,f.sf,f.mf])]};row.bind=joints();row.rootPosition=vis.root.position.toArray();row.rootScale=vis.root.scale.toArray();row.modelScale=vis.model.scale.toArray();row.pose=poseHash(vis);
      rows.push(row);
      if(out && [0,6,12,18,24,40,94].includes(m.pf)){
        const name=join(out,`${route}-${face}-${m.pf}`);writeFileSync(name+'.png',capture(T,m));
@@ -113,16 +118,50 @@ for(const route of ['ground','air','launch'])for(const face of [1,-1]){
    assert.equal(seen.size,95);assert.ok(m.clock>0 && a.hp===0 && a.state==='ko');
  }finally{m.dispose();}
 }
-visuals.dispose();if(out)writeFileSync(join(out,'trace.json'),JSON.stringify({actor,stock,noPack,pins,rows,controls}));
+// Nonlethal and timer controls: exercise the approved equipped Heavy through
+// recovery, the defender's standing reaction, idle, and an actual timer expiry.
+for(const face of [1,-1]){
+ let seed=32989;Math.random=()=>((seed=(Math.imul(seed,1664525)+0x3c6ef35f)>>>0)/2**32);
+ const input={cur:{1:{},2:{}},prev:{},pressed(p,b){return !!this.cur[p][b]&&!this.prev[p]?.[b];},rumble(){}};
+ const m=new Match({p1:defs[0],p2:defs[1],cpu:{},rounds:1,timer:99},{visuals,input,scene:new T.Scene(),camera:new T.PerspectiveCamera(),audio:noop,hud:noop,fx:noop});
+ try{
+   for(let i=0;i<12;i++)await new Promise(setImmediate);
+   m.phase='fight';m.pf=100;m.f.forEach(f=>f.toNeutral());const [a,b]=m.f;
+   const place=d=>{a.x=-face*d;b.x=face*d;a.facing=face;b.facing=-face;};place(2);m.render();
+   const marks=new Set();
+   const tick=(one={},two={})=>{input.prev=input.cur;input.cur={1:one,2:two};ramGuard();m.step();
+     marks.add(a.move?.name+':'+a.mf);marks.add(a.state);controls.push([face,m.phase,m.pf,a.state,a.sf,a.mf,poseHash(m.sprites[0]),poseHash(m.sprites[1])]);};
+   for(let i=0;i<20;i++)tick();tick({C:true});for(let i=0;i<92;i++)tick();
+   place(.36);tick({},{B:true});for(let i=0;i<100;i++)tick();
+   assert.ok(marks.has('hitstun')&&marks.has('heavy:15')&&a.state==='idle');
+   m.clock=1;m.pf=119;tick();assert.equal(m.koLoser,a);assert.ok(a.hp>0 && m.clock===0);for(let i=0;i<95;i++)tick();
+ }finally{m.dispose();}
+}
+visuals.dispose();if(out)writeFileSync(join(out,'trace.json'),JSON.stringify({actor,stock,noPack,minFree,pins,restPivots,stations,rows,controls}));
 assert.equal(pins[`art/True3d/${actor}/${actor}_base.glb`],actor==='sachiko'?'7f400f77004f00d67c438f8382f0d032bca1740107c5103afbac4a29f21bfeb4':'1da1c82f57bd9ae2a0f22147feef142e9e9619e43db0ed128f4705d5759d729f');
 assert.equal(rows.length,570);
-if(!noPack)assert.ok(pins[`js/anim/local-motions-pack/standing-death-left-01/${actor}.json`],'licensed ground KO binding not hydrated');
+if(!noPack)assert.equal(pins[`js/anim/local-motions-pack/standing-death-left-01/${actor}.json`],actor==='chihaya'?'09aa19bef50fc5b52e0dc0f3a114c71d8b12d76ac6ee51e90c49a04222cd0134':'2e080fd9b6d8bd2a7e33dd8860218609e67cdf353fd854010d194311a3dc2fdc','licensed ground KO record');
 for(const route of ['ground','air','launch'])for(const face of [1,-1]){
  const take=rows.filter(r=>r.route===route&&r.face===face);
  const peak=key=>Math.max(...take.flatMap(r=>r[key].span));
- console.log(actor,route,face,'peak waist/neck spans',peak('waist'),peak('neck'));
+ if(!process.env.KO_COMPARE)console.log(actor,route,face,'peak waist/neck spans',peak('waist'),peak('neck'));
  assert.ok(take.every(r=>r.bind.localPosition<2e-6 && r.bind.localScale<2e-6 && r.bind.pivotDistance<2e-6),'bone length or scale changed');
  if(stock)continue;
+ if(route==='ground'&&!noPack){
+   assert.ok(take.every(r=>r.waist.p99<(actor==='chihaya'?3:2.6)&&r.neck.p99<1.4),'ground KO skin edge stretch');
+ }
+ if(actor==='sachiko' && route==='ground'){
+   const end=take.at(-1);assert.ok(end.support.Trunk[1]<.03 && end.support.Head[1]<.07 && end.support.Pelvis[1]<.35 && end.support.LeftFoot[1]<.04 && end.support.RightFoot[1]<.04,'Settled Sachiko must not bridge the pelvis above her shoulders and feet');
+ }
  assert.ok(peak('waist')<(actor==='sachiko'?1.28:route==='ground'?1.32:1.2),'excessive KO waist stretch');
  assert.ok(peak('neck')<(actor==='sachiko'?(route==='ground'&&!noPack?1.18:1.23):route==='ground'&&!noPack?1.15:1.28),'excessive KO neck stretch');
 }
+
+const witnessed=sha(JSON.stringify([controls,rows.map(r=>[r.route,r.face,r.pf,r.state,r.sf,r.combat])]));
+if(process.env.KO_COMPARE)console.log(witnessed);
+else if(!stock){
+ const check=spawnSync(process.execPath,[fileURLToPath(import.meta.url)],{encoding:'utf8',env:{...process.env,KO_OUT:'',KO_STOCK:'1',KO_COMPARE:'1'}});
+ assert.equal(check.status,0,check.stderr);assert.equal(check.stdout.trim(),witnessed,'combat or non-KO body/equipment changed');
+ console.log(`${actor}: ${rows.length} KO frames; ${controls.length} matched nonlethal/timeout pose witnesses; combat and equipped controls identical.`);
+}
+

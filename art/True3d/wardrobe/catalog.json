@@ -152,6 +152,1566 @@
           "04-lantern-archive-wardrobe.glb": "3251aba63259e097d47eda5a6ab510b89a89a629dd64bee244828b67bf64eecf"
         }
       }
+    ],
+    "natsuko": [
+      {
+        "id": "01-indigo-lamellar",
+        "name": "Indigo Lamellar (preview)",
+        "file": "art/True3d/wardrobe/natsuko/01-indigo-lamellar.glb",
+        "sha256": "b6fd7c4b2db95f37ff6b52abf2978410227bd8852ad3569841775837a81fd056",
+        "slots": [
+          "footwear_left",
+          "footwear_right",
+          "lower_garment",
+          "sleeve_left",
+          "sleeve_right",
+          "torso",
+          "chest_lamellar",
+          "shoulder_guard_left",
+          "shoulder_guard_right",
+          "forearm_guard_left",
+          "forearm_guard_right",
+          "shin_guard_left",
+          "shin_guard_right",
+          "hip_tasset_left",
+          "hip_tasset_right",
+          "belt",
+          "headband",
+          "ponytail_tie"
+        ],
+        "primitives": {
+          "footwear_left": 8,
+          "footwear_right": 8,
+          "lower_garment": 8,
+          "sleeve_left": 2,
+          "sleeve_right": 2,
+          "torso": 3,
+          "chest_lamellar": 2,
+          "shoulder_guard_left": 1,
+          "shoulder_guard_right": 1,
+          "forearm_guard_left": 1,
+          "forearm_guard_right": 1,
+          "shin_guard_left": 1,
+          "shin_guard_right": 1,
+          "hip_tasset_left": 1,
+          "hip_tasset_right": 1,
+          "belt": 3,
+          "headband": 3,
+          "ponytail_tie": 1
+        },
+        "status": "preview"
+      },
+      {
+        "id": "02-reedbank-recon",
+        "name": "Reedbank Recon (preview)",
+        "file": "art/True3d/wardrobe/natsuko/02-reedbank-recon.glb",
+        "sha256": "d51b5c2e4109ed1c56b924d6d6595c06339da368feda47593bc0015b8ddf3a09",
+        "slots": [
+          "footwear_left",
+          "footwear_right",
+          "leg_binding_left",
+          "leg_binding_right",
+          "lower_garment",
+          "sleeve_left",
+          "sleeve_right",
+          "torso",
+          "shoulder_strap",
+          "belt",
+          "map_pouch",
+          "head_scarf"
+        ],
+        "primitives": {
+          "footwear_left": 8,
+          "footwear_right": 8,
+          "leg_binding_left": 2,
+          "leg_binding_right": 2,
+          "lower_garment": 8,
+          "sleeve_left": 2,
+          "sleeve_right": 2,
+          "torso": 3,
+          "shoulder_strap": 1,
+          "belt": 3,
+          "map_pouch": 1,
+          "head_scarf": 3
+        },
+        "status": "preview"
+      },
+      {
+        "id": "03-breakwater-watch",
+        "name": "Breakwater Watch (preview)",
+        "file": "art/True3d/wardrobe/natsuko/03-breakwater-watch.glb",
+        "sha256": "6d0b966fe12b3ed5d2ee51c9bf7c5f1635647c757134a8920ff8b764d65fa666",
+        "slots": [
+          "footwear_left",
+          "footwear_right",
+          "lower_garment",
+          "sleeve_left",
+          "sleeve_right",
+          "torso",
+          "belt",
+          "storm_mantle"
+        ],
+        "primitives": {
+          "footwear_left": 8,
+          "footwear_right": 8,
+          "lower_garment": 2,
+          "sleeve_left": 2,
+          "sleeve_right": 2,
+          "torso": 3,
+          "belt": 3,
+          "storm_mantle": 2
+        },
+        "status": "preview"
+      },
+      {
+        "id": "04-ember-drill",
+        "name": "Ember Drill (preview)",
+        "file": "art/True3d/wardrobe/natsuko/04-ember-drill.glb",
+        "sha256": "2cc25a3059ab0cdb07204ede2717259adbfd782c9d99834e175349e2ab1583f3",
+        "slots": [
+          "footwear_left",
+          "footwear_right",
+          "leg_binding_left",
+          "leg_binding_right",
+          "lower_garment",
+          "sleeve_left",
+          "sleeve_right",
+          "torso",
+          "forearm_wrap_left",
+          "forearm_wrap_right",
+          "belt",
+          "headband"
+        ],
+        "primitives": {
+          "footwear_left": 8,
+          "footwear_right": 8,
+          "leg_binding_left": 2,
+          "leg_binding_right": 2,
+          "lower_garment": 8,
+          "sleeve_left": 2,
+          "sleeve_right": 2,
+          "torso": 3,
+          "forearm_wrap_left": 2,
+          "forearm_wrap_right": 2,
+          "belt": 3,
+          "headband": 3
+        },
+        "status": "preview"
+      }
+    ],
+    "rensei": [
+      {
+        "id": "01-snow-diamond-kimono",
+        "name": "Snow-Diamond Kimono (preview)",
+        "file": "art/True3d/wardrobe/rensei/01-snow-diamond-kimono.glb",
+        "sha256": "d35d09c2bfc1cb4ec473010038fb659d081e82577a255c4d1ace06e950ab3bc6",
+        "slots": [
+          "footwear_left",
+          "footwear_right",
+          "lower_garment",
+          "sleeve_left",
+          "sleeve_right",
+          "torso",
+          "belt",
+          "hair_ribbon"
+        ],
+        "primitives": {
+          "footwear_left": 9,
+          "footwear_right": 9,
+          "lower_garment": 8,
+          "sleeve_left": 2,
+          "sleeve_right": 2,
+          "torso": 3,
+          "belt": 3,
+          "hair_ribbon": 1
+        },
+        "status": "preview"
+      },
+      {
+        "id": "02-moonlit-audience",
+        "name": "Moonlit Audience (preview)",
+        "file": "art/True3d/wardrobe/rensei/02-moonlit-audience.glb",
+        "sha256": "26f6b8a98a938335d915f5d473b2a43610595603d797ae55d4c219943ebf8c26",
+        "slots": [
+          "footwear_left",
+          "footwear_right",
+          "lower_garment",
+          "sleeve_left",
+          "sleeve_right",
+          "inner_wrap",
+          "torso",
+          "shoulder_stole",
+          "belt",
+          "court_ribbon"
+        ],
+        "primitives": {
+          "footwear_left": 9,
+          "footwear_right": 9,
+          "lower_garment": 2,
+          "sleeve_left": 2,
+          "sleeve_right": 2,
+          "inner_wrap": 2,
+          "torso": 3,
+          "shoulder_stole": 2,
+          "belt": 3,
+          "court_ribbon": 1
+        },
+        "status": "preview"
+      },
+      {
+        "id": "03-frost-pass",
+        "name": "Frost Pass (preview)",
+        "file": "art/True3d/wardrobe/rensei/03-frost-pass.glb",
+        "sha256": "b82ed3875d82c1a61dc71c0c19b32af347440dbc3b31acaeda491400e415361d",
+        "slots": [
+          "footwear_left",
+          "footwear_right",
+          "lower_garment",
+          "sleeve_left",
+          "sleeve_right",
+          "torso",
+          "winter_cuff_left",
+          "winter_cuff_right",
+          "belt",
+          "lined_hood"
+        ],
+        "primitives": {
+          "footwear_left": 8,
+          "footwear_right": 8,
+          "lower_garment": 8,
+          "sleeve_left": 2,
+          "sleeve_right": 2,
+          "torso": 3,
+          "winter_cuff_left": 2,
+          "winter_cuff_right": 2,
+          "belt": 3,
+          "lined_hood": 3
+        },
+        "status": "preview"
+      },
+      {
+        "id": "04-stillwater-dojo",
+        "name": "Stillwater Dojo (preview)",
+        "file": "art/True3d/wardrobe/rensei/04-stillwater-dojo.glb",
+        "sha256": "ff11237b0d049e2676e6e8e9ceaf37fcdc4283fb9d1d2ad9da85c79aab8b3c41",
+        "slots": [
+          "footwear_left",
+          "footwear_right",
+          "leg_binding_left",
+          "leg_binding_right",
+          "lower_garment",
+          "torso",
+          "forearm_wrap_left",
+          "forearm_wrap_right",
+          "belt"
+        ],
+        "primitives": {
+          "footwear_left": 8,
+          "footwear_right": 8,
+          "leg_binding_left": 2,
+          "leg_binding_right": 2,
+          "lower_garment": 8,
+          "torso": 2,
+          "forearm_wrap_left": 2,
+          "forearm_wrap_right": 2,
+          "belt": 3
+        },
+        "status": "preview"
+      }
+    ],
+    "shizue": [
+      {
+        "id": "01-gold-lamellar",
+        "name": "Gold Lamellar (preview)",
+        "file": "art/True3d/wardrobe/shizue/01-gold-lamellar.glb",
+        "sha256": "8219c45c6821b51f18aa2dd8e4aace4ec295c8b0301ee7f15ead6f87ebf5cec0",
+        "slots": [
+          "footwear_left",
+          "footwear_right",
+          "lower_garment",
+          "sleeve_left",
+          "sleeve_right",
+          "torso",
+          "chest_lamellar",
+          "shoulder_guard_left",
+          "shoulder_guard_right",
+          "forearm_guard_left",
+          "forearm_guard_right",
+          "shin_guard_left",
+          "shin_guard_right",
+          "hip_tasset_left",
+          "hip_tasset_right",
+          "belt",
+          "headband"
+        ],
+        "primitives": {
+          "footwear_left": 8,
+          "footwear_right": 8,
+          "lower_garment": 8,
+          "sleeve_left": 2,
+          "sleeve_right": 2,
+          "torso": 3,
+          "chest_lamellar": 2,
+          "shoulder_guard_left": 1,
+          "shoulder_guard_right": 1,
+          "forearm_guard_left": 1,
+          "forearm_guard_right": 1,
+          "shin_guard_left": 1,
+          "shin_guard_right": 1,
+          "hip_tasset_left": 1,
+          "hip_tasset_right": 1,
+          "belt": 3,
+          "headband": 3
+        },
+        "status": "preview"
+      },
+      {
+        "id": "02-garrison-captain",
+        "name": "Garrison Captain (preview)",
+        "file": "art/True3d/wardrobe/shizue/02-garrison-captain.glb",
+        "sha256": "3d581815bee0405d5e92b79e02a8071179a1b35aa5dce81f55a5e6abb0a1d718",
+        "slots": [
+          "footwear_left",
+          "footwear_right",
+          "lower_garment",
+          "sleeve_left",
+          "sleeve_right",
+          "inner_wrap",
+          "torso",
+          "shoulder_epaulet_left",
+          "shoulder_epaulet_right",
+          "command_braid",
+          "belt",
+          "headband"
+        ],
+        "primitives": {
+          "footwear_left": 8,
+          "footwear_right": 8,
+          "lower_garment": 8,
+          "sleeve_left": 2,
+          "sleeve_right": 2,
+          "inner_wrap": 2,
+          "torso": 3,
+          "shoulder_epaulet_left": 1,
+          "shoulder_epaulet_right": 1,
+          "command_braid": 1,
+          "belt": 3,
+          "headband": 3
+        },
+        "status": "preview"
+      },
+      {
+        "id": "03-harvest-assembly",
+        "name": "Harvest Assembly (preview)",
+        "file": "art/True3d/wardrobe/shizue/03-harvest-assembly.glb",
+        "sha256": "fa3001cc098cf33c6796eb06ab44f494716241801e534146fe6f56497479202d",
+        "slots": [
+          "footwear_left",
+          "footwear_right",
+          "lower_garment",
+          "sleeve_left",
+          "sleeve_right",
+          "torso",
+          "festival_cord",
+          "belt",
+          "obi_rosette",
+          "headband"
+        ],
+        "primitives": {
+          "footwear_left": 9,
+          "footwear_right": 9,
+          "lower_garment": 2,
+          "sleeve_left": 2,
+          "sleeve_right": 2,
+          "torso": 3,
+          "festival_cord": 1,
+          "belt": 3,
+          "obi_rosette": 1,
+          "headband": 3
+        },
+        "status": "preview"
+      },
+      {
+        "id": "04-dust-ring",
+        "name": "Dust Ring (preview)",
+        "file": "art/True3d/wardrobe/shizue/04-dust-ring.glb",
+        "sha256": "a2384dfe7ed91677ffd70eb5beceb510d684fcc5bff406bd317d732da47aec8a",
+        "slots": [
+          "footwear_left",
+          "footwear_right",
+          "leg_binding_left",
+          "leg_binding_right",
+          "lower_garment",
+          "sleeve_left",
+          "sleeve_right",
+          "torso",
+          "forearm_wrap_left",
+          "forearm_wrap_right",
+          "belt",
+          "headband"
+        ],
+        "primitives": {
+          "footwear_left": 8,
+          "footwear_right": 8,
+          "leg_binding_left": 2,
+          "leg_binding_right": 2,
+          "lower_garment": 8,
+          "sleeve_left": 2,
+          "sleeve_right": 2,
+          "torso": 3,
+          "forearm_wrap_left": 2,
+          "forearm_wrap_right": 2,
+          "belt": 3,
+          "headband": 3
+        },
+        "status": "preview"
+      }
+    ],
+    "haruki": [
+      {
+        "id": "01-cinder-prayer-robes",
+        "name": "Cinder-Prayer Robes (preview)",
+        "file": "art/True3d/wardrobe/haruki/01-cinder-prayer-robes.glb",
+        "sha256": "9bb3d5a951b88fb6c7bfb9e8f53f69e95c2d4cb62b71953f59236f2fd72166c2",
+        "slots": [
+          "footwear_left",
+          "footwear_right",
+          "lower_garment",
+          "sleeve_left",
+          "sleeve_right",
+          "torso",
+          "belt"
+        ],
+        "primitives": {
+          "footwear_left": 9,
+          "footwear_right": 9,
+          "lower_garment": 2,
+          "sleeve_left": 2,
+          "sleeve_right": 2,
+          "torso": 3,
+          "belt": 3
+        },
+        "status": "preview"
+      },
+      {
+        "id": "02-rain-shrine",
+        "name": "Rain Shrine (preview)",
+        "file": "art/True3d/wardrobe/haruki/02-rain-shrine.glb",
+        "sha256": "b0ae9f54d8850979f5e68121be036a99a5f7086ea36f2138ab75366352f3eb1b",
+        "slots": [
+          "footwear_left",
+          "footwear_right",
+          "leg_binding_left",
+          "leg_binding_right",
+          "lower_garment",
+          "sleeve_left",
+          "sleeve_right",
+          "torso",
+          "belt",
+          "rain_cowl",
+          "pilgrim_pouch"
+        ],
+        "primitives": {
+          "footwear_left": 8,
+          "footwear_right": 8,
+          "leg_binding_left": 2,
+          "leg_binding_right": 2,
+          "lower_garment": 2,
+          "sleeve_left": 2,
+          "sleeve_right": 2,
+          "torso": 3,
+          "belt": 3,
+          "rain_cowl": 3,
+          "pilgrim_pouch": 1
+        },
+        "status": "preview"
+      },
+      {
+        "id": "03-sun-gate-rite",
+        "name": "Sun Gate Rite (preview)",
+        "file": "art/True3d/wardrobe/haruki/03-sun-gate-rite.glb",
+        "sha256": "87652ac760c7f3b3deb754690d7b791764f87161ed887da96273ac90f1fc9f76",
+        "slots": [
+          "footwear_left",
+          "footwear_right",
+          "lower_garment",
+          "sleeve_left",
+          "sleeve_right",
+          "inner_wrap",
+          "torso",
+          "ritual_stole",
+          "sun_medallion",
+          "belt"
+        ],
+        "primitives": {
+          "footwear_left": 9,
+          "footwear_right": 9,
+          "lower_garment": 2,
+          "sleeve_left": 2,
+          "sleeve_right": 2,
+          "inner_wrap": 2,
+          "torso": 3,
+          "ritual_stole": 2,
+          "sun_medallion": 1,
+          "belt": 3
+        },
+        "status": "preview"
+      },
+      {
+        "id": "04-windward-retreat",
+        "name": "Windward Retreat (preview)",
+        "file": "art/True3d/wardrobe/haruki/04-windward-retreat.glb",
+        "sha256": "ea5f850487d275c682eb37099dd507b833509ba2497003168a68268aaff4e7d1",
+        "slots": [
+          "footwear_left",
+          "footwear_right",
+          "leg_binding_left",
+          "leg_binding_right",
+          "lower_garment",
+          "sleeve_left",
+          "sleeve_right",
+          "torso",
+          "belt",
+          "prayer_beads"
+        ],
+        "primitives": {
+          "footwear_left": 8,
+          "footwear_right": 8,
+          "leg_binding_left": 2,
+          "leg_binding_right": 2,
+          "lower_garment": 8,
+          "sleeve_left": 2,
+          "sleeve_right": 2,
+          "torso": 3,
+          "belt": 3,
+          "prayer_beads": 1
+        },
+        "status": "preview"
+      }
+    ],
+    "mitsue": [
+      {
+        "id": "01-scorpion-agent",
+        "name": "Scorpion Agent (preview)",
+        "file": "art/True3d/wardrobe/mitsue/01-scorpion-agent.glb",
+        "sha256": "28fafa417af8347fab17337307f37bf888c4e3128bf8f637139fd70100909e47",
+        "slots": [
+          "footwear",
+          "lower-garment",
+          "top",
+          "belt",
+          "half-mask"
+        ],
+        "primitives": {
+          "footwear": 16,
+          "lower-garment": 8,
+          "top": 7,
+          "belt": 3,
+          "half-mask": 1
+        },
+        "status": "preview"
+      },
+      {
+        "id": "02-household-disguise",
+        "name": "Household Disguise (preview)",
+        "file": "art/True3d/wardrobe/mitsue/02-household-disguise.glb",
+        "sha256": "3924c38748f94823697e95206350fdf556a9bffc5ec0afc64c511e5906730d18",
+        "slots": [
+          "footwear",
+          "lower-garment",
+          "top",
+          "belt"
+        ],
+        "primitives": {
+          "footwear": 16,
+          "lower-garment": 2,
+          "top": 7,
+          "belt": 3
+        },
+        "status": "preview"
+      },
+      {
+        "id": "03-lantern-festival",
+        "name": "Lantern Festival (preview)",
+        "file": "art/True3d/wardrobe/mitsue/03-lantern-festival.glb",
+        "sha256": "7e9896a2e6a932f8053f836d205fda7d0c3853922f30605e134fd5cbb0d4e46b",
+        "slots": [
+          "footwear",
+          "lower-garment",
+          "top",
+          "belt",
+          "hairpin"
+        ],
+        "primitives": {
+          "footwear": 18,
+          "lower-garment": 2,
+          "top": 7,
+          "belt": 3,
+          "hairpin": 1
+        },
+        "status": "preview"
+      },
+      {
+        "id": "04-rooftop-courier",
+        "name": "Rooftop Courier (preview)",
+        "file": "art/True3d/wardrobe/mitsue/04-rooftop-courier.glb",
+        "sha256": "0e394fd55efe380d76bb1b4e0276d2d1a6206148eab2696ff574ff296b19d2c7",
+        "slots": [
+          "footwear",
+          "lower-garment",
+          "top",
+          "belt",
+          "hood",
+          "forearm-wraps",
+          "pouch"
+        ],
+        "primitives": {
+          "footwear": 16,
+          "lower-garment": 8,
+          "top": 7,
+          "belt": 3,
+          "hood": 3,
+          "forearm-wraps": 4,
+          "pouch": 1
+        },
+        "status": "preview"
+      }
+    ],
+    "tamotsu": [
+      {
+        "id": "01-unicorn-emissary",
+        "name": "Unicorn Emissary (preview)",
+        "file": "art/True3d/wardrobe/tamotsu/01-unicorn-emissary.glb",
+        "sha256": "dae796cdb8688dbfa5131cd145d5786d5976865a7ad0f38f30d30a39ebe58045",
+        "slots": [
+          "footwear",
+          "lower-garment",
+          "wrap-underlayer",
+          "top",
+          "belt"
+        ],
+        "primitives": {
+          "footwear": 16,
+          "lower-garment": 8,
+          "wrap-underlayer": 2,
+          "top": 7,
+          "belt": 3
+        },
+        "status": "preview"
+      },
+      {
+        "id": "02-caravan-rider",
+        "name": "Caravan Rider (preview)",
+        "file": "art/True3d/wardrobe/tamotsu/02-caravan-rider.glb",
+        "sha256": "f5a82c2f3fd693a860f24e24d56b1c78d14d0290ae17fb3ada61a06131cc01ec",
+        "slots": [
+          "footwear",
+          "lower-garment",
+          "top",
+          "belt",
+          "shoulder-mantle",
+          "satchel"
+        ],
+        "primitives": {
+          "footwear": 16,
+          "lower-garment": 8,
+          "top": 7,
+          "belt": 3,
+          "shoulder-mantle": 2,
+          "satchel": 1
+        },
+        "status": "preview"
+      },
+      {
+        "id": "03-treaty-audience",
+        "name": "Treaty Audience (preview)",
+        "file": "art/True3d/wardrobe/tamotsu/03-treaty-audience.glb",
+        "sha256": "12f457e19d94314a9bcb5e4d73c41a85f036cbb04e069be6c02f529eb79c9272",
+        "slots": [
+          "footwear",
+          "lower-garment",
+          "top",
+          "belt",
+          "formal-eboshi"
+        ],
+        "primitives": {
+          "footwear": 16,
+          "lower-garment": 2,
+          "top": 7,
+          "belt": 3,
+          "formal-eboshi": 2
+        },
+        "status": "preview"
+      },
+      {
+        "id": "04-winter-crossing",
+        "name": "Winter Crossing (preview)",
+        "file": "art/True3d/wardrobe/tamotsu/04-winter-crossing.glb",
+        "sha256": "11a1bc1f1767e4ec03d638b7a271a051fe7cab225ec9e04172afd670c78399df",
+        "slots": [
+          "footwear",
+          "lower-garment",
+          "top",
+          "belt",
+          "ear-cap",
+          "neck-wrap",
+          "mitts"
+        ],
+        "primitives": {
+          "footwear": 16,
+          "lower-garment": 8,
+          "top": 7,
+          "belt": 3,
+          "ear-cap": 2,
+          "neck-wrap": 2,
+          "mitts": 4
+        },
+        "status": "preview"
+      }
+    ],
+    "sayo": [
+      {
+        "id": "01-road-herbalist",
+        "name": "Road Herbalist (preview)",
+        "file": "art/True3d/wardrobe/sayo/01-road-herbalist.glb",
+        "sha256": "93e8edbd17b969f55f59506324a93b0645b4fd67e1097e386fdb9ef41fe84843",
+        "slots": [
+          "footwear",
+          "herb-basket",
+          "lower-garment",
+          "top",
+          "belt",
+          "straw-jingasa"
+        ],
+        "primitives": {
+          "footwear": 18,
+          "herb-basket": 1,
+          "lower-garment": 8,
+          "top": 7,
+          "belt": 3,
+          "straw-jingasa": 2
+        },
+        "status": "preview"
+      },
+      {
+        "id": "02-young-sayo",
+        "name": "Young Sayo (preview)",
+        "file": "art/True3d/wardrobe/sayo/02-young-sayo.glb",
+        "sha256": "07b0c81034f8f3c734eb397f14bd68736c41dc31c52d670ec25d0fb284b22d9b",
+        "slots": [
+          "footwear",
+          "small-basket",
+          "lower-garment",
+          "top",
+          "belt"
+        ],
+        "primitives": {
+          "footwear": 18,
+          "small-basket": 1,
+          "lower-garment": 8,
+          "top": 7,
+          "belt": 3
+        },
+        "status": "preview"
+      },
+      {
+        "id": "03-mountain-rain",
+        "name": "Mountain Rain (preview)",
+        "file": "art/True3d/wardrobe/sayo/03-mountain-rain.glb",
+        "sha256": "95e1d3dcae4d3fd1720cce5d736251dfc33c7673501e21e3e519eefca2d47ece",
+        "slots": [
+          "footwear",
+          "lower-garment",
+          "top",
+          "belt",
+          "rain-cape",
+          "straw-kasa"
+        ],
+        "primitives": {
+          "footwear": 16,
+          "lower-garment": 8,
+          "top": 7,
+          "belt": 3,
+          "rain-cape": 2,
+          "straw-kasa": 2
+        },
+        "status": "preview"
+      },
+      {
+        "id": "04-apothecary-stall",
+        "name": "Apothecary Stall (preview)",
+        "file": "art/True3d/wardrobe/sayo/04-apothecary-stall.glb",
+        "sha256": "6a4a3e72c3bd8985ae6914fab1a4cc09e4b06ab7114bcdec35f36bd9f12901b7",
+        "slots": [
+          "footwear",
+          "lower-garment",
+          "top",
+          "belt",
+          "work-apron",
+          "herb-pouch"
+        ],
+        "primitives": {
+          "footwear": 16,
+          "lower-garment": 8,
+          "top": 7,
+          "belt": 3,
+          "work-apron": 1,
+          "herb-pouch": 1
+        },
+        "status": "preview"
+      }
+    ],
+    "yosai": [
+      {
+        "id": "01-ise-zumi",
+        "name": "Ise Zumi (preview)",
+        "file": "art/True3d/wardrobe/yosai/01-ise-zumi.glb",
+        "sha256": "7229cf0c3a145e1a2a19f0575808040b0b0d1f1b7614758ebbd88a1ad4fa4634",
+        "slots": [
+          "ankle-wraps",
+          "lower-garment",
+          "top",
+          "belt"
+        ],
+        "primitives": {
+          "ankle-wraps": 4,
+          "lower-garment": 8,
+          "top": 2,
+          "belt": 3
+        },
+        "status": "preview"
+      },
+      {
+        "id": "02-high-house-vigil",
+        "name": "High House Vigil (preview)",
+        "file": "art/True3d/wardrobe/yosai/02-high-house-vigil.glb",
+        "sha256": "797f43f1ca1f466de15859f1b85dbcd3d084a99e532df087daa18e14b894e20c",
+        "slots": [
+          "footwear",
+          "lower-garment",
+          "top",
+          "belt",
+          "prayer-beads"
+        ],
+        "primitives": {
+          "footwear": 16,
+          "lower-garment": 2,
+          "top": 2,
+          "belt": 3,
+          "prayer-beads": 1
+        },
+        "status": "preview"
+      },
+      {
+        "id": "03-arrowroot-pilgrim",
+        "name": "Arrowroot Pilgrim (preview)",
+        "file": "art/True3d/wardrobe/yosai/03-arrowroot-pilgrim.glb",
+        "sha256": "17622eb5359b937d0cc8597cd1b51c707335f2757daa68a50d4c4a3c7b744e98",
+        "slots": [
+          "footwear",
+          "lower-garment",
+          "top",
+          "belt",
+          "pilgrim-kasa",
+          "gourd"
+        ],
+        "primitives": {
+          "footwear": 18,
+          "lower-garment": 8,
+          "top": 2,
+          "belt": 3,
+          "pilgrim-kasa": 2,
+          "gourd": 1
+        },
+        "status": "preview"
+      },
+      {
+        "id": "04-mountain-ablution",
+        "name": "Mountain Ablution (preview)",
+        "file": "art/True3d/wardrobe/yosai/04-mountain-ablution.glb",
+        "sha256": "005732d2a4bd6db5521d22b6ccf19f662ed7f2239c8a1b46a65acc3b3eaefa9c",
+        "slots": [
+          "footwear",
+          "lower-garment",
+          "top",
+          "belt",
+          "shoulder-towel",
+          "ankle-tie"
+        ],
+        "primitives": {
+          "footwear": 16,
+          "lower-garment": 8,
+          "top": 7,
+          "belt": 3,
+          "shoulder-towel": 2,
+          "ankle-tie": 2
+        },
+        "status": "preview"
+      }
+    ],
+    "sachiko": [
+      {
+        "id": "01-wall-lamellar",
+        "name": "Wall Lamellar (preview)",
+        "file": "art/True3d/wardrobe/sachiko/01-wall-lamellar.glb",
+        "sha256": "1390e748c523e2d38764ac703b54e5e81c79bcff40aa4c052c7318cc0aff0cd9",
+        "slots": [
+          "footwear",
+          "lower-garment",
+          "shin-L",
+          "shin-R",
+          "top",
+          "cuirass",
+          "lamellar-skirt",
+          "belt",
+          "red-headband",
+          "sode-L",
+          "sode-R",
+          "bracer-L",
+          "bracer-R"
+        ],
+        "primitives": {
+          "footwear": 18,
+          "lower-garment": 8,
+          "shin-L": 1,
+          "shin-R": 1,
+          "top": 7,
+          "cuirass": 2,
+          "lamellar-skirt": 2,
+          "belt": 3,
+          "red-headband": 3,
+          "sode-L": 1,
+          "sode-R": 1,
+          "bracer-L": 1,
+          "bracer-R": 1
+        },
+        "status": "preview"
+      },
+      {
+        "id": "02-fortress-drill",
+        "name": "Fortress Drill (preview)",
+        "file": "art/True3d/wardrobe/sachiko/02-fortress-drill.glb",
+        "sha256": "f9c22eac1563e82d38c88c28f67b8618fdace67f213a6fe7154ce23f0a5fad55",
+        "slots": [
+          "footwear",
+          "lower-garment",
+          "top",
+          "belt",
+          "red-headband",
+          "forearm-wraps"
+        ],
+        "primitives": {
+          "footwear": 16,
+          "lower-garment": 8,
+          "top": 7,
+          "belt": 3,
+          "red-headband": 3,
+          "forearm-wraps": 4
+        },
+        "status": "preview"
+      },
+      {
+        "id": "03-wall-repairs",
+        "name": "Wall Repairs (preview)",
+        "file": "art/True3d/wardrobe/sachiko/03-wall-repairs.glb",
+        "sha256": "6f699108a0f200bd8928d9eea4cbd3dc73402c129c6dcdd5b5dfef8532a4b1b4",
+        "slots": [
+          "footwear",
+          "lower-garment",
+          "top",
+          "belt",
+          "leather-apron",
+          "gauntlet-L",
+          "rag"
+        ],
+        "primitives": {
+          "footwear": 16,
+          "lower-garment": 8,
+          "top": 2,
+          "belt": 3,
+          "leather-apron": 1,
+          "gauntlet-L": 2,
+          "rag": 1
+        },
+        "status": "preview"
+      },
+      {
+        "id": "04-barracks-off-duty",
+        "name": "Barracks Off Duty (preview)",
+        "file": "art/True3d/wardrobe/sachiko/04-barracks-off-duty.glb",
+        "sha256": "9f06291a5aa11312578460fa5ae34ce2665c8e51fd7ea5dbd196ac12be12a9db",
+        "slots": [
+          "footwear",
+          "lower-garment",
+          "top",
+          "belt",
+          "cloth-pouch"
+        ],
+        "primitives": {
+          "footwear": 18,
+          "lower-garment": 8,
+          "top": 7,
+          "belt": 3,
+          "cloth-pouch": 1
+        },
+        "status": "preview"
+      }
+    ],
+    "yasurugi": [
+      {
+        "id": "01-rpg-duelist",
+        "name": "Crane Duelist (preview)",
+        "file": "art/True3d/wardrobe/yasurugi/01-rpg-duelist.glb",
+        "sha256": "9e8b38095324a89cb5c9a7cf805aa4aaa11027929d7bfe69de005c9b09b6de50",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "obi-belt",
+          "crane-textile-badges",
+          "ponytail-tie"
+        ],
+        "primitives": {
+          "footwear-screen-left": 9,
+          "footwear-screen-right": 9,
+          "lower-garment": 8,
+          "top": 8,
+          "obi-belt": 3,
+          "crane-textile-badges": 1,
+          "ponytail-tie": 1
+        },
+        "status": "preview"
+      },
+      {
+        "id": "02-showdown-default",
+        "name": "Showdown / Default (preview)",
+        "file": "art/True3d/wardrobe/yasurugi/02-showdown-default.glb",
+        "sha256": "8bab762bbbd13e02f899c1e888b6eb2fb859a6af5fcf0af69a3d7e028914bc7c",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "hem-panel-screen-left",
+          "hem-panel-screen-right",
+          "obi-belt",
+          "ponytail-tie"
+        ],
+        "primitives": {
+          "footwear-screen-left": 9,
+          "footwear-screen-right": 9,
+          "lower-garment": 8,
+          "top": 7,
+          "hem-panel-screen-left": 1,
+          "hem-panel-screen-right": 1,
+          "obi-belt": 3,
+          "ponytail-tie": 1
+        },
+        "status": "preview"
+      },
+      {
+        "id": "03-showdown-field",
+        "name": "Showdown / Field (preview)",
+        "file": "art/True3d/wardrobe/yasurugi/03-showdown-field.glb",
+        "sha256": "1cff7ae09e51749bbbcf762ec957483fc5194ca34ba2eeb9412fdb11f5f2f9f8",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "side-waist-panel",
+          "obi-belt",
+          "ponytail-tie"
+        ],
+        "primitives": {
+          "footwear-screen-left": 9,
+          "footwear-screen-right": 9,
+          "lower-garment": 8,
+          "top": 7,
+          "side-waist-panel": 1,
+          "obi-belt": 3,
+          "ponytail-tie": 1
+        },
+        "status": "preview"
+      },
+      {
+        "id": "04-new-winter-court",
+        "name": "Winter Crane Court (preview)",
+        "file": "art/True3d/wardrobe/yasurugi/04-new-winter-court.glb",
+        "sha256": "ceda90eb270175885518e0b460b67ea43b182f256c86bce1baff85137c8dea3d",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "hem-panel-screen-left",
+          "hem-panel-screen-right",
+          "obi-belt",
+          "braided-court-tassels"
+        ],
+        "primitives": {
+          "footwear-screen-left": 8,
+          "footwear-screen-right": 8,
+          "lower-garment": 8,
+          "top": 7,
+          "hem-panel-screen-left": 1,
+          "hem-panel-screen-right": 1,
+          "obi-belt": 3,
+          "braided-court-tassels": 2
+        },
+        "status": "preview"
+      }
+    ],
+    "shogen": [
+      {
+        "id": "01-rpg-veteran",
+        "name": "Lion Veteran (preview)",
+        "file": "art/True3d/wardrobe/shogen/01-rpg-veteran.glb",
+        "sha256": "ff32c1898d74426b41e0be7561f5b0802368e09563b0c5740cb87af19d90d59d",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "waist-retainer-screen-left",
+          "waist-retainer-screen-right",
+          "obi-belt",
+          "forehead-band"
+        ],
+        "primitives": {
+          "footwear-screen-left": 8,
+          "footwear-screen-right": 8,
+          "lower-garment": 8,
+          "top": 7,
+          "waist-retainer-screen-left": 1,
+          "waist-retainer-screen-right": 1,
+          "obi-belt": 3,
+          "forehead-band": 3
+        },
+        "status": "preview"
+      },
+      {
+        "id": "02-showdown-default",
+        "name": "Showdown / Default (preview)",
+        "file": "art/True3d/wardrobe/shogen/02-showdown-default.glb",
+        "sha256": "f3a5be1b68c4fb4dfcbf81bca90d7bee954b7aa59d0ce98988122d90f5a164e9",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "chest-lamellar",
+          "shoulder-sode-screen-left",
+          "shoulder-sode-screen-right",
+          "hip-lamellar-screen-left",
+          "hip-lamellar-screen-right",
+          "forearm-guard-screen-left",
+          "forearm-guard-screen-right",
+          "obi-belt"
+        ],
+        "primitives": {
+          "footwear-screen-left": 8,
+          "footwear-screen-right": 8,
+          "lower-garment": 8,
+          "top": 7,
+          "chest-lamellar": 2,
+          "shoulder-sode-screen-left": 1,
+          "shoulder-sode-screen-right": 1,
+          "hip-lamellar-screen-left": 1,
+          "hip-lamellar-screen-right": 1,
+          "forearm-guard-screen-left": 1,
+          "forearm-guard-screen-right": 1,
+          "obi-belt": 3
+        },
+        "status": "preview"
+      },
+      {
+        "id": "03-showdown-field",
+        "name": "Showdown / Field (preview)",
+        "file": "art/True3d/wardrobe/shogen/03-showdown-field.glb",
+        "sha256": "21059f258a5947eeaa3a43dfb5d8d9c474ee74c97bc83ab375528a99df5a7f88",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "side-waist-panel",
+          "forearm-guard-screen-left",
+          "forearm-guard-screen-right",
+          "obi-belt"
+        ],
+        "primitives": {
+          "footwear-screen-left": 8,
+          "footwear-screen-right": 8,
+          "lower-garment": 8,
+          "top": 7,
+          "side-waist-panel": 1,
+          "forearm-guard-screen-left": 1,
+          "forearm-guard-screen-right": 1,
+          "obi-belt": 3
+        },
+        "status": "preview"
+      },
+      {
+        "id": "04-new-winter-watch",
+        "name": "Winter Watch (preview)",
+        "file": "art/True3d/wardrobe/shogen/04-new-winter-watch.glb",
+        "sha256": "4f0e8102da7519c1bcdca4052085faccc1abb6abe06737d7f211bf7b40977e1e",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "hem-panel-screen-left",
+          "hem-panel-screen-right",
+          "fur-pelerine",
+          "obi-belt",
+          "mantle-cord-clasp"
+        ],
+        "primitives": {
+          "footwear-screen-left": 8,
+          "footwear-screen-right": 8,
+          "lower-garment": 8,
+          "top": 7,
+          "hem-panel-screen-left": 1,
+          "hem-panel-screen-right": 1,
+          "fur-pelerine": 2,
+          "obi-belt": 3,
+          "mantle-cord-clasp": 1
+        },
+        "status": "preview"
+      }
+    ],
+    "akuro": [
+      {
+        "id": "01-rpg-ascetic",
+        "name": "Roadside Ascetic (preview)",
+        "file": "art/True3d/wardrobe/akuro/01-rpg-ascetic.glb",
+        "sha256": "c4c617ae117cdb8cd0eee57e4f0da7df33722a82a6169d7355406a8319410259",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "obi-belt",
+          "woven-straw-hat"
+        ],
+        "primitives": {
+          "footwear-screen-left": 9,
+          "footwear-screen-right": 9,
+          "lower-garment": 8,
+          "top": 7,
+          "obi-belt": 3,
+          "woven-straw-hat": 2
+        },
+        "status": "preview"
+      },
+      {
+        "id": "02-showdown-default",
+        "name": "Showdown / Default (preview)",
+        "file": "art/True3d/wardrobe/akuro/02-showdown-default.glb",
+        "sha256": "5be8a56e11d517a1dcf2e24723dbffbdf2a4bbff7c77ba0cfd0d5c8173120923",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "hem-panel-screen-left",
+          "hem-panel-screen-right",
+          "wrist-wrap-screen-left",
+          "wrist-wrap-screen-right",
+          "obi-belt"
+        ],
+        "primitives": {
+          "footwear-screen-left": 9,
+          "footwear-screen-right": 9,
+          "lower-garment": 8,
+          "top": 7,
+          "hem-panel-screen-left": 1,
+          "hem-panel-screen-right": 1,
+          "wrist-wrap-screen-left": 2,
+          "wrist-wrap-screen-right": 2,
+          "obi-belt": 3
+        },
+        "status": "preview"
+      },
+      {
+        "id": "03-showdown-field",
+        "name": "Showdown / Field (preview)",
+        "file": "art/True3d/wardrobe/akuro/03-showdown-field.glb",
+        "sha256": "7e849bf0b9896701bfad271e64160b6a544f026398a59e0374a2b76daada2028",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "side-waist-panel",
+          "wrist-wrap-screen-left",
+          "wrist-wrap-screen-right",
+          "obi-belt"
+        ],
+        "primitives": {
+          "footwear-screen-left": 9,
+          "footwear-screen-right": 9,
+          "lower-garment": 8,
+          "top": 7,
+          "side-waist-panel": 1,
+          "wrist-wrap-screen-left": 2,
+          "wrist-wrap-screen-right": 2,
+          "obi-belt": 3
+        },
+        "status": "preview"
+      },
+      {
+        "id": "04-new-ash-vigil",
+        "name": "Ash Vigil (preview)",
+        "file": "art/True3d/wardrobe/akuro/04-new-ash-vigil.glb",
+        "sha256": "51a6d2c2d5edec5979592bf03eafcf1991a017873a217fe720d71f8fca4dcfac",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "one-shoulder-mantle",
+          "obi-belt",
+          "wooden-prayer-beads"
+        ],
+        "primitives": {
+          "footwear-screen-left": 9,
+          "footwear-screen-right": 9,
+          "lower-garment": 2,
+          "top": 7,
+          "one-shoulder-mantle": 2,
+          "obi-belt": 3,
+          "wooden-prayer-beads": 1
+        },
+        "status": "preview"
+      }
+    ],
+    "chihaya": [
+      {
+        "id": "01-rpg-shadow",
+        "name": "The Quick / Shadow Kit (preview)",
+        "file": "art/True3d/wardrobe/chihaya/01-rpg-shadow.glb",
+        "sha256": "45d9121fd645941ece942627aacca13cf83d96d44d12c1650304830c7351b929",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "hem-panel-screen-left",
+          "hem-panel-screen-right",
+          "scaled-vest",
+          "glove-cuff-screen-left",
+          "glove-cuff-screen-right",
+          "obi-belt",
+          "ponytail-tie"
+        ],
+        "primitives": {
+          "footwear-screen-left": 8,
+          "footwear-screen-right": 8,
+          "lower-garment": 8,
+          "top": 7,
+          "hem-panel-screen-left": 1,
+          "hem-panel-screen-right": 1,
+          "scaled-vest": 2,
+          "glove-cuff-screen-left": 2,
+          "glove-cuff-screen-right": 2,
+          "obi-belt": 3,
+          "ponytail-tie": 1
+        },
+        "status": "preview"
+      },
+      {
+        "id": "02-showdown-default",
+        "name": "Showdown / Default (preview)",
+        "file": "art/True3d/wardrobe/chihaya/02-showdown-default.glb",
+        "sha256": "c025acea718f12c16059fbd449ed37a4f9126490867c69e534a38d7e11c84d17",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "hem-panel-screen-left",
+          "hem-panel-screen-right",
+          "wrist-wrap-screen-left",
+          "wrist-wrap-screen-right",
+          "obi-belt",
+          "ponytail-tie"
+        ],
+        "primitives": {
+          "footwear-screen-left": 8,
+          "footwear-screen-right": 8,
+          "lower-garment": 8,
+          "top": 7,
+          "hem-panel-screen-left": 1,
+          "hem-panel-screen-right": 1,
+          "wrist-wrap-screen-left": 2,
+          "wrist-wrap-screen-right": 2,
+          "obi-belt": 3,
+          "ponytail-tie": 1
+        },
+        "status": "preview"
+      },
+      {
+        "id": "03-showdown-field",
+        "name": "Showdown / Field (preview)",
+        "file": "art/True3d/wardrobe/chihaya/03-showdown-field.glb",
+        "sha256": "7dac6669e2d0428cd19e4c38459b5d3a77bd6b55dee9845faaaaa2750a639c91",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "side-waist-panel",
+          "wrist-wrap-screen-left",
+          "wrist-wrap-screen-right",
+          "obi-belt",
+          "ponytail-tie"
+        ],
+        "primitives": {
+          "footwear-screen-left": 8,
+          "footwear-screen-right": 8,
+          "lower-garment": 8,
+          "top": 7,
+          "side-waist-panel": 1,
+          "wrist-wrap-screen-left": 2,
+          "wrist-wrap-screen-right": 2,
+          "obi-belt": 3,
+          "ponytail-tie": 1
+        },
+        "status": "preview"
+      },
+      {
+        "id": "04-new-harbor-relay",
+        "name": "Harbor Relay (preview)",
+        "file": "art/True3d/wardrobe/chihaya/04-new-harbor-relay.glb",
+        "sha256": "baa57f588f0de0363977b36d78f7eeaa29f8c1d2cc25005ddc7bf0c5d1876575",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "obi-belt",
+          "front-knot",
+          "coin-pocket",
+          "rolled-gaiter-cuff-screen-left",
+          "rolled-gaiter-cuff-screen-right",
+          "ponytail-tie"
+        ],
+        "primitives": {
+          "footwear-screen-left": 8,
+          "footwear-screen-right": 8,
+          "lower-garment": 8,
+          "top": 2,
+          "obi-belt": 3,
+          "front-knot": 1,
+          "coin-pocket": 1,
+          "rolled-gaiter-cuff-screen-left": 2,
+          "rolled-gaiter-cuff-screen-right": 2,
+          "ponytail-tie": 1
+        },
+        "status": "preview"
+      }
+    ],
+    "katsuo": [
+      {
+        "id": "01-rpg-white-brother",
+        "name": "The White Brother (preview)",
+        "file": "art/True3d/wardrobe/katsuo/01-rpg-white-brother.glb",
+        "sha256": "4be116713b201090b0d66dd13f8465aeb0c70f12a17ba5aefec63bd1af029a64",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "obi-belt",
+          "side-sash-tails"
+        ],
+        "primitives": {
+          "footwear-screen-left": 9,
+          "footwear-screen-right": 9,
+          "lower-garment": 2,
+          "top": 7,
+          "obi-belt": 3,
+          "side-sash-tails": 1
+        },
+        "status": "preview"
+      },
+      {
+        "id": "02-showdown-default",
+        "name": "Showdown / Default (preview)",
+        "file": "art/True3d/wardrobe/katsuo/02-showdown-default.glb",
+        "sha256": "9fee7210571907712b1f72458002c353a40dea9fb8dec1c23f34de6596cc27f9",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "hem-panel-screen-left",
+          "hem-panel-screen-right",
+          "obi-belt"
+        ],
+        "primitives": {
+          "footwear-screen-left": 9,
+          "footwear-screen-right": 9,
+          "lower-garment": 8,
+          "top": 7,
+          "hem-panel-screen-left": 1,
+          "hem-panel-screen-right": 1,
+          "obi-belt": 3
+        },
+        "status": "preview"
+      },
+      {
+        "id": "03-showdown-field",
+        "name": "Showdown / Field (preview)",
+        "file": "art/True3d/wardrobe/katsuo/03-showdown-field.glb",
+        "sha256": "fb1321020f859799eb245ce8bbfecc57289a7ba041cc0ccdad408710d902fce1",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "side-waist-panel",
+          "obi-belt"
+        ],
+        "primitives": {
+          "footwear-screen-left": 9,
+          "footwear-screen-right": 9,
+          "lower-garment": 8,
+          "top": 7,
+          "side-waist-panel": 1,
+          "obi-belt": 3
+        },
+        "status": "preview"
+      },
+      {
+        "id": "04-new-bell-procession",
+        "name": "Bell Procession (preview)",
+        "file": "art/True3d/wardrobe/katsuo/04-new-bell-procession.glb",
+        "sha256": "a695675f54ef3cd35bcd64c16c58b2f14d837fdf11f598d475ad20e38eccef2a",
+        "slots": [
+          "footwear-screen-left",
+          "footwear-screen-right",
+          "lower-garment",
+          "top",
+          "mourning-mantle",
+          "obi-belt",
+          "mantle-cord-clasp"
+        ],
+        "primitives": {
+          "footwear-screen-left": 8,
+          "footwear-screen-right": 8,
+          "lower-garment": 8,
+          "top": 7,
+          "mourning-mantle": 2,
+          "obi-belt": 3,
+          "mantle-cord-clasp": 1
+        },
+        "status": "preview"
+      }
     ]
   }
 }

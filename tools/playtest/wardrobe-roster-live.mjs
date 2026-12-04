@@ -5,7 +5,8 @@ import {registerHooks} from 'node:module';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
-import {root,catalogPath,ram,scope,sha} from './wardrobe-roster-spec.mjs';
+import {root,catalogPath,indexPath,ram,scope,sha} from './wardrobe-roster-spec.mjs';
+import {coverage} from './wardrobe-roster-surface.mjs';
 const candidate=process.env.WARDROBE_TEST_CATALOG;
 const bytes=readFileSync(candidate || new URL(catalogPath,root));
 const spec=scope(bytes),self=fileURLToPath(import.meta.url);
@@ -23,6 +24,8 @@ if(process.argv.length===2){
   const keys=results.map(r=>`${r.fighter}/${r.outfit}/P${r.side}`).sort();
   assert.deepEqual(keys,spec.fighters.flatMap(f=>spec.catalog.fighters[f].flatMap(r=>[1,2].map(s=>`${f}/${r.id}/P${s}`))).sort());
   if(!process.env.WARDROBE_TEST_FIGHTER)assert.equal(keys.length,120);
+  for(const [name,h] of Object.entries(pins)){ram();assert.equal(sha(readFileSync(candidate&&name===catalogPath?candidate:new URL(name,root))),h,'Input changed before receipt: '+name);}
+  assert.equal(sha(readFileSync(indexPath)),spec.indexSha,'Index changed before receipt');
   const report={gate:'cpu-match',mode:spec.mode,catalogSha:spec.catalogSha,indexSha:spec.indexSha,candidate:!!candidate,cases:results,pins};
   if(receipt)writeFileSync(receipt,JSON.stringify(report,null,2)+'\n');
   console.log(`PASS ${spec.mode}: ${keys.length} distinct outfit/side cases; catalog ${spec.catalogSha}`);
@@ -32,7 +35,17 @@ if(process.argv.length===2){
   await worker(fighter);
 }
 async function worker(id){
-  const three=new URL('vendor/three.module.js',root).href,trace=[],pins={};
+  const three=new URL('vendor/three.module.js',root).href,trace=[],pins={},provenance=new Map();
+  function auditSources(row,glb){
+    const g=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12))),sources={};
+    for(const mesh of g.meshes){const meta=mesh.extras??{};
+      if(!meta.sourcePNG && id==='gendo')continue; // Four legacy GLBs cite original mesh packages instead.
+      const p=meta.sourcePNG;assert(typeof p==='string'&&p.startsWith(`${id}/${row.id}/`)&&p.endsWith('.png')&&!/[\\:]/.test(p)&&!p.split('/').some(x=>!x||x==='.'||x==='..'),`Foreign or missing canonical sprite: ${p}`);
+      const h=sha(readFileSync(path.join(path.dirname(indexPath),p)));assert.equal(h,meta.sourceSHA256,'Canonical sprite hash: '+p);sources[p]=h;
+    }
+    if(id==='gendo')assert(Object.keys(row.sources??{}).length>0);else assert(Object.keys(sources).length>0);
+    provenance.set(row.file,sources);
+  }
   function pin(p,b){const h=sha(b);if(pins[p])assert.equal(pins[p],h,'changed: '+p);pins[p]=h;}
   registerHooks({resolve(s,c,n){return s==='three'?{url:three,shortCircuit:true}:n(s,c);},load(u,c,n){const r=n(u,c);if(u.startsWith(root.href)&&r.source!=null)pin(u.slice(root.href.length),r.source);return r;}});
   const T=await import(three),Request0=Request,fetchBlob=fetch;
@@ -41,7 +54,11 @@ async function worker(id){
     createImageBitmap:async()=>({width:1,height:1,close(){}}),document:{createElement:()=>({getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})})},
     async fetch(req){const u=new URL(req?.url??req,root);if(u.protocol==='blob:')return fetchBlob(req);
       assert(u.href.startsWith(root.href),'Request outside checkout: '+u.href);const p=u.href.slice(root.href.length);trace.push(p);ram();
-      try{const b=candidate&&p===catalogPath?bytes:readFileSync(u);pin(p,b);return new Response(b);}
+      try{const b=candidate&&p===catalogPath?bytes:readFileSync(u);pin(p,b);
+        if(p.startsWith('art/True3d/wardrobe/')&&p.endsWith('.glb')&&!provenance.has(p)){
+          const row=spec.catalog.fighters[id].find(r=>r.file===p);assert(row,'Unrequested outfit: '+p);assert.equal(pins[p],row.sha256,'Package changed since catalog entry: '+p);auditSources(row,b);
+        }
+        return new Response(b);}
       catch(e){if(e.code!=='ENOENT')throw e;return new Response(null,{status:404});}}
   });
   const live=await import('../../js/live-fighter.js'),{BY_ID}=await import('../../js/roster.js'),{Match}=await import('../../js/game.js');
@@ -53,6 +70,9 @@ async function worker(id){
     ram();const defs=[1,2].map(s=>({...def,costume:s===side?live.selectOutfit(id,row.id):'default'}));
     if(row)assert.equal(defs[side-1].costume,row.id);const start=trace.length;
     const visuals=await live.loadFighters(defs),input={cur:{1:{},2:{}},prev:{1:{},2:{}},pressed(p,k){return !!this.cur[p][k]&&!this.prev[p][k];},rumble(){}};
+    // Match chooses the opening take with Math.random during construction and at replyFrame.
+    // Keep the first take for both A/B runs; retain entropy for Three's generated object IDs.
+    const random=Math.random;Math.random=()=>random()*.499;
     let m;try{
       m=new Match({p1:defs[0],p2:defs[1],training:true,rounds:1,timer:0,cpu:{}},{scene:new T.Scene(),camera:new T.PerspectiveCamera(),visuals,input,fx:noop,audio:noop,hud:noop});
       assert.equal(pins[bodyPath],native.glb_sha256);assert(trace.slice(start).includes(bodyPath));
@@ -84,7 +104,7 @@ async function worker(id){
         assert.equal(used.size,donors.length);assert.deepEqual(counts,row.primitives);assert.equal(pins[row.file],row.sha256);
       }
       assert.notEqual(bodies[0].skeleton,bodies[1].skeleton);assert(bodies[0].skeleton.bones.every(b=>!bodies[1].skeleton.bones.includes(b)));
-      const state=[],frames=[],samples=[];
+      const state=[],frames=[],samples=[],pixels={};
       function tick(raw={},n=1){for(let j=0;j<n;j++){input.prev=input.cur;input.cur={1:raw,2:raw};m.step();}ram();}
       function witness(label,expectedState){const snapshot=[];for(const [i,s] of m.sprites.entries()){
         const f=m.f[i];assert.equal(f.state,expectedState,label);assert.equal(f.facing,i?-1:1);s.root.updateMatrixWorld(true);
@@ -93,30 +113,32 @@ async function worker(id){
         snapshot.push({state:f.state,mf:f.mf,move:f.move?.name??null,hp:f.hp,x:f.x,y:f.y,z:f.z,gear,pose});
       }state.push(snapshot);
       if(row){const visible=new Set();m.scene.traverseVisible(o=>visible.add(o));assert(visible.has(bodies[side-1]));assert(holder.children.every(p=>visible.has(p)),label+' hidden primitive');
-        samples.push(checks.map(check=>check()));if(sheets&&['idle','crouch','heavy','kick'].includes(label))frames.push([label,renderPanel(T,m,side)]);
+        samples.push(checks.map(check=>check()));if(['idle','crouch','heavy','kick'].includes(label)){
+          const {upper,lower,png}=coverage(T,m.sprites[side-1],visuals.views[side-1].height,!!sheets);
+          pixels[label]={upper,lower};assert(upper>0&&lower>0,`${id}/${row.id} P${side} ${label}: frontmost upper=${upper} lower=${lower}`);
+          if(png)frames.push([label,png]);
+        }
       }}
-      tick({},135);witness('idle','idle');tick({down:true},8);witness('crouch','crouch');tick({},10);
+      tick({},135);Math.random=random;witness('idle','idle');tick({down:true},8);witness('crouch','crouch');tick({},10);
       for(const [button,move] of [['C','heavy'],['D','kick']]){tick({[button]:true});assert(m.f.every(f=>f.move?.name===move),`${id}: ${button} did not start ${move}`);
         tick({},m.f[0].move.startup);witness(move,'attack');tick({},m.f[0].move.total+8);witness(move+' recovery','idle');}
       if(row){assert(samples[1].some((p,j)=>p.distanceTo(samples[0][j])>.02),'static garment in crouch');
         for(const j of [2,4])assert(samples[j].some((p,k)=>p.distanceTo(samples[0][k])>.015),'static strike pose');}
-      return {state,frames};
-    }finally{if(m)m.dispose();else visuals.dispose();}
+      return {state,frames,pixels};
+    }finally{Math.random=random;if(m)m.dispose();else visuals.dispose();}
   }
-  const {capture}=sheets?await import('./grasp-native-sheet.mjs'):{};
-  function renderPanel(T,m,side){const f=m.f[side-1];return capture(T,{f:[f,f],sprites:m.sprites});}
   const baseline=(await bout(null,0)).state;assert.deepEqual(trace.filter(preview),[],'Stock requested preview catalog/assets');
   await live.loadOutfitCatalog();assert.equal(pins[catalogPath],spec.catalogSha);
   assert.deepEqual(live.outfitsFor(id).map(x=>[x.costume,x.name]),rows.map(r=>[r.id,r.name]));assert.equal(live.selectOutfit(id,'not-a-canonical-outfit'),'default');
   for(const row of rows){let html='';for(const side of [1,2]){
-    const {state,frames}=await bout(row,side);
+    const {state,frames,pixels}=await bout(row,side);
     for(const [j,s] of state.entries())for(const [i,{pose,gear,...game}] of s.entries()){
       const {pose:ref,gear:stockGear,...stock}=baseline[j][i];assert.deepEqual(game,stock,`${id}/${row.id} P${side} phase ${j}: gameplay`);
       assert(pose.every((v,k)=>Math.abs(v-ref[k])<2e-5),`${id}/${row.id} P${side} phase ${j}: native bone changed`);
-      assert.equal(gear.length,stockGear.length);for(const [k,g] of gear.entries()){assert.deepEqual(g.slice(0,3),stockGear[k].slice(0,3));assert(g.slice(3).every((v,l)=>Math.abs(v-stockGear[k][l+3])<2e-5),'equipment moved vs stock');}
+      assert.equal(gear.length,stockGear.length);for(const [k,g] of gear.entries()){assert.deepEqual(g.slice(0,3),stockGear[k].slice(0,3));assert(g.slice(3).every((v,l)=>Math.abs(v-stockGear[k][l+3])<2e-5),`${id}/${row.id} dressed=P${side} actor=P${i+1} phase=${j} ${g[0]} maxMatrixDelta=${Math.max(...g.slice(3).map((v,l)=>Math.abs(v-stockGear[k][l+3])))}`);}
     }
-    cases.push({fighter:id,outfit:row.id,side,sha256:row.sha256,primitives:Object.values(row.primitives).reduce((a,b)=>a+b,0)});
+    cases.push({fighter:id,outfit:row.id,side,frontmostPixels:pixels,sha256:row.sha256,canonicalSpriteCount:Object.keys(provenance.get(row.file)).length,primitives:Object.values(row.primitives).reduce((a,b)=>a+b,0)});
     if(sheets)html+=`<h2>P${side}</h2>`+frames.map(([label,png])=>`<figure><figcaption>${label}</figcaption><img src="data:image/png;base64,${png.toString('base64')}"></figure>`).join('');
-  }if(sheets){mkdirSync(sheets,{recursive:true});writeFileSync(path.join(sheets,`${id}-${row.id}.html`),`<!doctype html><meta charset=utf-8><style>body{background:#171b23;color:white;font:16px system-ui}figure{display:inline-block;margin:4px}</style><h1>${id} / ${row.id}</h1><p>CPU posed triangles; diagnostic side colors, not clothing textures or WebGL. Catalog ${spec.catalogSha}.</p>${html}`);}}
+  }if(sheets){mkdirSync(sheets,{recursive:true});writeFileSync(path.join(sheets,`${id}-${row.id}.html`),`<!doctype html><meta charset=utf-8><style>body{background:#171b23;color:white;font:16px system-ui}figure{display:inline-block;margin:4px}</style><h1>${id} / ${row.id}</h1><p>CPU posed triangles, depth tested: upper garment teal, lower amber, other wardrobe purple, body gray, equipment silver. Not texture or WebGL evidence. Catalog ${spec.catalogSha}.</p>${html}`);}}
   console.log(JSON.stringify({fighter:id,cases,pins}));
 }

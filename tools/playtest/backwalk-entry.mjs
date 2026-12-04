@@ -37,5 +37,5 @@ test('a zero-travel Back entry keeps guard placements until the rear opens',asyn
       }
       assert.ok((feet()[rear].x-before[rear].x)*facing<-.015,'rear failed to open');
     }finally{s.dispose();}
-  }}finally{pack.dispose();}
+  }if(process.env.BACKWALK_PUBLIC)assert.ok(denied>0,'forced pack denial');}finally{pack.dispose();}
 });

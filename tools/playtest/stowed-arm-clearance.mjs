@@ -7,8 +7,9 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 // node tools/playtest/stowed-arm-clearance.mjs [fighter]
-// Stock disables just the clearance application in memory; each child releases
-// its single fighter asset before the next replay. No server or renderer.
+// ARM_SHOWCASE=1 node tools/playtest/stowed-arm-clearance.mjs [fighter]
+// Each stock/live pair replays serially, with only the relevant application
+// disabled in memory. Title uses two real menu slots. No server or renderer.
 const fitted=['rensei','shogen','sayo','mitsue','shizue','yasurugi','chihaya','tamotsu','natsuko'];
 if(!process.env.ARM_REPLAY){
   for(const id of process.argv[2]?[process.argv[2]]:fitted){
@@ -17,13 +18,16 @@ if(!process.env.ARM_REPLAY){
       const r=spawnSync(process.execPath,[fileURLToPath(import.meta.url),id],{encoding:'utf8',env:{...process.env,ARM_REPLAY:mode}});
       assert.equal(r.status,0,r.stderr||r.stdout);return JSON.parse(r.stdout.trim().split('\n').at(-1));
     };
-    const stock=replay('stock'),live=replay('live');
+    let stock=replay('stock'),live=replay('live');
+    // A live checkout can change between child processes. Retry only on byte
+    // drift, never on pose or mesh failures. Require identical final inputs.
+    if(Object.keys(stock.pins).some(k=>live.pins[k]!==stock.pins[k])){stock=replay('stock');live=replay('live');}
     assert.deepEqual(live.pins,stock.pins,'loaded inputs changed during comparison');
     if(process.env.ARM_PUBLIC)assert.equal(live.pins.publicFallback,true);
     assert.equal(live.controls,stock.controls,'opposite arm, feet, prop, combat or protected pose changed');
     const worst=a=>Math.max(...a.rows.map(r=>r.max));
     console.log(id,JSON.stringify({stockMax:worst(stock),liveMax:worst(live),stockBad:stock.rows.reduce((n,r)=>n+r.bad,0),
-      ticks:live.rows.reduce((n,r)=>n+r.ticks,0),minGapMM:Math.min(...live.rows.map(r=>r.mm)),controls:live.controls}));
+      ticks:live.rows.reduce((n,r)=>n+r.ticks,0),samples:live.rows.reduce((n,r)=>n+(r.samples??r.ticks),0),minGapMM:Math.min(...live.rows.map(r=>r.mm)),controls:live.controls}));
     if(process.env.ARM_DETAIL)console.log(JSON.stringify({stock,live}));
     assert.ok(worst(stock)>0,'negative control did not reproduce');assert.equal(worst(live),0,'distal arm cuts abdomen');
     assert.ok(live.rows.every(r=>r.mm>=2),'less than 2 mm of surface clearance');
@@ -41,13 +45,21 @@ registerHooks({resolve(spec, context, next) {
 },load(url,context,next){
   const r=next(url,context);
   if(url.startsWith(repo.href+'js/')&&r.source!=null)pins[url.slice(repo.href.length)]=hash(r.source);
+  // The title A/B switches off only the menu opt-in; prior Match fixes stay installed.
+  if(process.env.ARM_SHOWCASE){
+    if(process.env.ARM_REPLAY==='stock'&&url===repo.href+'js/showcase.js'){
+      const src=String(r.source),cue="f.titleShowcase = this.mode === 'title';";
+      assert.equal(src.split(cue).length,2);return {...r,source:src.replace(cue,'f.titleShowcase = false;')};
+    }
+    return r;
+  }
   if(url===repo.href+'js/live-fighter.js'&&process.env.ARM_REPLAY==='stock'){
     const src=String(r.source),call='freeArm?.apply();';assert.equal(src.split(call).length,2);
     return {...r,source:src.replace(call,'')};
   }
   if(url===repo.href+'js/anim/natsuko-yari.js'&&process.env.ARM_REPLAY==='stock'){
-    const src=String(r.source),cue='const hipRoom=';assert.equal(src.split(cue).length,2);
-    return {...r,source:src.replace(cue,cue+'false ? 0 : 0 && ')};
+    const src=String(r.source),cue='? .12*weight : 0;';assert.equal(src.split(cue).length,2);
+    return {...r,source:src.replace(cue,'? 0 : 0;')};
   }
   return r;
 }});
@@ -149,6 +161,11 @@ function surfaces(mesh,distalBones) {
 }
 const id=process.argv[2],def=BY_ID[id],leftFree=id==='tamotsu'||id==='natsuko',controls=createHash('sha256'),rows=[];
 assert.ok(freemem()>8.5*2**30,'RAM floor');
+if(process.env.ARM_SHOWCASE){
+  const {titleReplay}=await import('./title-arm-replay.mjs');
+  const rows=await titleReplay(def,surfaces,leftFree,controls);
+  console.log(JSON.stringify({rows,pins,controls:controls.digest('hex')}));process.exit(0);
+}
 const visuals=await loadFighters([def,def]);
 for(const face of [1,-1]){
  const input={cur:{1:{},2:{}},prev:{},pressed(p,b){return !!this.cur[p][b]&&!this.prev[p]?.[b];},rumble(){}};

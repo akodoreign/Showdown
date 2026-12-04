@@ -631,6 +631,7 @@ export function createFighterVisual(fighter, scene, view) {
       shadow.position.set(fighter.x,.021,fighter.z ?? 0);
       shadow.scale.setScalar(1 / (1 + Math.max(0,fighter.y) * .3));
       shadow.visible = root.visible;
+      releaseWardrobe?.update?.(fighter);
     };
     if (view.wardrobe) {
       try { releaseWardrobe=view.wardrobe.mount(model.getObjectByName('Body_Base'),view.wardrobe,view.bindScale); }
