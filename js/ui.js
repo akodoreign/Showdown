@@ -220,22 +220,41 @@ export class UI {
     o.onclick = () => onClose();
     return o;
   }
-  controls(input) {
-    const o = this.overlay('controls');
+  controls(input, o = this.overlay('controls')) {
     const pads = input.pads();
     const fam = padFamily(pads[0]?.id);
+    const hkSelect = (slot) => {
+      const pad = slot === 'pad';
+      const choices = pad ? Array.from({length:Math.max(17,...pads.map(p => p.buttons.length))}, (_,i) => i) :
+        [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => 'Key' + c).concat(...['Digit','Numpad'].map(prefix => Array.from({length:10}, (_,i) => prefix+i)));
+      const candidates = choices.filter(c => input.canBindHeavyKick(slot,c) || (pad && input.heavyKickSwap(c)));
+      return `<select data-hk="${slot}" aria-label="Remap ${pad ? 'controller' : 'P'+slot} Heavy Kick"><option value="">Remap…</option>${candidates.map(c => {
+        const swap = pad && input.heavyKickSwap(c);
+        return `<option value="${c}">${pad ? padLabel(fam,c) : keyName(c)}${swap ? ' (alternate '+swap+')' : ''}</option>`;
+      }).join('')}</select>`;
+    };
     const row = (p) => {
       const k = input.keymap[p] || DEFAULT_KEYS[p];
       return `<tr><th>P${p} keys</th><td>${['up', 'down', 'left', 'right'].map(d => keyName(k[d][0])).join(' ')}<br>Step away / near: ${keyName((k.depthAway ?? DEFAULT_KEYS[p].depthAway)[0])} / ${keyName((k.depthNear ?? DEFAULT_KEYS[p].depthNear)[0])}</td>
-        <td>A ${keyName(k.A[0])} · B ${keyName(k.B[0])} · C ${keyName(k.C[0])} · D ${keyName(k.D[0])} · Evade ${(k.evade ?? DEFAULT_KEYS[p].evade).map(keyName).join(' / ') || '—'}</td></tr>`;
+        <td>A ${keyName(k.A[0])} · B ${keyName(k.B[0])} · C ${keyName(k.C[0])} · Light Kick ${keyName(k.D[0])} · Heavy Kick ${k.HK.map(keyName).join(' / ') || 'unbound'} ${hkSelect(p)} · Evade ${(k.evade ?? DEFAULT_KEYS[p].evade).map(keyName).join(' / ') || '—'}</td></tr>`;
     };
     const pm = input.padmap;
     o.innerHTML = `<div class="panel wide"><h2>Controls</h2><table>${row(1)}${row(2)}
-      <tr><th>Controller</th><td>Left stick / D-pad<br>Right stick ↑ / ↓: step away / near</td><td>A-slash ${padLabel(fam, pm.A[0])} · B-slash ${padLabel(fam, pm.B[0])} · C-slash ${padLabel(fam, pm.C[0])} / ${padLabel(fam, pm.C[1])} · Kick ${padLabel(fam, pm.D[0])} / ${padLabel(fam, pm.D[1])} · Evade ${(pm.evade ?? DEFAULT_PAD.evade).map(i => padLabel(fam,i)).join(' / ') || '—'} · Super ${padLabel(fam, pm.CD[0])} · Pause ${padLabel(fam, pm.start[0])}</td></tr></table>
+      <tr><th>Controller</th><td>Left stick / D-pad<br>Right stick ↑ / ↓: step away / near</td><td>A-slash ${padLabel(fam, pm.A[0])} · B-slash ${padLabel(fam, pm.B[0])} · C-slash ${pm.C.map(i => padLabel(fam,i)).join(' / ')} · Light Kick ${pm.D.map(i => padLabel(fam,i)).join(' / ')} · Heavy Kick ${pm.HK.map(i => padLabel(fam,i)).join(' / ') || 'unbound'} ${hkSelect('pad')} · Evade ${(pm.evade ?? DEFAULT_PAD.evade).map(i => padLabel(fam,i)).join(' / ') || '—'} · Super ${padLabel(fam, pm.CD[0])} · Pause ${padLabel(fam, pm.start[0])}</td></tr></table>
+      <p>D is Light Kick; HK is Heavy Kick. Hold down for a low kick (D) or a knockdown sweep (HK). Heavy Kick and sweep recover slowly. HK never triggers a special.</p>
       <p>Tap Evade while holding depth to dodge, or toward / away to roll. Neutral dodges near; depth wins on diagonals. Both leave you open during recovery.</p>
       <h3>Controllers</h3><ul class="pads">${pads.length ? pads.map(p => `<li>#${p.index} ${p.id.slice(0, 48)} → <b>P${input.padOwner[p.index] ?? '-'}</b> <button data-i="${p.index}" data-p="1">P1</button><button data-i="${p.index}" data-p="2">P2</button></li>`).join('') : '<li>No controller detected. Plug one in and press a button.</li>'}</ul>
       <div class="hint">Xbox and PlayStation (DualSense / DualShock) pads use the standard layout. Click to close.</div></div>`;
-    o.querySelectorAll('button').forEach(b => b.onclick = (e) => { e.stopPropagation(); input.assignPad(+b.dataset.i, +b.dataset.p); o.remove(); this.controls(input); });
+    o.querySelectorAll('select[data-hk]').forEach(s => {
+      s.onclick = e => e.stopPropagation();
+      s.onchange = () => {
+        if (!s.value) return;
+        const slot = s.dataset.hk === 'pad' ? 'pad' : Number(s.dataset.hk);
+        input.bindHeavyKick(slot, slot === 'pad' ? Number(s.value) : s.value);
+        this.controls(input,o);
+      };
+    });
+    o.querySelectorAll('button').forEach(b => b.onclick = (e) => { e.stopPropagation(); input.assignPad(+b.dataset.i, +b.dataset.p); this.controls(input,o); });
     o.onclick = () => o.remove();
     return o;
   }

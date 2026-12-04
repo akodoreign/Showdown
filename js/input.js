@@ -5,18 +5,18 @@ export const BUTTONS = ['A', 'B', 'C', 'D'];       // light slash, medium slash,
 
 export const DEFAULT_KEYS = {
   1: { depthAway: ['KeyR'], depthNear: ['KeyF'], up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'],
-       evade: ['KeyI'], A: ['KeyJ'], B: ['KeyK'], C: ['KeyL'], D: ['Semicolon', 'KeyU'], start: ['Escape', 'Enter'] },
+       evade: ['KeyI'], HK: ['KeyH'], A: ['KeyJ'], B: ['KeyK'], C: ['KeyL'], D: ['Semicolon', 'KeyU'], start: ['Escape', 'Enter'] },
   2: { depthAway: ['Numpad8','KeyO'], depthNear: ['Numpad5','KeyP'], up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'],
-       evade: ['Numpad4'], A: ['Numpad1', 'Comma'], B: ['Numpad2', 'Period'], C: ['Numpad3', 'Slash'], D: ['Numpad0', 'ShiftRight'], start: ['NumpadEnter', 'Backspace'] },
+       evade: ['Numpad4'], HK: ['Numpad6'], A: ['Numpad1', 'Comma'], B: ['Numpad2', 'Period'], C: ['Numpad3', 'Slash'], D: ['Numpad0', 'ShiftRight'], start: ['NumpadEnter', 'Backspace'] },
 };
 
 // Standard mapping indices. Xbox: A=0 B=1 X=2 Y=3 LB=4 RB=5 LT=6 RT=7 View=8 Menu=9.
 // PlayStation: Cross=0 Circle=1 Square=2 Triangle=3 L1=4 R1=5 L2=6 R2=7 Create=8 Options=9.
-export const DEFAULT_PAD = { A: [2], B: [3], C: [1, 5], D: [0, 4], CD: [7], evade: [6], start: [9], back: [8] };
+export const DEFAULT_PAD = { A: [2], B: [3], C: [1, 5], D: [0, 4], CD: [7], HK: [10], evade: [6], start: [9], back: [8] };
 
 const PAD_LABELS = {
-  xbox: { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'View', 9: 'Menu' },
-  ps: { 0: '✕', 1: '○', 2: '□', 3: '△', 4: 'L1', 5: 'R1', 6: 'L2', 7: 'R2', 8: 'Create', 9: 'Options' },
+  xbox: { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'View', 9: 'Menu', 10: 'LS click' },
+  ps: { 0: '✕', 1: '○', 2: '□', 3: '△', 4: 'L1', 5: 'R1', 6: 'L2', 7: 'R2', 8: 'Create', 9: 'Options', 10: 'L3' },
 };
 
 export function padFamily(id = '') {
@@ -32,8 +32,12 @@ function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 export class Input {
   constructor() {
     this.keys = new Set();
-    this.keymap = loadJSON('rs_keys', DEFAULT_KEYS);
-    this.padmap = loadJSON('rs_pad', DEFAULT_PAD);
+    const keys = loadJSON('rs_keys', {}), pad = loadJSON('rs_pad', {});
+    this.keymap = Object.fromEntries([1,2].map(p => [p, {...DEFAULT_KEYS[p], ...keys[p], HK: keys[p]?.HK ?? []}]));
+    this.padmap = {...DEFAULT_PAD, ...pad, HK: pad.HK ?? []};
+    // Old saves may already use the new default for something else. Never steal it.
+    for (const p of [1,2]) if (keys[p]?.HK == null && this.canBindHeavyKick(p, DEFAULT_KEYS[p].HK[0])) this.keymap[p].HK = [...DEFAULT_KEYS[p].HK];
+    if (pad.HK == null && this.canBindHeavyKick('pad', DEFAULT_PAD.HK[0])) this.padmap.HK = [...DEFAULT_PAD.HK];
     this.padOwner = loadJSON('rs_padowner', {});      // gamepad index -> player number
     this.prev = { 1: blank(), 2: blank() };
     this.cur = { 1: blank(), 2: blank() };
@@ -60,6 +64,36 @@ export class Input {
   saveKeys() { saveJSON('rs_keys', this.keymap); }
   savePad() { saveJSON('rs_pad', this.padmap); }
 
+  canBindHeavyKick(slot, code) {
+    const taken = (map, skipHK) => Object.entries(map).some(([action, codes]) =>
+      !(skipHK && action === 'HK') && codes.includes(code));
+    if (slot === 'pad') {
+      // R3 changes costume; 12–15 are the D-pad, 16 is the system button.
+      return Number.isInteger(code) && code >= 0 && !(code >= 11 && code <= 16) && !taken(this.padmap, true);
+    }
+    return [1,2].includes(slot) && typeof code === 'string' && !['KeyQ','BracketRight'].includes(code) &&
+      ![1,2].some(p => taken(this.keymap[p], p === slot));
+  }
+  // On a standard pad every button is occupied. Offer an explicit swap with a secondary
+  // slash/kick alias, never its primary face button or a menu/direction/trigger binding.
+  heavyKickSwap(code) {
+    const [old] = this.padmap.HK;
+    if ((old != null && !this.canBindHeavyKick('pad', old)) || !Number.isInteger(code) || (code >= 11 && code <= 16)) return null;
+    const owners = Object.keys(this.padmap).filter(k => this.padmap[k].includes(code));
+    const [k] = owners;
+    return owners.length === 1 && ['C','D'].includes(k) && this.padmap[k].indexOf(code) > 0 ? k : null;
+  }
+  bindHeavyKick(slot, code) {
+    if (!this.canBindHeavyKick(slot, code)) {
+      const swap = slot === 'pad' && this.heavyKickSwap(code);
+      if (!swap) return false;
+      this.padmap[swap] = this.padmap[swap].flatMap(i => i === code ? this.padmap.HK.slice(0,1) : [i]);
+    }
+    if (slot === 'pad') { this.padmap.HK = [code]; this.savePad(); }
+    else { this.keymap[slot].HK = [code]; this.saveKeys(); }
+    return true;
+  }
+
   poll() {
     for (const p of [1, 2]) {
       this.prev[p] = this.cur[p];
@@ -69,7 +103,7 @@ export class Input {
       s.depth = Number(k('depthNear')) - Number(k('depthAway'));
       s.up = k('up'); s.down = k('down'); s.left = k('left'); s.right = k('right');
       for (const b of BUTTONS) s[b] = k(b);
-      s.evade = k('evade'); s.start = k('start');
+      s.HK = k('HK'); s.evade = k('evade'); s.start = k('start');
       s.costume = this.keys.has(p===1?'KeyQ':'BracketRight');
       for (const pad of this.pads()) {
         if (this.padOwner[pad.index] !== p) continue;
@@ -80,12 +114,14 @@ export class Input {
         s.left ||= ax[0] < -0.5 || pr(14); s.right ||= ax[0] > 0.5 || pr(15);
         for (const b of BUTTONS) s[b] ||= (this.padmap[b] || []).some(pr);
         if ((this.padmap.CD || []).some(pr)) { s.C = true; s.D = true; }
+        s.HK ||= this.padmap.HK.some(pr);
         s.evade ||= (this.padmap.evade ?? DEFAULT_PAD.evade).some(pr);
         s.start ||= (this.padmap.start || []).some(pr);
         s.back ||= (this.padmap.back || []).some(pr);
         s.costume ||= pr(11);
         s.padFamily = padFamily(pad.id);
       }
+      s.hkPressed = s.HK && !this.prev[p].HK; // also carried by raw snapshots for legacy four-button readers
       this.cur[p] = s;
     }
   }
@@ -115,7 +151,7 @@ export class Input {
     try { pad?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: strength, weakMagnitude: strength * 0.6 }); } catch { /* unsupported */ }
   }
 }
-function blank() { return { up: false, down: false, left: false, right: false, A: false, B: false, C: false, D: false, evade: false, start: false, back: false }; }
+function blank() { return { up: false, down: false, left: false, right: false, A: false, B: false, C: false, D: false, HK: false, evade: false, start: false, back: false }; }
 
 // --------------------------------------------------------------- command reader (motions, buffer, dashes)
 // lenient motions: a diagonal can start or end a quarter circle (1236, 2369), the down-down may be made from the
@@ -150,6 +186,9 @@ export class CommandReader {
       const b = pr.includes('C') ? 'C' : pr.includes('B') ? 'B' : pr.includes('A') ? 'A' : 'D';
       it.btn = b; it.strength = { A: 0, B: 1, C: 2, D: 1 }[b];
       it.motion = this.match(24);
+    } else if (pressed.HK ?? raw.hkPressed) {
+      // A normal only: no slash strength and no consumption of stored motions.
+      it.btn = 'HK';
     }
     return it;
   }

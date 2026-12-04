@@ -92,9 +92,45 @@ function rightArmAngles(model) {
     wristRoll:signed(radial.clone().applyQuaternion(align(fore,hand)),thumb.clone().applyQuaternion(handQ),hand),
     wristBend:round(T.MathUtils.radToDeg(fore.angleTo(hand)))};
 }
+// Compare the actual palmar (not dorsal) skin to the lower half of the shaft.
+// Classify faces on the pinned translation-only native bind, before skinning.
+function supportSurface(skin,held){
+  const {position,skinIndex,skinWeight}=skin.geometry.attributes, index=skin.geometry.index;
+  const bone=n=>skin.skeleton.getBoneByName('LeftHand'+n), palm=bone('');
+  const closing=v().crossVectors(bone('Index1').position.clone().sub(bone('Pinky1').position),bone('Middle1').position).normalize();
+  if(closing.z<0)closing.negate();
+  const palmIndex=skin.skeleton.bones.indexOf(palm), faces=[];
+  const isPalm=i=>[0,1,2,3].some(j=>skinIndex.getComponent(i,j)===palmIndex && skinWeight.getComponent(i,j)>.5);
+  for(let k=0;k<index.count;k+=3){
+    const ids=[0,1,2].map(j=>index.getX(k+j));if(!ids.every(isPalm))continue;
+    const [a,b,c]=ids.map(i=>v().fromBufferAttribute(position,i));
+    if(T.Triangle.getNormal(a,b,c,v()).dot(closing)>.55)faces.push(ids);
+  }
+  assert.ok(faces.length>5,'missing weighted palmar facets');
+  return ()=>{
+    const up=v(0,1,0), origin=held.getWorldPosition(v());
+    const axis=held.localToWorld(v(0,1,0)).sub(origin).normalize();
+    const transverseUp=up.clone().projectOnPlane(axis).normalize();
+    const winding=Math.sign(skin.matrixWorld.determinant());
+    let best=Infinity, closest;
+    for(const ids of faces){
+      const tri=new T.Triangle(...ids.map(i=>skin.localToWorld(skin.getVertexPosition(i,v()))));
+      // Nearest point on the finite palm facet to the shaft line. In its
+      // transverse plane the line is the origin.
+      const vertices=[tri.a,tri.b,tri.c].map(p=>p.clone().sub(origin).projectOnPlane(axis));
+      const projected=new T.Triangle(...vertices), q=projected.closestPointToPoint(v(),v());
+      const squared=q.lengthSq();if(squared>=best)continue;
+      const n=tri.getNormal(v()).multiplyScalar(winding), inward=q.clone().negate().normalize();
+      best=squared;closest={skinUp:round(n.dot(up)),towardShaft:round(n.dot(inward)),
+        underside:round(inward.dot(transverseUp)),radiusMm:round(1000*Math.sqrt(squared))};
+    }
+    return closest;
+  };
+}
 function makeProbe(model, a) {
   const held=model.getObjectByName('Held_Yari'), skin=model.getObjectByName('Body_Base');
   assert.ok(held && skin.isSkinnedMesh);
+  const leftSurface=supportSurface(skin,held);
   const parts=['shaft','primary_wrap','forward_grip'].map(n=>held.getObjectByName(n));
   // Finite rings in authored prop space; includes wrap ends and is not an infinite cylinder.
   const rings=parts.map(p=>{
@@ -138,7 +174,7 @@ function makeProbe(model, a) {
     const tip=blade.localToWorld(v(0,blade.geometry.boundingBox.max.y,0));
     const inv=held.matrixWorld.clone().invert().multiply(skin.matrixWorld);
     return {pf:a.game.pf,mf:a.mf,state:a.state,visible:held.visible,forward:round(dir.x*a.facing),rise:round(dir.y),
-      rightArm:rightArmAngles(model),tipForward:round((tip.x-a.x)*a.facing),...Object.fromEntries(sides.map((s,i)=>[s,measure(s,samples[i],mmScale,inv)]))};
+      leftSurface:leftSurface(),guideQ:model.getObjectByName('LeftHand').getWorldQuaternion(new T.Quaternion()).toArray(),rightArm:rightArmAngles(model),tipForward:round((tip.x-a.x)*a.facing),...Object.fromEntries(sides.map((s,i)=>[s,measure(s,samples[i],mmScale,inv)]))};
   }};
 }
 
@@ -238,8 +274,25 @@ for(const face of [1,-1])test(`Natsuko live yari (${face})`,async t=>{
     }
     assert.equal(errors.length,0,errors.join('\n'));
   });
+  await t.test('left palmar skin faces up into the shaft in held poses',()=>{
+    for(const name of ['block',...inWindow,'return+8']){
+      const h=marks[name].leftSurface;
+      assert.ok(h && h.radiusMm>0 && h.radiusMm<=20 && h.skinUp>.45 && h.towardShaft>.40 && h.underside>.45,
+        `${name}: closest weighted palmar facet ${JSON.stringify(h)}`);
+    }
+  });
+  await t.test('guide turns through release and recapture without a one-frame flip',()=>{
+    for(const keys of [Array.from({length:5},(_,i)=>`throw@${i}`),
+      ...['return','pickup'].map(n=>Array.from({length:4},(_,i)=>`${n}+${i+4}`))]){
+      for(let i=1;i<keys.length;i++){
+        const q=k=>new T.Quaternion().fromArray(marks[k].guideQ);
+        const degrees=T.MathUtils.radToDeg(q(keys[i-1]).angleTo(q(keys[i])));
+        assert.ok(degrees<=75,`${keys[i-1]} to ${keys[i]}: guide rotated ${degrees}° in one frame`);
+      }
+    }
+  });
   await t.test('silhouette: guard, forward thrust at active frames, recovery',()=>{
-    assert.ok(marks.guard.forward>.35 && marks.guard.rise>0,'guard tip must point up and toward opponent');
+    assert.ok(marks.guard.rise>.61 && marks.guard.rise<.84 && marks.guard.forward>.5 && marks.guard.Left.radialMm>120,'stationary carry must be diagonal and one-handed');
     for(const name of inWindow){
       const p=marks[name];
       assert.ok(p.forward>.65 && p.tipForward>marks.guard.tipForward+.06,
@@ -250,7 +303,7 @@ for(const face of [1,-1])test(`Natsuko live yari (${face})`,async t=>{
     }
   });
   await t.test('throw releases the guide hand before launch; both hands unclose in flight',()=>{
-    const {guard,windup,release}=marks;
+    const {block:guard,windup,release}=marks;
     assert.equal(windup.mf,13);assert.equal(release.mf,14);assert.ok(windup.visible&&!release.visible);
     assert.ok(windup.forward>.5 && windup.Left.radialMm>45 && windup.Right.radialMm<65,
       `mf13 forward=${windup.forward}, guide/primary radii=${windup.Left.radialMm}/${windup.Right.radialMm} mm`);
@@ -274,6 +327,11 @@ for(const face of [1,-1])test(`Natsuko live yari (${face})`,async t=>{
       const errors=[];
       for(const name of names){
         const p=marks[name],h=p[s],near=digits.filter(d=>h.near[d]);
+        // Opening, stationary recovery and pickup now intentionally leave the left hand free.
+        if(s==='Left' && !['block','return+8',...inWindow].includes(name)){
+          if(!p.visible || h.radialMm<120 || digits.some(d=>h.near[d]))errors.push(`${name}: free hand on shaft`);
+          continue;
+        }
         if(!p.visible || h.radialMm>65 || !h.near.Palm || !h.near.Thumb || near.length<3 || h.depthMm>2 ||
           (s==='Left' && h.palm[1]-p.Right.palm[1]<.12)){
           errors.push(`${name} pf${p.pf} mf${p.mf}: radial ${h.radialMm} mm, `+

@@ -331,7 +331,10 @@ export const BY_ID = Object.fromEntries(ROSTER.map(r => [r.id, r]));
 // Universal command list (shown on the move list).
 export const UNIVERSAL = [
   ['Light / Medium / Heavy slash', 'A / B / C'],
-  ['Kick', 'D'],
+  ['Light kick', 'D'],
+  ['Low kick', '↓ + D'],
+  ['Heavy kick', 'HK'],
+  ['Sweep', '↓ + HK'],
   ['Throw (close)', '6 + C'],
   ['Dash / Backstep', '66 / 44'],
   ['Dodge (depth)', 'Hold far / near + Evade; neutral dodges near'],

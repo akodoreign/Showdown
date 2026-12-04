@@ -9,7 +9,10 @@ const sha = text => createHash('sha256').update(text).digest('hex');
 const raw = fs.readFileSync(file,'utf8'), input=sha(raw);
 const stock='b19b4a215c67bf4558b8496c4d008c38213007c189be1323ef15750acfb7b362';
 const edited='7b49137e98dfbea588357adbf95391c24fa627e89c0b21acf3f8a61d266ba9a1';
-if(input===edited){console.log('Already authored:',input);process.exit(0);}
+// The approved waist and high-finish release supersedes this first-pass rekey.
+const approved='4a751e8f1e39d4402fa78de819024496fa953c81d35cb354d5310ad7dfbfa4e4';
+const forwardGaze='93a50aa30de2782e56d323d60ce03df1dc636f34e945257f7cf863bbb55f889d';
+if(input===edited || input===approved || input===forwardGaze){console.log('Already authored:',input);process.exit(0);}
 assert.equal(input,stock,'Unrecognized animation; inspect before reauthoring');
 const data=JSON.parse(raw), tracks=['Spine','Spine1','Spine2'].map(n=>data.clip.tracks.find(t=>t.name===n+'.quaternion'));
 const [lower,middle,upper]=tracks;

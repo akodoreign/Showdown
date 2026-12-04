@@ -7,18 +7,24 @@ import { STANCE, FLAVOUR, BREATH, KEYS, victoryFor } from './stances.js';
 import { unarmedStrike } from './unarmed-strikes.js';
 import { MOVES } from './moves.js';
 
+// Forward and anatomical-right clearance for the empty hand, in pose units.
+// The broad Shogen body needs extra space in front of the thigh as well as the ribs.
+const COMPACT_READY = [.18, .21];
+const CROUCH_READY = {rensei: COMPACT_READY, sayo: COMPACT_READY, shizue: COMPACT_READY,
+  mitsue: COMPACT_READY, shogen: [.30, .26]};
+
 const TAU = Math.PI * 2;
 // Live models are turned 1.02 rad toward the camera; a pose foot unit moves the foot this far along the lane.
 const LANE = Math.sin(1.02) * .72;
 const WALK_A = .5, RUN_A = .62;                // half stride, in pose foot units
 
 export class Animator {
-  constructor(f, { height = 1.78, equippedWeapon = f.def.weapon, sheathed = false, hilt = null, chestY = 1.24, drawDir = null, blade = 0 } = {}) {
+  constructor(f, { height = 1.78, equippedWeapon = f.def.weapon, sheathed = false, hilt = null, crouchHilt = hilt, chestY = 1.24, drawDir = null, blade = 0 } = {}) {
     this.f = f;
     this.scale = height / 1.78;
     this.equippedWeapon = equippedWeapon;
     this.sheathed = sheathed;
-    this.hilt = hilt; this.chestY = chestY;
+    this.hilt = hilt; this.crouchHilt = crouchHilt; this.chestY = chestY;
     this.drawDir = drawDir; this.blade = blade;   // saya axis pointing out of the mouth, blade length     // rest-space grip point of the sheathed blade (from fit.json stow)
     this.t = 0;                      // animation clock, advances only when the fighter itself updates
     this.phase = 0;                  // walk / dash cycle
@@ -70,7 +76,7 @@ export class Animator {
 
   // Hand goals (fighter-pose toHand space) on the real hilt and saya mouth, following the hips' forward shift.
   hiltHands(p) {
-    const s = this.scale, [x, y, z] = this.hilt;
+    const s = this.scale, [x, y, z] = this.f.state === 'crouch' ? this.crouchHilt : this.hilt;
     const t = (dx, dy, dz) => [(z + dz + p.hx * s * .73) / (s * .86), (y + dy - this.chestY) / s + 1.24, clamp((x + dx) / s, -.48, .48)];
     return { wh: t(-.03, .01, .02), oh: t(.02, -.05, -.08) };
   }
@@ -153,6 +159,13 @@ export class Animator {
   attack() {
     const p = this.attackPose();
     const f = this.f, m = f.move;
+    if (f.def.id === 'gendo' && this.weapon === 'bo' && f.def.offhand === 'jitte' && m.normal && m.name === 'heavy') {
+      // Carry the offhand around the ribs as the bo swings. Move only the lateral
+      // left-hand IK goal; the existing solve retains limb lengths and the palm mount.
+      const enter = smooth((f.mf - (m.startup - 8)) / 8);
+      const leave = smooth((m.total - f.mf - 6) / 9);
+      p.oh[2] += .07 * enter * leave;
+    }
     if (!this.sheathed || f.disarmed || !this.drawn(m)) return p;
     const S = Math.max(1, m.startup);
     const out = clamp(f.mf / (S * .55), 0, 1);                               // draw: first 55 % of startup
@@ -163,7 +176,7 @@ export class Animator {
 
   // Same rule live-fighter uses to draw the sheathed blade for a move.
   drawn(m) {
-    return m.normal ? !/kick|throw/i.test(m.name) : !['buff', 'heal', 'counter', 'shout', 'teleport', 'pillar'].includes(m.type);
+    return m.normal ? !m.kick && !/kick|throw/i.test(m.name) : !['buff', 'heal', 'counter', 'shout', 'teleport', 'pillar'].includes(m.type);
   }
 
   attackPose() {
@@ -173,7 +186,7 @@ export class Animator {
       const strike = unarmedStrike(home, m, mf);
       if (strike) return strike;
     }
-    if (f.disarmed && m.normal && !['kick', 'crKick', 'jKick', 'throw'].includes(m.name)) {
+    if (f.disarmed && m.normal && !m.kick && !['kick', 'crKick', 'jKick', 'throw'].includes(m.name)) {
       return lerp(home, this.key(f.frame), easeOut(mf / Math.max(3, m.startup)));
     }
     const [kw, ks] = this.moveKeys(m);
@@ -393,6 +406,16 @@ export class Animator {
         add(p, { lean: -18, hx: -.1, head: [-8, 0], fl: [-.15, -.2], fr: [-.05, -.25] }, u);
         return p;
       }
+      case 'graspHold': case 'grasped': {
+        const caught=st==='grasped', sway=Math.sin(f.sf*.31);
+        if(!caught){this.heldMove=f.move;this.heldFacing=f.facing;}
+        // Keep weight over staggered feet: one fighter braces into the bind,
+        // the other pulls their shoulder back against it.
+        return set(this.key('idle'),{hy:caught?-.14:-.11, hx:caught?-.035:.055,
+          lean:caught?-9+4*sway:11, twist:caught?12+8*sway:-12,
+          head:[caught?8-4*sway:-5,caught?5*sway:0], fl:[.19,.11],fr:[-.20,.10],
+          wh:[.09,1.07,-.26],oh:[.36,1.24,.22],gripW:0});
+      }
       case 'blockstun': return this.block();
       case 'hitstun': case 'stunned': {
         if (st === 'stunned' && f.sf > 12) {                 // dizzy sway
@@ -406,7 +429,16 @@ export class Animator {
       case 'down': case 'ko': return this.down();
       case 'getup': return this.getup();
       case 'win': return this.victory();
-      case 'attack': if (f.move) return this.attack();
+      case 'attack':
+        if(f.move && f.move===this.heldMove && f.move.name==='throw'){
+          const dt=f.mf-f.move.startup-f.move.active, back=f.facing!==this.heldFacing;
+          const drive=smooth((dt+1)/7), recover=smooth((dt-6)/Math.max(1,f.move.recovery-8));
+          return set(this.calm(), {hy:-.12+.04*drive, hx:.10+.19*drive,
+            lean:12+12*drive, twist:-13+(back?-30:16)*drive,head:[-6,0],
+            oh:[.46+.19*drive,1.33,.19],wh:[.12,1.1,-.23],
+            fl:[.24,.10],fr:[-.20,.10],gripW:0},1-recover);
+        }
+        if (f.move) return this.attack();
     }
     return this.calm();
   }
@@ -452,6 +484,8 @@ export class Animator {
       if (this.spinT >= 0) this.spinT++;
     }
     let p = this.raw();
+    const ready = CROUCH_READY[f.def.id];
+    if (ready) p.crouchReady = Number(this.sheathed && !f.disarmed && f.state === 'crouch');
     // Sachiko carries her club from a taller ready pose. Change the pose key,
     // before the usual state fade and foot IK, rather than lifting the model.
     if (f.def.id === 'sachiko' && !f.disarmed && f.grounded && f.game?.phase === 'fight' &&
@@ -497,6 +531,17 @@ export class Animator {
     // (the hitstop tremble is game.js's render offset)
     sane(p);
     this.prev = clone(p);
+    // Fade the ready weight with the ordinary pose, but keep the offset out of
+    // pose history: drawing from crouch must start on the original attack path.
+    if (ready && this.sheathed && !f.disarmed && f.free && p.crouchReady) {
+      // Lead the hand around the ribs, then lower it to hilt height. A
+      // straight interpolation cuts the body or thigh halfway down.
+      const w = p.crouchReady, arc = 4 * w * (1 - w);
+      const out = 1 - (1 - w) ** 8 + .22 * arc;
+      p.wh[0] += ready[0] * out;
+      p.wh[1] += .14 * arc;
+      p.wh[2] -= ready[1] * out;
+    }
     return p;
   }
 }

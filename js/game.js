@@ -9,6 +9,7 @@ import { attackMaterial, guardSound, impactSound, releaseSound } from './audio.j
 const LENS_SHIFT = 0.19;   // share of the screen height the view is shifted down (see render)
 const overlap = (a, b) => a && b && a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
 const pick = (v, s) => Array.isArray(v) ? v[Math.min(s, v.length - 1)] : v;
+export const GRASP_HOLD_TICKS = 45;
 
 export class Match {
   constructor(opts, ctx) {
@@ -31,6 +32,7 @@ export class Match {
   emit(type, data) { this.events?.(type, data); }
 
   startRound() {
+    this.grasp = null;
     for (const p of this.projectiles) this.scene.remove(p.mesh);
     for (const d of this.drops) this.scene.remove(d.mesh);
     this.projectiles = []; this.pillars = []; this.drops = [];
@@ -61,6 +63,10 @@ export class Match {
     if (this.train) this.trainInput(human[0]);
     const held = () => {
       this.f.forEach((f, i) => {
+        if (this.grasp) {
+          if (f === this.grasp.att && human[i]?.btn === 'C') this.grasp.press = human[i];
+          return; // Never leak buttons pressed while attached into the neutral buffer.
+        }
         if (human[i]?.btn) f.buffer = { ...human[i], t: 10 };
         if (human[i]?.evade && this.phase === 'fight') f.frozenEvade = human[i];
       });
@@ -105,6 +111,7 @@ export class Match {
     }
     if (this.combo) this.f.forEach((f, i) => { if (!['hitstun', 'knockdown', 'stunned', 'down', 'ko'].includes(this.f[1 - i].state) && this.combo[i]) { this.combo[i] = 0; this.hud.comboEnd?.(i + 1); } });
     this.faceEachOther();
+    if (this.grasp) this.updateGrasp();
     this.pushApart();
     // Grabs and shouts, like melee, must see both fighters' current positions and i-frames.
     for (const f of this.f) if (f.state === 'attack' && f.mf === f.move.startup) f.move.contact?.();
@@ -112,7 +119,7 @@ export class Match {
     this.updateProjectiles();
     this.updatePillars();
     for (const f of this.f) if (f.raging && this.pf % 2 === 0) this.fx.rageFlame(f);
-    for (const f of this.f) if (f.state === 'attack' && f.move && f.mf === f.move.startup + 1 && f.move.dmg && !f.move.breath) {
+    for (const f of this.f) if (f.state === 'attack' && f.move && f.mf === f.move.startup + 1 && f.move.dmg && !f.move.breath && !f.move.kick && f.move.guard !== 'throw') {
       const m = f.move; this.fx.slash(f, m.super ? (m.def.color ?? 0xffffff) : m.special ? (m.def.color ?? 0xe8f0ff) : 0xffffff, m.heavy || m.super, m.crouch || m.guard === 'low', m.name === 'heavy' || m.name === 'jHeavy' ? -0.8 * a.facing : 0);
     }
     if (this.train) {
@@ -163,6 +170,7 @@ export class Match {
     }
   }
   pushApart() {
+    if (this.grasp) return;
     const [a, b] = this.f;
     const through = (f) => f.state === 'attack' && f.move?.through && f.mf > f.move.startup && f.mf <= f.move.startup + f.move.active;
     if (through(a) || through(b)) return;
@@ -186,13 +194,71 @@ export class Match {
     if (Math.abs(a.z - b.z) >= MELEE_DEPTH) return;
     const aAct = a.isActive() && overlap(a.hitbox(), b.hurtbox());
     const bAct = b.isActive() && overlap(b.hitbox(), a.hurtbox());
+    // A strike interrupts a reaching hand. Simultaneous grabs cannot pick a winner by player slot.
+    const aGrab = aAct && a.move.name === 'throw', bGrab = bAct && b.move.name === 'throw';
+    if (aGrab || bGrab) {
+      if (aGrab && bGrab) { a.hitCount++; b.hitCount++; return; }
+      if (aGrab && bAct) return this.hit(b, a, b.move);
+      if (bGrab && aAct) return this.hit(a, b, a.move);
+      return this.catchGrasp(aGrab ? a : b, aGrab ? b : a);
+    }
     // sword clash: both armed attacks meet on the same frame
-    if (aAct && bAct && !a.disarmed && !b.disarmed && a.move.normal && b.move.normal && a.def.weapon !== 'fists' && b.def.weapon !== 'fists') {
+    if (aAct && bAct && !a.disarmed && !b.disarmed && a.move.normal && b.move.normal && !a.move.kick && !b.move.kick && a.def.weapon !== 'fists' && b.def.weapon !== 'fists') {
       return this.clash();
     }
     const bMove = b.move;
     if (aAct) this.hit(a, b, a.move);
     if (bAct && bMove && b.state === 'attack') this.hit(b, a, bMove);
+  }
+
+  catchGrasp(att, def) {
+    if (this.phase !== 'fight' || !def.grounded || def.invuln || ['knockdown','down','getup','ko'].includes(def.state)) return;
+    const gap = (def.x - att.x) * att.facing;
+    if (gap <= 0 || gap >= .95) return;
+    this.grasp = {att, def};
+    att.state = 'graspHold'; def.state = 'grasped'; def.move = null;
+    for (const f of [att, def]) {
+      f.sf = 0; f.y = f.vx = f.vy = f.vz = 0; f.buffer = null; f.countering = false; f.frame = f.pickFrame();
+    }
+    this.alignGrasp(att, def);
+  }
+
+  alignGrasp(att, def) {
+    // Slide the pair together at a wall rather than clamping the victim onto the attacker.
+    const offset = att.facing * .56;
+    def.x = Math.max(-STAGE_HALF, Math.min(STAGE_HALF, att.x + offset));
+    att.x = def.x - offset; def.z = att.z; def.facing = -att.facing;
+  }
+
+  updateGrasp() {
+    const {att, def} = this.grasp;
+    if (att.state !== 'graspHold' || def.state !== 'grasped') return this.breakGrasp();
+    this.alignGrasp(att, def);
+    const press = att.intent.btn === 'C' ? att.intent : this.grasp.press;
+    if (!press) {
+      if (att.sf >= GRASP_HOLD_TICKS) this.breakGrasp();
+      return;
+    }
+    this.grasp = null;
+    const dir = Math.sign(press.x) || 1;
+    if (dir < 0) [att.x, def.x] = [def.x, att.x]; // pivot around the pair, including at a wall
+    att.facing *= dir; def.facing = -att.facing;
+    const m = att.move;
+    m.graspRelease = dir; m.launch = true;
+    att.state = 'attack'; att.mf = m.startup + m.active; att.sf = att.mf;
+    this.hit(att, def, m);
+    if (def.state === 'knockdown') { def.vx = att.facing * 6 / 60; def.vy = 6 / 60; }
+    att.frame = att.pickFrame(); def.frame = def.pickFrame();
+  }
+
+  breakGrasp() {
+    if (!this.grasp) return;
+    for (const f of [this.grasp.att, this.grasp.def]) {
+      if (f.state === 'graspHold' || f.state === 'grasped') {
+        f.toNeutral(); f.frame = f.pickFrame();
+      }
+    }
+    this.grasp = null;
   }
 
   clash() {
@@ -210,14 +276,18 @@ export class Match {
   hit(att, def, m, proj = null) {
     if (!m || this.phase === 'ko') return;
     const wasHurt = ['hitstun', 'knockdown', 'stunned'].includes(def.state);
-    if (proj ? false : att.hitDoneFrame === att.mf) return;
+    const toss = !proj && !!m.graspRelease;
+    if (!proj && att.hitDoneFrame === att.mf) return;
     const pos = { x: (proj ? proj.x : def.x + Math.sign(att.x - def.x || def.facing) * 0.16), y: proj ? proj.y : def.y + 1.15 * def.scale };
-    att.hitCount++; att.lastHitF = att.mf; att.hitDoneFrame = att.mf;
+    // A lingering projectile has its own contact ledger; don't spend the new grab's catch.
+    if (!proj || att.move?.guard !== 'throw') {
+      att.hitCount++; att.lastHitF = att.mf; att.hitDoneFrame = att.mf;
+    }
     if (def.invuln > 0 || def.state === 'ko') return;
     // counter stances (Razor's Edge, Kakita's First Stance, Wolf's Bite, When the Veil Moves)
     if (def.countering && !proj) return this.counterStrike(def, att);
     if (def.countering && proj && def.move?.def?.id === 'razor') { this.popup(def, 'Evaded'); proj.dead = true; return; }
-    if (def.buff('evade') && !m.super && Math.random() < def.buff('evade').mag) { this.popup(def, 'Evade!'); def.afterimage = 12; return; }
+    if (!toss && def.buff('evade') && !m.super && Math.random() < def.buff('evade').mag) { this.popup(def, 'Evade!'); def.afterimage = 12; return; }
     const dir = Math.sign(def.x - (proj ? proj.x - proj.vx : att.x)) || att.facing;
     const material = attackMaterial(att, m, proj);
     // guard
@@ -243,8 +313,8 @@ export class Match {
     let dmg = this.damageOf(att, def, m);
     const counterHit = def.state === 'attack' && def.mf <= (def.move?.startup ?? 0);
     if (counterHit) dmg *= 1.25;
-    const armored = def.buff('armor') || (def.state === 'attack' && def.move?.armor && def.mf <= def.move.startup + def.move.active);
-    if (def.buff('armor')) dmg *= def.buff('armor').mag;
+    const armored = !toss && (def.buff('armor') || (def.state === 'attack' && def.move?.armor && def.mf <= def.move.startup + def.move.active));
+    if (armored && def.buff('armor')) dmg *= def.buff('armor').mag;
     def.hp = Math.max(0, def.hp - dmg);
     def.flash = 4;
     def.combo = (def.combo || 0) + 1;
@@ -255,7 +325,7 @@ export class Match {
     }
     // effects
     const heavy = m.heavy || m.super || dmg > 120;
-    const bladed = att.def.weapon !== 'fists' && !att.disarmed && !proj;
+    const bladed = !m.kick && !toss && att.def.weapon !== 'fists' && !att.disarmed && !proj;
     this.fx.impact(pos.x, pos.y, dir, { z: def.z, color: m.def?.color ?? 0xfff0b0, heavy, cut: bladed || !!m.super });
     if (bladed) this.fx.blood(pos.x, pos.y, dir, heavy ? 64 : 26, def.z);
     this.punch = Math.max(this.punch ?? 0, heavy ? 1 : 0.35);
@@ -288,6 +358,7 @@ export class Match {
     if (eff?.text) this.popup(def, eff.text, 0xffd34a);
     // disarm on a landed super (Samurai Shodown weapon break)
     if (m.super && def.def.weapon !== 'fists' && !def.disarmed && def.hp > 0) this.disarm(def);
+    if (this.grasp && (!armored || m.super || def.hp <= 0)) this.breakGrasp();
     if (def.hp <= 0) return this.ko(att, def, m);
     if (armored && !m.super) { this.emit('hit', { attacker: att.def.id, defender: def.def.id, dmg }); return; }
     def.move = null; def.countering = false;
@@ -359,6 +430,7 @@ export class Match {
     this.emit('ko', { winner: att.def.id, loser: def.def.id, super: !!m?.super });
   }
   timeUp() {
+    this.breakGrasp();
     this.finishRoundClothes();
     const [a, b] = this.f;
     this.hud.announce('Time!', 'ko');

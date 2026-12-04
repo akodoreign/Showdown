@@ -1,4 +1,6 @@
 import { bindNativeMotion } from './native-motion.js';
+import { sachikoRibFit } from './sachiko-rib-fit.js';
+import { fourKicks } from './four-kicks.js';
 import { evasionPose } from './evasion-pose.js';
 import { EVADE } from '../evasion.js';
 import { localMotions, nativeRecord, nativePose } from './local-motions.js';
@@ -437,11 +439,7 @@ export class HumanoidPlayback {
 }
 
 // The simulation owns position and hit frames. Retimed visual clips supply the poses between them.
-const kicks = {
-  kick: [103,.388],
-  crKick: [213,.361],
-  jKick: [422,.541],
-};
+const airKick = [422,.541];
 
 export function combatPlayback(visual, bank, updateBase) {
   const player = new HumanoidPlayback(visual);
@@ -452,6 +450,7 @@ export function combatPlayback(visual, bank, updateBase) {
     node===visual.model||node===player.hips||/Spine|Neck|Head|Shoulder|Arm|Hand/.test(node.name));
   let kickGuard;
   const impact=new ImpactRecovery(player,bank,entries);
+  const groundedKick=fourKicks(player,bank,entries);
   const evade=evasionPose(player,bank,entries,EVADE);
   const roundPoses=new Map();
   const def=visual.f.def;
@@ -466,6 +465,7 @@ export function combatPlayback(visual, bank, updateBase) {
   function bindStandingUpper(record,stance=false,upright=false){
     const binding=bindNativeMotion(visual.model,record,{upperBody:true});
     if(!club)return binding;
+    binding.fitRecoil=sachikoRibFit(record,player.byName);
     const track=record.clip.tracks.find(t=>t.name==='Hips.quaternion');
     const hip=stance ? new THREE.QuaternionKeyframeTrack(track.name,track.times,track.values).createInterpolant() : null;
     const sample=binding.sample, pelvis=new THREE.Vector3(), pivot=new THREE.Vector3(), neck=new THREE.Vector3(), side=new THREE.Vector3(), up=new THREE.Vector3(), axis=new THREE.Vector3();
@@ -519,7 +519,7 @@ export function combatPlayback(visual, bank, updateBase) {
   const neutralTakes=new Map();
   const movePoses=new Map();
   localMotions().then(entries=>{
-    evade.load(entries);
+    evade.load(entries);groundedKick.load(entries);
     for(const entry of entries) {
       const fighter=visual.f.def;
       if(entry.folder===neutralSlug || entry.folder===boxingGuard || entry.folder==='fighting-idle'){
@@ -545,17 +545,17 @@ export function combatPlayback(visual, bank, updateBase) {
             lead:prelude?bindNativeMotion(visual.model,prelude,{upperBody:true}):null});
         }).catch(()=>{});
       }
-      const unarmedRole=fighter.weapon==='fists' && ['victory-taunt','standing-kick'].includes(entry.role);
+      const unarmedRole=fighter.weapon==='fists' && entry.role==='victory-taunt';
       const common=['timeout-loss','ground-ko','straight-punch'].includes(entry.role) || entry.role?.endsWith('-reaction');
       const swordGuard=entry.role==='nodachi-guard' && fighter.weapon==='nodachi';
       if(!entry.role || !(common || entry.role===introRole || unarmedRole || swordGuard)) continue;
       nativeRecord(entry,visual.f.def.id).then(record=>{
         if(swordGuard || entry.role==='straight-punch' || entry.role.endsWith('-reaction')) roundPoses.set(entry.role,bindStandingUpper(record));
-        else roundPoses.set(entry.role,nativePose(visual,record,{travel:['unarmed-intro','standing-kick'].includes(entry.role),support:entry.support}));
+        else roundPoses.set(entry.role,nativePose(visual,record,{travel:entry.role==='unarmed-intro',support:entry.support}));
       }).catch(()=>{});
     }
   });
-  let applied=false, stance, gait, stepKick;
+  let applied=false, groundAction=false, gait;
   const handStrikes=new Set(['light','medium','heavy','crHeavy']);
   const steppingPunch=f=>f.state==='attack' && f.move?.normal && handStrikes.has(f.move.name) &&
     (f.disarmed || f.def.weapon==='fists');
@@ -576,7 +576,7 @@ export function combatPlayback(visual, bank, updateBase) {
        Math.hypot(fighter.x-gait.last.x,(fighter.z??0)-gait.last.z)>.35*player.height)) gait=undefined;
     updateBase();
     if(fighter.grounded && (fighter.state==='dodge' || fighter.state==='roll')){
-      saveBase();evade.apply(saved);applied=true;gait=stance=exit=undefined;return;
+      saveBase();evade.apply(saved);applied=true;gait=exit=undefined;return;
     }
     evade.reset();
     const game=fighter.game;
@@ -600,35 +600,23 @@ export function combatPlayback(visual, bank, updateBase) {
       });
       visual.root.updateMatrixWorld(true);applied=true;gait=undefined;return;
     }
-    const nativeKick=roundPoses.get('standing-kick'), move=fighter.move;
-    if(nativeKick && fighter.grounded && fighter.state==='attack' && move?.normal && move.name==='kick') {
-      saveBase();
-      const first=move.startup+1,last=move.startup+move.active,frame=fighter.mf;
-      const time=frame<=first?THREE.MathUtils.lerp(.20,.633333,frame/first):
-        frame<=last?THREE.MathUtils.lerp(.633333,.716667,(frame-first)/Math.max(1,last-first)):
-        THREE.MathUtils.lerp(.716667,1.40,(frame-last)/Math.max(1,move.total-last));
-      nativeKick.sample(time);
-      const weight=THREE.MathUtils.smoothstep(frame,0,3)*(1-THREE.MathUtils.smoothstep(frame,move.total-4,move.total));
-      nodes.forEach((node,i)=>{
-        node.position.lerp(saved[i][0],1-weight);
-        node.quaternion.slerp(saved[i][1],1-weight);
-      });
-      visual.root.updateMatrixWorld(true);applied=true;gait=undefined;return;
+    if(groundAction){
+      saveBase();groundedKick.apply();applied=true;gait=exit=undefined;return;
     }
     if(!gait && fighter.grounded && fighter.state==='walk') gait=new WalkingFeet(player);
     // A hand strike leaves both legs available to finish the incoming step.
     // Settle one foot at a time while the upper body follows the attack clock.
     if(gait && fighter.grounded && (fighter.state==='walk' || fighter.state==='idle' || steppingPunch(fighter))){
       saveBase();
-      if(gait.advance()) {applied=true;stance=undefined;return;}
+      if(gait.advance()) {applied=true;return;}
       if(fighter.state!=='walk')gait=undefined;
     } else gait=undefined;
     if(impact.active){
       saveBase();
       impact.update(impact.capture());
-      applied=true;stance=undefined;return;
+      applied=true;return;
     }
-    const f=visual.f, kick=f.state==='attack' && f.move?.normal && kicks[f.move.name];
+    const f=visual.f, kick=f.state==='attack' && f.move?.normal && f.move.name==='jKick' && airKick;
     let id,phase,envelope;
     if (kick) {
       if(kickGuard?.move!==f.move){
@@ -643,18 +631,11 @@ export function combatPlayback(visual, bank, updateBase) {
     } else if (f.state==='backstep') {
       id=468;phase=f.sf/15;envelope=Math.min(f.sf/4,(15-f.sf)/4);
     } else {
-      stance=undefined;
       return;
     }
     const weight=THREE.MathUtils.smoothstep(envelope,0,1);
-    if (!weight) {
-      if (kick && f.grounded) stance=exit?.stance??player.kickSolver.stance(true);
-      return;
-    }
+    if (!weight) return;
     saveBase();
-    const grounded=groundedKicks.get(id);
-    if (grounded && f.grounded && !stance) stance=exit?.stance??player.kickSolver.stance(true);
-    const recovery=grounded && phase>.72 && f.grounded ? player.kickSolver.stance(true) : undefined;
     if (player.entry?.id!==id) player.select(entries.get(id),bank.data);
     player.sample(player.entry.duration*THREE.MathUtils.clamp(phase,0,1),false,false);
     nodes.forEach((node,i)=>{
@@ -676,15 +657,13 @@ export function combatPlayback(visual, bank, updateBase) {
         visual.model.position.copy(saved[1][0]);
         player.hips.position.copy(saved[2+player.bones.indexOf(player.hips)][0]);
       }
-      const side=stepKick?.move===f.move?stepKick.pose.side:grounded?.side??'Right';
+
       const balance=Math.sin(Math.PI*phase)**2;
       player.byName.get('Spine').rotateX(-.10*balance);
-      player.byName.get('Spine1').rotateZ((side==='Left'?1:-1)*.075*balance);
+      player.byName.get('Spine1').rotateZ(-.075*balance);
     }
     visual.root.updateMatrixWorld(true);
-    if(grounded && f.grounded) {
-      player.kickSolver.apply(stepKick?.move===f.move?stepKick.pose:grounded,phase,stance,recovery);
-    }
+
     applied=true;
   }
   const lower=[visual.root,visual.model,player.hips,...Object.values(player.kickSolver.legs).flatMap(leg=>leg.nodes)];
@@ -843,29 +822,19 @@ export function combatPlayback(visual, bank, updateBase) {
     motion.sample(time);
     if(leadWeight)upperBones.forEach((bone,i)=>bone.quaternion.slerp(leadPose[i],leadWeight));
     upperBones.forEach((bone,i)=>bone.quaternion.slerp(bowShot?shotGuard[i]:upperPose[i],1-weight));
+    if(f.state==='hitstun')motion.fitRecoil?.(weight);
     visual.root.updateMatrixWorld(true);applied=true;
   }
   let exit;
   return ()=>{
     const f=visual.f;
+    groundAction=groundedKick.begin(gait?.step?.side);
     impact.begin();
-    if(gait && applied && f.grounded && !steppingPunch(f) && ['attack','crouch','hitstun','blockstun'].includes(f.state)){
+    if(!groundAction && gait && applied && f.grounded && !steppingPunch(f) && ['attack','crouch','hitstun','blockstun'].includes(f.state)){
       exit={state:f.state, start:f.sf, length:Math.max(2,Math.min(6,f.move?.startup??6)),
-        stance:player.kickSolver.stance(true), world:lowerWorld(), pose:lower.map(node=>[node.position.clone(),node.quaternion.clone()])};
+        world:lowerWorld(), pose:lower.map(node=>[node.position.clone(),node.quaternion.clone()])};
     }
-    if(exit && f.move && stepKick?.move!==f.move){
-      const pose=groundedKicks.get(kicks[f.move.name]?.[0]);
-      if(pose){
-        const cost=(side,ankle)=>{
-          const dx=ankle.x-exit.world[0].x,dz=ankle.z-exit.world[0].z;
-          const lift=Math.max(0,ankle.y-f.y-player.kickSolver.legs[side].ankleHeight);
-          return Math.hypot(dx,dz)+3*lift;
-        };
-        const left=cost('Left',exit.world[1]),right=cost('Right',exit.world[3]);
-        const side=Math.abs(left-right)>.10*player.height?(left<right?'Right':'Left'):pose.side;
-        stepKick={move:f.move,pose:{...pose,side}};
-      }
-    }
+
     upperBones.forEach((bone,i)=>priorUpper[i].copy(bone.quaternion));
     const evadeToIdle=evade.active && f.state==='idle';
     update();

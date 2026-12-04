@@ -54,7 +54,11 @@ farther-reaching.
   super on C+D. A super that lands knocks the opponent's weapon away. A disarmed fighter fights bare-handed until
   they walk over the weapon to pick it up.
 - Hold back to guard, and crouch to guard low attacks. Jump attacks must be guarded standing.
-- 6+C is a throw. 66 dashes forward and 44 backsteps.
+- Every fighter has four grounded kicks: **D** is a quick mid, **↓ + D** is a quick low, **HK** is a slower,
+  longer-reaching mid, and **↓ + HK** is a low sweep that knocks down on hit. Both heavy kicks leave time for
+  a punish on block or whiff. In the air, either kick button uses the existing jump kick. HK never triggers a special.
+- **Grasp and throw:** At close range, press **left or right + C** (heavy slash) to grasp. Once you have the opponent, release C and press it again with **left or right** to choose which way to throw. If you wait too long, the opponent gets free. Natural fist fighters get a longer window to catch an opponent; losing a weapon does not grant that bonus. The catch is not a dice roll.
+- 66 dashes forward and 44 backsteps.
 - Tap **Evade** while holding a depth direction to dodge near or far, or while holding toward/away to roll.
   Neutral Evade dodges near; depth wins if both directions are held. Both moves briefly avoid hits, but their
   startup and recovery are vulnerable, even if you hold back. Holding Evade does not repeat the move.
@@ -69,12 +73,15 @@ farther-reaching.
 | A light slash | J | Num1 / , | X | □ |
 | B medium slash | K | Num2 / . | Y | △ |
 | C heavy slash | L | Num3 / / | B, RB | ○, R1 |
-| D kick | ; or U | Num0 / R-Shift | A, LB | ✕, L1 |
+| D light kick | ; or U | Num0 / R-Shift | A, LB | ✕, L1 |
+| HK heavy kick | H | Num6 | left-stick click | L3 |
 | Super | L+; | | RT | R2 |
 | Pause | Esc | | Menu | Options |
 
-Controllers are assigned in order of connection. You can reassign them under **Controls**. Hits make the
-controller rumble.
+Under **Controls**, remap HK separately for each keyboard player or for the controller layout. On a standard pad,
+HK can swap places with an alternate shoulder binding without removing the original face-button attack. If a saved
+layout already uses the new default, HK stays unbound until you choose a binding. Controllers are assigned in
+order of connection; you can reassign them under **Controls**. Hits make the controller rumble.
 
 ## Fighter models
 
@@ -89,6 +96,9 @@ There are no atlas fighters, alternate combat bodies, replacement clothing meshe
 Original models keep their own appearance throughout the fight; the former clothing-tear and costume
 layers are not applied. Missing models, rigs or weapons report a load error instead of substituting art.
 Old `?fighters=live` and `?sprites=2d` links use this same True3D renderer.
+
+Test all four kick inputs, hitboxes, guard responses and recovery across the roster without a browser:
+`node --test tools/playtest/kick-gameplay.mjs`.
 
 With the source server running, verify the full roster with system Chrome:
 `python tools/playtest/true3d_fighters.py http://127.0.0.1:8765`.

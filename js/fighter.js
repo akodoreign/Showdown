@@ -13,14 +13,16 @@ export const NORMALS = {
   light:   { frames: ['light', 'light'], startup: 5, active: 3, recovery: 10, dmg: 45, reachMul: 0.85, y: [0.9, 1.7], guard: 'mid', hs: 14, bs: 9, push: 0.5, stop: 5 },
   medium:  { frames: ['med_w', 'med_s'], startup: 9, active: 4, recovery: 16, dmg: 80, reachMul: 1.0, y: [0.8, 1.6], guard: 'mid', hs: 18, bs: 12, push: 0.8, stop: 7 },
   heavy:   { frames: ['heavy_w', 'heavy_s'], startup: 16, active: 5, recovery: 30, dmg: 170, reachMul: 1.08, y: [0.2, 1.9], guard: 'mid', hs: 28, bs: 18, push: 1.3, stop: 12, heavy: true },
-  kick:    { frames: ['kick', 'kick'], startup: 6, active: 3, recovery: 12, dmg: 45, reach: 0.95, y: [0.7, 1.5], guard: 'mid', hs: 14, bs: 9, push: 0.6, stop: 5 },
+  kick:    { kick: true, frames: ['kick', 'kick'], startup: 6, active: 3, recovery: 12, dmg: 45, reach: 0.95, y: [0.7, 1.5], guard: 'mid', hs: 14, bs: 9, push: 0.6, stop: 5 },
+  heavyKick: { frames: ['kick', 'kick'], startup: 13, active: 4, recovery: 23, dmg: 86, reach: 1.18, y: [0.6, 1.6], guard: 'mid', hs: 21, bs: 13, push: 0.8, stop: 7, heavy: true, kick: true },
+  sweep:   { frames: ['crouch', 'cr_heavy'], startup: 16, active: 4, recovery: 28, dmg: 72, reach: 1.24, y: [0, 0.38], guard: 'low', hs: 20, bs: 12, push: 0.7, stop: 7, heavy: true, kick: true, crouch: true, knock: true },
   crLight: { frames: ['cr_light', 'cr_light'], startup: 5, active: 3, recovery: 10, dmg: 40, reachMul: 0.85, y: [0, 0.9], guard: 'low', hs: 13, bs: 9, push: 0.5, stop: 5, crouch: true },
   crMedium:{ frames: ['crouch', 'cr_light'], startup: 8, active: 4, recovery: 15, dmg: 65, reachMul: 0.95, y: [0, 0.9], guard: 'low', hs: 16, bs: 11, push: 0.7, stop: 6, crouch: true },
   crHeavy: { frames: ['crouch', 'cr_heavy'], startup: 13, active: 5, recovery: 28, dmg: 120, reachMul: 1.05, y: [0, 0.5], guard: 'low', hs: 30, bs: 16, push: 1, stop: 10, knock: true, crouch: true },
-  crKick:  { frames: ['crouch', 'cr_heavy'], startup: 6, active: 4, recovery: 14, dmg: 45, reach: 1.05, y: [0, 0.4], guard: 'low', hs: 14, bs: 9, push: 0.6, stop: 5, crouch: true },
+  crKick:  { kick: true, frames: ['crouch', 'cr_heavy'], startup: 6, active: 4, recovery: 14, dmg: 45, reach: 1.05, y: [0, 0.4], guard: 'low', hs: 14, bs: 9, push: 0.6, stop: 5, crouch: true },
   jLight:  { frames: ['jump', 'j_attack'], startup: 4, active: 6, recovery: 6, dmg: 60, reachMul: 0.8, y: [-0.4, 1.3], guard: 'high', hs: 15, bs: 10, push: 0.5, stop: 5, air: true },
   jHeavy:  { frames: ['jump', 'j_attack'], startup: 8, active: 6, recovery: 8, dmg: 115, reachMul: 0.95, y: [-0.6, 1.3], guard: 'high', hs: 22, bs: 14, push: 0.8, stop: 9, air: true },
-  jKick:   { frames: ['kick', 'kick'], startup: 5, active: 8, recovery: 6, dmg: 50, reach: 0.85, y: [-0.5, 0.9], guard: 'high', hs: 14, bs: 9, push: 0.5, stop: 5, air: true },
+  jKick:   { kick: true, frames: ['kick', 'kick'], startup: 5, active: 8, recovery: 6, dmg: 50, reach: 0.85, y: [-0.5, 0.9], guard: 'high', hs: 14, bs: 9, push: 0.5, stop: 5, air: true },
   throw:   { frames: ['grab_w', 'grab_s'], startup: 5, active: 2, recovery: 26, dmg: 110, reach: 0.95, y: [0, 1.8], guard: 'throw', knock: true, stop: 8 },
 };
 const pick = (v, s) => Array.isArray(v) ? v[Math.min(s, v.length - 1)] : v;
@@ -89,6 +91,8 @@ export class Fighter {
     if (it.btn) this.buffer = { ...it, t: 8 };
 
     switch (this.state) {
+      case 'graspHold': case 'grasped': // Match owns the paired positions and release.
+        this.buffer = null; break;
       case 'intro': case 'win': case 'ko': case 'down': break;
       case 'hitstun': case 'blockstun': case 'stunned':
         if (--this.stun <= 0) this.toNeutral();
@@ -122,7 +126,7 @@ export class Fighter {
       case 'jump':
         if (it.btn && !this.airAttackUsed) {
           this.airAttackUsed = true;
-          const n = it.btn === 'D' ? 'jKick' : it.btn === 'C' ? 'jHeavy' : 'jLight';
+          const n = (it.btn === 'D' || it.btn === 'HK') ? 'jKick' : it.btn === 'C' ? 'jHeavy' : 'jLight';
           this.startNormal(n, it.btn === 'B' ? 1.25 : 1);
         }
         if (this.grounded && this.sf > 2) { this.toNeutral(); this.land(); }
@@ -176,7 +180,7 @@ export class Fighter {
     const want = it.btn ? it : this.buffer;
     // super
     if (want && want.superReq && this.raging && this.def.super) { this.buffer = null; return this.startSpecial(this.def.super, 2, true); }
-    if (want && want.motion) {
+    if (want && want.motion && want.btn !== 'HK') {
       const sp = this.def.specials.find(s => s.input === want.motion && (s.btn === 'S' ? want.btn !== 'D' : want.btn === 'D'));
       if (sp && !(this.buff('blind'))) { this.buffer = null; return this.startSpecial(sp, want.strength, false); }
     }
@@ -185,7 +189,9 @@ export class Fighter {
     if (want && want.btn) {
       this.buffer = null;
       const close = Math.abs(opp.z - this.z) < MELEE_DEPTH && Math.abs(opp.x - this.x) < 0.95 && opp.grounded && !['knockdown', 'down', 'getup'].includes(opp.state);
-      if (want.btn === 'C' && it.x !== 0 && close) return this.startNormal('throw');
+      if (want.btn === 'C' && want.x && close) return this.startNormal('throw');
+      // A buffered heavy kick keeps the direction at the press, even across hitstop.
+      if (want.btn === 'HK') return this.startNormal(want.down ? 'sweep' : 'heavyKick');
       const cr = it.down;
       const n = cr ? { A: 'crLight', B: 'crMedium', C: 'crHeavy', D: 'crKick' }[want.btn] : { A: 'light', B: 'medium', C: 'heavy', D: 'kick' }[want.btn];
       return this.startNormal(n);
@@ -221,7 +227,8 @@ export class Fighter {
     const reach = (N.reach ?? W.reach * N.reachMul) * this.scale;
     const m = { ...N, name, normal: true, startup: Math.max(2, N.startup + slow), dmg: N.dmg * W.power * dmgMul,
       reach: [0.15, reach], hits: 1 };
-    if (this.disarmed && !['kick', 'crKick', 'jKick', 'throw'].includes(name)) m.dmg *= 0.75;
+    if (name === 'throw' && this.def.weapon === 'fists') m.active = 4;
+    if (this.disarmed && !N.kick && !['kick', 'crKick', 'jKick', 'throw'].includes(name)) m.dmg *= 0.75;
     this.begin(m);
   }
 
@@ -320,7 +327,7 @@ export class Fighter {
     if (!want || !m?.normal || m.heavy || m.air || m.name === 'throw' || this.hitCount === 0 || this.disarmed) return false;
     if (this.mf > m.startup + m.active + 8) return false;
     if (want.superReq && this.raging && this.def.super) { this.buffer = null; this.startSpecial(this.def.super, 2, true); return true; }
-    if (!want.motion || this.buff('blind')) return false;
+    if (!want.motion || want.btn === 'HK' || this.buff('blind')) return false;
     const sp = this.def.specials.find(s => s.input === want.motion && (s.btn === 'S' ? want.btn !== 'D' : want.btn === 'D'));
     if (!sp) return false;
     this.buffer = null; this.game.fx.aura?.(this, sp.color ?? 0xffffff, 12);
@@ -401,7 +408,7 @@ export class Fighter {
     const st = this.state, sf = this.sf;
     if (st === 'attack') {
       const m = this.move;
-      if (this.disarmed && m.normal && !['kick', 'crKick', 'jKick', 'throw'].includes(m.name)) {
+      if (this.disarmed && m.normal && !m.kick && !['kick', 'crKick', 'jKick', 'throw'].includes(m.name)) {
         // bare-handed fallback uses the grab / kick frames
         return this.mf <= m.startup ? 'grab_w' : 'grab_s';
       }
@@ -427,6 +434,8 @@ export class Fighter {
       case 'jump': return 'jump';
       case 'dash': return 'walk1';
       case 'backstep': return 'jump';
+      case 'graspHold': return 'grab_s';
+      case 'grasped': return 'hit';
       case 'blockstun': return this.crouchGuard ? 'cblock' : 'block';
       case 'hitstun': case 'stunned': return 'hit';
       case 'knockdown': return this.vy > 0 ? 'hit' : 'down';

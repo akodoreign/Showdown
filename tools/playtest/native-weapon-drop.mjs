@@ -33,8 +33,8 @@ const {loadFighters} = await import('../../js/live-fighter.js');
 const noop = new Proxy({}, {get: () => () => 0});
 const meshes = obj => { const result = []; obj.traverse(x => { if (x.isMesh) result.push(x.geometry); }); return result; };
 
-for (const [id, objectName] of Object.entries({shizue:'Katana', yasurugi:'Katana', sayo:'Katana', shogen:'Katana',
-  chihaya:'Kodachi', mitsue:'Tanto', katsuo:'Nodachi', sachiko:'Tetsubo', gendo:'Bo', haruki:'Bo', natsuko:'Yari'})) {
+for (const [id, objectName] of Object.entries({shizue:'Katana', rensei:'Katana', yasurugi:'Katana', sayo:'Katana', shogen:'Katana',
+  chihaya:'Kodachi', mitsue:'Tanto', katsuo:'Nodachi', sachiko:'Tetsubo', gendo:'Bo', haruki:'Bo', natsuko:'Yari', tamotsu:'Scimitar'})) {
   test(`${id}: stock disarm drops the exact held art and pickup restores it`, async () => {
     const def = BY_ID[id];
     const scene = new T.Scene();
@@ -49,6 +49,11 @@ for (const [id, objectName] of Object.entries({shizue:'Katana', yasurugi:'Katana
         const visual = match.sprites[i];
         const held = visual.model.getObjectByName(`Held_${objectName}`);
         assert.ok(held?.visible);
+        const saya = objectName==='Katana' ? visual.model.getObjectByName('Hip_Saya') : null;
+        if (objectName==='Katana') {
+          assert.ok(saya?.visible && meshes(saya).length, `${id}: missing scabbard`);
+          assert.equal(saya.parent.name,'Hips');
+        }
         match.disarm(fighter);
         const drop = fighter.weaponDrop;
         for (let frame = 0; frame < 31; frame++) match.render();
@@ -60,6 +65,7 @@ for (const [id, objectName] of Object.entries({shizue:'Katana', yasurugi:'Katana
         heldMeshes.forEach((geometry, j) => assert.equal(droppedMeshes[j], geometry));
         assert.deepEqual(prop.scale.toArray(), held.scale.toArray());
         assert.equal(held.visible, false);
+        if (saya) assert.equal(saya.visible,true, 'disarm leaves the scabbard on the belt');
         drop.mesh.updateMatrixWorld(true);
         const {min,max} = new T.Box3().setFromObject(prop, true);
         assert.ok(Math.abs(min.y) < .001, `resting prop floor gap: ${min.y}`);

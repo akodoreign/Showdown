@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { fitYasurugiRibTracks } from './yasurugi-rib-fit.js';
+import { fitYasurugiNeckTracks } from './yasurugi-neck-fit.js';
 
 // Showdown scales the bind vertices and all bone translations to the roster
 // height when a fighter loads. Bring only lengths into those same arena units.
@@ -8,6 +10,8 @@ export function bindNativeMotion(model, record, { travel = true, upperBody = fal
   const scale = (shin.position.length() + foot.position.length()) / record.bindLegLength;
   if (!(scale > 0 && Number.isFinite(scale))) throw new Error('Invalid bind rig scale');
   const clip = THREE.AnimationClip.parse(record.clip);
+  if (upperBody) fitYasurugiRibTracks(clip, record);
+  if (upperBody) fitYasurugiNeckTracks(clip, record);
   const track = clip.tracks.find(t => t.name === 'Hips.position');
   for (let i = 0; i < track.times.length; i++) {
     for (let axis = 0; axis < 3; axis++) {

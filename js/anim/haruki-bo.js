@@ -5,7 +5,7 @@ import {MathUtils, Matrix4, Quaternion, Vector3} from 'three';
 const V = (x=0,y=0,z=0) => new Vector3(x,y,z), Q = () => new Quaternion();
 const up = V(0,1,0), smooth = MathUtils.smoothstep;
 const guardStates = new Set(['intro','idle','walk','crouch','blockstun']);
-const normals = new Set(['light','medium','heavy','crLight','crMedium','crHeavy']);
+const stroke = {light:.52, medium:.78, heavy:1, crLight:.52, crMedium:.78, crHeavy:1};
 const digits = ['Thumb','Index','Middle','Ring','Pinky'];
 // Wrist-local shaft lines fitted to Haruki's weighted palm and digit vertices.
 // Each digit has its own proximal, medial, distal curl and knuckle splay (rad).
@@ -19,9 +19,9 @@ const fits = [
 ];
 // Model-space rear binding, shaft (x,y relative to forward z), wrist roll
 // and elbow swivel at the three keys. Front binding stays .27 prop metres up.
-const guard=[-.060,-.288,.32, .35,1.19, -2.799,-.434,2.150,1.328];
-const load =[-.060,-.140,.15, .35,1.31, -2.387,-.544,1.377,.847];
-const drive=[-.115,-.300,.33, .56,.61, -3.121,-.724,2.018,1.075];
+const guard=[-.103,-.251,.320, .60,1.253, -2.981,-.657,1.811,1.145];
+const load =[-.185,-.180,.275, .60,1.550, -3.155,-.786,1.443,1.021];
+const drive=[-.130,-.310,.320, .60,.586, -3.157,-.770,1.991,1.039];
 
 export function harukiBoPose(model, bo, f, play) {
   const saved=[];
@@ -59,12 +59,15 @@ export function harukiBoPose(model, bo, f, play) {
       upperBind:frame(upperRay,lowerRay,Q()).invert(),
       palmBind:frame(barrel,long,Q()).invert(),foreBind:Q().setFromUnitVectors(lowerRay,long)};
   });
-  const baseMount=bo.position.clone(), lastMount=V(), fromMount=V();watch(bo);
+  const baseMount=bo.position.clone(),baseMountQ=bo.quaternion.clone();
   const shoulder=V(),rear=V(),axis=V(),wrist=V(),ray=V(),elbow=V(),foreDir=V(),upperDir=V();
   const palm=Q(),lower=Q(),upper=Q(),rot=Q(),parent=Q();
   function setModelRotation(b,q){b.quaternion.copy(relative(b.parent,parent).invert()).multiply(q);}
+  function handFrame(h,roll) {
+    return frame(axis,up,palm).multiply(h.palmBind).premultiply(rot.setFromAxisAngle(axis,roll));
+  }
   function place(h,station,roll,swivel) {
-    frame(axis,up,palm).multiply(h.palmBind).premultiply(rot.setFromAxisAngle(axis,roll));
+    handFrame(h,roll);
     wrist.copy(station).sub(pt.copy(h.grip).applyQuaternion(palm));
     point(h.arm,shoulder);ray.subVectors(wrist,shoulder);
     const d=MathUtils.clamp(ray.length(),Math.abs(h.A-h.B)+.0001,h.A+h.B-.0001);
@@ -79,42 +82,68 @@ export function harukiBoPose(model, bo, f, play) {
     rot.setFromUnitVectors(pt.copy(h.long).applyQuaternion(palm),foreDir);
     setModelRotation(h.fore,lower.copy(rot).multiply(palm).multiply(h.foreBind));
     setModelRotation(h.hand,palm);
-    for(const [bone,q] of h.curls)bone.quaternion.copy(q);
   }
-  let held, changed=-Infinity, applied=false;
+  let held, changed=-Infinity, applied=false, wasDisarmed=false, pickup=false;
   const key=new Float64Array(guard.length);
   return ()=>{
-    if(applied){for(const {b,base} of saved)b.quaternion.copy(base);bo.position.copy(baseMount);}
+    if(applied){for(const {b,base} of saved)b.quaternion.copy(base);bo.position.copy(baseMount);bo.quaternion.copy(baseMountQ);}
     applied=false;play();
-    const move=f.state==='attack' && normals.has(f.move?.name)?f.move:null;
+    const power=f.state==='attack' ? stroke[f.move?.name] : 0;
+    const move=power ? f.move : null;
     const hold=!f.disarmed && f.grounded && (guardStates.has(f.state) || !!move),tick=f.game.pf??0;
+    const casting=!f.disarmed && f.grounded && f.state==='attack' && f.move?.name==='osanowo';
     if(held!==undefined && hold!==held && tick>=changed && f.state!=='intro') {
-      changed=tick;for(const s of saved)s.from.copy(s.last);fromMount.copy(lastMount);
+      changed=tick;pickup=wasDisarmed && hold;for(const s of saved)s.from.copy(s.last);
     }
     if(tick<changed || f.state==='intro' || f.disarmed)changed=-Infinity;
-    held=hold;
+    held=hold;wasDisarmed=f.disarmed;
     for(const s of saved)s.base.copy(s.b.quaternion);
-    if(hold){
+    if(!f.disarmed){
+      bo.position.copy(hands[0].grip);bo.quaternion.setFromUnitVectors(up,hands[0].barrel);
+    }
+    if(hold || casting){
       model.updateWorldMatrix(true,false);inv.copy(model.matrixWorld).invert();
       const contact=(move?.startup??0)+1,peak=contact*.36;
-      const power=move?(move.name.toLowerCase().includes('light')?.52:move.name.toLowerCase().includes('medium')?.78:1):0;
       const wind=move?power*smooth(f.mf,0,peak)*(1-smooth(f.mf,peak,contact)):0;
       const hit=move?power*smooth(f.mf,peak,contact)*(1-smooth(f.mf,contact+move.active-1,move.total-1)):0;
       for(let i=0;i<key.length;i++)key[i]=guard[i]+wind*(load[i]-guard[i])+hit*(drive[i]-guard[i]);
       point(hands[0].arm,rear).lerp(point(hands[1].arm,pt),.5).add(pt.set(key[0],key[1],key[2]));
       axis.set(key[3],key[4],1).normalize();
+      // A deep crouch changes the shoulder-to-wrap reach. Bring the paired
+      // grips inward together instead of clamping the guide wrist off the bo.
+      for(const h of hands){
+        handFrame(h,key[h.i?7:5]);
+        point(h.arm,shoulder).add(pt.copy(h.grip).applyQuaternion(palm))
+          .addScaledVector(axis,h.i?-.27*bo.scale.y:0);
+        ray.subVectors(rear,shoulder).clampLength(0,h.A+h.B-.008);
+        rear.copy(shoulder).add(ray);
+      }
       place(hands[0],rear,key[5],key[6]);
-      bo.position.copy(hands[0].grip);bo.quaternion.setFromUnitVectors(up,hands[0].barrel);
       // Register the front mark on the actual right-hand mount, not an
       // extrapolated line between the wrists. No change to the dropped asset.
-      place(hands[1],point(bo,rear).addScaledVector(axis,.27*bo.scale.y),key[7],key[8]);
+      if(hold || (casting && f.mf<6)){
+        const support=hands[1],close=pickup?smooth(tick-changed,6,12):1;
+        point(bo,rear).addScaledVector(axis,.27*bo.scale.y);
+        // Approach through the opening between this thumb and fingers. First
+        // align the open hand away from the wood, then close as it seats.
+        if(close<1)rear.addScaledVector(pt.set(0,.0496,-.07955)
+          .applyQuaternion(handFrame(support,key[7])),1-close);
+        place(support,rear,key[7],key[8]);
+        for(const [b,q] of support.curls){
+          if(close<1)b.quaternion.identity().slerp(q,close);else b.quaternion.copy(q);
+        }
+      }
     }
     const blend=smooth(tick-changed,0,6);
-    if(blend<1){
-      for(const s of saved)s.b.quaternion.slerp(s.from,1-blend);
-      bo.position.lerp(fromMount,1-blend);
+    if(casting && f.mf<6){
+      // Release from the current wrap, not last tick's torso orientation.
+      for(const s of saved)if(s.b.name.startsWith('Left'))s.b.quaternion.slerp(s.base,smooth(f.mf,0,6));
     }
-    applied=hold || blend<1;
-    for(const s of saved)s.last.copy(s.b.quaternion);lastMount.copy(bo.position);
+    if(!casting && blend<1)for(const s of saved)s.b.quaternion.slerp(s.from,1-blend);
+    // The casting hand is free, but the other hand still carries the staff.
+    // The authored left casting chain is untouched at the release event.
+    if(!f.disarmed)for(const [bone,q] of hands[0].curls)bone.quaternion.copy(q);
+    applied=!f.disarmed;
+    for(const s of saved)s.last.copy(s.b.quaternion);
   };
 }

@@ -56,6 +56,13 @@ export class AI {
     const it = { x: 0, up: false, down: false, btn: null, motion: null, strength: 1, dash: 0, superReq: false };
     const dz = op.z - me.z;
 
+    // Only a confirmed hold gets a second press. Use its simulation clock so a miss or interruption
+    // cannot queue a stray heavy. Throw toward the nearby corner; mix sides at midstage.
+    if (me.state === 'graspHold') {
+      if (me.sf !== 12 - this.d) return it;
+      const x = Math.abs(me.x) > 4 ? Math.sign(me.x) * me.facing : this.roll(.65) ? 1 : -1;
+      return { ...it, btn: 'C', x };
+    }
     if (me.free && Math.abs(dz) > .30) return { ...it, depth: Math.sign(dz) };
     const dist = Math.abs(op.x - me.x);
     const reach = me.weapon.reach * me.scale;
@@ -125,6 +132,9 @@ export class AI {
     if (opRecovering && this.judged !== 'p' + op.mf + om.name) {
       this.judged = 'p' + op.mf + om.name;
       if (opLeft >= 10 && this.roll(this.punishP)) {
+        // Save the slower kicks for a grounded opponent's long recovery, inside foot range.
+        if (me.grounded && op.grounded && opLeft >= 25 && dist < .85 * me.scale && this.roll(.3))
+          return { ...it, btn: 'HK', down: !om.crouch };
         if (dist < reach + 0.25) return { ...it, btn: opLeft >= 20 ? 'C' : 'B' };
         const rush = this.sp('rush', 'leap');
         if (rush && dist < 4 && opLeft >= 18) return { ...it, ...this.special(rush, 2) };
@@ -157,6 +167,12 @@ export class AI {
     const agg = this.style * (me.raging ? 1.3 : 1) * (me.hp < op.hp * 0.6 ? 1.2 : 1) * (urgent ? 1.8 : 1);   // behind on life: press
     const pick = (x, n, extra = {}) => { this.hold = { x, ...extra }; this.holdT = n; return { ...it, ...this.hold }; };
     const projSp = this.sp('projectile', 'pillar');
+    // Grasp is a point-blank mixup, independent of weapon reach. Favor it against a habitual blocker.
+    if (!proj && me.grounded && op.free && op.grounded && !op.invuln && dist < .9 && this.ready('grasp') &&
+        this.roll(this.opBlocks > 1 ? .30 : G.name === 'rushdown' ? .06 : .03)) {
+      this.cool('grasp', 120); this.opBlocks = 0;
+      return { ...it, btn: 'C', x: 1 };
+    }
     // keep-away: crowded inside the tip -- step or hop back out (and sometimes slash on the way)
     if (G.crowd && !urgent && dist < reach * G.crowd && op.free && this.roll(0.08 * G.crowd)) {
       if (this.roll(0.35)) return { ...it, dash: -1, x: -1 };
@@ -182,8 +198,7 @@ export class AI {
       if (r < 0.8) return pick(-1, 6 + Math.floor(Math.random() * 10));
       return pick(0, 6 + Math.floor(Math.random() * 10));
     }
-    // in range: poke, mix high / low, throw a turtle, or back off and guard
-    if (dist < 0.9 && op.grounded && this.opBlocks > 1 && this.roll(0.3)) { this.opBlocks = 0; return { ...it, btn: 'C', x: 1 }; }
+    // in range: poke, mix high / low, or back off and guard
     if (this.roll((0.12 + 0.18 * agg) * G.poke)) {
       if (G.heavy > 1 && dist > tip * 0.75 && this.roll(0.12 * G.heavy)) return { ...it, btn: 'C', down: this.roll(0.25) };   // the big tip-range swing
       const r = Math.random();

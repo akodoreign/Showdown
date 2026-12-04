@@ -27,7 +27,7 @@ export function attackMaterial(fighter, move, projectile) {
     return 'element';
   }
   if (move.breath) return 'element';
-  if (move.guard === 'throw' || /kick/i.test(move.name) || fighter.disarmed || fighter.def.weapon === 'fists') return 'body';
+  if (move.kick || move.guard === 'throw' || /kick/i.test(move.name) || fighter.disarmed || fighter.def.weapon === 'fists') return 'body';
   if (fighter.def.weapon === 'yari') return 'spear';
   if (fighter.def.weapon === 'tetsubo') return 'club';
   if (fighter.def.weapon === 'bo' || fighter.def.weapon === 'yumi') return 'wood';

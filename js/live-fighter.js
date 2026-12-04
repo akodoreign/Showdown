@@ -1,13 +1,19 @@
 // Original True3D fighter surfaces, skinned in 3D with socket-mounted weapons.
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js';
+import { tamotsuScimitarPose } from './anim/tamotsu-scimitar.js';
+import { drawingYumi, fitYumiDraw, mountTamotsuEquipment } from './tamotsu-visual.js';
 import { LiveSkin } from './live-skin.js';
 import { bindAxillaryFolds } from './axillary-fold.js';
 import { combatScale, standingHeight } from './body-scale.js';
 import { samplePose, retarget, weaponRotation, solveArm } from './fighter-pose.js';
 import { combatPlayback, loadMotionLibrary } from './anim/humanoid-playback.js';
+import { gendoBoGrip } from './anim/gendo-bo-grip.js';
+import { graspPose } from './anim/grasp-pose.js';
 import { harukiBoPose } from './anim/haruki-bo.js';
 import { natsukoYariPose } from './anim/natsuko-yari.js';
+import { renseiBladeClearance } from './anim/rensei-blade-grip.js';
+import { renseiKatanaGrip } from './anim/rensei-katana-grip.js';
 import { Animator } from './anim/animator.js';
 import { WeaponGuard, MeshGuard } from './anim/weapon-guard.js';
 
@@ -81,6 +87,8 @@ function animateBase(fighter, model, root, view) {
   const stow = view.saya ? nativeSayaFit(view.bindScale,fighter.def.id) : null;
   const animator = new Animator(fighter, {height:view.height, chestY:rest.chest.y, equippedWeapon:view.equippedWeapon ?? 'fists',
     ...(stow && {sheathed:true, hilt:stow.position.clone().add(model.getObjectByName('Hips').position).toArray(),
+      // The procedural crouch solves against the floor-relative chest. Keep the fitted draw path separate.
+      crouchHilt:stow.position.clone().add(rest.pelvis).toArray(),
       drawDir:new THREE.Vector3(0,-1,0).applyQuaternion(stow.quaternion).toArray(), blade:stow.withdrawal*view.bindScale})});
   // Staff and spear guards keep their own grip spacing throughout the idle cycle.
   const polearm=['bo','yari'].includes(fighter.def.weapon);
@@ -112,7 +120,10 @@ function animateBase(fighter, model, root, view) {
   const rightFoot = model.getObjectByName('RightFoot');
   const hips = model.getObjectByName('Hips');
   const update = () => {
+    const bowShot = view.tamotsuKit && drawingYumi(fighter);
+    if (view.tamotsuKit) animator.equippedWeapon = bowShot ? 'yumi' : 'kodachi';
     const p = animator.sample(view.bank, view.classes);
+    if (bowShot) fitYumiDraw(p,fighter);
     const poleGrip=polearm && fighter.state==='idle' && !fighter.disarmed;
     const anchors=poleGrip?{support_grip:[0,fighter.weapon.grip,0]}:{};
     const pose = retarget(rest, view.height, p, animator.weapon,anchors,!!fighter.def.offhand);
@@ -296,6 +307,21 @@ function mountTetsubo(model,source,fighter) {
     model.updateWorldMatrix(true,true);
     readPalms();
     if(aim)alignSwing();
+    // Heavy's handoff pose: lift the grip after contact, without moving the spine.
+    if(aim && fighter.state==='attack' && fighter.move?.name==='heavy'){
+      const frame=fighter.mf, m=fighter.move;
+      const weight=THREE.MathUtils.smoothstep(frame,m.startup+m.active+3,m.total-12)*
+        (1-THREE.MathUtils.smoothstep(frame,m.total-7,m.total-1));
+      if(weight>0){
+        const chest=model.getObjectByName('Spine2').getWorldPosition(new THREE.Vector3());
+        const dir=new THREE.Vector3(fighter.facing*.62,.785,0).normalize();
+        const center=chest.clone();center.x+=fighter.facing*.34;center.y+=.04;
+        const goal=(d)=>model.worldToLocal(center.clone().addScaledVector(dir,d));
+        placePalm(0,left,left.clone().lerp(goal(-.095),weight));
+        placePalm(1,right,right.clone().lerp(goal(.095),weight));
+        readPalms();
+      }
+    }
     palms[1].wrist.getWorldQuaternion(wristRotation);
     model.getWorldQuaternion(modelRotation);
     wristRotation.premultiply(modelRotation.invert());
@@ -340,7 +366,7 @@ function mountNativeBlade(model, source, fighter, scale, name, sheath, drawAmoun
   sword.scale.setScalar(scale);
   hand.add(sword);
   // These fitted hands are open in bind pose. Wrap their fingers around the existing grip.
-  const wrapsBlade=['yasurugi','katsuo','sayo','chihaya','shizue','mitsue','shogen'].includes(fighter.def.id);
+  const wrapsBlade=['yasurugi','katsuo','sayo','chihaya','shizue','mitsue','shogen','rensei','tamotsu'].includes(fighter.def.id);
   const gripFingers=[];
   if (wrapsBlade) {
     const palm=digit('Middle').clone().normalize();
@@ -365,15 +391,19 @@ function mountNativeBlade(model, source, fighter, scale, name, sheath, drawAmoun
   const fit=nativeSayaFit(scale,fighter.def.id);
   saya.name='Hip_Saya'; saya.position.copy(fit.position); saya.quaternion.copy(fit.quaternion);
   saya.scale.setScalar(scale); hips.add(saya);
+  const clearFreeArm = fighter.def.id==='rensei' && name==='Held_Katana' ? renseiBladeClearance(model,fighter,saya) : null;
+  const rightGrip = clearFreeArm ? renseiKatanaGrip(sword,gripFingers) : null;
   const held=sword.position.clone(), heldQ=sword.quaternion.clone();
   const seat=new THREE.Matrix4(), local=new THREE.Matrix4(), position=new THREE.Vector3();
   const rotation=new THREE.Quaternion(), relativeScale=new THREE.Vector3();
-  return () => {
+  const sync = () => {
+    rightGrip?.restore();
+    clearFreeArm?.();
     sword.visible=!fighter.disarmed;
     if (!sword.visible) return;
     const draw=drawAmount();
     wrap(THREE.MathUtils.smoothstep(draw,.55,1));
-    if (draw>=.999) { sword.position.copy(held); sword.quaternion.copy(heldQ); return; }
+    if (draw>=.999) { sword.position.copy(held); sword.quaternion.copy(heldQ); rightGrip?.apply(1); return; }
     // The authored blade and saya share the transform at their seated origin.
     hand.updateWorldMatrix(true,false); saya.updateWorldMatrix(true,false);
     seat.makeTranslation(0,-draw*fit.withdrawal,0);
@@ -382,7 +412,10 @@ function mountNativeBlade(model, source, fighter, scale, name, sheath, drawAmoun
     const clear=THREE.MathUtils.smoothstep(draw,.55,1);
     sword.position.copy(position).lerp(held,clear);
     sword.quaternion.copy(rotation).slerp(heldQ,clear);
+    rightGrip?.apply(clear);
   };
+  if(rightGrip)sync.restoreGrip=rightGrip.restore;
+  return sync;
 }
 
 function nativeSayaFit(scale,id) {
@@ -451,7 +484,19 @@ function mountGendoEquipment(visual, scene, [bo, jitte], scale) {
   const {model, f} = visual;
   const staff = mountNativePalmProp(model, bo, 'Right', 'Held_Bo', scale);
   const truncheon = mountNativePalmProp(model, jitte, 'Left', 'Held_Jitte', scale);
-  visual.syncEquipment = () => { staff.visible = truncheon.visible = !f.disarmed; };
+  const grip = gendoBoGrip(staff);
+  let installed = false;
+  visual.syncEquipment = () => {
+    staff.visible = truncheon.visible = !f.disarmed;
+    if (f.disarmed) grip.restore(); // Release on an equipment-only sync, too.
+    if (installed) return;
+    // Playback and its equipment hooks are assembled after mounting. On the first
+    // sync, surround the finished update so native transitions never sample our pose.
+    const nativeUpdate = visual.update;
+    visual.update = () => { grip.restore(); nativeUpdate(); grip.apply(); };
+    installed = true;
+    grip.apply();
+  };
   visual.dropped = () => dropNativeWeapon(scene, staff);
 }
 
@@ -510,6 +555,7 @@ export function createFighterVisual(fighter, scene, view) {
         for (const skeleton of skeletons) skeleton.dispose();
       },
     };
+    if(view.tamotsuKit)mountTamotsuEquipment(visual,scene,view,mountNativeBlade,dropNativeWeapon);
     if(view.gendoGear)mountGendoEquipment(visual,scene,view.gendoGear,view.bindScale);
     let staff;
     if(view.harukiBo) {
@@ -540,14 +586,21 @@ export function createFighterVisual(fighter, scene, view) {
       const held = model.getObjectByName('Held_' + kind[0].toUpperCase() + kind.slice(1));
       if (held) visual.dropped = () => dropNativeWeapon(scene, held);
     }
+    // Combat playback wraps the equipment callback; retain the native pre-sample restore.
+    const restoreRightGrip=visual.syncEquipment?.restoreGrip;
     const playback = combatPlayback(visual, view.motions, visual.update);
-    const play = staff ? harukiBoPose(model,staff,fighter,playback) :
+    const play = view.tamotsuKit ? tamotsuScimitarPose(visual,playback) : staff ? harukiBoPose(model,staff,fighter,playback) :
       yari ? natsukoYariPose(model,yari,fighter,playback) :
       fighter.def.id === 'yosai' ? yosaiIdlePose(fighter, model, view.bindScale, playback) : playback;
+    const grasp=graspPose(visual,view);
     visual.update = () => {
+      grasp.restore();
+      restoreRightGrip?.();
       play();
       for (const update of correctiveUpdates) update();
       visual.syncEquipment?.();
+      grasp.apply();
+      if(grasp.active)for(const update of correctiveUpdates)update();
       shadow.position.set(fighter.x,.021,fighter.z ?? 0);
       shadow.scale.setScalar(1 / (1 + Math.max(0,fighter.y) * .3));
       shadow.visible = root.visible;
@@ -597,12 +650,13 @@ export async function loadFighters(defs, onProgress) {
     const key=def.id;
     const source=index.fighters.find(row=>row.id===key);
     if (source?.bindPose) {
-      const [body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, harukiBo, yari] = await Promise.all([
+      const wearsKatana = def.weapon==='katana' && ['shizue','yasurugi','sayo','shogen','rensei'].includes(key);
+      const [body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, harukiBo, yari, tamotsuKit] = await Promise.all([
         getScene(source.file), loadMotionLibrary(), source.armor ? getScene(source.armor.file) : null,
         key==='sachiko' && def.weapon==='tetsubo'? getScene('sachiko/weapons/sachiko_tetsubo.glb'):null,
-        ['shizue','yasurugi','sayo','shogen'].includes(key) && def.weapon==='katana'? getScene(`${key}/weapons/${key}_katana.glb`):null,
+        wearsKatana ? getScene(`${key}/weapons/${key}_katana.glb`):null,
         key==='mitsue' && def.weapon==='tanto'? getScene('mitsue/weapons/mitsue_tanto.glb'):null,
-        ((['yasurugi','sayo','shizue','shogen'].includes(key) && def.weapon==='katana') || (key==='chihaya' && def.weapon==='kodachi') || (key==='mitsue' && def.weapon==='tanto'))? getScene(`${key}/weapons/${key}_saya.glb`):null,
+        (wearsKatana || (key==='chihaya' && def.weapon==='kodachi') || (key==='mitsue' && def.weapon==='tanto'))? getScene(`${key}/weapons/${key}_saya.glb`):null,
         key==='katsuo' && def.weapon==='nodachi'? getScene('katsuo/weapons/katsuo_nodachi.glb'):null,
         key==='chihaya' && def.weapon==='kodachi'? getScene('chihaya/weapons/chihaya_kodachi.glb'):null,
         key==='mitsue' && def.weapon==='tanto'? getScene('mitsue/weapons/mitsue_shuriken.glb'):null,
@@ -611,11 +665,13 @@ export async function loadFighters(defs, onProgress) {
         ]):null,
         key==='haruki' && def.weapon==='bo' ? getScene('haruki/weapons/haruki_bo.glb') : null,
         key==='natsuko' && def.weapon==='yari' ? getScene('natsuko/weapons/natsuko_yari.glb') : null,
+        key==='tamotsu' && def.weapon==='yumi' ? Promise.all(['scimitar','yumi','arrow','quiver'].map(
+          item=>getScene(`tamotsu/weapons/tamotsu_${item}.glb`))) : null,
       ]);
       if (!bindScales.has(body)) bindScales.set(body, sizeBindPose(body, standingHeight[key]));
       const geometry = body.getObjectByName('Body_Base').geometry;
       const bounds = geometry.boundingBox;
-      return {body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, harukiBo, yari, equippedWeapon:yari?'yari':(gendoGear || harukiBo)?'bo':kodachi?'kodachi':nodachi?'nodachi':tetsubo?'tetsubo':katana?'katana':tanto?'tanto':undefined,bindScale:bindScales.get(body), armorBone:source.armor?.bone, bank:index.rig.poses, classes:index.rig.classes, bindPose:true, floor:bounds.min.y, height:bounds.max.y-bounds.min.y, source:ART+source.file};
+      return {body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, harukiBo, yari, tamotsuKit, equippedWeapon:tamotsuKit?'scimitar':yari?'yari':(gendoGear || harukiBo)?'bo':kodachi?'kodachi':nodachi?'nodachi':tetsubo?'tetsubo':katana?'katana':tanto?'tanto':undefined,bindScale:bindScales.get(body), armorBone:source.armor?.bone, bank:index.rig.poses, classes:index.rig.classes, bindPose:true, floor:bounds.min.y, height:bounds.max.y-bounds.min.y, source:ART+source.file};
     }
     if (key==='shizue') throw new Error('Missing verified native model for shizue');
     if (key==='sayo') throw new Error('Missing verified native model for sayo');
@@ -944,7 +1000,7 @@ export class LiveFighter {
     const f=this.f;
     if (!this.stow) return 1;
     let draw=0;
-    const swing=attack && (f.move.normal ? !/kick|throw/i.test(f.move.name) :
+    const swing=attack && (f.move.normal ? !f.move.kick && !/kick|throw/i.test(f.move.name) :
       !['buff','heal','counter','shout','teleport','pillar'].includes(f.move.type));
     if (swing) {
       const elapsed=f.mf/Math.max(1,f.move.startup);
