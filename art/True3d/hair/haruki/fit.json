@@ -1,6 +1,6 @@
 {
   "style": 3,
-  "match": "Full layered dark chestnut portrait crop, broad bent locks and two small crown arcs.",
+  "match": "Full rounded dark chestnut wavy shag with heavy uneven forehead locks, outward ear flips and a fuller tapered nape. Photo is silhouette guidance, not a texture source.",
   "samples": [
     [
       124,
@@ -90,7 +90,17 @@
     1.4305140972137451,
     1.647160530090332
   ],
-  "hairSHA256": "6f26a642c6fc3c3ed74cfa93eee5339f68ca49b62731fb65e4f667970120ef47",
-  "previousHairSHA256": "9ff73c5cb2ff487d12bab2467fa9c437e82c64977c38e9860a1d82eb2c83629a",
-  "materialNote": "Geometry defines each broad tapered lock. Haruki-local low-pass donor pigment texture and warm accent. No shared opacity change."
+  "hairSHA256": "a70b6e7b89aec5eace938b7e8e79c330a748e62723916dc7fd99c1a1c510df79",
+  "previousHairSHA256": "6f26a642c6fc3c3ed74cfa93eee5339f68ca49b62731fb65e4f667970120ef47",
+  "materialNote": "Geometry defines each broad tapered lock. Haruki-local low-pass donor pigment texture and warm accent. No shared opacity change.",
+  "lengthRevision": {
+    "beforeSHA256": "6f26a642c6fc3c3ed74cfa93eee5339f68ca49b62731fb65e4f667970120ef47",
+    "afterSHA256": "a70b6e7b89aec5eace938b7e8e79c330a748e62723916dc7fd99c1a1c510df79",
+    "photoSHA256": "584d65c2af4793e81be5b21dbf49ec20b1eb0ad6e3fd08e145060db7d3bcd2c0",
+    "nativeBodySHA256": "d5add07e63f98740e449c8c2ec139800b420c7f44f0123f88a333055e4d4a0fe",
+    "standingHeightM": 1.6764,
+    "arenaMetresPerNativeUnit": 0.8496173024177551,
+    "supplementalWaves": 61,
+    "measurement": "Design target approximately 2 inches. Independent installed strip-edge midpoint measurements added 2.34 in front, 2.26 left, 2.24 right and 2.31 at the nape on average; outward side flips turn arc length into width, not downward tip drop."
+  }
 }

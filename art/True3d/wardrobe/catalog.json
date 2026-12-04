@@ -38,7 +38,7 @@
         "id": "02-ink-magistrate",
         "name": "Ink Magistrate (preview)",
         "file": "art/True3d/wardrobe/gendo/02-ink-magistrate.glb",
-        "sha256": "858d1a0ffd88fc1d34f1b4bff857851b58011a152077dc3f5c6b5e92c918648e",
+        "sha256": "802051564b16ff706e34ddb89f74ee83bc4aec99401ec5e4cc28d7b44db66c60",
         "slots": [
           "01-footwear-left",
           "02-footwear-right",
@@ -240,7 +240,7 @@
         "id": "03-breakwater-watch",
         "name": "Breakwater Watch (preview)",
         "file": "art/True3d/wardrobe/natsuko/03-breakwater-watch.glb",
-        "sha256": "05faf43241db744ac77a5308e25ebdd35e737c7cab2cb9a56d7abe51cb81ae53",
+        "sha256": "ebcdb12eb07803af161389c0397f6c3f353f1fc57f631a191db83693accc510b",
         "slots": [
           "footwear_left",
           "footwear_right",
@@ -803,7 +803,7 @@
         "id": "02-caravan-rider",
         "name": "Caravan Rider (preview)",
         "file": "art/True3d/wardrobe/tamotsu/02-caravan-rider.glb",
-        "sha256": "c7afc09731d85c4a71fefd1a99b376ef3b8c37e259af6beb4a2c74b9b96f1884",
+        "sha256": "0cd0af52f421aed5e9f3eb87052d509ac4135ebf33a2d91c1d62f431a1780087",
         "slots": [
           "footwear",
           "lower-garment",
@@ -847,7 +847,7 @@
         "id": "04-winter-crossing",
         "name": "Winter Crossing (preview)",
         "file": "art/True3d/wardrobe/tamotsu/04-winter-crossing.glb",
-        "sha256": "4ec71d6f2d1d50d10f9d8a73032e8f3257cf29010b3127694a869e5108e03783",
+        "sha256": "178890d031f58ee98f67bda729f0f51184031dc73868afc13c829eee9577744c",
         "slots": [
           "footwear",
           "lower-garment",
@@ -1214,7 +1214,7 @@
         "id": "03-showdown-field",
         "name": "Showdown / Field (preview)",
         "file": "art/True3d/wardrobe/yasurugi/03-showdown-field.glb",
-        "sha256": "f5768788382711e721ce20ed31c9c9848ac774832d8b02ecc15af8a5283dddc5",
+        "sha256": "bc410c0c541533d21875e265fe650c578a372c061c6dae204b33b3562105a6d5",
         "slots": [
           "footwear-screen-left",
           "footwear-screen-right",
@@ -1268,7 +1268,7 @@
         "id": "01-rpg-veteran",
         "name": "Lion Veteran (preview)",
         "file": "art/True3d/wardrobe/shogen/01-rpg-veteran.glb",
-        "sha256": "947abd615f9de8f2e2bbcfcd6f953ca7e65d17d477ac381724e2c7612b522e7b",
+        "sha256": "09667b5a3d3ed1e08243359ece952888d10e5c5412bdb9c3c7d879c8b201a227",
         "slots": [
           "footwear-screen-left",
           "footwear-screen-right",
@@ -1357,7 +1357,7 @@
         "id": "04-new-winter-watch",
         "name": "Winter Watch (preview)",
         "file": "art/True3d/wardrobe/shogen/04-new-winter-watch.glb",
-        "sha256": "347d032249973ff7329b3cc713546182f9acca4214b79a0e925beaf6d6bcd4ac",
+        "sha256": "a02dbf399b23873fbd9b30971b2e37ed07fe57855446b69f6aed50932eb0de69",
         "slots": [
           "footwear-screen-left",
           "footwear-screen-right",
