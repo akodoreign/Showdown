@@ -4,6 +4,10 @@ Rokugan Showdown is a standalone, unofficial *Legend of the Five Rings* fighting
 [Rokugan Traveler](https://github.com/akodoreign/Traveler). Pick one of 15 fighters and face a friend on
 the same keyboard or on controllers, take on the CPU, or learn your moves in the Training Dojo.
 
+![Hiruma Natsuko in Indigo Lamellar faces Chihaya at sunset in Steppe Camp](docs/screenshots/steppe-camp.webp)
+
+*Steppe Camp — Hiruma Natsuko and Chihaya the Quick in alternate outfits, captured in-game.*
+
 ## Play
 
 **Windows x64:** download the Windows ZIP from [Releases](https://github.com/akodoreign/Showdown/releases),
@@ -19,6 +23,12 @@ On macOS or Linux, run `python3 tools/serve.py` in the extracted folder and open
 Open [the attract demo](http://127.0.0.1:8765/demo.html) on the same server to watch the CPU tour.
 Keep the server running while you play; opening `index.html` directly will not load the fighters.
 You do not need Traveler installed.
+
+## In-game screenshots
+
+| The Kaiu Wall | Kakita Dueling Garden | Temple of the Sacred Flame |
+|---|---|---|
+| ![Shizue in Gold Lamellar faces Sachiko in Wall Lamellar](docs/screenshots/kaiu-wall.webp) | ![Gendo in Ink Magistrate faces Yasurugi in his field outfit](docs/screenshots/kakita-dueling-garden.webp) | ![Katsuo in Bell Procession faces Haruki in Rain Shrine](docs/screenshots/temple-of-the-sacred-flame.webp) |
 
 ## Fighters
 
