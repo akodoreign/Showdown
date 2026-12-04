@@ -95,8 +95,17 @@ async function worker(id){
           const remap=src.skeleton.bones.map(b=>body.skeleton.bones.findIndex(t=>t.name===b.name));
           for(const j of new Set([0,Math.floor(n/2),n-1])){const base=new T.Vector3().fromBufferAttribute(a.position,j).multiplyScalar(bindScale);
             assert(base.distanceTo(new T.Vector3().fromBufferAttribute(piece.geometry.attributes.position,j))<2e-6);
-            checks.push(()=>{const p=new T.Vector3();for(let k=0;k<4;k++){
-              const ix=remap[a.skinIndex.getComponent(j,k)];p.addScaledVector(base.clone().applyMatrix4(body.bindMatrix).applyMatrix4(body.skeleton.boneInverses[ix]).applyMatrix4(body.skeleton.bones[ix].matrixWorld),a.skinWeight.getComponent(j,k));}
+            checks.push(()=>{const p=new T.Vector3(),rest=base.clone();
+              // Only the registered shoulder fall has solver offsets before shared skinning.
+              // Full pins must still be bit-identical to the original fitted vertex.
+              const pin=piece.geometry.getAttribute('Shoulder_Pin');
+              if(piece.morphTargetInfluences?.length){assert(pin && !piece.userData.shoulderFit.heldReason && piece.geometry.morphTargetsRelative);
+                for(const [i,w] of piece.morphTargetInfluences.entries()){
+                  assert(Number.isFinite(w)&&w>=0&&w<=1);const off=new T.Vector3().fromBufferAttribute(piece.geometry.morphAttributes.position[i],j);
+                  if(pin.getX(j)===1)assert.equal(off.lengthSq(),0);rest.addScaledVector(off,w);
+                }}
+              for(let k=0;k<4;k++){
+              const ix=remap[a.skinIndex.getComponent(j,k)];p.addScaledVector(rest.clone().applyMatrix4(body.bindMatrix).applyMatrix4(body.skeleton.boneInverses[ix]).applyMatrix4(body.skeleton.bones[ix].matrixWorld),a.skinWeight.getComponent(j,k));}
               p.applyMatrix4(body.bindMatrixInverse).applyMatrix4(body.matrixWorld);
               const actual=piece.getVertexPosition(j,new T.Vector3()).applyMatrix4(piece.matrixWorld);assert(actual.distanceTo(p)<2e-5,`${id}/${row.id} P${side} ${piece.name} vertex ${j} skin mismatch`);return actual;});
           }

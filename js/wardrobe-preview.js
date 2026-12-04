@@ -102,7 +102,18 @@ function fitFall(body,holder,fighter,row) {
   const islands=new Set(points.map((_,i)=>leader(i))),anchors=[...patches.values()].flat();
   const badIslands=[...islands].filter(i=>{const a=patches.get(i);return !a||a.length<3||!a.some(q=>q.v.distanceToSquared(a[0].v)>(.012*h)**2);});
   const sideL=anchors.filter(q=>q.v.x>neck.x+.01*h).length,sideR=anchors.filter(q=>q.v.x<neck.x-.01*h).length;
-  const heldReason=badIslands.length?'unsupported disconnected panel':sideL<3||(!unilateral&&sideR<3)?'missing bearing on occupied shoulder':null;
+  // These two short wraps are not ponchos. Profile review found a shelf at
+  // bind, even though several points touch a shoulder. Re-test the cut itself
+  // on every refit; a broad chest gap must not be hidden with a responding hem.
+  let shelfGap=0;
+  if(slot==='fur-pelerine'||slot==='shoulder-mantle'){
+    const pos=body.geometry.attributes.position,stations=[],band=.013*h;
+    for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i);if(Math.abs(x-neck.x)<.075*h&&y>neck.y-.22*h&&y<neck.y)stations.push([x,y,pos.getZ(i)]);}
+    for(const {v:p} of points){if(Math.abs(p.x-neck.x)>.055*h||p.y<neck.y-.19*h||p.y>neck.y-.012*h||p.z<=neck.z)continue;
+      let z=-Infinity;for(const [x,y,front] of stations)if(Math.abs(p.x-x)<=band && Math.abs(p.y-y)<=band)z=Math.max(z,front);
+      if(z>neck.z)shelfGap=Math.max(shelfGap,p.z-z);}
+  }
+  const heldReason=shelfGap>.06*h?'overprojected front cut at bind':badIslands.length?'unsupported disconnected panel':sideL<3||(!unilateral&&sideR<3)?'missing bearing on occupied shoulder':null;
   const live=[];for(const {o,ids} of cuts){const g=o.geometry,weights=new Float32Array(ids.length),modes=Array.from({length:5},()=>new Float32Array(ids.length*3));
     const reach=Math.min(.18*h,Math.max(.042*h,drop*.46)),amp=Math.min(.026*h,drop*.12);let fixed=0,free=0,held=0;
     for(const [j,i] of ids.entries()){const q=points[i],p=q.v,anchors=patches.get(leader(i));
@@ -117,7 +128,7 @@ function fitFall(body,holder,fighter,row) {
         const inward=Math.min(0,x*nx+z*nz);modes[k][3*j]=bend*(x-inward*nx);modes[k][3*j+2]=bend*(z-inward*nz);}
       modes[4][3*j]=bend*nx*.55;modes[4][3*j+1]=bend*.45;modes[4][3*j+2]=bend*nz*.55;
     }
-    g.setAttribute('Shoulder_Pin',new THREE.BufferAttribute(weights,1));o.userData.shoulderFit={fixed,free,held,heldReason,sideL,sideR,islands:islands.size,badIslands:badIslands.length,
+    g.setAttribute('Shoulder_Pin',new THREE.BufferAttribute(weights,1));o.userData.shoulderFit={fixed,free,held,heldReason,shelfGap,sideL,sideR,islands:islands.size,badIslands:badIslands.length,
       maxBindGap:anchors.reduce((a,q)=>Math.max(a,q.gap),0),maxRaisedGap:anchors.reduce((a,q)=>Math.max(a,q.raisedGap),0)};
     if(!heldReason && (free||fixed)){g.morphTargetsRelative=true;g.morphAttributes.position=modes.map((a,i)=>{const b=new THREE.BufferAttribute(a,3);b.name='ShoulderFall'+i;return b;});o.updateMorphTargets();live.push(o);}
   }

@@ -31,6 +31,34 @@ test('stock is untouched; all four Gendo outfit IDs are selectable',async()=>{
 });
 
 const counts=[[9,16],[11,39],[13,18],[13,18]];
+test('Katsuo wears a faint spectral outline that rises on magic, not on ordinary attacks',async()=>{
+  const defs=[{...BY_ID.katsuo,costume:'04-new-bell-procession'},BY_ID.katsuo];
+  const views=await loadFighters(defs),quiet=new Proxy({},{get:()=>()=>0});
+  const m=new Match({p1:defs[0],p2:defs[1],training:true,cpu:{},timer:0,rounds:1},
+    {scene:new T.Scene(),camera:new T.PerspectiveCamera(),visuals:views,input:{cur:{1:{},2:{}},prev:{},pressed(){return false;},rumble(){}},fx:quiet,hud:quiet,audio:quiet});
+  try{
+    for(const [i,a] of m.sprites.entries()){
+      const line=a.model.getObjectByName('Aura_InkShoulder_L');assert(line,'missing spectral contour');const mat=line.material;
+      assert(mat.transparent&&!mat.depthWrite&&mat.opacity>0&&mat.opacity<.35);const base=mat.opacity;
+      const f=m.f[i];for(const sp of f.def.specials){f.startSpecial(sp,0,false);f.mf=f.move.startup;a.update();assert(mat.opacity>base*2&&mat.opacity<1);const same=mat.opacity;a.update();assert.equal(mat.opacity,same);assert(!f.move.armor);}
+      f.toNeutral();a.update();assert.equal(mat.opacity,base);
+    }
+  }finally{m.dispose();}
+});
+test('Indigo Lamellar replaces the stock shoulder accessory on its actor only',async()=>{
+  await loadOutfitCatalog();
+  const defs=[{...BY_ID.natsuko,costume:'01-indigo-lamellar'},BY_ID.natsuko];
+  const views=await loadFighters(defs),quiet=new Proxy({},{get:()=>()=>0});
+  const m=new Match({p1:defs[0],p2:defs[1],training:true,cpu:{},timer:0,rounds:1},
+    {scene:new T.Scene(),camera:new T.PerspectiveCamera(),visuals:views,input:{cur:{1:{},2:{}},prev:{},pressed(){return false;},rumble(){}},fx:quiet,hud:quiet,audio:quiet});
+  try {
+    const attached=v=>v.model.getObjectByName('RightArm').children.filter(c=>!c.isBone);
+    const stock=attached(m.sprites[1]);assert(stock.length>0,'stock right shoulder missing');
+    assert(!attached(m.sprites[0]).some(c=>stock.some(s=>s.name===c.name)),'stock shoulder doubled under outfit');
+    const holder=m.sprites[0].model.getObjectByName('Wardrobe');
+    for(const slot of ['shoulder_guard_left','shoulder_guard_right','torso'])assert(holder.children.some(c=>c.visible&&c.userData.wardrobeSlot===slot));
+  }finally{m.dispose();}
+});
 const native='3ae027c8b0c08cdf625f41f989c0d4918e6366da11bd89228c5e4934827e5204';
 const noop=new Proxy({},{get:()=>()=>0});
 for(const [left,right] of [[0,1],[1,0],[2,3],[3,2],[0,0]]){

@@ -6,6 +6,7 @@ import { drawingYumi, fitYumiDraw, mountTamotsuEquipment } from './tamotsu-visua
 import { LiveSkin } from './live-skin.js';
 import { enableFighterNoon } from './fighter-noon.js';
 import { bindAxillaryFolds } from './axillary-fold.js';
+import { mountKatsuoInk } from './katsuo-ink-aura.js';
 import { combatScale, standingHeight } from './body-scale.js';
 import { samplePose, retarget, weaponRotation, solveArm } from './fighter-pose.js';
 import { combatPlayback, loadMotionLibrary } from './anim/humanoid-playback.js';
@@ -550,7 +551,10 @@ export function createFighterVisual(fighter, scene, view) {
       skeletons.push(skeleton);
       mesh.frustumCulled = false;
     });
-    if (view.rigidArmor) {
+    // Natsuko's stock right-arm guard and her outfit's paired plates occupy the same socket.
+    const outfitHasPairedGuards = view.armorBone === 'RightArm' &&
+      ['shoulder_guard_left','shoulder_guard_right'].every(slot => view.wardrobe?.row?.slots.includes(slot));
+    if (view.rigidArmor && !outfitHasPairedGuards) {
       const socket = model.getObjectByName(view.armorBone);
       if (!socket?.isBone) throw new Error('Missing armor attachment bone ' + view.armorBone);
       const armor = view.rigidArmor.clone(true);
@@ -563,11 +567,13 @@ export function createFighterVisual(fighter, scene, view) {
     root.add(model);
     scene.add(root);
     const shadow = makeShadow(scene);
+    const inkAura = mountKatsuoInk(model,fighter,view.height);
     const visual = {
       f: fighter, root, model,
       update: animateBase(fighter, model, root, view),
       dispose() {
         releaseWardrobe?.();
+        inkAura?.dispose();
         scene.remove(root,shadow);
         shadow.geometry.dispose(); shadow.material.dispose();
         for (const skeleton of skeletons) skeleton.dispose();
@@ -632,6 +638,7 @@ export function createFighterVisual(fighter, scene, view) {
       shadow.scale.setScalar(1 / (1 + Math.max(0,fighter.y) * .3));
       shadow.visible = root.visible;
       releaseWardrobe?.update?.(fighter);
+      inkAura?.update();
     };
     if (view.wardrobe) {
       try { releaseWardrobe=view.wardrobe.mount(model.getObjectByName('Body_Base'),view.wardrobe,view.bindScale); }

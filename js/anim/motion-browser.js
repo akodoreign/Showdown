@@ -1,4 +1,5 @@
 import { HumanoidPlayback, loadMotionLibrary } from './humanoid-playback.js';
+import { bindPreviewFit } from './motion-preview-fit.js';
 
 import { localMotions, motionAvailable, legacyMotionAvailable, nativeRecord, nativePose } from './local-motions.js';
 
@@ -15,11 +16,12 @@ export function openMotionBrowser(app) {
   select.setAttribute('aria-label','Humanoid motion');
   const button=(label,action) => { const b=document.createElement('button');b.textContent=label;b.onclick=action;bar.append(b);return b; };
   bar.append(search,select);
-  let native,selection=0;
+  let native,previewFit,selection=0;
   let player,entries=[],filtered=[],bank,current,t=0,playing=true,closed=false;
   const maskedProps=new Map();
   const unmask=()=>{for (const [node, visible] of maskedProps) node.visible=visible; maskedProps.clear();};
   const frame=()=>{
+    previewFit?.(t);
     if(current?.previewProps===false && native){
       // Skin and source pose only: do not aim gear or apply the equipped finger pose.
       match.sprites[0].model.traverse(node=>{
@@ -50,19 +52,20 @@ export function openMotionBrowser(app) {
   button('Back',close);bar.append(status);
   const choose=entry=>{
     const version=++selection;
-    native?.dispose(); native=null; unmask();
+    native?.dispose(); native=null; previewFit=null; unmask();
     player.restore();
     current=entry;t=0;select.value=String(entry.id);
     if(entry.folder) {
       status.textContent='Loading '+entry.name;
       nativeRecord(entry,match.f[0].def.id).then(record=>{
         if(closed || version!==selection)return;
-        native=nativePose(match.sprites[0],record,{travel:true,support:entry.support});t=0;native.sample(0);frame();
+        native=nativePose(match.sprites[0],record,{travel:true,support:entry.support});
+        previewFit=bindPreviewFit(match.sprites[0],entry,record);t=0;native.sample(0);frame();
         status.textContent=entry.group+' · '+entry.duration.toFixed(1)+' s';
       }).catch(()=>{if(version===selection)status.textContent='Local clip unavailable for this fighter';});
       return;
     }
-    player.select(entry,bank.data);frame();
+    previewFit=bindPreviewFit(match.sprites[0],entry);player.select(entry,bank.data);frame();
     status.textContent=entry.group+' · '+entry.duration.toFixed(1)+' s';
   };
   const filter=()=>{

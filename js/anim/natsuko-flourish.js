@@ -206,7 +206,7 @@ export function natsukoFlourish(model,prop,f,play){
     if(!intro){
       // Counterbalance with a low, open free arm. Don't inherit a speech
       // take's overhead wave into the spinning blade or shrug through it.
-      const settle=final?S(age,60,78):0;
+      const settle=final?S(age,63,80):0;
       point(left.upper,park).add(tmp.set(final?freeX[cue.index]:-.08,final?freeY[cue.index]:-.43,-.17));
       if(settle)park.lerp(point(hip,tmp).add(dest.set(.012,.145,-.12)),settle);
       reach(left,park,leftPole,weight);left.hand.quaternion.slerp(identity,.84*weight);

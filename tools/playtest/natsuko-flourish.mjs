@@ -18,9 +18,9 @@ const {loadFighters}=await import('../../js/live-fighter.js');
 assert.ok(freemem()>8.5*2**30,'8 GiB reserve');
 const def=BY_ID.natsuko, assets=await loadFighters([def]),v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const quiet=new Proxy({},{get:()=>()=>0});
-function match(){
+function match(audio=quiet){
   const input={cur:{1:{},2:{}},prev:{1:{},2:{}},pressed(){return false;},rumble(){}};
-  return new Match({p1:def,p2:def,timer:0,rounds:2},{input,audio:quiet,hud:quiet,fx:quiet,scene:new T.Scene(),
+  return new Match({p1:def,p2:def,timer:0,rounds:2},{input,audio,hud:quiet,fx:quiet,scene:new T.Scene(),
     camera:new T.PerspectiveCamera(),visuals:{views:[assets.views[0],assets.views[0]],dispose(){}}});
 }
 function rig(s){
@@ -76,8 +76,10 @@ test('displayed quote: quick two-lobed blade path, catch, then three distinct hi
   for(const side of [0,1]){const catches=[];
     for(index=0;index<3;index++){const m=match();try{await new Promise(setImmediate);ko(m,side);const f=m.f[side],r=rig(m.sprites[side]);
       f.wins=1;toPF(m,140);assert.equal(f.emoteCue.startFrame,30);assert.equal(m.quote,def.quotes[index]);
-      const rows=[];for(let age=0;age<=90;age++){
+      const rows=[];let counterpoise;for(let age=0;age<=90;age++){
         if(age)m.step();rows.push(r.axis());
+        const arm=r.at('LeftHand').sub(r.at('LeftArm'));if(age===50)counterpoise=arm;
+        if(age>=50&&age<=63)assert.ok(arm.distanceTo(counterpoise)<.001,'free hand moved to hip before the catch');
         if(age===31){const p=r.at('RightHand');m.hitstop=2;m.step();m.step();assert.ok(rows[age].distanceTo(r.axis())<1e-6 && p.distanceTo(r.at('RightHand'))<1e-6);}
       }
       // Signed areas of the real blade direction as seen in the arena side view.
@@ -88,7 +90,7 @@ test('displayed quote: quick two-lobed blade path, catch, then three distinct hi
       assert.ok(rows[10].distanceTo(rows[30])<.14&&rows[30].distanceTo(rows[50])<.14,'lobes miss their crossing');
       assert.ok(travel(rows.slice(65))<.05,'blade still moving after catch');
       const hip=r.at('LeftUpLeg'),palm=r.at('LeftHandMiddle1');
-      const seat=hipContact(r);console.log('hip finish',index,side,seat);
+      const seat=hipContact(r);if(process.env.FLOURISH_TRACE)console.log('hip finish',index,side,seat);
       assert.ok(seat.palm<.008 && seat.deepest>-.006,'free hand should rest against, not through, the hip');
       assert.ok(palm.distanceTo(hip)<.23,`free palm ${palm.distanceTo(hip)} m from hip`);
       assert.ok(r.at('LeftForeArm').z<palm.z-.045,'elbow must read outside the hip');
@@ -265,4 +267,29 @@ test('feature does not claim a future non-Natsuko yari mount',async()=>{
   const {natsukoFlourish}=await import('../../js/anim/natsuko-flourish.js');
   const f={def:BY_ID.rensei},play=()=>42;
   assert.equal(natsukoFlourish(new T.Group(),new T.Group(),f,play),play);
+});
+test('voiced first round retains both speakers, handoff and fight stamps',async t=>{
+  t.mock.method(Math,'random',()=>.25);
+  const audio=new Proxy({voice:(_id,kind,side)=>kind==='intro'?(side===1?1.5:1.2):0},{get:(o,k)=>o[k]??quiet[k]});
+  const m=match(audio);try{await new Promise(setImmediate);m.render();const first=rig(m.sprites[0]),second=rig(m.sprites[1]);
+    assert.equal(m.replyFrame,99);toPF(m,32);assert.ok(first.axis().y<-.99&&second.axis().y>.99);
+    toPF(m,70);assert.ok(first.axis().y>.999,'early speaker returned to planted carry');
+    toPF(m,99);assert.equal(m.f[0].emoteCue,null);assert.equal(m.f[1].sf-m.f[1].emoteCue.startFrame,1);assert.equal(m.fightFrame,206);
+    toPF(m,130);assert.ok(first.axis().y>.999&&second.axis().y<-.99);toPF(m,205);assert.equal(m.phase,'intro');assert.ok(second.axis().y>.999);
+    m.step();assert.equal(m.phase,'fight');assert.equal(m.f[1].emoteCue,null);
+  }finally{m.dispose();}
+});
+test('round wheel and catch keep the spear elbow down and open outside the ribs',async()=>{
+  for(const side of [0,1]){const m=match();try{await new Promise(setImmediate);ko(m,side);toPF(m,110);
+    const r=rig(m.sprites[side]),rows=[];
+    for(let age=0;age<110;age++){
+      if(age)m.step();const s=r.at('RightArm'),e=r.at('RightForeArm'),w=r.at('RightHand'),finger=r.at('RightHandMiddle1').sub(w);
+      const fore=w.clone().sub(e),upper=e.clone().sub(s);rows.push({age,lift:fore.y,forward:fore.x,elbow: Math.PI-upper.angleTo(fore),wrist:fore.angleTo(finger),out:e.z-r.at('Spine1').z});
+      if(process.env.ROUND_ARM_TRACE && [0,4,7,9,18,27,36,72].includes(age))console.log('arm',side,JSON.stringify(rows.at(-1)),JSON.stringify([s,e,w,finger].map(p=>p.toArray())));
+    }
+    const ready=rows.slice(8);
+    assert.ok(ready.every(p=>p.lift>.12&&p.forward>-.065),`cramped backward forearm: ${JSON.stringify(ready.find(p=>p.lift<=.12||p.forward<=-.065))}`);
+    assert.ok(ready.every(p=>p.elbow>1.0&&p.elbow<2.60&&p.out>.24),'elbow tucked in or locked');
+    assert.ok(ready.every(p=>p.wrist<1.12),'wrist folded at wheel/catch');
+  }finally{m.dispose();}}
 });
