@@ -20,6 +20,8 @@ GAME_PATHS = (
     "LICENSE-Traveler.txt", "tools/foley/SOURCES.md",
     "art/True3d/roster-receipt.json", ":(glob)art/True3d/*/*_base.glb",
     ":(glob)art/True3d/*/weapons/**", ":(glob)art/True3d/*/wardrobe/*.glb",
+    ":(glob)art/True3d/wardrobe/**", ":(glob)art/True3d/hair/**", ":(glob)art/True3d/decal-v2/**",
+    ":(exclude,glob)art/True3d/hair/**/*-previous.glb",
 )
 
 

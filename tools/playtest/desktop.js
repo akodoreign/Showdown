@@ -8,6 +8,7 @@ const { setTimeout: sleep } = require('node:timers/promises');
 const { chromium } = require('playwright-core');
 const origin = 'https://showdown.game';
 
+
 async function checkWindow(exe, args, check) {
   const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'showdown-smoke-'));
   const app = spawn(exe, args, { env: {
@@ -56,30 +57,36 @@ async function main() {
     await page.waitForFunction(() => window.RokuganShowdown?.roster.length === 15);
     assert.equal(page.url(), origin + '/index.html');
     const build = await page.evaluate(async () => (await fetch('build.json')).json());
-    assert.deepEqual(build, { commit, version: '0.91.0' });
-    const resources = new Set();
-    page.on('response', r => { if (r.ok()) resources.add(new URL(r.url()).pathname); });
-    await page.goto(`${origin}/index.html?p1=sachiko&p2=mitsue&arena=kakita_garden&cpu=2`);
-    await page.waitForFunction(() => window.RokuganShowdown?.app.match?.sprites.length === 2 &&
-      window.RokuganShowdown.app.match.sprites.every(
-      s => s.constructor.name === 'FighterSprite' && Object.keys(s.sheet?.tex || {}).length > 0),
-      null, { timeout: 90000 });
-    for (const id of ['sachiko', 'mitsue']) assert(resources.has(`/assets/sprites3d/${id}/atlas_0.webp`));
-    assert(![...resources].some(p => p.startsWith('/art/True3d/') && p.endsWith('.glb')),
-      'Default match unexpectedly used live fighter geometry');
-    await page.goto(`${origin}/index.html?fighters=live&sprites=2d&p1=sachiko&p2=mitsue&arena=kakita_garden&cpu=2`);
-    await page.waitForFunction(() => window.RokuganShowdown?.app.match?.sprites.length === 2 &&
-      window.RokuganShowdown.app.match.sprites.every(
-      s => s.constructor.name === 'FighterSprite' && s.sheet?.meta?.render === 'true3d'),
-      null, { timeout: 90000 });
-    assert(![...resources].some(p => p.startsWith('/assets/sprites/') ||
-      p.startsWith('/art/True3d/') && p.endsWith('.glb')), 'Legacy parameters loaded old fighter art');
+    assert.deepEqual(build, { commit, version: '0.91.1' });
+    await page.waitForFunction(() => {
+      const slots = window.RokuganShowdown?.app.showcase.slots;
+      return slots?.every(s => s?.f.def.costume?.startsWith('01-') &&
+        s.lf.model?.getObjectByName('Wardrobe'));
+    }, null, { timeout: 60000 });
+    const count = await page.evaluate(async () => {
+      const catalog = await (await fetch('art/True3d/wardrobe/catalog.json')).json();
+      return Object.values(catalog.fighters).flat().length;
+    });
+    assert.equal(count, 60);
   });
   await checkWindow(exe, ['--demo'], async page => {
     await page.waitForFunction(() => !!window.RokuganShowdown && !!document.querySelector('#tourbar'));
     assert(new URL(page.url()).searchParams.has('tour'), 'Demo did not enter the attract tour');
+    await page.locator('#start-tour').click();
+    for (const segment of ['Title', 'Character select', 'Stage select']) {
+      await page.waitForFunction(label => document.querySelector('#tourbar #t')?.textContent.endsWith(label), segment);
+      await page.locator('#next').click();
+    }
+    await page.waitForFunction(() => window.RokuganShowdown?.app.match?.phase === 'fight', null, {timeout:60000});
+    const looks = await page.evaluate(() => {
+      const m = window.RokuganShowdown.app.match;
+      return m.sprites.map((s, i) => [m.f[i].def.costume, Boolean(s.model?.getObjectByName('Wardrobe'))]);
+    });
+    assert.equal(looks.length, 2);
+    for (const [look, mounted] of looks) { assert.match(look, /^0[1-4]-/); assert(mounted); }
+    console.log('Demo mounted:', looks.map(([look])=>look).join(', '));
   });
-  console.log(`Rust/WebView2 default, legacy URL and demo launches passed for ${commit}.`);
+  console.log(`Rust/WebView2 title Outfit 1 and dressed demo match passed for ${commit}.`);
 }
 module.exports = { checkWindow };
 if (require.main === module) main().catch(e => { console.error(e); process.exitCode = 1; });

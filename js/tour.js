@@ -5,6 +5,8 @@
 // stage select -> VS -> a full CPU match -> Arcade final-opponent card -> Arcade ending card -> Training Dojo.
 // Each loop rotates the fighters and the stage, so every fighter and every stage comes round. The game is driven
 // through window.RokuganShowdown (app API) and synthetic key events its input layer reads.
+import { demoOutfit } from './showcase-outfits.js';
+
 const bar = document.createElement('div');
 bar.id = 'tourbar';
 bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;padding:6px 12px;background:rgba(0,0,0,.6);z-index:50;font:14px Segoe UI,sans-serif;color:#f4ecdc;pointer-events:auto';
@@ -42,6 +44,11 @@ async function skipMissingBout(pair, tk) {
   caption(pair + ' · could not load; continuing to the next bout');
   await sleep(3500, tk);
   seg = SEGS.length - 1;
+}
+async function randomLooks(p1, p2) {
+  const pick = async id => demoOutfit(await RS().outfits(id).then(rows => rows.map(({id:costume}) => ({costume}))).catch(() => []));
+  const [p1Outfit, p2Outfit] = await Promise.all([pick(p1), pick(p2)]);
+  return { p1Outfit, p2Outfit };
 }
 // move a select cursor from index `from` to `to` (15 cells, wrapping), one press at a time so it reads
 async function walk(from, to, right, left, tk) {
@@ -83,7 +90,9 @@ async function run(tk) {
       caption(pair + ' · Master CPUs');
       let ended = false; const off = RS().on('matchEnd', () => { ended = true; });
       try {
-        const started = await app().startMatch({ p1, p2, arena, cpu: { 1: true, 2: true }, difficulty: 4, rounds: QUICK ? 1 : 2, timer: QUICK ? 15 : 60, mode: 'versus' });
+        const outfits = await randomLooks(p1, p2);
+        if (tk !== token) throw new Skip();
+        const started = await app().startMatch({ p1, p2, ...outfits, arena, cpu: { 1: true, 2: true }, difficulty: 4, rounds: QUICK ? 1 : 2, timer: QUICK ? 15 : 60, mode: 'versus' });
         if (tk !== token) throw new Skip();
         if (!started) return skipMissingBout(pair, tk);
         await until(() => ended, tk, 200000);
@@ -101,7 +110,9 @@ async function run(tk) {
     }
     case 'Training Dojo': {
       caption(p1 + ' · input history and frame data');
-      const started = await app().startMatch({ p1, p2, arena, cpu: {}, training: true, difficulty: 2, mode: 'training' });
+      const outfits = await randomLooks(p1, p2);
+      if (tk !== token) throw new Skip();
+      const started = await app().startMatch({ p1, p2, ...outfits, arena, cpu: {}, training: true, difficulty: 2, mode: 'training' });
       if (tk !== token) throw new Skip();
       if (!started) return skipMissingBout(pair, tk);
       await until(() => app().match?.phase === 'fight', tk, 30000);

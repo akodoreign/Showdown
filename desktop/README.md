@@ -1,4 +1,4 @@
-# Rokugan Showdown for Windows x64 (.91)
+# Rokugan Showdown for Windows x64
 
 Extract **the entire ZIP** to a local folder and open **Rokugan Showdown.exe**. For the offline attract tour, double-click **Play Demo.bat** or run `& '.\Rokugan Showdown.exe' --demo` in PowerShell. This opens the bundled `game\demo.html` in the same native window. Do not move the EXE away from `game\` or `WebView2Loader.dll`.
 
@@ -15,9 +15,9 @@ python tools\build_windows.py --commit HEAD Rokugan-Showdown.91-Windows-x64.zip
 Get-FileHash .\Rokugan-Showdown.91-Windows-x64.zip -Algorithm SHA256
 ```
 
-Both the Rust source **and** game files come from the specified commit, not local edits. Git writes the selected assets directly to a ZIP without staging an extra copy of the game; the package includes the original True3D fighter models, live rigs, weapons, demo and credits, without alternate bodies or clothing meshes. The packager records the full SHA and Cargo version in `game\build.json`, checks the ZIP's CRCs and the 2 GiB limit, writes a `.zip.sha256` sidecar, and refuses to overwrite an existing output. Set `CARGO_TARGET_DIR` to an absolute directory to reuse compiled dependencies between releases.
+Both the Rust source **and** game files come from the specified commit, not local edits. Git writes the selected assets directly to a ZIP without staging an extra copy of the game; the package includes the original True3D fighter bodies, live rigs, weapons, demo and credits. The packager records the full SHA and Cargo version in `game\build.json`, checks the ZIP's CRCs and the 2 GiB limit, writes a `.zip.sha256` sidecar, and refuses to overwrite an existing output. Set `CARGO_TARGET_DIR` to an absolute directory to reuse compiled dependencies between releases.
 
-Packaging fails before compilation if a roster member lacks an original True3D model, rig or referenced weapon.
+The full package also includes the wardrobe catalog and outfits, fitted hair and headwear, and decal assets. It excludes the optional private motion pack. Packaging fails before compilation if a roster member lacks an original True3D model, rig or referenced weapon.
 
 ## Developer checks
 
@@ -36,4 +36,4 @@ For the GUI smoke test, extract the release ZIP, install `playwright-core` via `
 node tools\playtest\desktop.js 'C:\extracted\Rokugan Showdown.exe' (git rev-parse HEAD)
 ```
 
-It launches the **actual EXE**, checks the SHA, title, atlas matches with and without legacy URL parameters, and `--demo`. Only this test enables a loopback debugger and uses temporary WebView2 profiles. Normal launches do neither.
+It launches the **actual EXE**, checks the packaged commit, the title screen's two Outfit 1 previews, all 60 catalog entries, and an offline demo match with two mounted wardrobe looks. Only this test enables a loopback debugger and uses temporary WebView2 profiles. Normal launches do neither.

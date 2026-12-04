@@ -47,11 +47,18 @@ class PackageTest(unittest.TestCase):
                 dest = root / "desktop" / name
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / "desktop" / name, dest)
-            paths = [p for p in pack.GAME_PATHS if not p.startswith(":")]
+            runtime_art = [
+                "art/True3d/wardrobe/catalog.json", "art/True3d/wardrobe/test/01-look.glb",
+                "art/True3d/hair/test/fit.json", "art/True3d/hair/test/portrait.glb",
+                "art/True3d/decal-v2/weapons/placements.js", "art/True3d/decal-v2/outfits/mark.png",
+            ]
+            paths = [p for p in pack.GAME_PATHS if not p.startswith(":") and p not in runtime_art]
             for i, p in enumerate(paths):
                 if p in ("js", "css", "vendor", "assets"):
                     paths[i] += "/sample"
-            for p in paths + ["art/True3d/test/test_base.glb", "art/True3d/test/weapons/model.glb"]:
+            for p in set(paths + runtime_art + ["art/True3d/test/test_base.glb",
+                      "art/True3d/test/weapons/model.glb", "art/True3d/test/wardrobe/armor.glb",
+                      "art/True3d/hair/test/courier-previous.glb"]):
                 path = root / p
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(b"fixture")
@@ -72,10 +79,13 @@ class PackageTest(unittest.TestCase):
             self.assertEqual(output.read_bytes(), repeat.read_bytes())
             with zipfile.ZipFile(output) as archive:
                 self.assertEqual(archive.read("game/demo.html"), b"fixture")
-                self.assertEqual(json.loads(archive.read("game/build.json")), {"commit": sha, "version": "0.91.0"})
+                self.assertEqual(json.loads(archive.read("game/build.json")), {"commit": sha, "version": "0.91.1"})
                 for name in (pack.EXE, "WebView2Loader.dll"):
                     self.assertEqual(archive.read(name)[:2], b"MZ")
                 self.assertIn(b"--demo", archive.read("Play Demo.bat"))
+                for name in runtime_art:
+                    self.assertEqual(archive.read("game/" + name), b"fixture")
+                self.assertNotIn("game/art/True3d/hair/test/courier-previous.glb", archive.namelist())
             digest = hashlib.sha256(output.read_bytes()).hexdigest()
             self.assertEqual((root / "test.zip.sha256").read_text(), f"{digest}  test.zip\n")
 

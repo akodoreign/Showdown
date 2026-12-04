@@ -8,10 +8,11 @@ import { FX } from './fx.js';
 import { UI } from './ui.js';
 import { Match } from './game.js';
 import { loadFighters, loadWardrobe, loadOutfitCatalog, hasFighterModel, outfitsFor, selectOutfit } from './live-fighter.js';
+import { titleOutfit } from './showcase-outfits.js';
 import { openMotionBrowser } from './anim/motion-browser.js';
 import { Showcase } from './showcase.js';
 
-export const VERSION = '0.91.0';
+export const VERSION = '0.91.1';
 
 class App {
   constructor() {
@@ -114,15 +115,15 @@ class App {
 
   async toTitle() {
     this.endMatch();
-    await Promise.all([this.showcaseArena(),loadWardrobe()]);
+    await Promise.all([this.showcaseArena(),loadWardrobe(),loadOutfitCatalog().catch(() => {})]);
     this.playTitleTheme();
     // two travelers face off either side of the menu, a new pair each visit
     const pool = ROSTER.filter(r => !r.boss), a = pool[Math.floor(Math.random() * pool.length)];
     let b = ROSTER[Math.floor(Math.random() * ROSTER.length)]; if (b.id === a.id) b = ROSTER[(ROSTER.indexOf(b) + 3) % ROSTER.length];
     if (hasFighterModel(a.id) || hasFighterModel(b.id)) {
       this.showcase.start('title');
-      if (hasFighterModel(a.id)) this.showcase.set(0, a);
-      if (hasFighterModel(b.id)) this.showcase.set(1, b);
+      if (hasFighterModel(a.id)) this.showcase.set(0, {...a, costume:titleOutfit(outfitsFor(a.id))});
+      if (hasFighterModel(b.id)) this.showcase.set(1, {...b, costume:titleOutfit(outfitsFor(b.id))});
     }
     this.screen = this.ui.title([
       { label: 'Arcade — Road of Blades', act: () => this.arcadeStart() },
@@ -367,5 +368,5 @@ if (q.get('p1') && q.get('p2')) {
 } else if (!q.has('tour')) app.toTitle();
 // ?tour: the SS3-style attract tour (js/tour.js) drives the game in this page (demo.html forwards here)
 if (q.has('tour')) loadWardrobe().then(() => ROSTER.every(f => hasFighterModel(f.id))
-  ? import('./tour.js?v=091')
+  ? import('./tour.js?v=0911')
   : app.toTitle()).catch(e => console.error('tour failed to load', e));
