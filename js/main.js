@@ -12,7 +12,7 @@ import { titleOutfit } from './showcase-outfits.js';
 import { openMotionBrowser } from './anim/motion-browser.js';
 import { Showcase } from './showcase.js';
 
-export const VERSION = '0.91.1';
+export const VERSION = '0.91.2';
 
 class App {
   constructor() {

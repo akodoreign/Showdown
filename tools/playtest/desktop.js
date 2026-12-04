@@ -57,7 +57,7 @@ async function main() {
     await page.waitForFunction(() => window.RokuganShowdown?.roster.length === 15);
     assert.equal(page.url(), origin + '/index.html');
     const build = await page.evaluate(async () => (await fetch('build.json')).json());
-    assert.deepEqual(build, { commit, version: '0.91.1' });
+    assert.deepEqual(build, { commit, version: '0.91.2' });
     await page.waitForFunction(() => {
       const slots = window.RokuganShowdown?.app.showcase.slots;
       return slots?.every(s => s?.f.def.costume?.startsWith('01-') &&

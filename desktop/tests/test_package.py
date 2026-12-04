@@ -79,7 +79,7 @@ class PackageTest(unittest.TestCase):
             self.assertEqual(output.read_bytes(), repeat.read_bytes())
             with zipfile.ZipFile(output) as archive:
                 self.assertEqual(archive.read("game/demo.html"), b"fixture")
-                self.assertEqual(json.loads(archive.read("game/build.json")), {"commit": sha, "version": "0.91.1"})
+                self.assertEqual(json.loads(archive.read("game/build.json")), {"commit": sha, "version": "0.91.2"})
                 for name in (pack.EXE, "WebView2Loader.dll"):
                     self.assertEqual(archive.read(name)[:2], b"MZ")
                 self.assertIn(b"--demo", archive.read("Play Demo.bat"))
