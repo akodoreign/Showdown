@@ -1,4 +1,5 @@
 import { bindNativeMotion } from './native-motion.js';
+import { fitGroundKO } from './ko-body-fit.js';
 import { sachikoRibFit } from './sachiko-rib-fit.js';
 import { fourKicks } from './four-kicks.js';
 import { evasionPose } from './evasion-pose.js';
@@ -71,6 +72,17 @@ class GroundedKick {
       if(previous===undefined || positions.getY(previous)>y)bins.set(key,i);
     }
     this.soleVertices=[...bins.values()];this.solePoint=vec();
+    // Weight, not camera side or bind X sign, identifies each skinned sole.
+    // Near-floor blended calf vertices matter as much as rigid foot vertices.
+    const {skinIndex,skinWeight}=this.mesh.geometry.attributes;
+    const labels=this.mesh.skeleton.bones.map(b=>b.name.startsWith('Left')?1:b.name.startsWith('Right')?-1:0);
+    this.soles={Left:[],Right:[]};
+    for(let i=0;i<positions.count;i++){
+      if(positions.getY(i)>floor+.03*this.height)continue;
+      let vote=0;
+      for(let j=0;j<4;j++)vote+=labels[skinIndex.getComponent(i,j)]*skinWeight.getComponent(i,j);
+      if(vote)this.soles[vote>0?'Left':'Right'].push(i);
+    }
   }
 
   seatSoles() {
@@ -88,8 +100,17 @@ class GroundedKick {
     }
   }
 
-  stance(live) {
-    const {visual}=this.player, {f}=visual, h=this.height;
+  soleY(side){
+    let y=Infinity;
+    for(const i of this.soles[side]){
+      this.mesh.getVertexPosition(i,this.solePoint);
+      y=Math.min(y,this.solePoint.applyMatrix4(this.mesh.matrixWorld).y);
+    }
+    return y;
+  }
+
+  stance(live, f=this.player.visual.f) {
+    const h=this.height;
     const location=bone=>{
       const v=bone.getWorldPosition(vec());
       return v.set((v.x-f.x)*f.facing,v.y-f.y,v.z-(f.z??0));
@@ -197,10 +218,9 @@ class GroundedKick {
 }
 
 class WalkingFeet {
-  constructor(player) {
+  constructor(player, f=player.visual.f) {
     this.player=player;
-    this.stance=player.kickSolver.stance(true);
-    const f=player.visual.f;
+    this.stance=player.kickSolver.stance(true,f);
     this.facing=f.facing;
     this.last=vec().set(f.x,0,f.z??0);
     this.feet={};
@@ -212,11 +232,40 @@ class WalkingFeet {
     this.lastFrame=-1;
     this.hipHeight=this.stance.hips.y;
     this.settling=0;
+    this.lower=[player.visual.root,player.hips,...Object.values(player.kickSolver.legs).flatMap(l=>l.nodes)]
+      .map(b=>[b,vec(),quat(),vec()]);
+  }
+
+  capturePlants(){
+    const {visual,kickSolver}=this.player, inv=visual.root.matrixWorld.clone().invert();
+    this.plants={};
+    for(const side of ['Left','Right']){
+      const [hip,knee,ankle]=kickSolver.legs[side].nodes;
+      const point=knee.getWorldPosition(vec());
+      const rotation=b=>quat().setFromRotationMatrix(new THREE.Matrix4().extractRotation(inv.clone().multiply(b.matrixWorld)));
+      const ray=point.clone().sub(hip.getWorldPosition(vec())).normalize();ray.x*=this.facing;
+      point.y+=visual.f.y-kickSolver.soleY(side);
+      this.plants[side]={point,ray,thigh:rotation(hip),shin:rotation(knee),foot:rotation(ankle)};
+    }
+  }
+
+  land(side,goal){
+    const from=this.feet[side].clone(),target=from.clone();target.y=goal.y;
+    this.step={side,from,target,stride:this.player.height*.105,traveled:0,landing:true};
+    this.depth=0;
   }
 
   advance() {
     const player=this.player, {visual,height}=player, {f,root}=visual, h=height;
     const center=vec().set(f.x,0,f.z??0),motion=center.clone().sub(this.last),distance=motion.length();
+    const back=f.state==='walk' && f.intent?.x<0;
+    // A repeated Match.render must not transfer weight after touchdown, or
+    // integrate the pelvis again during hitstop. Replay only our lower layer.
+    if(back && this.cachedBack && this.lastFrame===f.sf && distance===0){
+      for(const [b,p,q,s] of this.lower){b.position.copy(p);b.quaternion.copy(q);b.scale.copy(s);}
+      root.updateMatrixWorld(true);return true;
+    }
+    this.cachedBack=false;
     const direction=distance>1e-6 ? motion.divideScalar(distance) : vec();
     const speed=distance>1e-6 && f.state==='walk';
     const leavingWalk=this.lastState==='walk' && f.state!=='walk';
@@ -229,39 +278,95 @@ class WalkingFeet {
       const a=(f.state==='walk'?this.stance:neutral).feet[side].ankle;
       return vec().set(center.x+f.facing*a.x,a.y,center.z+a.z);
     };
+    // Lead on the arena-depth side, even when retreating diagonally. The
+    // actor's facing reflects X only; near and far never change sides.
+    const depth=f.state==='walk' ? Math.sign(f.intent?.depth ?? f.vz ?? 0) : 0;
+    const retreat=f.state==='walk' && !depth && f.intent?.x<0;
+    if(retreat && !this.retreat){
+      // Use the last displayed stance, not anatomical name or zero velocity.
+      this.rear=(this.feet.Left.x-this.feet.Right.x)*f.facing<0?'Left':'Right';
+      const front=this.rear==='Left'?'Right':'Left';
+      this.step=null;this.next=this.rear;
+      // Arrest an airborne front from the preceding stride before lifting rear.
+      if(this.feet[front].y-worldGoal(front).y>.0001*h)this.land(front,worldGoal(front));
+    } else if(!retreat && this.retreat && this.step?.landing){
+      this.next=this.step.side;this.step=null;
+    }
+    this.retreat=retreat;
+    if(retreat && tick && !speed && this.step?.traveled>0 && !this.step.landing){
+      // At the rail, plant at the actual location rather than chasing a
+      // predicted landing beyond the stage or marching in place.
+      this.land(this.step.side,worldGoal(this.step.side));
+    }
     if(!this.step){
       const errors=['Left','Right'].map(side=>this.feet[side].distanceTo(worldGoal(side)));
       if(this.settling===1 && Math.max(...errors)<.010*h)return false;
+      if(depth && depth!==this.depth){
+        this.depthLead=(this.feet.Left.z-this.feet.Right.z)*depth>=0?'Left':'Right';
+        this.next=this.depthLead;
+      }
+      this.depth=depth;
       const lead=this.next??(speed ?
         (this.feet.Left.clone().sub(this.feet.Right).dot(direction)>0?'Left':'Right') :
         (errors[0]>=errors[1]?'Left':'Right'));
-      const side=!speed && errors[lead==='Left'?0:1]<.014*h?(lead==='Left'?'Right':'Left'):lead;
-      const stride=h*THREE.MathUtils.lerp(.17,.22,Math.abs(direction.x));
+      const side=!retreat && !depth && !speed && errors[lead==='Left'?0:1]<.014*h?(lead==='Left'?'Right':'Left'):lead;
+      const stride=h*(depth || retreat ? .105 : THREE.MathUtils.lerp(.17,.22,Math.abs(direction.x)));
       this.step={side,from:this.feet[side].clone(),target:worldGoal(side),stride,traveled:0};
     }
     const step=this.step, leg=step.side, support=leg==='Left'?'Right':'Left';
-    const amount=speed?distance:(tick?step.stride*.105:0);
+    // Switch gait at touchdown, not halfway through an airborne leg's arc.
+    const shuffle=!!this.depth && f.state==='walk';
+    // At a depth rail, finish an airborne step, but do not begin cycling in
+    // place. Re-rendering the same tick must never advance the shuffle.
+    const finish=!retreat && (!depth || step.traveled>0);
+    const amount=step.landing ? (tick ? step.stride*.34 : 0) : speed ? distance : (tick && finish ? step.stride*.105 : 0);
     step.traveled=Math.min(step.stride,step.traveled+amount);
     const u=step.traveled/step.stride;
     const phase=THREE.MathUtils.smoothstep(u,0,1);
     const goal=worldGoal(leg);
-    if(speed)goal.addScaledVector(direction,step.stride*(1.4-u));
+    if(speed && !step.landing){
+      // Lead lands one beat ahead of the moving body; recovery gathers to
+      // stance width under it. The support stays in arena space on both beats.
+      const beats=retreat ? (leg===this.rear ? 2 : 1) : shuffle ? (leg===this.depthLead ? 2 : 1) : 1.4;
+      goal.addScaledVector(direction,step.stride*(beats-u));
+    }
     // A lateral shuffle keeps the feet on their own sides of the hip line.
     const across=vec().set(.52*f.facing,0,-.85).normalize().multiplyScalar(leg==='Left'?1:-1);
     const separation=goal.clone().sub(this.feet[support]).dot(across);
-    if(separation<.075*h)goal.addScaledVector(across,.075*h-separation);
+    if(retreat){
+      // Gather without passing the other foot, even on a forward reversal.
+      const supportX=this.feet[support].x*f.facing, x=goal.x*f.facing;
+      goal.x=f.facing*(leg===this.rear ? Math.min(x,step.from.x*f.facing-.08*h,supportX-.10*h) :
+        Math.max(Math.min(x,step.from.x*f.facing-.065*h),supportX+.065*h));
+      goal.z=step.from.z;
+    } else if(shuffle){
+      const outward=leg===this.depthLead?this.depth:-this.depth;
+      const width=(goal.z-this.feet[support].z)*outward;
+      if(width<.065*h)goal.z+=outward*(.065*h-width);
+    } else if(separation<.075*h)goal.addScaledVector(across,.075*h-separation);
     const gap=goal.clone().sub(this.feet[support]);gap.y=0;
-    if(gap.length()>.39*h){
-      gap.setLength(.39*h);
+    const maxGap=(shuffle ? .51 : .39)*h;
+    if(!retreat && gap.length()>maxGap){
+      gap.setLength(maxGap);
       goal.x=this.feet[support].x+gap.x;goal.z=this.feet[support].z+gap.z;
     }
+    if(step.landing || (retreat && !speed))goal.copy(step.target);
     const adjustment=goal.sub(step.target);
     const limit=tick?Math.max(.032*h,distance*1.65):0;
-    if(adjustment.length()>limit)adjustment.setLength(limit);
+    // The retreat landing is planned from arena travel. On reversal a base
+    // guard target can be *in front of* the swinging foot: do not interpolate
+    // through it. The foot itself still eases continuously from its last plant.
+    if(!retreat && adjustment.length()>limit)adjustment.setLength(limit);
     step.target.add(adjustment);
     const swing=this.feet[leg].copy(step.from).lerp(step.target,phase);
-    const lift=Math.sin(Math.PI*u)**2;
-    const amplitude=Math.min(.041*h,.14*step.from.distanceTo(step.target));
+    // In-place HumanF/M@Walk01_Backward both crest at samples 12 and 38
+    // of a 48-tick cycle. Fit those beats to actual travel and the displayed
+    // rear/front roles; no private tracks, reversed playback or extra root travel.
+    const crest=retreat && leg!==this.rear ? 14/24 : .5;
+    const swingPhase=u<crest ? .5*u/crest : .5+.5*(u-crest)/(1-crest);
+    const lift=step.landing ? 0 : Math.sin(Math.PI*swingPhase)**2;
+    const amplitude=retreat ? h*(leg===this.rear ? .032 : .028) : this.depth ? h*(leg===this.depthLead ? .040 : .033) :
+      Math.min(.041*h,.14*step.from.distanceTo(step.target));
     swing.y+=amplitude*lift;
 
     root.quaternion.identity();root.scale.set(f.facing,1,1);root.position.copy(center);root.updateMatrixWorld(true);
@@ -290,12 +395,47 @@ class WalkingFeet {
     pelvis.y-=lower;
     this.hipHeight=Math.min(pelvis.y,this.hipHeight+(tick?.010*h:0));
     pelvis.y=this.hipHeight;setHips();
+    // The sole is partly weighted to the shin. Locking just the ankle lets
+    // that material skid as the tibia rotates underneath it. Carry the loaded
+    // shin from touchdown; move the hips on the actual thigh-length sphere.
+    const plant=back && this.plants?.[support];
+    if(plant){
+      const [hip,knee,ankle]=player.kickSolver.legs[support].nodes;
+      const at=root.worldToLocal(hip.getWorldPosition(vec())),fixed=root.worldToLocal(plant.point.clone());
+      const ray=fixed.clone().sub(at).normalize();
+      pelvis.add(fixed.clone().addScaledVector(ray,-player.kickSolver.legs[support].thigh).sub(at));
+      setHips();
+      const inverse=root.matrixWorld.clone().invert();
+      const orient=(b,q)=>{
+        const relative=inverse.clone().multiply(b.parent.matrixWorld);
+        b.quaternion.copy(quat().setFromRotationMatrix(new THREE.Matrix4().extractRotation(relative)).invert().multiply(q));
+        b.updateWorldMatrix(false,true);
+      };
+      orient(hip,quat().setFromUnitVectors(plant.ray,ray).multiply(plant.thigh));
+      orient(knee,plant.shin);orient(ankle,plant.foot);
+    }
     for(const side of ['Left','Right']){
       const pitch=side===leg ? .18*Math.sin(2*Math.PI*u)*lift*Math.min(1,amplitude/(.035*h)) : 0;
-      player.kickSolver.solve(side,targets[side],this.stance.feet[side].toe,pitch);
+      if(side===support && plant)continue;
+      const solver=player.kickSolver,goal=targets[side],toe=this.stance.feet[side].toe;
+      solver.solve(side,goal,toe,pitch);
+      if(back){
+        // Match each deformed sole to its intended clearance independently.
+        // A single root shift leaves the incoming support hovering at transfer.
+        const desired=goal.y-solver.legs[side].ankleHeight+f.y;
+        for(let i=0;i<3;i++){
+          const dy=desired-solver.soleY(side);
+          if(!Number.isFinite(dy) || Math.abs(dy)<.0001)break;
+          goal.y+=dy;solver.solve(side,goal,toe,pitch);
+        }
+      }
     }
-    player.kickSolver.seatSoles();
-    if(u>=1){this.next=support;this.step=null;}
+    if(!back)player.kickSolver.seatSoles();
+    if(back){
+      for(const [b,p,q,s] of this.lower){p.copy(b.position);q.copy(b.quaternion);s.copy(b.scale);}
+      this.cachedBack=true;
+    }
+    if(u>=1){this.next=step.landing && retreat?this.rear:support;this.step=null;}
     return true;
   }
 }
@@ -551,7 +691,10 @@ export function combatPlayback(visual, bank, updateBase) {
       if(!entry.role || !(common || entry.role===introRole || unarmedRole || swordGuard)) continue;
       nativeRecord(entry,visual.f.def.id).then(record=>{
         if(swordGuard || entry.role==='straight-punch' || entry.role.endsWith('-reaction')) roundPoses.set(entry.role,bindStandingUpper(record));
-        else roundPoses.set(entry.role,nativePose(visual,record,{travel:entry.role==='unarmed-intro',support:entry.support}));
+        else {
+          const take=entry.role==='ground-ko' ? fitGroundKO(fighter.id,visual.model,record) : record;
+          roundPoses.set(entry.role,nativePose(visual,take,{travel:entry.role==='unarmed-intro',support:entry.support}));
+        }
       }).catch(()=>{});
     }
   });
@@ -825,9 +968,18 @@ export function combatPlayback(visual, bank, updateBase) {
     if(f.state==='hitstun')motion.fitRecoil?.(weight);
     visual.root.updateMatrixWorld(true);applied=true;
   }
-  let exit;
+  let exit,wasIdle=false;
+  const idleOrigin={};
   return ()=>{
     const f=visual.f;
+    // On a shuffle entry, anchor the support to the *last displayed* sole,
+    // not to a new base pose already translated by the first movement tick.
+    if((!gait || (f.intent?.x<0 && idleOrigin.sf>30)) && wasIdle && f.grounded && f.state==='walk' && (f.intent?.depth || f.vz || f.intent?.x<0) &&
+       f.facing===idleOrigin.facing && Math.hypot(f.x-idleOrigin.x,(f.z??0)-idleOrigin.z)<.35*player.height)
+      gait=new WalkingFeet(player,idleOrigin);
+    wasIdle=f.grounded && f.state==='idle';
+    if(wasIdle){idleOrigin.sf=f.sf;idleOrigin.x=f.x;idleOrigin.z=f.z??0;idleOrigin.y=f.y;idleOrigin.facing=f.facing;}
+    if(gait && f.state==='walk' && f.intent?.x<0 && (!gait.cachedBack || !gait.step || (!gait.retreat && !f.intent.depth)))gait.capturePlants();
     groundAction=groundedKick.begin(gait?.step?.side);
     impact.begin();
     if(!groundAction && gait && applied && f.grounded && !steppingPunch(f) && ['attack','crouch','hitstun','blockstun'].includes(f.state)){

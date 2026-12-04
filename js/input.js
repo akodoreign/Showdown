@@ -12,7 +12,8 @@ export const DEFAULT_KEYS = {
 
 // Standard mapping indices. Xbox: A=0 B=1 X=2 Y=3 LB=4 RB=5 LT=6 RT=7 View=8 Menu=9.
 // PlayStation: Cross=0 Circle=1 Square=2 Triangle=3 L1=4 R1=5 L2=6 R2=7 Create=8 Options=9.
-export const DEFAULT_PAD = { A: [2], B: [3], C: [1, 5], D: [0, 4], CD: [7], HK: [10], evade: [6], start: [9], back: [8] };
+export const CLASSIC_PAD = { A: [2], B: [3], C: [1, 5], D: [0, 4], CD: [7], HK: [10], evade: [6], start: [9], back: [8] };
+export const DEFAULT_PAD = { ...CLASSIC_PAD, C: [5], HK: [1] };
 
 const PAD_LABELS = {
   xbox: { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'View', 9: 'Menu', 10: 'LS click' },
@@ -32,12 +33,15 @@ function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 export class Input {
   constructor() {
     this.keys = new Set();
-    const keys = loadJSON('rs_keys', {}), pad = loadJSON('rs_pad', {});
+    const keys = loadJSON('rs_keys', {});
+    this.customPad = loadJSON('rs_pad', null);
+    const fallback = this.customPad ? 'custom' : 'modern';
+    this.applyPadPreset(loadJSON('rs_pad_preset', fallback)) || this.applyPadPreset(fallback);
     this.keymap = Object.fromEntries([1,2].map(p => [p, {...DEFAULT_KEYS[p], ...keys[p], HK: keys[p]?.HK ?? []}]));
-    this.padmap = {...DEFAULT_PAD, ...pad, HK: pad.HK ?? []};
+
     // Old saves may already use the new default for something else. Never steal it.
     for (const p of [1,2]) if (keys[p]?.HK == null && this.canBindHeavyKick(p, DEFAULT_KEYS[p].HK[0])) this.keymap[p].HK = [...DEFAULT_KEYS[p].HK];
-    if (pad.HK == null && this.canBindHeavyKick('pad', DEFAULT_PAD.HK[0])) this.padmap.HK = [...DEFAULT_PAD.HK];
+
     this.padOwner = loadJSON('rs_padowner', {});      // gamepad index -> player number
     this.prev = { 1: blank(), 2: blank() };
     this.cur = { 1: blank(), 2: blank() };
@@ -62,7 +66,25 @@ export class Input {
   padFor(player) { return this.pads().find(p => this.padOwner[p.index] === player); }
   assignPad(index, player) { this.padOwner[index] = player; saveJSON('rs_padowner', this.padOwner); }
   saveKeys() { saveJSON('rs_keys', this.keymap); }
-  savePad() { saveJSON('rs_pad', this.padmap); }
+  get padPresets() { return this.customPad ? ['modern','classic','custom'] : ['modern','classic']; }
+  applyPadPreset(name) {
+    if (!this.padPresets.includes(name)) return false;
+    this.padPreset = name;
+    if (name === 'custom') {
+      // Partial saves predate Modern. Fill omitted actions from Classic, never stealing L3.
+      this.padmap = structuredClone({...CLASSIC_PAD, ...this.customPad, HK: this.customPad.HK ?? []});
+      if (this.customPad.HK == null && this.canBindHeavyKick('pad',10)) this.padmap.HK = [10];
+    } else this.padmap = structuredClone(name === 'modern' ? DEFAULT_PAD : CLASSIC_PAD);
+    return true;
+  }
+  setPadPreset(name) {
+    if (!this.applyPadPreset(name)) return false;
+    saveJSON('rs_pad_preset', name); return true;
+  }
+  savePad() {
+    this.customPad = structuredClone(this.padmap); this.padPreset = 'custom';
+    saveJSON('rs_pad', this.customPad); saveJSON('rs_pad_preset','custom');
+  }
 
   canBindHeavyKick(slot, code) {
     const taken = (map, skipHK) => Object.entries(map).some(([action, codes]) =>
@@ -180,6 +202,12 @@ export class CommandReader {
       this.tap[k] = this.frame;
     }
     this.prevDirX = x;
+    // A taunt requires two fresh attack edges on a neutral stick, not a held-button shortcut.
+    if (pressed.A && pressed.B && !raw.left && !raw.right && !y && !it.depth &&
+        !raw.C && !raw.D && !raw.HK && !it.evade) {
+      it.taunt = true;
+      return it;
+    }
     const pr = BUTTONS.filter(b => pressed[b]);
     if (pr.length) {
       if ((pressed.C && raw.D) || (pressed.D && raw.C)) it.superReq = true;

@@ -4,6 +4,7 @@
 // reactions, a continuous knockdown / bounce / getup, scripted victories, and crossfades between every state.
 import { clamp, smooth, easeOut, easeIn, backOut, coilEase, clone, lerp, add, set, sane } from './pose-math.js';
 import { STANCE, FLAVOUR, BREATH, KEYS, victoryFor } from './stances.js';
+import { directionalBody } from './universal-strikes.js';
 import { unarmedStrike } from './unarmed-strikes.js';
 import { MOVES } from './moves.js';
 
@@ -182,6 +183,8 @@ export class Animator {
   attackPose() {
     const f = this.f, m = f.move, mf = f.mf;
     const home = f.grounded ? (m.crouch ? this.stance(this.key('crouch'), .4) : this.calm()) : this.air(this.key('jump'));
+    const directional=directionalBody(home,m,mf,this.weapon);
+    if(directional)return directional;
     if (this.weapon === 'fists' && m.normal) {
       const strike = unarmedStrike(home, m, mf);
       if (strike) return strike;

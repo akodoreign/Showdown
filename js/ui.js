@@ -2,7 +2,7 @@
 import { ROSTER, UNIVERSAL } from './roster.js';
 import { ARENAS } from './arena.js';
 import { DEFAULT_KEYS, DEFAULT_PAD, padFamily, padLabel } from './input.js';
-import { hasFighterModel, outfitsFor } from './live-fighter.js';
+import { hasFighterModel, outfitsFor, loadOutfitCatalog } from './live-fighter.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -51,7 +51,7 @@ export class UI {
   select({ players, cpuSide, title }, done) {
     const s = this.screen('select');
     s.innerHTML = `<h2>${title}</h2><div class="sel-wrap"><div class="pv p1"></div><div class="grid"></div><div class="pv p2"></div></div>
-      <div class="hint">Move: stick / arrows · Confirm and colour: A, C, D or Start · Back: B</div>`;
+      <div class="hint">Move: stick / arrows · Outfit: Q (P1), ] (P2) or R3 · Confirm and colour: A, C, D or Start · Back: B</div>`;
     const grid = $('.grid', s);
     const cells = ROSTER.map((r, i) => {
       const c = el('div', 'cell' + (r.boss ? ' boss' : ''), `<img src="${bust(r.id)}"><span>${r.name.includes(' the ') ? r.name.split(' ')[0] : r.name.split(' ').slice(-1)[0]}</span>`);
@@ -65,7 +65,7 @@ export class UI {
       };
       grid.appendChild(c); return c;
     });
-    const st = { 1: { i: 0, done: false }, 2: { i: 4, done: players < 2 && !cpuSide } };
+    const st = { 1: { i: 0, done: false }, 2: { i: 4, done: players < 2 } };
     const chosen = {1:{},2:{}};
     const rotateOutfit=p=>{
       const def=ROSTER[st[p].i], options=['default',...outfitsFor(def.id).map(row=>row.costume)];
@@ -79,23 +79,23 @@ export class UI {
       pv.innerHTML = `<img class="big" src="${bust(r.id)}" alt="${r.name}">
         <div class="pv-info"><div class="nm">${r.name}</div><div class="tt">${r.title} · <span style="color:${r.color}">${r.clan}</span></div>
         <div class="wp">Weapon: ${r.weapon === 'fists' ? 'bare hands (kiho)' : r.weapon}</div>
-        <div class="outfit-slot"></div>
+        <label class="outfit-slot">P${p} outfit </label>
         <div class="colours">${PAL_KEYS[p].map((k, n) => `<button type="button" class="sw${st[p].done && (st[p].pal ?? 0) === n ? ' on' : ''}" data-n="${n}" style="--sw:${n ? `hsl(${PAL_HUE[n]},55%,58%)` : r.color}" ${st[p].done ? 'disabled' : ''}><i></i>${k}</button>`).join('')}<span>colour</span></div>
         <ol class="moves">${r.specials.map(sp => `<li><b>${sp.name}</b><i>${inputText(sp.input, sp.btn)}</i></li>`).join('')}
         <li class="sup"><b>${r.super.name}</b><i>Rage: C + D</i></li></ol></div>`;
       pv.classList.toggle('done', st[p].done);
       pv.querySelectorAll('.colours .sw').forEach(b => b.onclick = () => { if (!st[p].done) { st[p].pal = +b.dataset.n; confirm(p); } });
       const options=outfitsFor(r.id);
-      if (options.length) {
-        const outfit=options.find(row=>row.costume===chosen[p][r.id]);
-        const btn=el('button','outfit-cycle');
-        btn.type='button';
-        btn.textContent='Outfit · '+(outfit?.name ?? 'Default');
-        btn.title=p===1?'Change outfit with Q or R3':'Change outfit with ] or R3';
-        btn.disabled=st[p].done;
-        btn.onclick=()=>rotateOutfit(p);
-        $('.outfit-slot',pv).appendChild(btn);
+      const list=el('select');
+      for (const row of [{costume:'default',name:'Stock'}, ...options]) {
+        const opt=el('option'); opt.value=row.costume; opt.textContent=row.name; list.appendChild(opt);
       }
+      list.value=chosen[p][r.id] ?? 'default';
+      list.disabled=st[p].done || !options.length;
+      list.onchange=()=>{ chosen[p][r.id]=list.value; };
+      // Native dropdown arrows/Enter must not also move or lock a fighter.
+      list.onkeydown=e=>{ if (!['KeyQ','BracketRight'].includes(e.code)) e.stopPropagation(); };
+      $('.outfit-slot',pv).appendChild(list);
     };
     const paint = () => {
       cells.forEach((c, i) => { c.classList.toggle('c1', st[1].i === i); c.classList.toggle('c2', players === 2 && st[2].i === i); });
@@ -108,24 +108,30 @@ export class UI {
       const fighter=ROSTER[st[p].i];
       return {...fighter,palette:Math.max(0,st[p].pal ?? 0),costume:chosen[p][fighter.id] ?? 'default'};
     };
+    let lockCue;
     const confirm = (p) => {
       if (!hasFighterModel(ROSTER[st[p].i].id)) return this.app.toast('Fighter model unavailable');
       st[p].done = true;
       const locked = st[1].done && st[2].done;
       if (locked) this.app.audio.sfx('fighterSelect');
       paint();
-      if (locked) setTimeout(() => {
-      const a = pick(1), b = players === 2 ? pick(2) : null;
-      if (b && a.id === b.id && a.palette === b.palette && a.costume === b.costume) b.palette = (b.palette + 1) % 4;
-      done(a, b);
-    }, 350); };
+      if (locked) lockCue=setTimeout(() => {
+        if (!s.isConnected) return;
+        const a = pick(1), b = players === 2 ? pick(2) : null;
+        if (b && a.id === b.id && a.palette === b.palette && a.costume === b.costume) b.palette = (b.palette + 1) % 4;
+        done(a, b);
+      }, 350);
+    };
     paint();
+    loadOutfitCatalog().then(() => { if (s.isConnected) paint(); }).catch(() => {
+      if (s.isConnected) this.app.toast('Wardrobe unavailable · Stock is still playable');
+    });
     return {
       nav: () => {
         const inp = this.app.input;
         for (const p of players === 2 ? [1, 2] : [1]) {
           const m = players === 2 ? inp.menuFor(p) : inp.menu();
-          if (m.back) { if (st[p].done) { st[p].done = false; paint(); } else if (p === 1) return this.app.toTitle(); }
+          if (m.back) { if (st[p].done) { clearTimeout(lockCue); st[p].done = false; paint(); } else if (p === 1) return this.app.toTitle(); }
           if (st[p].done) continue;
           if (m.costume) { rotateOutfit(p); continue; }
           const n = ROSTER.length, cols = 5;
@@ -239,12 +245,27 @@ export class UI {
         <td>A ${keyName(k.A[0])} · B ${keyName(k.B[0])} · C ${keyName(k.C[0])} · Light Kick ${keyName(k.D[0])} · Heavy Kick ${k.HK.map(keyName).join(' / ') || 'unbound'} ${hkSelect(p)} · Evade ${(k.evade ?? DEFAULT_KEYS[p].evade).map(keyName).join(' / ') || '—'}</td></tr>`;
     };
     const pm = input.padmap;
-    o.innerHTML = `<div class="panel wide"><h2>Controls</h2><table>${row(1)}${row(2)}
+    const layouts = {modern:'Modern', classic:'Classic', custom:'Saved custom'};
+    o.innerHTML = `<div class="panel wide"><h2>Controls</h2>
+      <p><label>Controller layout: <select data-layout>${input.padPresets.map(id => `<option value="${id}"${id === input.padPreset ? ' selected' : ''}>${layouts[id]}</option>`).join('')}</select></label> · D-pad ← / → to switch</p>
+      <table>${row(1)}${row(2)}
       <tr><th>Controller</th><td>Left stick / D-pad<br>Right stick ↑ / ↓: step away / near</td><td>A-slash ${padLabel(fam, pm.A[0])} · B-slash ${padLabel(fam, pm.B[0])} · C-slash ${pm.C.map(i => padLabel(fam,i)).join(' / ')} · Light Kick ${pm.D.map(i => padLabel(fam,i)).join(' / ')} · Heavy Kick ${pm.HK.map(i => padLabel(fam,i)).join(' / ') || 'unbound'} ${hkSelect('pad')} · Evade ${(pm.evade ?? DEFAULT_PAD.evade).map(i => padLabel(fam,i)).join(' / ') || '—'} · Super ${padLabel(fam, pm.CD[0])} · Pause ${padLabel(fam, pm.start[0])}</td></tr></table>
       <p>D is Light Kick; HK is Heavy Kick. Hold down for a low kick (D) or a knockdown sweep (HK). Heavy Kick and sweep recover slowly. HK never triggers a special.</p>
+      <p>Toward + Heavy Kick catches sidesteps. Release crouch and tap medium slash for a rising mid. Tap light slash just after an ordinary grasp catches you to break it.</p>
       <p>Tap Evade while holding depth to dodge, or toward / away to roll. Neutral dodges near; depth wins on diagonals. Both leave you open during recovery.</p>
+      <p>Taunt: stand still and press light + medium slash together. Finish the one-second gesture for +15 Rage. You cannot guard during it.</p>
       <h3>Controllers</h3><ul class="pads">${pads.length ? pads.map(p => `<li>#${p.index} ${p.id.slice(0, 48)} → <b>P${input.padOwner[p.index] ?? '-'}</b> <button data-i="${p.index}" data-p="1">P1</button><button data-i="${p.index}" data-p="2">P2</button></li>`).join('') : '<li>No controller detected. Plug one in and press a button.</li>'}</ul>
       <div class="hint">Xbox and PlayStation (DualSense / DualShock) pads use the standard layout. Click to close.</div></div>`;
+    const chooseLayout = name => { if (input.setPadPreset(name)) this.controls(input,o); };
+    o.nav = m => {
+      if (m.left === m.right || o.contains(document.activeElement) && document.activeElement.tagName === 'SELECT') return;
+      const ids = input.padPresets;
+      chooseLayout(ids[(ids.indexOf(input.padPreset) + (m.right ? 1 : -1) + ids.length) % ids.length]);
+    };
+    o.querySelectorAll('select[data-layout]').forEach(s => {
+      s.onclick = e => e.stopPropagation();
+      s.onchange = () => chooseLayout(s.value);
+    });
     o.querySelectorAll('select[data-hk]').forEach(s => {
       s.onclick = e => e.stopPropagation();
       s.onchange = () => {
@@ -255,7 +276,7 @@ export class UI {
       };
     });
     o.querySelectorAll('button').forEach(b => b.onclick = (e) => { e.stopPropagation(); input.assignPad(+b.dataset.i, +b.dataset.p); this.controls(input,o); });
-    o.onclick = () => o.remove();
+    o.onclick = () => { o.remove(); if (this.app.overlay === o) this.app.overlay = null; };
     return o;
   }
 }

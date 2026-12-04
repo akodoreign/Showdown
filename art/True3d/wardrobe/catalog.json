@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "fighters": {
+    "gendo": [
+      {
+        "id": "01-pine-black-haori",
+        "name": "Pine Black Haori (preview)",
+        "file": "art/True3d/wardrobe/gendo/01-pine-black-haori.glb",
+        "sha256": "80a731103e64f22ebd6c4cba6b5f909d6337395bcb4c587b7e118a2238dd8e99",
+        "slots": [
+          "01_Footwear_Left",
+          "02_Footwear_Right",
+          "03_Pleated_Hakama",
+          "04_Sleeve_Left",
+          "05_Sleeve_Right",
+          "06_Inner_Crossed_Wrap",
+          "07_Torso_Open_Haori",
+          "08_Belt_Ochre_Obi",
+          "09_Eyeglasses_Angular_Frame"
+        ],
+        "primitives": {
+          "01_Footwear_Left": 3,
+          "02_Footwear_Right": 3,
+          "03_Pleated_Hakama": 1,
+          "04_Sleeve_Left": 1,
+          "05_Sleeve_Right": 1,
+          "06_Inner_Crossed_Wrap": 2,
+          "07_Torso_Open_Haori": 2,
+          "08_Belt_Ochre_Obi": 1,
+          "09_Eyeglasses_Angular_Frame": 2
+        },
+        "status": "preview",
+        "sources": {
+          "01-pine-black-haori-wardrobe.glb": "80a731103e64f22ebd6c4cba6b5f909d6337395bcb4c587b7e118a2238dd8e99"
+        }
+      },
+      {
+        "id": "02-ink-magistrate",
+        "name": "Ink Magistrate (preview)",
+        "file": "art/True3d/wardrobe/gendo/02-ink-magistrate.glb",
+        "sha256": "211f4e3edc3bc9ba03e5d8a7ce3c754944738cfde212416e9370cfa75401e8a7",
+        "slots": [
+          "01-footwear-left",
+          "02-footwear-right",
+          "03-lower-garment",
+          "04-sleeve-left",
+          "05-sleeve-right",
+          "06-inner-wrap",
+          "07-torso",
+          "08-badge-cord",
+          "10-document-case",
+          "09-belt",
+          "11-eyeglasses"
+        ],
+        "primitives": {
+          "01-footwear-left": 3,
+          "02-footwear-right": 3,
+          "03-lower-garment": 10,
+          "04-sleeve-left": 2,
+          "05-sleeve-right": 2,
+          "06-inner-wrap": 1,
+          "07-torso": 5,
+          "08-badge-cord": 3,
+          "10-document-case": 3,
+          "09-belt": 1,
+          "11-eyeglasses": 6
+        },
+        "status": "preview",
+        "sources": {
+          "02-ink-magistrate-with-controls.glb": "553575a2d6219afa92d1af7fc957871409ca2d1f3c588706dd8fe4ca79a8a111"
+        }
+      },
+      {
+        "id": "03-mountain-ledger",
+        "name": "Mountain Ledger (preview)",
+        "file": "art/True3d/wardrobe/gendo/03-mountain-ledger.glb",
+        "sha256": "bf720f61c9e2c633dca9a32607bc09ec4338590c6de4418aeaa62faa6af2f542",
+        "slots": [
+          "footwear_left",
+          "footwear_right",
+          "leg_binding_left",
+          "leg_binding_right",
+          "lower_garment",
+          "sleeve_left",
+          "sleeve_right",
+          "torso",
+          "shoulder_strap",
+          "shoulder_yoke",
+          "ledger_satchel",
+          "belt",
+          "eyeglasses"
+        ],
+        "primitives": {
+          "footwear_left": 1,
+          "footwear_right": 1,
+          "leg_binding_left": 1,
+          "leg_binding_right": 1,
+          "lower_garment": 1,
+          "sleeve_left": 1,
+          "sleeve_right": 1,
+          "torso": 1,
+          "shoulder_strap": 1,
+          "shoulder_yoke": 1,
+          "ledger_satchel": 1,
+          "belt": 1,
+          "eyeglasses": 6
+        },
+        "status": "preview",
+        "sources": {
+          "mountain-ledger-clothing.glb": "34f4189c36fb51cd6181ef4ca9fb3556be48bbf7905f916e9988c71ac887efde",
+          "03-mountain-ledger-belt.glb": "dda5d99e185a93ffc8b9a236f30cbd73c797012b8d07de529a15645a6f124efc",
+          "03-mountain-ledger-eyeglasses.glb": "15850677b039835fbac542eb7e0a73bad0de17467c95c7b908379661a522fe5f"
+        }
+      },
+      {
+        "id": "04-lantern-archive",
+        "name": "Lantern Archive (preview)",
+        "file": "art/True3d/wardrobe/gendo/04-lantern-archive.glb",
+        "sha256": "3251aba63259e097d47eda5a6ab510b89a89a629dd64bee244828b67bf64eecf",
+        "slots": [
+          "footwear_left",
+          "footwear_right",
+          "leg_binding_left",
+          "leg_binding_right",
+          "lower_garment",
+          "sleeve_left",
+          "sleeve_right",
+          "torso",
+          "shoulder_strap",
+          "belt",
+          "waist_apron",
+          "notebook_pouch",
+          "eyeglasses"
+        ],
+        "primitives": {
+          "footwear_left": 1,
+          "footwear_right": 1,
+          "leg_binding_left": 1,
+          "leg_binding_right": 1,
+          "lower_garment": 1,
+          "sleeve_left": 1,
+          "sleeve_right": 1,
+          "torso": 1,
+          "shoulder_strap": 1,
+          "belt": 1,
+          "waist_apron": 1,
+          "notebook_pouch": 1,
+          "eyeglasses": 6
+        },
+        "status": "preview",
+        "sources": {
+          "04-lantern-archive-wardrobe.glb": "3251aba63259e097d47eda5a6ab510b89a89a629dd64bee244828b67bf64eecf"
+        }
+      }
+    ]
+  }
+}

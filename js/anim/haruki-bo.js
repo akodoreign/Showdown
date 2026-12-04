@@ -2,6 +2,7 @@
 // the fight clock; it never drives a hitbox, root, special, or pickup.
 import {MathUtils, Matrix4, Quaternion, Vector3} from 'three';
 
+import {strikeBeats,shaftAngles} from './universal-strikes.js';
 const V = (x=0,y=0,z=0) => new Vector3(x,y,z), Q = () => new Quaternion();
 const up = V(0,1,0), smooth = MathUtils.smoothstep;
 const guardStates = new Set(['intro','idle','walk','crouch','blockstun']);
@@ -88,8 +89,9 @@ export function harukiBoPose(model, bo, f, play) {
   return ()=>{
     if(applied){for(const {b,base} of saved)b.quaternion.copy(base);bo.position.copy(baseMount);bo.quaternion.copy(baseMountQ);}
     applied=false;play();
-    const power=f.state==='attack' ? stroke[f.move?.name] : 0;
-    const move=power ? f.move : null;
+    const power=f.state==='attack' ? (stroke[f.move?.name]??0) : 0;
+    const directional=f.state==='attack' && strikeBeats(f.move,f.mf);
+    const move=power || directional ? f.move : null;
     const hold=!f.disarmed && f.grounded && (guardStates.has(f.state) || !!move),tick=f.game.pf??0;
     const casting=!f.disarmed && f.grounded && f.state==='attack' && f.move?.name==='osanowo';
     if(held!==undefined && hold!==held && tick>=changed && f.state!=='intro') {
@@ -109,6 +111,10 @@ export function harukiBoPose(model, bo, f, play) {
       for(let i=0;i<key.length;i++)key[i]=guard[i]+wind*(load[i]-guard[i])+hit*(drive[i]-guard[i]);
       point(hands[0].arm,rear).lerp(point(hands[1].arm,pt),.5).add(pt.set(key[0],key[1],key[2]));
       axis.set(key[3],key[4],1).normalize();
+      if(directional){const {u,v,rising,weight}=directional,[yaw,pitch]=shaftAngles(directional);
+        axis.lerp(pt.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)),weight).normalize();
+        rear.add(pt.set(-.09+.14*u,rising?-.13+.29*u+.04*v:-.08,.08*u).multiplyScalar(weight));
+      }
       // A deep crouch changes the shoulder-to-wrap reach. Bring the paired
       // grips inward together instead of clamping the guide wrist off the bo.
       for(const h of hands){

@@ -7,10 +7,12 @@ import { CommandReader } from './input.js';
 import { AI } from './ai.js';
 import { attackMaterial, guardSound, impactSound, releaseSound } from './audio.js';
 
+const TAUNT_TICKS = 60;
 const LENS_SHIFT = 0.19;   // share of the screen height the view is shifted down (see render)
 const overlap = (a, b) => a && b && a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
 const pick = (v, s) => Array.isArray(v) ? v[Math.min(s, v.length - 1)] : v;
 export const GRASP_HOLD_TICKS = 45;
+export const GRASP_BREAK_TICKS = 10;
 
 export class Match {
   constructor(opts, ctx) {
@@ -32,12 +34,21 @@ export class Match {
 
   emit(type, data) { this.events?.(type, data); }
 
+  // Choose the gesture even when voices are disabled or not decoded yet. Both
+  // languages ship two intro lines per fighter except the Silent Blade's one.
+  speakIntro(f) {
+    const index = Math.floor(Math.random() * (f.def.id === 'yasurugi' ? 1 : 2));
+    f.emoteCue = { kind: 'intro', index, startFrame: f.sf };
+    return this.audio.voice(f.def.id, 'intro', f.side, 1, index) ?? 0;
+  }
+
   startRound() {
     this.grasp = null;
     for (const p of this.projectiles) this.scene.remove(p.mesh);
     for (const d of this.drops) this.scene.remove(d.mesh);
     this.projectiles = []; this.pillars = []; this.drops = [];
     this.f[0].reset(-2.2); this.f[1].reset(2.2);
+    for (const f of this.f) f.emoteCue = null;
     this.phase = 'intro'; this.pf = 0; this.clock = this.opts.timer;
     this.hud.victoryOff?.();
     const final = this.f.every(f => f.wins === this.opts.rounds - 1) && this.opts.rounds > 1;
@@ -48,7 +59,7 @@ export class Match {
     this.fightFrame = 100;
     this.replyFrame = 0;
     if (this.round === 1) {
-      const seconds = this.audio.voice(this.f[0].def.id, 'intro', 1) ?? 0;
+      const seconds = this.speakIntro(this.f[0]);
       this.replyFrame = Math.max(16, Math.ceil(seconds * 60) + 9);
       this.fightFrame = Math.max(100, this.replyFrame + 35);
     }
@@ -66,9 +77,10 @@ export class Match {
       this.f.forEach((f, i) => {
         if (this.grasp) {
           if (f === this.grasp.att && human[i]?.btn === 'C') this.grasp.press = human[i];
+          if (f === this.grasp.def && human[i]?.btn === 'A') this.grasp.breakPress = true;
           return; // Never leak buttons pressed while attached into the neutral buffer.
         }
-        if (human[i]?.btn) f.buffer = { ...human[i], t: 10 };
+        if (human[i]) f.sampleButtons(human[i], true);
         if (human[i]?.evade && this.phase === 'fight') f.frozenEvade = human[i];
       });
       this.render();
@@ -79,13 +91,14 @@ export class Match {
     this.pf++;
     if (this.phase === 'intro') {
       if (this.pf === this.replyFrame) {
-        const seconds = this.audio.voice(this.f[1].def.id, 'intro', 2) ?? 0;
+        this.f[0].emoteCue = null;
+        const seconds = this.speakIntro(this.f[1]);
         this.fightFrame = Math.max(100, this.pf + Math.ceil(seconds * 60) + 35);
       }
       if (this.pf === this.fightFrame - 30) { this.hud.announce('参る！ Fight!', 'fight'); this.audio.sfx('fight'); }
       if (this.pf >= this.fightFrame) {
         this.phase = 'fight'; this.pf = 100;
-        for (const f of this.f) f.toNeutral();
+        for (const f of this.f) { f.emoteCue = null; f.toNeutral(); }
       }
     }
     if (this.phase === 'fight' && this.pf % 60 === 0 && this.opts.timer > 0 && !this.opts.training) {
@@ -119,6 +132,11 @@ export class Match {
     this.resolveHits();
     this.updateProjectiles();
     this.updatePillars();
+    // Entry is tick one (sf 0). Keep even the final tick vulnerable until every contact resolves.
+    for (const f of this.f) if (f.state === 'taunt' && (this.phase !== 'fight' || f.sf + 1 >= TAUNT_TICKS)) {
+      if (this.phase === 'fight') this.gainRage(f, 15);
+      f.toNeutral();
+    }
     for (const f of this.f) if (f.raging && this.pf % 2 === 0) this.fx.rageFlame(f);
     for (const f of this.f) if (f.state === 'attack' && f.move && f.mf === f.move.startup + 1 && f.move.dmg && !f.move.breath && !f.move.kick && f.move.guard !== 'throw') {
       const m = f.move; this.fx.slash(f, m.super ? (m.def.color ?? 0xffffff) : m.special ? (m.def.color ?? 0xe8f0ff) : 0xffffff, m.heavy || m.super, m.crouch || m.guard === 'low', m.name === 'heavy' || m.name === 'jHeavy' ? -0.8 * a.facing : 0);
@@ -138,7 +156,7 @@ export class Match {
     const T = this.train; T.t++;
     if (!it) return;
     const ARROW = { 1: '↙', 2: '↓', 3: '↘', 4: '←', 5: '●', 6: '→', 7: '↖', 8: '↑', 9: '↗' };
-    const tok = ARROW[it.dir ?? 5] + (it.btn ? ' ' + it.btn : '') + (it.evade ? ' Evade' + (it.depth ? it.depth > 0 ? ' near' : ' far' : '') : '');
+    const tok = ARROW[it.dir ?? 5] + (it.taunt ? ' A+B' : it.btn ? ' ' + it.btn : '') + (it.evade ? ' Evade' + (it.depth ? it.depth > 0 ? ' near' : ' far' : '') : '');
     if (tok !== T.last || it.btn) {
       T.hist.unshift({ tok, f: 0 }); if (T.hist.length > 16) T.hist.pop(); T.last = tok;
     } else if (T.hist[0]) T.hist[0].f++;
@@ -161,7 +179,10 @@ export class Match {
       if (this.ai[i]) return null;
       const p = i + 1;
       const pressed = { A: inp.pressed(p, 'A'), B: inp.pressed(p, 'B'), C: inp.pressed(p, 'C'), D: inp.pressed(p, 'D'), evade: inp.pressed(p, 'evade') };
-      return this.readers[i].read(inp.cur[p], pressed, f.facing);
+      const intent = this.readers[i].read(inp.cur[p], pressed, f.facing);
+      // While held, the A edge is the only legal button, even in a chord.
+      if (f.state === 'grasped' && pressed.A) intent.btn = 'A';
+      return intent;
     });
   }
   faceEachOther() {
@@ -192,9 +213,10 @@ export class Match {
   // ---------------------------------------------------------------- hits
   resolveHits() {
     const [a, b] = this.f;
-    if (Math.abs(a.z - b.z) >= MELEE_DEPTH) return;
-    const aAct = a.isActive() && overlap(a.hitbox(), b.hurtbox());
-    const bAct = b.isActive() && overlap(b.hitbox(), a.hurtbox());
+    const dz = Math.abs(a.z - b.z);
+    const reaches = (att, def) => att.isActive() && dz < (att.move.depthArc ?? MELEE_DEPTH) &&
+      overlap(att.hitbox(dz), def.hurtbox(att.move));
+    const aAct = reaches(a, b), bAct = reaches(b, a);
     // A strike interrupts a reaching hand. Simultaneous grabs cannot pick a winner by player slot.
     const aGrab = aAct && a.move.name === 'throw', bGrab = bAct && b.move.name === 'throw';
     if (aGrab || bGrab) {
@@ -235,6 +257,13 @@ export class Match {
     const {att, def} = this.grasp;
     if (att.state !== 'graspHold' || def.state !== 'grasped') return this.breakGrasp();
     this.alignGrasp(att, def);
+    // Both fighters have updated: the defender wins simultaneous decisions, even out of hitstop.
+    if (def.sf <= GRASP_BREAK_TICKS && (def.intent.btn === 'A' || this.grasp.breakPress)) {
+      this.breakGrasp();
+      this.popup(def, 'Throw Break!');
+      this.emit('throwBreak', { attacker: att.def.id, defender: def.def.id, side: def.side });
+      return;
+    }
     const press = att.intent.btn === 'C' ? att.intent : this.grasp.press;
     if (!press) {
       if (att.sf >= GRASP_HOLD_TICKS) this.breakGrasp();
@@ -255,6 +284,9 @@ export class Match {
   breakGrasp() {
     if (!this.grasp) return;
     for (const f of [this.grasp.att, this.grasp.def]) {
+      // Directions/buttons sampled while attached must not arm a neutral move.
+      this.readers[f.side - 1] = new CommandReader();
+      f.buffer = f.frozenEvade = null;
       if (f.state === 'graspHold' || f.state === 'grasped') {
         f.toNeutral(); f.frame = f.pickFrame();
       }
@@ -284,11 +316,11 @@ export class Match {
     if (!proj || att.move?.guard !== 'throw') {
       att.hitCount++; att.lastHitF = att.mf; att.hitDoneFrame = att.mf;
     }
-    if (def.invuln > 0 || def.state === 'ko') return;
+    if (def.invulnAgainst(proj ? null : m) > 0 || def.state === 'ko') return;
     // counter stances (Razor's Edge, Kakita's First Stance, Wolf's Bite, When the Veil Moves)
     if (def.countering && !proj) return this.counterStrike(def, att);
     if (def.countering && proj && def.move?.def?.id === 'razor') { this.popup(def, 'Evaded'); proj.dead = true; return; }
-    if (!toss && def.buff('evade') && !m.super && Math.random() < def.buff('evade').mag) { this.popup(def, 'Evade!'); def.afterimage = 12; return; }
+    if (!toss && def.state !== 'taunt' && def.buff('evade') && !m.super && Math.random() < def.buff('evade').mag) { this.popup(def, 'Evade!'); def.afterimage = 12; return; }
     const dir = Math.sign(def.x - (proj ? proj.x - proj.vx : att.x)) || att.facing;
     const material = attackMaterial(att, m, proj);
     // guard
@@ -319,11 +351,7 @@ export class Match {
     def.hp = Math.max(0, def.hp - dmg);
     def.flash = 4;
     def.combo = (def.combo || 0) + 1;
-    // Rage: taking damage fills the gauge; full = Rage for 10 s
-    if (!def.raging) {
-      def.rage = Math.min(100, def.rage + dmg * 0.3);
-      if (def.rage >= 100) { def.rageT = 600; this.popup(def, '怒り RAGE', 0xff3020); this.audio.sfx('rage'); this.audio.voice(def.def.id, 'rage', def.side); this.input.rumble(def.side, 0.9, 400); }
-    }
+    this.gainRage(def, dmg * 0.3);
     // effects
     const heavy = m.heavy || m.super || dmg > 120;
     const bladed = !m.kick && !toss && att.def.weapon !== 'fists' && !att.disarmed && !proj;
@@ -361,7 +389,7 @@ export class Match {
     if (m.super && def.def.weapon !== 'fists' && !def.disarmed && def.hp > 0) this.disarm(def);
     if (this.grasp && (!armored || m.super || def.hp <= 0)) this.breakGrasp();
     if (def.hp <= 0) return this.ko(att, def, m);
-    if (armored && !m.super) { this.emit('hit', { attacker: att.def.id, defender: def.def.id, dmg }); return; }
+    if (armored && !m.super && def.state !== 'taunt') { this.emit('hit', { attacker: att.def.id, defender: def.def.id, dmg }); return; }
     def.move = null; def.countering = false;
     if (eff?.pull && proj) { def.x = att.x + att.facing * 0.9; def.z = att.z; }
     if (eff?.stun) { def.state = 'stunned'; def.stun = eff.stun; def.sf = 0; }
@@ -379,6 +407,15 @@ export class Match {
     else if (att.reversalMove && att.reversalMove === att.move && !proj) { this.hud.callout?.(att.side, '返し', 'Reversal'); att.reversalMove = null; }
     else if (counterHit) this.hud.callout?.(att.side, '迎撃', 'Counter Hit');
     this.emit('hit', { attacker: att.def.id, defender: def.def.id, dmg: Math.round(dmg), move: m.name, super: !!m.super });
+  }
+
+  gainRage(f, amount) {
+    if (f.raging) return;
+    f.rage = Math.min(100, f.rage + amount);
+    if (f.rage < 100) return;
+    f.rageT = 600;
+    this.popup(f, '怒り RAGE', 0xff3020); this.audio.sfx('rage');
+    this.audio.voice(f.def.id, 'rage', f.side); this.input.rumble(f.side, 0.9, 400);
   }
 
   damageOf(att, def, m) {
@@ -445,14 +482,18 @@ export class Match {
   }
   koStep() {
     if (this.pf === 110 && this.koWinner) {
-      this.koWinner.state = 'win'; this.koWinner.sf = 0;
+      const winner = this.koWinner;
+      winner.state = 'win'; winner.sf = 0;
+      if (winner.wins + 1 < this.opts.rounds) winner.emoteCue = { kind: 'roundWin', index: winner.wins, startFrame: winner.sf };
       if (this.koWinner.hp >= this.koWinner.maxHp) this.popup(this.koWinner, '完勝 Perfect', 0xffd34a);
     }
     if (this.pf === 140 && this.koWinner && this.koWinner.wins + 1 >= this.opts.rounds) {   // the match is won: the winner speaks
-      const q = this.koWinner.def.quotes ?? [];
-      this.quote = q[Math.floor(Math.random() * q.length)];
-      this.hud.victory?.(this.koWinner.def, this.quote, this.koWinner.hp >= this.koWinner.maxHp);
-      this.audio.voice(this.koWinner.def.id, 'win', 0);
+      const winner = this.koWinner, quotes = winner.def.quotes ?? [];
+      const index = Math.floor(Math.random() * quotes.length);
+      this.quote = quotes[index];
+      if (this.quote) winner.emoteCue = { kind: 'win', index, startFrame: winner.sf };
+      this.hud.victory?.(winner.def, this.quote, winner.hp >= winner.maxHp);
+      if (this.quote) this.audio.voice(winner.def.id, 'win', 0, 1, index);
     }
     if (this.pf === 188 && !this.quote && !this.f.some(f => f.wins + (f === this.koWinner ? 1 : 0) >= this.opts.rounds) &&
         !(!this.koWinner && this.round >= this.opts.rounds * 2 - 1)) this.hud.wipe?.();
@@ -462,6 +503,7 @@ export class Match {
       const draw = !this.koWinner;
       if (w || (draw && this.round >= this.opts.rounds * 2 - 1)) {
         this.over = true; this.winner = w || null;
+        for (const f of this.f) f.emoteCue = null;
         this.emit('matchEnd', { winner: w ? w.def.id : null, side: w ? w.side : 0, p1Wins: this.f[0].wins, p2Wins: this.f[1].wins,
           p1Hp: this.f[0].hp / this.f[0].maxHp, p2Hp: this.f[1].hp / this.f[1].maxHp, rounds: this.round });
       } else { this.round++; this.startRound(); }
@@ -571,7 +613,7 @@ export class Match {
     if (sp.dmg) { const d = sp.dmg * f.dmgMul() / o.def.stats.defense; o.hp = Math.max(1, o.hp - d); o.flash = 4; }
     if (sp.debuff?.atkdown) o.buffs.atkdown = { t: sp.debuff.atkdown, mag: 0.7 };
     if (sp.push) o.vx = f.facing * sp.push / 60;
-    if (sp.stun && o.grounded && !o.buff('armor')) { o.move = null; o.state = 'stunned'; o.stun = sp.stun; o.sf = 0; }
+    if (sp.stun && o.grounded && (o.state === 'taunt' || !o.buff('armor'))) { o.move = null; o.state = 'stunned'; o.stun = sp.stun; o.sf = 0; }
     if (sp.text) this.popup(o, sp.text, sp.color);
   }
 

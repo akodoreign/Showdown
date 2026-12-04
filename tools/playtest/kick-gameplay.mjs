@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { registerHooks } from 'node:module';
-import { Input, CommandReader, DEFAULT_KEYS, DEFAULT_PAD } from '../../js/input.js';
+import { Input, CommandReader, DEFAULT_KEYS, CLASSIC_PAD } from '../../js/input.js';
 import { Fighter, NORMALS } from '../../js/fighter.js';
 import { ROSTER } from '../../js/roster.js';
 registerHooks({ resolve(spec, ctx, next) {
@@ -56,7 +56,7 @@ test('HK is a dedicated mapped press, not a menu, special strength or motion con
     pads.splice(0,pads.length,pad); input.padOwner[0] = side;
     const read = () => { input.poll(); return reader.read(input.cur[side], {HK:input.pressed(side,'HK'), D:input.pressed(side,'D')}, 1); };
     reader.read({down:true},{},1); reader.read({down:true,right:true},{},1); reader.read({right:true},{},1);
-    if (device === 'pad') pad.buttons[10] = {pressed:true}; else input.keys.add(key);
+    if (device === 'pad') pad.buttons[1] = {pressed:true}; else input.keys.add(key);
     const it = read(); assert.equal(it.btn,'HK'); assert.equal(it.motion,null); assert.equal(it.superReq,false);
     assert.ok(!Object.values(input.menu()).some(Boolean)); assert.equal(input.menuFor(side).palette,-1);
     assert.equal(read().btn,null); input.keys.clear(); pad.buttons=[]; read();
@@ -65,7 +65,7 @@ test('HK is a dedicated mapped press, not a menu, special strength or motion con
   }
 });
 test('old maps get unused defaults only; remaps persist without stealing keys or menu buttons', () => {
-  const keys = structuredClone(DEFAULT_KEYS), pad = structuredClone(DEFAULT_PAD);
+  const keys = structuredClone(DEFAULT_KEYS), pad = structuredClone(CLASSIC_PAD);
   for (const p of [1,2]) delete keys[p].HK; delete pad.HK;
   keys[2].A.push('KeyH'); pad.B.push(10);
   store.set('rs_keys', JSON.stringify(keys)); store.set('rs_pad', JSON.stringify(pad));
@@ -132,7 +132,8 @@ test('Controls offers editable HK bindings and the move list names all four kick
   pads.push({index:1,id:'DualSense',axes:[],buttons:[]});
   const shell = {overlay:()=>({querySelectorAll:()=>[]})};
   const help = UI.prototype.controls.call(shell,input).innerHTML;
-  assert.match(help,/Heavy Kick H/); assert.match(help,/Heavy Kick Num 6/); assert.match(help,/Heavy Kick L3/);
+  assert.match(help,/Heavy Kick H/); assert.match(help,/Heavy Kick Num 6/); assert.match(help,/Heavy Kick ○/);
+  assert.match(help,/Controller layout/); assert.match(help,/Classic/);
   assert.match(help,/select data-hk=/); assert.match(help,/sweep/i);
   const moves = UI.prototype.moveList.call(shell,[ROSTER[0]],()=>{}).innerHTML;
   for (const [label,cmd] of [['Light kick','D'],['Low kick','↓ + D'],['Heavy kick','HK'],['Sweep','↓ + HK']]) {
@@ -141,7 +142,7 @@ test('Controls offers editable HK bindings and the move list names all four kick
 });
 
 test('a standard pad can remap HK to a spare shoulder alias without losing either face action', () => {
-  const {input} = bout(); assert.ok(input.bindHeavyKick('pad',4));
+  const {input} = bout(); input.setPadPreset('classic'); assert.ok(input.bindHeavyKick('pad',4));
   assert.deepEqual(input.padmap.HK,[4]); assert.deepEqual(input.padmap.D,[0,10]); assert.deepEqual(input.padmap.C,[1,5]);
   assert.ok(input.bindHeavyKick('pad',10)); assert.deepEqual(input.padmap.D,[0,4]); store.clear();
 });
@@ -152,7 +153,7 @@ test('human HK reaches Training and down survives a tap and release entirely dur
     m.opts.training=true; m.train={hist:[],t:0}; m.hitstop=2;
     const pad={id:'Standard',index:1,buttons:[],axes:[]}; pads.push(pad); input.padOwner[1]=side;
     if (device==='keys') {input.keys.add(km.HK[0]); input.keys.add(km.down[0]);}
-    else {pad.buttons[13]={pressed:true}; pad.buttons[10]={pressed:true};}
+    else {pad.buttons[13]={pressed:true}; pad.buttons[1]={pressed:true};}
     tick(); input.keys.clear(); pad.buttons=[]; tick(); assert.ok(a.free); tick(); assert.equal(a.move?.name,'sweep');
     if (side===1) {assert.ok(m.train.hist.some(e => e.tok==='↓ HK')); assert.equal(m.train.info.name,'sweep');}
     for (let i=0;i<60;i++) tick(); assert.ok(a.free);
@@ -183,7 +184,7 @@ test('a light strike can punish a whiffed heavy kick or sweep before the attacke
 });
 
 test('an old pad layout with L3 occupied can claim an alternate without displacing its primary action', () => {
-  const old={...DEFAULT_PAD,evade:[6,10]}; delete old.HK; store.set('rs_pad',JSON.stringify(old));
+  const old={...CLASSIC_PAD,evade:[6,10]}; delete old.HK; store.set('rs_pad',JSON.stringify(old));
   try {
     const {input}=bout(); assert.deepEqual(input.padmap.HK,[]); assert.ok(input.bindHeavyKick('pad',4));
     assert.deepEqual(input.padmap.HK,[4]); assert.deepEqual(input.padmap.D,[0]); assert.deepEqual(input.padmap.evade,[6,10]);

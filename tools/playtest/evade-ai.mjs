@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {AI} from '../../js/ai.js';
-import {Fighter} from '../../js/fighter.js';
+import {Fighter, STAGE_HALF} from '../../js/fighter.js';
 import {BY_ID} from '../../js/roster.js';
 
 for (const [id,kind] of [['akuro','roll'],['gendo','dodge']]) {
@@ -20,3 +20,15 @@ for (const [id,kind] of [['akuro','roll'],['gendo','dodge']]) {
     m.projectiles[0]={...m.projectiles[0]};assert.notEqual(ai.think().evade,true);
   });
 }
+for(const facing of [-1,1]) for(const wall of [false,true]) test(`CPU retreat with facing ${facing}, rear wall ${wall}`,()=>{
+  const m={projectiles:[],opts:{timer:0}};
+  const me=new Fighter(BY_ID.akuro,1,m), op=new Fighter(BY_ID.shizue,2,m);m.f=[me,op];
+  me.toNeutral();op.toNeutral();me.facing=facing;op.facing=-facing;
+  me.x=wall?-facing*(STAGE_HALF-.12):0;op.x=me.x+.85*facing;
+  m.audio={voice(){},sfx(){}};op.startNormal('heavy');op.mf=5;
+  const ai=new AI(m,0,4);ai.roll=()=>true;
+  const intent=ai.think();assert.ok(intent.evade);
+  if(wall){assert.equal(intent.x,0);assert.ok(intent.depth);}
+  else {assert.equal(intent.x,-1);assert.ok(!intent.depth);}
+});
+

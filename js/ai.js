@@ -2,6 +2,9 @@
 // reaction delay, guards high / low correctly, punishes whiffs and blocked heavies, anti-airs jump-ins, zones with
 // projectiles on a cooldown, cancels its pokes into specials, waits out knockdowns and spends Rage on openings.
 // Difficulty 1 (easy) .. 4 (master) scales reaction time, guard / punish rates and how often it slips up.
+import { NORMALS, STAGE_HALF, STAGE_DEPTH } from './fighter.js';
+import { EVADE } from './evasion.js';
+
 export class AI {
   constructor(match, idx, difficulty = 2) {
     this.m = match; this.i = idx;
@@ -21,6 +24,7 @@ export class AI {
     this.superCd = 0;                                 // the super is a finisher, not a habit: ~1-3 per match
     this.plan = null;
     this.graspWalk = 0;
+    this.lateralRead = 0;
   }
   // a game plan from the fighter's weapon and kit
   //   keepaway: long poles, the bow, projectile users -- fight at the far tip, zone, back off when crowded
@@ -57,15 +61,25 @@ export class AI {
     const it = { x: 0, up: false, down: false, btn: null, motion: null, strength: 1, dash: 0, superReq: false };
     const dz = op.z - me.z;
 
-    // Only a confirmed hold gets a second press. Use its simulation clock so a miss or interruption
-    // cannot queue a stray heavy. Throw toward the nearby corner; mix sides at midstage.
+    // Observe completed simulation ticks, even during our own recovery. A sidestep leaves a
+    // short read; a single sideways walking tick is not evidence of a habit.
+    if (op.state === 'dodge' && op.sf >= 3) this.lateralRead = 25;
+    else if (op.free && Math.abs(op.vz) > .01) this.lateralRead = Math.min(25, this.lateralRead + 2);
+    else this.lateralRead = Math.max(0, this.lateralRead - 1);
+
+    if (me.state === 'grasped') {
+      // Match thinks once per unfrozen tick, before incrementing sf. The first ticks release A;
+      // missing the one reaction roll means accepting the throw, not trying again next frame.
+      if (me.sf === 11 - 2 * this.d && this.roll(.14 * this.d)) return { ...it, btn: 'A' };
+      return it;
+    }
     if (me.state === 'graspHold') {
+      // Only a confirmed hold gets a second Heavy. Favor a throw toward the nearby corner.
       if (me.sf !== 12 - this.d) return it;
       const x = Math.abs(me.x) > 4 ? Math.sign(me.x) * me.facing : this.roll(.65) ? 1 : -1;
       return { ...it, btn: 'C', x };
     }
     if (!me.free || !op.free || Math.abs(dz) > .30) this.graspWalk = 0;
-    if (me.free && Math.abs(dz) > .30) return { ...it, depth: Math.sign(dz) };
     const dist = Math.abs(op.x - me.x);
     const reach = me.weapon.reach * me.scale;
     const om = op.state === 'attack' ? op.move : null;
@@ -93,6 +107,17 @@ export class AI {
     }
     this.cancelled = false;
 
+    const proj = this.m.projectiles.find(p => p.owner === op && Math.abs(p.z - me.z) < p.size + .25 && Math.sign(me.x - p.x) === Math.sign(p.vx) && Math.abs(me.x - p.x) < 3.2);
+    // Use the fighter's real crouch-release clock, including low guard. Don't cut a guard
+    // short against a live attack. On a long whiff, B can beat our queued heavy to the punish.
+    if ((me.riseDown || me.riseTicks > 0) && me.grounded && op.grounded && !proj && !op.invuln &&
+        Math.abs(dz) <= .30 && dist < 1.05 * me.scale && this.ready('rise') &&
+        ((op.free && this.guardT <= 0 && this.holdT <= 0) || (opRecovering && opLeft >= 15))) {
+      const strike = this.roll(.25 + .08 * this.d);
+      this.cool('rise', strike ? 70 : 20);
+      if (strike) { this.queued = null; this.guardT = this.holdT = this.graspWalk = 0; return { ...it, btn: 'B' }; }
+    }
+
     // ---- an action queued while we could not act (punish after a block, wake-up)
     if (this.queued) {
       const q = this.queued; this.queued = null;
@@ -108,11 +133,14 @@ export class AI {
       this.evadeRead=om;
       if (this.ready('evade') && this.roll(.24+.07*this.d)) {
         this.cool('evade',84); this.holdT=this.guardT=0;
+        // Retreat from close pressure only when the full backward roll fits behind us.
+        const roomBehind=STAGE_HALF+me.x*me.facing;
+        if (dist<1.65 && roomBehind>=EVADE.roll.distance && this.roll(.4+G.crowd*.35))
+          return {...it,evade:true,x:-1};
         return {...it, evade:true, depth:me.z>.25?-1:me.z<-.25?1:this.roll(.5)?1:-1};
       }
     }
     const threat = om && om.dmg !== 0 && !opRecovering && op.mf >= this.react && dist < opReach + 0.7;
-    const proj = this.m.projectiles.find(p => p.owner === op && Math.abs(p.z - me.z) < p.size + .25 && Math.sign(me.x - p.x) === Math.sign(p.vx) && Math.abs(me.x - p.x) < 3.2);
     if ((threat || proj) && this.judged !== (om || proj)) {
       this.judged = om || proj;
       if (op.y > 0.3 && dist < 2.8 && !proj && this.roll(this.antiAirP)) {          // jump-in: knock it down
@@ -140,6 +168,36 @@ export class AI {
     }
     if (!om && !proj && this.guardT > 0 && op.state !== 'attack') this.guardT = Math.min(this.guardT, 3);
     if (this.guardT > 0) { this.guardT--; it.x = -1; it.down = this.guardLow; return it; }
+
+
+    // Try a tracking strike before walking back into alignment. Estimate the elliptical arc
+    // to the near side of the target, rather than treating forward and lateral reach independently.
+    const track = NORMALS.trackingStrike;
+    if (!proj && me.grounded && op.grounded && (op.free || op.state === 'dodge') &&
+        this.lateralRead >= 8 && this.ready('track') &&
+        Math.hypot(Math.max(0,dist-.18)/(track.reach*me.scale), dz/track.depthArc) < 1) {
+      const swing = this.roll(.25 + .08 * this.d);
+      this.cool('track', swing ? 85 : 25);
+      if (swing) { this.holdT = this.graspWalk = 0; this.flankZ = null; return { ...it, x: 1, btn: 'HK' }; }
+    }
+
+    // Take an outside line, then re-engage. Only one CPU leads the turn; its opponent
+    // tracks diagonally rather than both walking away into opposite corners.
+    const rearRoom = STAGE_HALF + me.x * me.facing;
+    if (me.free && me.grounded && !this.graspWalk && !this.queued) {
+      if (this.flankZ == null && !om && !proj && op.free && dist > 1.5 &&
+          this.ready('flank') && this.m.ai?.[1-this.i]?.flankZ == null && this.roll(rearRoom < 1 ? .10 : .025)) {
+        const dir = Math.abs(me.z) > .4 ? -Math.sign(me.z) : this.roll(.5) ? 1 : -1;
+        this.flankZ = dir * STAGE_DEPTH * (.75 + Math.random() * .17);
+        this.flankTicks = 65; this.cool('flank', 185); this.holdT = 0;
+      }
+      if (this.flankZ != null) {
+        const gap = this.flankZ - me.z;
+        if (--this.flankTicks <= 0 || Math.abs(gap) < .07 || proj || (om && Math.abs(dz)<.5 && dist<opReach+.35)) this.flankZ = null;
+        else return { ...it, depth: Math.sign(gap), x: dist > reach + .45 ? 1 : dist < reach * .70 && rearRoom > .45 ? -1 : 0 };
+      }
+    } else this.flankZ = null;
+    if (me.free && Math.abs(dz) > .30) return { ...it, depth: Math.sign(dz), x: dist > reach + .35 ? 1 : 0 };
 
     // ---- punish a whiff or a slow recovery
     if (opRecovering && this.judged !== 'p' + op.mf + om.name) {

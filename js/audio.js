@@ -130,10 +130,12 @@ export class Audio {
     try { meta = await (await fetch(`assets/voice/${lang}/${id}/voice.json`)).json(); } catch { return; }
     if (!this.ctx) return;
     for (const [line, n] of Object.entries(meta)) {
-      this.voices[key][line] = (await Promise.all(Array.from({ length: n }, (_, k) => this.loadBuf(`assets/voice/${lang}/${id}/${line}_${k}.ogg`)))).filter(Boolean);
+      const takes = await Promise.all(Array.from({ length: n }, (_, k) => this.loadBuf(`assets/voice/${lang}/${id}/${line}_${k}.ogg`)));
+      // A missing scripted take must stay silent rather than take its neighbor's identity.
+      this.voices[key][line] = line === 'intro' || line === 'win' ? takes : takes.filter(Boolean);
     }
   }
-  voice(id, line, side = 0, chance = 1) {
+  voice(id, line, side = 0, chance = 1, index) {
     if (!this.ctx || this.voiceLang === 'off' || Math.random() > chance) return;
     const set = this.voices[`${this.voiceLang}/${id}`]?.[line];
     if (!set?.length) return;
@@ -141,7 +143,14 @@ export class Audio {
     const prev = this.lastVoice[id];
     if (prev && now < prev.end - 0.05 && line !== 'ko' && line !== 'super') return;   // let the current line finish
     if (prev && (line === 'ko' || line === 'super')) try { prev.src.stop(); } catch { /* done */ }
-    const buf = set[Math.floor(Math.random() * set.length)];
+    // A scripted win index identifies the HUD quote. Rensei's only Japanese
+    // recording (win_0, “One cut…”) translates quote 1, not quote 0.
+    if (line === 'win' && this.voiceLang === 'ja' && id === 'rensei' && index !== undefined) {
+      if (index !== 1) return;
+      index = 0;
+    }
+    const buf = set[index ?? Math.floor(Math.random() * set.length)];
+    if (!buf) return;
     const src = this.play(buf, now, 1, 1, this.voiceBus, side === 1 ? -0.25 : side === 2 ? 0.25 : 0);
     this.lastVoice[id] = { src, end: now + buf.duration };
     return buf.duration;

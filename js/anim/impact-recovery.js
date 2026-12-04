@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { fitFallNeck, fitKOEntry } from './ko-body-fit.js';
 import { GRAV } from '../fighter.js';
 
 const supportCache=new WeakMap();
@@ -93,6 +94,9 @@ export class ImpactRecovery {
     p.entry=e;p.keys=keys;p.driven=driven;p.cursor=0;
     p.sample(e.duration*clamp(phase,0,1),false,false);
     const pose=this.capture();
+    const f=p.visual.f;
+    if((f.def.id==='chihaya'||f.def.id==='sachiko') && f.game?.koLoser===f && f.hp<=0 && (id===7||id===366))
+      fitFallNeck(f.def.id,pose.angles[p.bones.indexOf(p.byName.get('Neck'))],pose.angles[p.bones.indexOf(p.byName.get('Head'))]);
     if(across){
       const shoulder=p.byName.get('LeftShoulder').getWorldPosition(v3())
         .sub(p.byName.get('RightShoulder').getWorldPosition(v3()));
@@ -197,6 +201,8 @@ export class ImpactRecovery {
     const lying=v3().set(0,0,-1);
     const facing=lying.clone().lerp(upright,.38).normalize();
     if(f.state==='knockdown'){
+      if(f.sf===0 && f.y<=.0001 && (f.def.id==='chihaya'||f.def.id==='sachiko') && f.game?.koLoser===f && f.hp<=0)
+        fitKOEntry(this.player,this.entry,base);
       const u=clamp(f.sf/this.airTicks,0,1);
       const loaded=this.launch?this.clip(7,.09,upright):this.clip(366,.315,upright);
       const seated=this.clip(366,.545,facing);

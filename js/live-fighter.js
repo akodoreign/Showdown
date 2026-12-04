@@ -4,15 +4,19 @@ import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js';
 import { tamotsuScimitarPose } from './anim/tamotsu-scimitar.js';
 import { drawingYumi, fitYumiDraw, mountTamotsuEquipment } from './tamotsu-visual.js';
 import { LiveSkin } from './live-skin.js';
+import { enableFighterNoon } from './fighter-noon.js';
 import { bindAxillaryFolds } from './axillary-fold.js';
 import { combatScale, standingHeight } from './body-scale.js';
 import { samplePose, retarget, weaponRotation, solveArm } from './fighter-pose.js';
 import { combatPlayback, loadMotionLibrary } from './anim/humanoid-playback.js';
 import { gendoBoGrip } from './anim/gendo-bo-grip.js';
+import { loadEmoteTakes, emotePlayback } from './anim/taunt-emotes.js';
 import { graspPose } from './anim/grasp-pose.js';
 import { harukiBoPose } from './anim/haruki-bo.js';
+import { natsukoFlourish } from './anim/natsuko-flourish.js';
 import { natsukoYariPose } from './anim/natsuko-yari.js';
 import { renseiBladeClearance } from './anim/rensei-blade-grip.js';
+import { scimitarFreeArm, stowedArm } from './anim/stowed-arm.js';
 import { renseiKatanaGrip } from './anim/rensei-katana-grip.js';
 import { Animator } from './anim/animator.js';
 import { WeaponGuard, MeshGuard } from './anim/weapon-guard.js';
@@ -44,8 +48,17 @@ function indices() {
 
 // A fitted default is equipped through the roster entry. Character select uses the RPG bust.
 export const loadWardrobe = () => indices();
-export const outfitsFor = () => [];
-export const selectOutfit = () => 'default';
+// Listing looks is independent of loading fighter manifests and garment geometry.
+let catalogRequest, catalogLooks = new Map();
+export function loadOutfitCatalog() {
+  return catalogRequest ??= readJSON(ART+'wardrobe/catalog.json').then(data => {
+    if (data.version !== 1 || !data.fighters) throw new Error('Unsupported wardrobe catalog');
+    catalogLooks = new Map(Object.entries(data.fighters).map(([id, rows]) => [id,
+      rows.map(({id:costume, name, item_reference}) => ({costume, name, item_reference}))]));
+  }).catch(error => { catalogRequest = undefined; throw error; });
+}
+export const outfitsFor = id => catalogLooks.get(id) ?? [];
+export const selectOutfit = (id, costume) => outfitsFor(id).some(o => o.costume === costume) ? costume : 'default';
 
 function disposeSources(scenes) {
   const geometries=new Set(), materials=new Set(), textures=new Set(), images=new Set();
@@ -179,7 +192,10 @@ function animateBase(fighter, model, root, view) {
     if (animator.draw != null) return animator.draw;
     const move=fighter.move;
     if (fighter.state!=='attack' || !move || !animator.drawn(move)) return 0;
-    return THREE.MathUtils.smoothstep(Math.min(fighter.mf/Math.max(1,move.startup*.8),
+    // The directional cuts need the visible edge clear before their loaded pose.
+    const drawEnd=move.name==='trackingStrike'?Math.round(move.startup*.45):
+          move.name==='risingMid'?Math.round(move.startup*.40):move.startup*.8;
+        return THREE.MathUtils.smoothstep(Math.min(fighter.mf/Math.max(1,drawEnd),
       (move.total-fighter.mf)/Math.max(1,move.recovery*.58)),0,1);
   };
   return update;
@@ -521,6 +537,7 @@ export function createFighterVisual(fighter, scene, view) {
   if (view.bindPose) {
     const model = view.body.clone(true);
     const skeletons = [];
+    let releaseWardrobe;
     const correctiveUpdates = [];
     model.traverse(mesh => {
       if (!mesh.isSkinnedMesh) return;
@@ -550,6 +567,7 @@ export function createFighterVisual(fighter, scene, view) {
       f: fighter, root, model,
       update: animateBase(fighter, model, root, view),
       dispose() {
+        releaseWardrobe?.();
         scene.remove(root,shadow);
         shadow.geometry.dispose(); shadow.material.dispose();
         for (const skeleton of skeletons) skeleton.dispose();
@@ -588,15 +606,24 @@ export function createFighterVisual(fighter, scene, view) {
     }
     // Combat playback wraps the equipment callback; retain the native pre-sample restore.
     const restoreRightGrip=visual.syncEquipment?.restoreGrip;
-    const playback = combatPlayback(visual, view.motions, visual.update);
-    const play = view.tamotsuKit ? tamotsuScimitarPose(visual,playback) : staff ? harukiBoPose(model,staff,fighter,playback) :
+    const combat = combatPlayback(visual, view.motions, visual.update);
+    // The spear's stock one-hand carry also poses its *free* arm. Layer that arm
+    // after seating the shaft. All other emotes feed the normal equipment solvers.
+    const playback = yari ? combat : emotePlayback(visual, view, combat);
+    const palmPrimary=view.katana || view.kodachi || view.tanto || view.nodachi || view.gendoGear || view.tamotsuKit;
+    const play = palmPrimary ? tamotsuScimitarPose(visual,playback,!!view.tamotsuKit) : staff ? harukiBoPose(model,staff,fighter,playback) :
       yari ? natsukoYariPose(model,yari,fighter,playback) :
       fighter.def.id === 'yosai' ? yosaiIdlePose(fighter, model, view.bindScale, playback) : playback;
+    const freeArm=view.tamotsuKit ? scimitarFreeArm(model,fighter,view.height) :
+      view.saya && stowedArm(model,fighter,view.height,visual.update.bladeDraw);
+    const updatePose=yari ? natsukoFlourish(model,yari,fighter,emotePlayback(visual,view,play)) : play;
     const grasp=graspPose(visual,view);
     visual.update = () => {
       grasp.restore();
       restoreRightGrip?.();
-      play();
+      freeArm?.restore();
+      updatePose();
+      freeArm?.apply();
       for (const update of correctiveUpdates) update();
       visual.syncEquipment?.();
       grasp.apply();
@@ -605,10 +632,17 @@ export function createFighterVisual(fighter, scene, view) {
       shadow.scale.setScalar(1 / (1 + Math.max(0,fighter.y) * .3));
       shadow.visible = root.visible;
     };
+    if (view.wardrobe) {
+      try { releaseWardrobe=view.wardrobe.mount(model.getObjectByName('Body_Base'),view.wardrobe,view.bindScale); }
+      catch (error) { visual.dispose(); throw error; }
+    }
+    enableFighterNoon(root);
     visual.update();
     return visual;
   }
-  return new LiveFighter(fighter, scene, view);
+  const visual = new LiveFighter(fighter, scene, view);
+  enableFighterNoon(visual.root);
+  return visual;
 }
 
 // Scale the bind geometry and skeleton together so motion solvers, equipment
@@ -651,8 +685,8 @@ export async function loadFighters(defs, onProgress) {
     const source=index.fighters.find(row=>row.id===key);
     if (source?.bindPose) {
       const wearsKatana = def.weapon==='katana' && ['shizue','yasurugi','sayo','shogen','rensei'].includes(key);
-      const [body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, harukiBo, yari, tamotsuKit] = await Promise.all([
-        getScene(source.file), loadMotionLibrary(), source.armor ? getScene(source.armor.file) : null,
+      const [body, motions, emoteTakes, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, harukiBo, yari, tamotsuKit] = await Promise.all([
+        getScene(source.file), loadMotionLibrary(), loadEmoteTakes(key), source.armor ? getScene(source.armor.file) : null,
         key==='sachiko' && def.weapon==='tetsubo'? getScene('sachiko/weapons/sachiko_tetsubo.glb'):null,
         wearsKatana ? getScene(`${key}/weapons/${key}_katana.glb`):null,
         key==='mitsue' && def.weapon==='tanto'? getScene('mitsue/weapons/mitsue_tanto.glb'):null,
@@ -671,7 +705,9 @@ export async function loadFighters(defs, onProgress) {
       if (!bindScales.has(body)) bindScales.set(body, sizeBindPose(body, standingHeight[key]));
       const geometry = body.getObjectByName('Body_Base').geometry;
       const bounds = geometry.boundingBox;
-      return {body, motions, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, harukiBo, yari, tamotsuKit, equippedWeapon:tamotsuKit?'scimitar':yari?'yari':(gendoGear || harukiBo)?'bo':kodachi?'kodachi':nodachi?'nodachi':tetsubo?'tetsubo':katana?'katana':tanto?'tanto':undefined,bindScale:bindScales.get(body), armorBone:source.armor?.bone, bank:index.rig.poses, classes:index.rig.classes, bindPose:true, floor:bounds.min.y, height:bounds.max.y-bounds.min.y, source:ART+source.file};
+      const costume=selectOutfit(key,def.costume);
+      const wardrobe=costume==='default' ? null : await (await import('./wardrobe-preview.js')).loadPreview(key,costume,getScene);
+      return {wardrobe, body, motions, emoteTakes, rigidArmor, tetsubo, katana, tanto, saya, nodachi, kodachi, shuriken, gendoGear, harukiBo, yari, tamotsuKit, equippedWeapon:tamotsuKit?'scimitar':yari?'yari':(gendoGear || harukiBo)?'bo':kodachi?'kodachi':nodachi?'nodachi':tetsubo?'tetsubo':katana?'katana':tanto?'tanto':undefined,bindScale:bindScales.get(body), armorBone:source.armor?.bone, bank:index.rig.poses, classes:index.rig.classes, bindPose:true, floor:bounds.min.y, height:bounds.max.y-bounds.min.y, source:ART+source.file};
     }
     if (key==='shizue') throw new Error('Missing verified native model for shizue');
     if (key==='sayo') throw new Error('Missing verified native model for sayo');

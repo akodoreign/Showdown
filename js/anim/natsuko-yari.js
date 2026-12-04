@@ -2,7 +2,9 @@
 // stock player still owns the torso, feet, reactions and the projectile clock.
 import {Vector3, Quaternion, Matrix4, MathUtils} from 'three';
 import {mannequinStrike} from './hiruma-strike.js';
+import {freeMotion} from './stowed-arm.js';
 import {day57Throw} from './hiruma-day57.js';
+import {strikeBeats,shaftAngles} from './universal-strikes.js';
 import {polearmReference} from './polearm-reference.js';
 const V = () => new Vector3(), Q = () => new Quaternion(), Y = new Vector3(0,1,0);
 const smooth = MathUtils.smoothstep;
@@ -210,6 +212,7 @@ export function natsukoYariPose(model, spear, f, play) {
     }
     if(wrap)for(const [b,q] of h.links) b.quaternion.slerp(q,curl);
   }
+  const waist=byName('Spine');
   const guide=hands[1], chain=[guide.upper,guide.lower,guide.hand];
   const sampled=chain.map(Q), released=chain.map(Q);
   function placeGuide(support,thrust,handover,guideStation){
@@ -245,7 +248,7 @@ export function natsukoYariPose(model, spear, f, play) {
   const exitAxis=V(),exitGrip=V(),exitElbow=V(),exitHand=Q(),bridgeGrip=V();
   let transfer=0;
   let plant=0,neutral=0,hasExit=false,returning=false;
-  let applied=false, away=false, returnTick=-Infinity;
+  let applied=false, away=false, returnTick=-Infinity,wasBound=false,unbinding=false;
   return day57Throw(model,spear,f,() => {
     if(applied) for(const [b,q] of saved) b.quaternion.copy(q);
     strikeBody.restore();
@@ -261,8 +264,14 @@ export function natsukoYariPose(model, spear, f, play) {
     // A clinch frees the guide hand. Keep the existing fitted primary carry,
     // not the fallback two-palm axis (which would point through the opponent).
     const catchingBody=move?.normal && move.name==='throw';
-    const clinch=catchingBody || f.state==='graspHold' || f.state==='grasped';
-    const pose=clinch?[1,0,0,0,0,0]:sampled;
+    const bound=f.state==='graspHold' || f.state==='grasped',clinch=catchingBody || bound;
+    if(wasBound && f.state==='idle')unbinding=true;
+    if(f.state!=='idle' || f.sf>=8)unbinding=false;
+    wasBound=bound;
+    const directional=strikeBeats(move,f.mf);
+    // Rising starts on the two-hand low guard; the sweep starts on idle carry.
+    const fromLow=directional?.rising && f.mf<=move.startup;
+    const pose=directional?[fromLow?0:1-directional.weight,fromLow?1:directional.weight,0,0,0,0]:clinch?[1,0,0,0,0,0]:sampled;
     if(!(f.grounded && (pose || guards.has(f.state) || strikes.has(move?.name) || throwing))) {
       hasExit=false;
       // Outside the authored states preserve the original sampled mount.
@@ -320,17 +329,36 @@ export function natsukoYariPose(model, spear, f, play) {
       const yaw=.55+2.93*back, pitch=MathUtils.lerp(-.21-.16*wide,.55,back);
       cueAxis.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
       if(stab)cueAxis.copy(axis);
+      if(directional){const [yaw,pitch]=shaftAngles(directional);
+        cueAxis.lerp(tmp.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)),fromLow?directional.weight:1).normalize();}
       const pitchCarry=MathUtils.lerp(.82,-.045,rock);
       const carryAxis=tmp.set(.50,0,.89).normalize().multiplyScalar(Math.cos(pitchCarry));
       carryAxis.y=Math.sin(pitchCarry);carryAxis.lerp(Y,plant).normalize();
-      if(clinch){
-        const tuck=catchingBody?smooth(frameNo,0,move.startup)*(1-smooth(frameNo,move.startup+move.active+7,move.total-1)):1;
+      if(clinch || unbinding){
+        const tuck=unbinding?1-smooth(f.sf,0,8):catchingBody?smooth(frameNo,0,move.startup)*(1-smooth(frameNo,move.startup+move.active+7,move.total-1)):1;
         carryAxis.lerp(goal.set(-.54,.88,.26).normalize(),tuck).normalize();
       }
       axis.copy(returning?exitAxis:cueAxis).lerp(carryAxis,neutral).normalize();
       cueRear.copy(shoulders).add(tmp.set(-0.18-.02*wide-.29*back,-.20+.16*wide+.25*back,0.1-(f.state==='win'?.31:.16)*back));
       if(stab)cueRear.copy(rear);
+      if(directional){const {rising,u,v}=directional;
+        cueRear.lerp(tmp.set(-.34+.27*u+.08*v,rising?-.40+.24*u:-.39,(rising?.16:-.055)+(rising?.16:.375)*u).add(shoulders),fromLow?directional.weight:1);}
       rear.copy(cueRear);guideWeight=smooth(support, .12,.94)*(1-smooth(back,0,.72));spacing=.27+.03*wide;
+    }
+    if(directional && guideWeight>0){
+      // Both hands share one rigid shaft. Move its rear station into the
+      // cupped guide wrist's reachable sphere instead of stretching that arm.
+      orthogonal(to.copy(Y),axis);
+      handFrame.setFromRotationMatrix(basis.makeBasis(axis,to,normal.crossVectors(axis,to))).multiply(guide.cupFrame);
+      handFrame.premultiply(twist.setFromAxisAngle(axis,.3));
+      point(guide.upper,a).add(tmp.copy(guide.cupGrip).applyQuaternion(handFrame)).addScaledVector(axis,-spacing);
+      dir.subVectors(rear,a).clampLength(0,guide.L+guide.l-.018);
+      rear.lerp(end.copy(a).add(dir),guideWeight);
+      // A direct interpolation between the loaded and forward hand goals
+      // would drag the long butt through the waist halfway through the turn.
+      const outside=normal.set(-axis.z,0,axis.x).normalize();
+      point(waist,a);const clearance=tmp.subVectors(rear,a).dot(outside);
+      rear.addScaledVector(outside,Math.max(0,.245-clearance)*directional.weight);
     }
     station.copy(rear);place(hands[0],1,returning?1-.65*Math.sin(Math.PI*transfer):1,1-thrust,false,true,thrusting?(stab?-3:-2):null);
     // One authoritative mount even on release: the free hand never steers it.
@@ -367,7 +395,10 @@ export function natsukoYariPose(model, spear, f, play) {
       // relaxed silhouette in both stationary and travelling carries.
       if(neutral>0){
         const h=guide, weight=smooth(neutral,0,1);
-        for(const [bone,child,x,y,z] of [[h.upper,h.lower,.15,-.98,-.06],[h.lower,h.hand,.08,-.96,.26]]){
+        // Only the empty carry hand needs room past the hip. Keep the original
+        // guide targets during a guard, a handover, a thrust or a clinch.
+        const hipRoom=!guideWeight && freeMotion(f) && !unbinding ? .12*weight : 0;
+        for(const [bone,child,x,y,z] of [[h.upper,h.lower,.15+hipRoom,-.98,-.06],[h.lower,h.hand,.08+hipRoom,-.96,.26]]){
           sourceHand.copy(bone.quaternion);
           // Align the bind ray rather than inheriting guard's forearm twist.
           relative(bone.parent,parent).invert();

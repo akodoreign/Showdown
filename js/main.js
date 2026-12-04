@@ -7,7 +7,7 @@ import { Audio } from './audio.js';
 import { FX } from './fx.js';
 import { UI } from './ui.js';
 import { Match } from './game.js';
-import { loadFighters, loadWardrobe, hasFighterModel, outfitsFor, selectOutfit } from './live-fighter.js';
+import { loadFighters, loadWardrobe, loadOutfitCatalog, hasFighterModel, outfitsFor, selectOutfit } from './live-fighter.js';
 import { openMotionBrowser } from './anim/motion-browser.js';
 import { Showcase } from './showcase.js';
 
@@ -83,7 +83,11 @@ class App {
   }
   tick() {
     const m = this.input.menu();
-    if (this.overlay) { if (m.ok || m.back || m.start) { this.overlay.remove(); this.overlay = null; } return; }
+    if (this.overlay) {
+      if (m.ok || m.back || m.start) { this.overlay.remove(); this.overlay = null; }
+      else this.overlay.nav?.(m);
+      return;
+    }
     if (this.match) {
       if (this.paused) { this.paused.nav(m); return; }
       if (m.start && !this.match.over) return this.pause();
@@ -179,7 +183,9 @@ class App {
     const request=this.matchRequest;
     this.screen = null;
     this.playInterlude();
-    await loadWardrobe();
+    const outfits=[o.p1Outfit ?? o.p1?.costume, o.p2Outfit ?? o.p2?.costume];
+    await Promise.all([loadWardrobe(), outfits.some(id=>id && id!=='default') &&
+      loadOutfitCatalog().catch(() => { if (request===this.matchRequest) this.toast('Wardrobe unavailable · using Stock'); })]);
     if (request!==this.matchRequest) return;
     const look=(fighter,outfit)=>{
       const def=typeof fighter==='string'?BY_ID[fighter]:fighter;
@@ -333,7 +339,7 @@ window.RokuganShowdown = {
   roster: ROSTER.map(r => ({ id: r.id, name: r.name, clan: r.clan, weapon: r.weapon, boss: !!r.boss })),
   arenas: ARENAS.map(a => ({ id: a.id, name: a.name })),
   async outfits(id) {
-    await loadWardrobe();
+    await loadOutfitCatalog();
     return outfitsFor(id).map(o=>({id:o.costume,name:o.name,item:o.item_reference}));
   },
   /** Start a match directly. opts: {p1, p2, arena, cpu:{1?,2?}, difficulty 1-4, rounds, timer, training, returnTo, onReturn, allowRetry} */

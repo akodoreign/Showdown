@@ -9,11 +9,11 @@ export const STAGE_MODE = stageOptions.get('stage') === '3d' ? '3d' : 'paint';
 const useLayers = stageOptions.get('parallax') !== 'depth';
 
 export const ARENAS = [
-  { id: 'kaiu_wall', name: 'The Kaiu Wall', sub: 'Crab battlements at dusk', yaw: 90, sky: ['#2a1f3a', '#c4643a'], fog: '#5a3a3a', light: '#ffc89a', amb: 'embers', music: 'kaiu_wall' },
+  { id: 'kaiu_wall', name: 'The Kaiu Wall', sub: 'Crab battlements at dusk', yaw: 90, sky: ['#2a1f3a', '#c4643a'], fog: '#5a3a3a', light: '#ffc89a', amb: 'embers', dark: true, music: 'kaiu_wall' },
   { id: 'kakita_garden', name: 'Kakita Dueling Garden', sub: 'Crane sand and sakura', yaw: 0, sky: ['#7ab0e0', '#ffe3ec'], fog: '#f0d8e4', light: '#fff4ee', amb: 'petals', music: 'kakita_garden' },
   { id: 'dragon_monastery', name: 'Mountain Monastery', sub: 'Dragon terrace above the clouds', yaw: 0, sky: ['#3a6a9a', '#d8e8f0'], fog: '#c8d8e0', light: '#ffffff', amb: 'mist', music: 'dragon_monastery' },
   { id: 'lion_ford', name: 'The Ford Camp', sub: 'Lion war camp on the river', yaw: 0, sky: ['#5a8ac8', '#f8d890'], fog: '#e8d8a8', light: '#fff0cc', amb: 'dust', music: 'lion_ford' },
-  { id: 'phoenix_temple', name: 'Temple of the Sacred Flame', sub: 'Phoenix courtyard', yaw: 0, sky: ['#3a1020', '#ff7a30'], fog: '#6a2a20', light: '#ffb070', amb: 'embers', music: 'phoenix_temple' },
+  { id: 'phoenix_temple', name: 'Temple of the Sacred Flame', sub: 'Phoenix courtyard', yaw: 0, sky: ['#3a1020', '#ff7a30'], fog: '#6a2a20', light: '#ffb070', amb: 'embers', dark: true, music: 'phoenix_temple' },
   { id: 'scorpion_rooftops', name: 'Rooftops of Ryoko Owari', sub: 'Scorpion city by lantern light', yaw: 90, sky: ['#0a0a1e', '#3a1a3a'], fog: '#1a1028', light: '#ff9a7a', amb: 'lanterns', night: true, music: 'scorpion_rooftops' },
   { id: 'unicorn_steppe', name: 'Steppe Camp', sub: 'Unicorn horse lines', yaw: 0, sky: ['#4a8ad0', '#f0e8c0'], fog: '#d8d0a8', light: '#fff8e0', amb: 'grass', music: 'unicorn_steppe' },
   { id: 'river_bridge', name: 'Herb-Village Bridge', sub: 'A wave-woman\'s river', yaw: 0, sky: ['#2a4a3a', '#a8d0a0'], fog: '#90b090', light: '#f0ffe0', amb: 'fireflies', music: 'river_bridge' },
@@ -65,6 +65,7 @@ export class Arena {
     this.clear();
     this.def = def;
     const sc = this.scene;
+    sc.userData.fighterNoon = !!(def.night || def.dark);
     this.painted = false;
     if (STAGE_MODE === 'paint') {
       try {
@@ -169,6 +170,7 @@ export class Arena {
   }
 
   clear() {
+    this.scene.userData.fighterNoon = false;
     if (this.backdrop) {
       this.backdrop.geometry.dispose();
       const { material } = this.backdrop;

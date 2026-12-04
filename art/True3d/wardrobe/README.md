@@ -1,0 +1,5 @@
+# Live wardrobe preview contract (v1)
+
+`art/True3d/wardrobe/catalog.json` contains `{version:1,fighters:{gendo:[...]}}`. Each `file` is relative to the **game checkout root** (or the Attract `/game/<revision>/` root), not to the catalog. `sha256` covers the exact self-contained body-free GLB. `slots` names the independently identifiable visual layers; `primitives` records their draw-mesh counts. `status: "preview"` is not fit acceptance. There are known motion intersections. Do not use the installed preview as a cleared fit.
+
+Use the complete `id` for `p1Outfit` or `p2Outfit` on that actor. Only Gendo has draft packages: `01-pine-black-haori`, `02-ink-magistrate`, `03-mountain-ledger`, `04-lantern-archive`. Missing, unknown, and other-fighter outfits select the stock model and fetch no wardrobe data. The two slots are independent; mirrors may use different outfits. Attract may randomize among rows for the selected fighter. Do not select another fighter’s outfit or manufacture a route for absent rows.

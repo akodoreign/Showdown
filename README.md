@@ -53,11 +53,15 @@ farther-reaching.
 - Taking damage fills the Rage gauge (怒). A full gauge starts 10 seconds of Rage, with 30% more damage and the
   super on C+D. A super that lands knocks the opponent's weapon away. A disarmed fighter fights bare-handed until
   they walk over the weapon to pick it up.
+- **Taunt:** From standing neutral, press **A + B** (light + medium slash) together. Default P1: **J + K**; Xbox: **X + Y**; PlayStation: **□ + △**. Finish the one-second gesture to gain **15 Rage**. A hit or grab interrupts it: no taunt bonus. Holding the buttons does not repeat it, and taunting cannot extend active Rage.
 - Hold back to guard, and crouch to guard low attacks. Jump attacks must be guarded standing.
 - Every fighter has four grounded kicks: **D** is a quick mid, **↓ + D** is a quick low, **HK** is a slower,
   longer-reaching mid, and **↓ + HK** is a low sweep that knocks down on hit. Both heavy kicks leave time for
   a punish on block or whiff. In the air, either kick button uses the existing jump kick. HK never triggers a special.
 - **Grasp and throw:** At close range, press **left or right + C** (heavy slash) to grasp. Once you have the opponent, release C and press it again with **left or right** to choose which way to throw. If you wait too long, the opponent gets free. Natural fist fighters get a longer window to catch an opponent; losing a weapon does not grant that bonus. The catch is not a dice roll.
+- **Throw break:** Tap light slash just after an ordinary grasp catches you. Holding the button beforehand does not count. This does not break command grabs.
+- **Tracking strike:** Press **toward + Heavy Kick** while standing for a blockable mid that catches a lateral dodge. It has limited reach; a backward roll can still escape. Neutral Heavy Kick and down + Heavy Kick are unchanged.
+- **Rising mid:** Release crouch and tap **medium slash** as you stand. Use it after guarding a low; keep holding down for your usual crouching medium instead.
 - 66 dashes forward and 44 backsteps.
 - Tap **Evade** while holding a depth direction to dodge near or far, or while holding toward/away to roll.
   Neutral Evade dodges near; depth wins if both directions are held. Both moves briefly avoid hits, but their
@@ -72,16 +76,18 @@ farther-reaching.
 | Evade | I | Num4 | LT | L2 |
 | A light slash | J | Num1 / , | X | □ |
 | B medium slash | K | Num2 / . | Y | △ |
-| C heavy slash | L | Num3 / / | B, RB | ○, R1 |
+| C heavy slash | L | Num3 / / | RB | R1 |
 | D light kick | ; or U | Num0 / R-Shift | A, LB | ✕, L1 |
-| HK heavy kick | H | Num6 | left-stick click | L3 |
+| HK heavy kick | H | Num6 | B | ○ |
 | Super | L+; | | RT | R2 |
 | Pause | Esc | | Menu | Options |
 
-Under **Controls**, remap HK separately for each keyboard player or for the controller layout. On a standard pad,
-HK can swap places with an alternate shoulder binding without removing the original face-button attack. If a saved
-layout already uses the new default, HK stays unbound until you choose a binding. Controllers are assigned in
-order of connection; you can reassign them under **Controls**. Hits make the controller rumble.
+The table shows **Modern**, the default when no controller bindings are saved. In **Controls → Controller layout**,
+use the selector or D-pad left/right to switch to **Classic**: B/○ or RB/R1 for heavy slash, left-stick click for heavy kick.
+Switching presets never erases your saved bindings; select **Saved custom** to return to them. Existing saved bindings stay active on upgrade.
+Directional moves use the same attack as before: down + heavy kick sweeps; toward or away + heavy slash starts a close grasp.
+Remap HK separately for either keyboard player or the controller in **Controls**. Controllers are assigned in order of connection;
+you can reassign them under **Controls**. Hits make the controller rumble.
 
 ## Fighter models
 

@@ -12,9 +12,11 @@ export const MELEE_DEPTH = .50;
 export const NORMALS = {
   light:   { frames: ['light', 'light'], startup: 5, active: 3, recovery: 10, dmg: 45, reachMul: 0.85, y: [0.9, 1.7], guard: 'mid', hs: 14, bs: 9, push: 0.5, stop: 5 },
   medium:  { frames: ['med_w', 'med_s'], startup: 9, active: 4, recovery: 16, dmg: 80, reachMul: 1.0, y: [0.8, 1.6], guard: 'mid', hs: 18, bs: 12, push: 0.8, stop: 7 },
+  risingMid: { frames: ['crouch', 'med_s'], startup: 6, active: 3, recovery: 15, dmg: 64, reach: 1.23, y: [0.4, 1.55], guard: 'mid', hs: 16, bs: 10, push: 0.65, stop: 6 },
   heavy:   { frames: ['heavy_w', 'heavy_s'], startup: 16, active: 5, recovery: 30, dmg: 170, reachMul: 1.08, y: [0.2, 1.9], guard: 'mid', hs: 28, bs: 18, push: 1.3, stop: 12, heavy: true },
   kick:    { kick: true, frames: ['kick', 'kick'], startup: 6, active: 3, recovery: 12, dmg: 45, reach: 0.95, y: [0.7, 1.5], guard: 'mid', hs: 14, bs: 9, push: 0.6, stop: 5 },
   heavyKick: { frames: ['kick', 'kick'], startup: 13, active: 4, recovery: 23, dmg: 86, reach: 1.18, y: [0.6, 1.6], guard: 'mid', hs: 21, bs: 13, push: 0.8, stop: 7, heavy: true, kick: true },
+  trackingStrike: { frames: ['heavy_w', 'heavy_s'], startup: 12, active: 4, recovery: 22, dmg: 78, reach: 1.04, depthArc: 1.1, y: [0.48, 1.55], guard: 'mid', hs: 19, bs: 12, push: 0.7, stop: 7, heavy: true },
   sweep:   { frames: ['crouch', 'cr_heavy'], startup: 16, active: 4, recovery: 28, dmg: 72, reach: 1.24, y: [0, 0.38], guard: 'low', hs: 20, bs: 12, push: 0.7, stop: 7, heavy: true, kick: true, crouch: true, knock: true },
   crLight: { frames: ['cr_light', 'cr_light'], startup: 5, active: 3, recovery: 10, dmg: 40, reachMul: 0.85, y: [0, 0.9], guard: 'low', hs: 13, bs: 9, push: 0.5, stop: 5, crouch: true },
   crMedium:{ frames: ['crouch', 'cr_light'], startup: 8, active: 4, recovery: 15, dmg: 65, reachMul: 0.95, y: [0, 0.9], guard: 'low', hs: 16, bs: 11, push: 0.7, stop: 6, crouch: true },
@@ -44,7 +46,7 @@ export class Fighter {
     this.buffs = {}; this.focus = 0;
     this.disarmed = false; this.weaponDrop = null;
     this.combo = 0; this.airAttackUsed = false;
-    this.countering = false; this.buffer = null;
+    this.countering = false; this.buffer = null; this.riseDown = false; this.riseTicks = 0;
     this.frame = 'idle'; this.flash = 0; this.afterimage = 0;
     this.intent = { x: 0, up: false, down: false };
   }
@@ -64,14 +66,37 @@ export class Fighter {
   }
   speedMul() { return this.buff('speed')?.mag ?? 1; }
 
-  hurtbox() {
+  // Keep the sidestep window separate from general immunity (wake-up, specials, etc.).
+  get invuln() { return this.invulnAgainst(null); }
+  set invuln(ticks) { this.generalInvuln = ticks; }
+  invulnAgainst(move) {
+    if (this.state === 'taunt') return 0;
+    const evade = EVADE[this.state];
+    const evadeFrame = evade && this.sf >= evade.invulnStart && this.sf < evade.invulnEnd;
+    const tracked = this.state === 'dodge' && move?.name === 'trackingStrike';
+    return this.generalInvuln || Number(!!evadeFrame && !tracked);
+  }
+
+  hurtbox(move = null) {
     const s = this.scale;
     // A miss, not contact: a lingering swing or projectile can still catch recovery.
-    if ((this.state === 'dodge' || this.state === 'roll') && this.invuln > 0) return null;
+    if ((this.state === 'dodge' || this.state === 'roll') && this.invulnAgainst(move) > 0) return null;
     if (this.state === 'down' || this.state === 'ko' || this.state === 'getup') return null;
     if (this.y > 0.05 || this.state === 'jump') return { x0: this.x - 0.26, x1: this.x + 0.26, y0: this.y + 0.2 * s, y1: this.y + 1.6 * s };
     const h = this.crouching ? 1.1 : 1.72;
     return { x0: this.x - 0.28, x1: this.x + 0.28, y0: 0, y1: h * s };
+  }
+
+  // Tag the B edge at sampling time: an older held/buffered B cannot change
+  // into a punish merely because the player later releases down.
+  sampleButtons(it, frozen = false) {
+    const ready = this.grounded && (this.free || (this.state === 'blockstun' && this.crouchGuard));
+    if (!ready || it.down || it.up) {
+      this.riseTicks = 0;
+      if (this.buffer) this.buffer.rising = false;
+    } else if (this.riseDown) this.riseTicks = 6; // release tick plus five more
+    this.riseDown = !!(ready && it.down && (this.riseDown || this.crouching || !frozen));
+    if (it.btn) this.buffer = { ...it, t: frozen ? 10 : 8, rising: it.btn === 'B' && this.riseTicks > 0 };
   }
 
   // ------------------------------------------------------------- per-frame update
@@ -84,13 +109,14 @@ export class Fighter {
       if (b.t > 0) { b.t -= 1 / 60; if (k === 'poison' && this.hp > 1 && this.sf % 30 === 0) this.hurtRaw(Math.min(12, this.hp - 1)); if (k === 'regen' && this.sf % 30 === 0) this.heal(this.maxHp * b.mag / 10); }
     }
     if (this.rageT > 0 && --this.rageT === 0) this.rage = 0;
-    if (this.invuln > 0) this.invuln--;
+    if (this.generalInvuln > 0) this.generalInvuln--;
     if (this.flash > 0) this.flash--;
     if (this.afterimage > 0) this.afterimage--;
     if (this.buffer && --this.buffer.t <= 0) this.buffer = null;
-    if (it.btn) this.buffer = { ...it, t: 8 };
+    this.sampleButtons(it);
 
     switch (this.state) {
+      case 'taunt': // Match settles completion after this tick's contacts.
       case 'graspHold': case 'grasped': // Match owns the paired positions and release.
         this.buffer = null; break;
       case 'intro': case 'win': case 'ko': case 'down': break;
@@ -134,6 +160,7 @@ export class Fighter {
       default:
         this.neutralInput(it, opp);
     }
+    if (this.riseTicks > 0) this.riseTicks--;
     this.frozenEvade = null; // Evade is a press edge, not a recovery buffer.
     if (this.state === 'down') {
       if (this.hp <= 0) { this.state = 'ko'; }
@@ -158,8 +185,7 @@ export class Fighter {
   }
 
   runEvade() {
-    const { invulnStart, invulnEnd, travelFrames, distance } = EVADE[this.state];
-    if (this.sf >= invulnStart && this.sf < invulnEnd) this.invuln = Math.max(this.invuln, 1);
+    const { travelFrames, distance } = EVADE[this.state];
     // Differences of smoothstep give fixed travel, then a stationary recovery.
     const progress = frame => { const t = Math.min(1, frame / travelFrames); return t * t * (3 - 2 * t); };
     const delta = this.evadeDir * distance * (progress(this.sf + 1) - progress(this.sf));
@@ -170,6 +196,10 @@ export class Fighter {
   neutralInput(it, opp) {
     const g = this.grounded;
     if (!g) return;
+    if (it.taunt && this.free) {
+      this.state = 'taunt'; this.sf = 0; this.vx = 0; this.buffer = null;
+      return;
+    }
     const evade = it.evade ? it : this.frozenEvade;
     if (evade && this.free) {
       this.state = evade.depth || !evade.x ? 'dodge' : 'roll';
@@ -187,11 +217,13 @@ export class Fighter {
     if (it.dash > 0 && this.state !== 'dash') { this.state = 'dash'; this.sf = 0; this.game.fx.dust(this.x, 0, -this.facing, this.z); return; }
     if (it.dash < 0) { this.state = 'backstep'; this.sf = 0; this.vy = 4.5 / 60; this.vx = -this.facing * 5 / 60; return; }
     if (want && want.btn) {
+      const rising = this.buffer?.rising && this.riseTicks > 0;
       this.buffer = null;
+      if (want.btn === 'B' && rising) return this.startNormal('risingMid');
       const close = Math.abs(opp.z - this.z) < MELEE_DEPTH && Math.abs(opp.x - this.x) < 0.95 && opp.grounded && !['knockdown', 'down', 'getup'].includes(opp.state);
       if (want.btn === 'C' && want.x && close) return this.startNormal('throw');
       // A buffered heavy kick keeps the direction at the press, even across hitstop.
-      if (want.btn === 'HK') return this.startNormal(want.down ? 'sweep' : 'heavyKick');
+      if (want.btn === 'HK') return this.startNormal(want.down ? 'sweep' : want.x > 0 ? 'trackingStrike' : 'heavyKick');
       const cr = it.down;
       const n = cr ? { A: 'crLight', B: 'crMedium', C: 'crHeavy', D: 'crKick' }[want.btn] : { A: 'light', B: 'medium', C: 'heavy', D: 'kick' }[want.btn];
       return this.startNormal(n);
@@ -227,8 +259,11 @@ export class Fighter {
     const reach = (N.reach ?? W.reach * N.reachMul) * this.scale;
     const m = { ...N, name, normal: true, startup: Math.max(2, N.startup + slow), dmg: N.dmg * W.power * dmgMul,
       reach: [0.15, reach], hits: 1 };
+    if (name === 'trackingStrike' && (this.disarmed || this.def.weapon === 'fists')) {
+      m.kick = true; m.frames = NORMALS.heavyKick.frames;
+    }
     if (name === 'throw' && this.def.weapon === 'fists') m.active = 4;
-    if (this.disarmed && !N.kick && !['kick', 'crKick', 'jKick', 'throw'].includes(name)) m.dmg *= 0.75;
+    if (this.disarmed && !m.kick && !['kick', 'crKick', 'jKick', 'throw'].includes(name)) m.dmg *= 0.75;
     this.begin(m);
   }
 
@@ -371,10 +406,12 @@ export class Fighter {
     if (m.leap) return f > m.startup && this.vy < 0.02 && (f <= m.startup + m.active + 30) && this.hitCount < m.hits;
     return f > m.startup && f <= m.startup + m.active && this.hitCount < m.hits && (f - this.lastHitF >= (m.hitInterval ?? 99));
   }
-  hitbox() {
+  hitbox(depthGap = 0) {
     const m = this.move;
     const r = m.reach, s = this.scale;
-    const xa = this.x + this.facing * r[0], xb = this.x + this.facing * r[1];
+    // Elliptical sweep: reaching farther across lanes costs forward reach.
+    const arc = m.depthArc ? Math.sqrt(Math.max(0, 1 - (depthGap / m.depthArc) ** 2)) : 1;
+    const xa = this.x + this.facing * r[0] * arc, xb = this.x + this.facing * r[1] * arc;
     return { x0: Math.min(xa, xb), x1: Math.max(xa, xb), y0: this.y + m.y[0] * s, y1: this.y + m.y[1] * s };
   }
 
