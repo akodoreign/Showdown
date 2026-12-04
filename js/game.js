@@ -24,6 +24,11 @@ export class Match {
     this.time = 0;
     this.f = [new Fighter(opts.p1, 1, this), new Fighter(opts.p2, 2, this)];
     this.sprites = this.f.map((f,i) => createFighterVisual(f,this.scene,this.visuals.views[i]));
+    this.headScales = this.sprites.flatMap((sprite, i) => {
+      if (this.f[i].def.id !== 'sachiko') return [];
+      const head = sprite.model?.getObjectByName('Body_Base')?.skeleton?.bones.find(bone => bone.name === 'Head');
+      return head ? [{head, unscaled: head.scale.clone()}] : [];
+    });
     this.readers = [new CommandReader(), new CommandReader()];
     this.ai = [opts.cpu?.[1] ? new AI(this, 0, opts.difficulty) : null, opts.cpu?.[2] ? new AI(this, 1, opts.difficulty) : null];
     this.projectiles = []; this.pillars = []; this.drops = [];
@@ -632,6 +637,7 @@ export class Match {
     const [a, b] = this.f;
     const jit = this.f.map(f => (f.hitShake > 0 ? (f.hitShake--, (f.hitShake % 2 ? 1 : -1) * 0.035) : 0));
     this.f.forEach((f, i) => { f.x += jit[i]; });
+    for (const {head, unscaled} of this.headScales) head.scale.copy(unscaled);
     restoreYasurugiChestCap(this);
     restoreStandingBack(this);
     restoreEquippedStance(this);
@@ -642,6 +648,12 @@ export class Match {
     applyEquippedStance(this);
     applyStandingBack(this);
     applyYasurugiChestCap(this);
+    // Match-only: scale the posed head and its attachments after animation and IK.
+    for (const {head, unscaled} of this.headScales) {
+      unscaled.copy(head.scale);
+      head.scale.multiplyScalar(1.12);
+      head.updateWorldMatrix(true, true);
+    }
     for (const sprite of this.sprites) sprite.finishPortraitHair?.(this.time);
     for (const d of this.drops) {
       const inAir = d.t < 1;
