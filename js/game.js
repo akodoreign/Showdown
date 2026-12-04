@@ -651,7 +651,7 @@ export class Match {
     // Match-only: scale the posed head and its attachments after animation and IK.
     for (const {head, unscaled} of this.headScales) {
       unscaled.copy(head.scale);
-      head.scale.multiplyScalar(1.12);
+      head.scale.multiplyScalar(1.05);
       head.updateWorldMatrix(true, true);
     }
     for (const sprite of this.sprites) sprite.finishPortraitHair?.(this.time);
