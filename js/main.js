@@ -24,7 +24,8 @@ class App {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.1, 900);
     this.camera.position.set(0, 2, 9);
-    this.input = new Input(); this.audio = new Audio();
+    this.input = new Input();
+    this.audio = new Audio({ voiceLang: new URLSearchParams(location.search).get('voiceLang') });
     this.fx = new FX(this.scene); this.arena = new Arena(this.scene);
     this.ui = new UI(document.getElementById('ui'), this);
     this.showcase = new Showcase(this.scene, this.camera);

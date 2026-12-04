@@ -56,13 +56,14 @@ export function guardSound(material, defender) {
 export const releaseSound = kind => RELEASES[kind] ?? 'throw';
 
 export class Audio {
-  constructor() {
+  constructor({ voiceLang } = {}) {
     this.ctx = null; this.music = null; this.musicVol = 0.55; this.sfxVol = 0.8; this.voiceVol = 0.9; this.pending = [];
     this.voiceLang = 'ja'; this.bufs = {}; this.voices = {}; this.lastVoice = {};
     try {
       const s = JSON.parse(localStorage.getItem('rs_audio'));
       if (s) { this.musicVol = s.m; this.sfxVol = s.s; this.voiceVol = s.v ?? 0.9; this.voiceLang = s.lang ?? 'ja'; }
     } catch { /* none */ }
+    if (voiceLang === 'en' || voiceLang === 'ja') this.voiceLang = voiceLang;
     const unlock = event => {
       if (!event.isTrusted) return;
       if (event.type === 'keydown' && ['Escape', 'Alt', 'Control', 'Meta', 'Shift'].includes(event.key)) return;

@@ -847,7 +847,7 @@
         "id": "04-winter-crossing",
         "name": "Winter Crossing (preview)",
         "file": "art/True3d/wardrobe/tamotsu/04-winter-crossing.glb",
-        "sha256": "178890d031f58ee98f67bda729f0f51184031dc73868afc13c829eee9577744c",
+        "sha256": "09a1e3b8454ea0a71687f0642474f6df1acc942eaa17ee2ba49a2233f57fde34",
         "slots": [
           "footwear",
           "lower-garment",
@@ -918,7 +918,7 @@
         "id": "03-mountain-rain",
         "name": "Mountain Rain (preview)",
         "file": "art/True3d/wardrobe/sayo/03-mountain-rain.glb",
-        "sha256": "a011cc199e4c408b2c75c7941da9d3e6d42f9d2566f39a3444fe8c22d788985e",
+        "sha256": "76093306cc84e71b9eb505e05f13b5fdcf53d85db3276b5a0690ebbff9cb8ac3",
         "slots": [
           "footwear",
           "lower-garment",
@@ -1029,7 +1029,7 @@
         "id": "04-mountain-ablution",
         "name": "Mountain Ablution (preview)",
         "file": "art/True3d/wardrobe/yosai/04-mountain-ablution.glb",
-        "sha256": "03355054b3af5aa754b08ad3e2f770b35cf61bccaea11d999d142bd524b94df6",
+        "sha256": "86d4f1ec3e1e0ab5185741159fa589b5bdf0f251c2fb0d2e4e5adf312dfbf420",
         "slots": [
           "footwear",
           "lower-garment",
