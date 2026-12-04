@@ -153,7 +153,7 @@ Follow the [Rust desktop build instructions](desktop/README.md) to set up the Wi
 The packager reads the committed game files and writes a portable ZIP plus a SHA-256 checksum:
 
 ```powershell
-python tools\build_windows.py --commit HEAD Rokugan-Showdown.011-Windows-x64.zip
+python tools\build_windows.py --commit HEAD Rokugan-Showdown.91-Windows-x64.zip
 ```
 
 ## Support

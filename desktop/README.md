@@ -1,4 +1,4 @@
-# Rokugan Showdown for Windows x64 (.011)
+# Rokugan Showdown for Windows x64 (.91)
 
 Extract **the entire ZIP** to a local folder and open **Rokugan Showdown.exe**. For the offline attract tour, double-click **Play Demo.bat** or run `& '.\Rokugan Showdown.exe' --demo` in PowerShell. This opens the bundled `game\demo.html` in the same native window. Do not move the EXE away from `game\` or `WebView2Loader.dll`.
 
@@ -11,8 +11,8 @@ The launcher serves the extracted game at an in-process WebView2 origin (`https:
 On Windows x64, install Git, Python 3.12+, Rust with the **`x86_64-pc-windows-gnu`** host/target, and 64-bit MinGW-w64 GCC/binutils on `PATH`. The build uses `Cargo.lock` and does not use Node/npm. From the repository root in PowerShell:
 
 ```powershell
-python tools\build_windows.py --commit HEAD Rokugan-Showdown.011-Windows-x64.zip
-Get-FileHash .\Rokugan-Showdown.011-Windows-x64.zip -Algorithm SHA256
+python tools\build_windows.py --commit HEAD Rokugan-Showdown.91-Windows-x64.zip
+Get-FileHash .\Rokugan-Showdown.91-Windows-x64.zip -Algorithm SHA256
 ```
 
 Both the Rust source **and** game files come from the specified commit, not local edits. Git writes the selected assets directly to a ZIP without staging an extra copy of the game; the package includes the original True3D fighter models, live rigs, weapons, demo and credits, without alternate bodies or clothing meshes. The packager records the full SHA and Cargo version in `game\build.json`, checks the ZIP's CRCs and the 2 GiB limit, writes a `.zip.sha256` sidecar, and refuses to overwrite an existing output. Set `CARGO_TARGET_DIR` to an absolute directory to reuse compiled dependencies between releases.

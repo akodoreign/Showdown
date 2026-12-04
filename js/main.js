@@ -11,7 +11,7 @@ import { loadFighters, loadWardrobe, loadOutfitCatalog, hasFighterModel, outfits
 import { openMotionBrowser } from './anim/motion-browser.js';
 import { Showcase } from './showcase.js';
 
-export const VERSION = '0.1.1';
+export const VERSION = '0.91.0';
 
 class App {
   constructor() {
@@ -367,5 +367,5 @@ if (q.get('p1') && q.get('p2')) {
 } else if (!q.has('tour')) app.toTitle();
 // ?tour: the SS3-style attract tour (js/tour.js) drives the game in this page (demo.html forwards here)
 if (q.has('tour')) loadWardrobe().then(() => ROSTER.every(f => hasFighterModel(f.id))
-  ? import('./tour.js?v=011')
+  ? import('./tour.js?v=091')
   : app.toTitle()).catch(e => console.error('tour failed to load', e));

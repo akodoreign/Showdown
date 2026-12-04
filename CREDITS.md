@@ -10,8 +10,9 @@ The renderer and GLTF utilities in `vendor/` are from [three.js r160](https://gi
 distributed under the [MIT license](vendor/THREE-LICENSE.txt). Individual combat Foley credits and licenses
 are listed in [tools/foley/SOURCES.md](tools/foley/SOURCES.md).
 
-The Windows download includes [Electron](https://www.electronjs.org/) and Chromium. Their license
-notices ship beside the executable; this game's credits are under `resources/app/game/CREDITS.md`.
+The current Windows launcher is written in Rust and uses the installed Microsoft Edge WebView2
+Runtime. The portable package includes the WebView2 loader; this game's credits
+are under `game/CREDITS.md`. The older `.010` Windows release used Electron and Chromium.
 
 ## Real instrument recordings (music)
 The arena themes play one-shots cut from Freesound recordings, used through the RPG's instrument library

@@ -56,7 +56,7 @@ async function main() {
     await page.waitForFunction(() => window.RokuganShowdown?.roster.length === 15);
     assert.equal(page.url(), origin + '/index.html');
     const build = await page.evaluate(async () => (await fetch('build.json')).json());
-    assert.deepEqual(build, { commit, version: '0.1.1' });
+    assert.deepEqual(build, { commit, version: '0.91.0' });
     const resources = new Set();
     page.on('response', r => { if (r.ok()) resources.add(new URL(r.url()).pathname); });
     await page.goto(`${origin}/index.html?p1=sachiko&p2=mitsue&arena=kakita_garden&cpu=2`);
