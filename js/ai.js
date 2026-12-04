@@ -20,6 +20,7 @@ export class AI {
     this.opBlocks = 0;                                // how often the opponent has been guarding (opens throws)
     this.superCd = 0;                                 // the super is a finisher, not a habit: ~1-3 per match
     this.plan = null;
+    this.graspWalk = 0;
   }
   // a game plan from the fighter's weapon and kit
   //   keepaway: long poles, the bow, projectile users -- fight at the far tip, zone, back off when crowded
@@ -63,6 +64,7 @@ export class AI {
       const x = Math.abs(me.x) > 4 ? Math.sign(me.x) * me.facing : this.roll(.65) ? 1 : -1;
       return { ...it, btn: 'C', x };
     }
+    if (!me.free || !op.free || Math.abs(dz) > .30) this.graspWalk = 0;
     if (me.free && Math.abs(dz) > .30) return { ...it, depth: Math.sign(dz) };
     const dist = Math.abs(op.x - me.x);
     const reach = me.weapon.reach * me.scale;
@@ -98,6 +100,17 @@ export class AI {
     }
 
     // ---- see the opponent's attack (after our reaction time) and decide once whether to guard it
+    // A visible heavy windup can prompt a sidestep before the slower guard decision.
+    // Judge each move only once, not once per frame until an evade succeeds.
+    const winding = om && (om.heavy || om.name==='throw') && !om.graspRelease && op.mf < om.startup &&
+      op.mf >= Math.max(3,this.react-9) && dist < opReach+.40;
+    if (winding && this.evadeRead !== om && me.grounded && me.free) {
+      this.evadeRead=om;
+      if (this.ready('evade') && this.roll(.24+.07*this.d)) {
+        this.cool('evade',84); this.holdT=this.guardT=0;
+        return {...it, evade:true, depth:me.z>.25?-1:me.z<-.25?1:this.roll(.5)?1:-1};
+      }
+    }
     const threat = om && om.dmg !== 0 && !opRecovering && op.mf >= this.react && dist < opReach + 0.7;
     const proj = this.m.projectiles.find(p => p.owner === op && Math.abs(p.z - me.z) < p.size + .25 && Math.sign(me.x - p.x) === Math.sign(p.vx) && Math.abs(me.x - p.x) < 3.2);
     if ((threat || proj) && this.judged !== (om || proj)) {
@@ -107,7 +120,7 @@ export class AI {
         if (rising) return { ...it, ...this.special(rising, 2) };
         if (dist < reach + 0.2) return { ...it, btn: 'C' };
       }
-      if (proj && me.free && me.grounded && this.ready('evade') && this.roll(.10 * this.d)) {
+      if (proj && me.free && me.grounded && this.ready('evade') && this.roll(.22 + .10 * this.d)) {
         this.cool('evade', 100);
         // Close-range fighters can roll in; other styles sidestep away from the arena edge.
         if (G.name === 'rushdown' && dist > reach && this.roll(.5)) return { ...it, evade: true, x: 1 };
@@ -157,6 +170,16 @@ export class AI {
     }
     if (this.queued?.why === 'meaty' && op.free && dist < reach + 0.2) { const q = this.queued; this.queued = null; return { ...it, ...q }; }
 
+    // Commit briefly to entering grasp range, especially against a habitual blocker.
+    // A strike, a lane change, or an airborne target cancels the approach.
+    const catchable=!proj && me.grounded && op.free && op.grounded && !op.invuln;
+    if (!catchable || dist>1.65) this.graspWalk=0;
+    if (catchable && this.ready('grasp') && (this.graspWalk>0 ||
+        (dist>=.90 && dist<=1.48 && this.ready('walkIn') && this.roll(this.opBlocks>1?.40:G.name==='rushdown'?.07:.035)))) {
+      if (!this.graspWalk){this.graspWalk=20;this.cool('walkIn',100);this.holdT=0;}
+      if (dist<.90){this.graspWalk=0;this.cool('grasp',120);this.opBlocks=0;return {...it,btn:'C',x:1};}
+      this.graspWalk--;return {...it,x:1};
+    }
     // ---- a held footsie decision
     if (this.holdT > 0) { this.holdT--; return { ...it, ...this.hold, dash: 0 }; }
 
@@ -169,7 +192,7 @@ export class AI {
     const projSp = this.sp('projectile', 'pillar');
     // Grasp is a point-blank mixup, independent of weapon reach. Favor it against a habitual blocker.
     if (!proj && me.grounded && op.free && op.grounded && !op.invuln && dist < .9 && this.ready('grasp') &&
-        this.roll(this.opBlocks > 1 ? .30 : G.name === 'rushdown' ? .06 : .03)) {
+        this.roll(this.opBlocks > 1 ? .42 : G.name === 'rushdown' ? .13 : .09)) {
       this.cool('grasp', 120); this.opBlocks = 0;
       return { ...it, btn: 'C', x: 1 };
     }

@@ -39,6 +39,12 @@ test('a missed or interrupted grasp does not schedule a throw or immediately ret
   for(let t=0;t<60;t++) assert.ok(!directionalC(ai.think()));
 });
 
+test('a guarded opponent just outside catch range draws a committed walk-in, not a distant throw', t=>{
+  seeded(t);const {ai,me,op}=setup('natsuko');op.x=1.22;ai.noteBlock(op);ai.noteBlock(op);ai.roll=()=>true;
+  let intent=ai.think();assert.equal(intent.x,1);assert.equal(intent.btn,null);
+  op.x=.82;intent=ai.think();assert.ok(directionalC(intent));
+});
+
 test('Katsuo still selects his motion grab separately from universal grasp',t=>{
   seeded(t);
   const choices=new Set();
