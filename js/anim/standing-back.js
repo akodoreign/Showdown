@@ -31,7 +31,7 @@ function bind(s){
     const avg=pos(arms[0][0]).lerp(pos(arms[1][0]),.5).sub(h),raw=pitch(avg);
     const hipQ=rot(hip),inv=hipQ.clone().invert(),cq=rot(ch),nq=rot(neck);
     const yaw=10*rad*Math.tanh(twist(inv.clone().multiply(cq))/(10*rad));
-    const hands=arms.map(chain=>({p:chain.map(pos),q:rot(chain[3])}));
+    const hands=arms.map(chain=>({p:chain.map(pos),rotations:chain.map(rot),q:rot(chain[3])}));
     // Keep the synchronized coronal lean. Solve the free native yaw after
     // applying sagittal tilt: right multiplication adds the exact axial twist
     // even if the sampled pelvis is pitched, banked or turning in depth.
@@ -43,10 +43,14 @@ function bind(s){
     const target=(2.5+2.35*Math.tanh((raw/rad-2.5)/4))*rad;
     let a=target;for(let i=0;i<5;i++)a+=wrap(target-pitch(ref.clone().applyQuaternion(frame(a))));
     const basis=frame(a);
+    // Keep a little authored articulation instead of treating the three spine
+    // links as one rigid bar. Progressively flex (never extend) from the
+    // lumbar socket, with most of the movement still in the native hip turn.
+    const flex=.6*rad*(.5+.5*Math.tanh((pitch(pos(ch).sub(pos(mid)))-pitch(pos(mid).sub(pos(sp))))/.8));
     // Swing the lumbar socket about the unmoved pelvis at its native radius;
     // legs, foot plants, the hip-mounted scabbard and hip travel are untouched.
     sp.position.copy(base).applyQuaternion(basis).applyQuaternion(inv);
-    orient(sp,basis);orient(mid,basis);orient(ch,basis);orient(neck,nq);
+    orient(sp,basis);orient(mid,frame(a+flex*.5));orient(ch,frame(a+flex));orient(neck,nq);
     // Preserve the original wrist frames and prop direction. Borrow reach
     // from the clavicle before moving a grip. Both club palms share a single
     // translation if an authored reach is outside the corrected shoulder span.
@@ -61,11 +65,11 @@ function bind(s){
       let d=g.clone().sub(c),dist=d.length();if(dist<1e-8)return;d.normalize();let preferred=p[1].clone().sub(c).normalize();
       const cap=l+t-.00005,min=MathUtils.clamp((dist*dist+l0*l0-cap*cap)/(2*dist*l0),-1,1);
       if(preferred.dot(d)<min){const pole=preferred.clone().addScaledVector(d,-preferred.dot(d)).normalize();preferred=d.clone().multiplyScalar(min).addScaledVector(pole,Math.sqrt(1-min*min));}
-      aim(cl,pos(u).sub(c),preferred);const shoulder=pos(u);d=g.clone().sub(shoulder);dist=d.length();if(dist<1e-8)return;d.normalize();
+      orient(cl,orig.rotations[0]);aim(cl,pos(u).sub(c),preferred);orient(u,orig.rotations[1]);const shoulder=pos(u);d=g.clone().sub(shoulder);dist=d.length();if(dist<1e-8)return;d.normalize();
       const old=p[3].clone().sub(p[1]).normalize(),pole=p[2].clone().sub(p[1]);pole.addScaledVector(old,-pole.dot(old)).applyQuaternion(quat().setFromUnitVectors(old,d)).normalize();
       const reach=MathUtils.clamp(dist,Math.abs(l-t)+1e-7,l+t-1e-7),along=(reach*reach+l*l-t*t)/(2*reach);
       aim(u,pos(e).sub(shoulder),d.clone().multiplyScalar(along).addScaledVector(pole,Math.sqrt(Math.max(0,l*l-along*along))));
-      const elbow=pos(e);aim(e,pos(w).sub(elbow),g.clone().sub(elbow));orient(w,orig.q);
+      orient(e,orig.rotations[2]);const elbow=pos(e);aim(e,pos(w).sub(elbow),g.clone().sub(elbow));orient(w,orig.q);
     });
     if(club&&shift.lengthSq()>0){const p=pos(club).add(shift);club.position.copy(club.parent.worldToLocal(root.localToWorld(p)));}
     root.updateWorldMatrix(true,true);
