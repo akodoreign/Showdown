@@ -14,6 +14,12 @@ import {fileURLToPath} from 'node:url';
 const repo=new URL('../../',import.meta.url),three=new URL('vendor/three.module.js',repo).href;
 const sha=v=>createHash('sha256').update(v).digest('hex'),pins={};
 registerHooks({resolve(s,c,next){return s==='three'?{url:three,shortCircuit:true}:next(s,c);},load(u,c,next){const r=next(u,c);if(u.startsWith(repo.href+'js/')&&r.source!=null)pins[u.slice(repo.href.length)]=sha(r.source);
+ // Isolate the earlier donor when checking its specific historical red. Later
+ // opponent gaze reacts to its club strike; keep it in the installed gates.
+ if((process.env.YAS_RIB_ISOLATE==='1'||process.env.YAS_RIB_STOCK==='1') && u===repo.href+'js/game.js')return {...r,source:String(r.source).replace('applyYasurugiChestCap(this);','').replace('applyOpponentGaze(this);','')};
+ // The later seated-hand IK follows the corrected ribs. Isolate it too
+ // for the original donor's local-arm invariant, not the installed skin gate.
+ if((process.env.YAS_RIB_ISOLATE==='1'||process.env.YAS_RIB_STOCK==='1') && u===repo.href+'js/anim/stowed-arm.js')return {...r,source:String(r.source).replace('yasurugi:.17,','')};
  if(u===repo.href+'js/anim/native-motion.js'){const original=String(r.source),call='if (upperBody) fitYasurugiRibTracks(clip, record);',binding="import { fitYasurugiRibTracks } from './yasurugi-rib-fit.js';",stock=process.env.YAS_RIB_STOCK==='1',preview=process.env.YAS_RIB_PREVIEW==='1';let source=original;
    if(stock&&source.includes(call))source=source.replace(call,'');
    if(preview&&!stock&&!source.includes(call)){const token='const clip = THREE.AnimationClip.parse(record.clip);';assert.equal(source.split(token).length,2);source=binding+'\n'+source.replace(token,token+'\n  '+call);}
@@ -112,6 +118,12 @@ if(process.env.YAS_RIB_CHILD==='1'){
     if(span>=1.35||p99>=2.6)gates.push(`${face} ${label}: span=${span} p99=${p99}`);
   }
   assert.deepEqual(gates,[],'front abdomen-to-rib skin is stretching');
+  if(!process.env.YAS_RIB_ISOLATE && !process.env.YAS_RIB_STOCK){
+    // Installed gates above include the newer Match cap. Run the donor A/B
+    // with only that final layer omitted on BOTH arms so it cannot mask red.
+    const donor=spawnSync(process.execPath,[fileURLToPath(import.meta.url)],{stdio:'inherit',env:{...process.env,YAS_RIB_ISOLATE:'1',YAS_RIB_OUT:''}});
+    assert.equal(donor.status,0,'isolated donor A/B');process.exit(0);
+  }
   const baseline=spawnSync(process.execPath,[fileURLToPath(import.meta.url)],{encoding:'utf8',maxBuffer:8*1024*1024,
     env:{...process.env,YAS_RIB_STOCK:'1',YAS_RIB_PREVIEW:'',YAS_RIB_CHILD:'1',YAS_RIB_OUT:''}});
   assert.equal(baseline.status,0,baseline.stderr||baseline.stdout.slice(-500));

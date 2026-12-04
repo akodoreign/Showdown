@@ -5,6 +5,7 @@ import { createFighterVisual } from './live-fighter.js';
 import { restoreOpponentGaze, applyOpponentGaze } from './anim/opponent-gaze.js';
 import { restoreStandingBack, applyStandingBack } from './anim/standing-back.js';
 import { restoreEquippedStance, applyEquippedStance } from './anim/sachiko-equipped-stance.js';
+import { restoreYasurugiChestCap, applyYasurugiChestCap } from './anim/yasurugi-chest-cap.js';
 import { CommandReader } from './input.js';
 import { AI } from './ai.js';
 import { attackMaterial, guardSound, impactSound, releaseSound } from './audio.js';
@@ -631,6 +632,7 @@ export class Match {
     const [a, b] = this.f;
     const jit = this.f.map(f => (f.hitShake > 0 ? (f.hitShake--, (f.hitShake % 2 ? 1 : -1) * 0.035) : 0));
     this.f.forEach((f, i) => { f.x += jit[i]; });
+    restoreYasurugiChestCap(this);
     restoreStandingBack(this);
     restoreEquippedStance(this);
     restoreOpponentGaze(this);
@@ -639,6 +641,7 @@ export class Match {
     applyOpponentGaze(this);
     applyEquippedStance(this);
     applyStandingBack(this);
+    applyYasurugiChestCap(this);
     for (const sprite of this.sprites) sprite.finishPortraitHair?.(this.time);
     for (const d of this.drops) {
       const inAir = d.t < 1;
