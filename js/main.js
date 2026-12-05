@@ -15,6 +15,10 @@ import { TrainViz } from './train-viz.js';
 
 export const VERSION = '0.91.2';
 
+// Canonical wardrobe looks for fighters whose base GLB diverges from their select-screen bust
+// (art lift 2026-12-05: cards and arcade must present the look the select screen promises).
+export const CANONICAL_COSTUME = { akuro: '02-showdown-default' };
+
 class App {
   constructor() {
     const canvas = document.getElementById('view');
@@ -176,6 +180,7 @@ class App {
     if (a.stage === a.road.length - 1 && !a.bossShown) { a.bossShown = true; return this.bossIntro(opp, () => this.arcadeNext()); }
     const arena = a.stage === a.road.length - 1 ? ARENA_BY_ID.plains_of_thunder : ARENA_BY_ID[opp.home] || ARENAS[a.stage % ARENAS.length];
     this.startMatch({ p1: a.p1, p2: opp, arena, cpu: { 2: true }, difficulty: Math.min(4, this.difficulty + (a.stage >= 5 ? 1 : 0)), mode: 'arcade',
+      p2Outfit: CANONICAL_COSTUME[opp.id],
       sub: `Stage ${a.stage + 1} / ${a.road.length}${a.stage === a.road.length - 1 ? ' · Final' : ''}` });
   }
   versusStart(players, training = false) {
@@ -338,7 +343,8 @@ class App {
   }
   bossIntro(def, next) {
     this.audio.sfx('fight');
-    this.card(def, 'intro', `<div class="kicker">最後の敵 · The Final Opponent</div><h2 style="--c:${def.color}">${def.name}</h2>
+    const look = CANONICAL_COSTUME[def.id] ? { ...def, costume: CANONICAL_COSTUME[def.id] } : def;
+    this.card(look, 'intro', `<div class="kicker">最後の敵 · The Final Opponent</div><h2 style="--c:${def.color}">${def.name}</h2>
       <div class="sub">${def.title} · ${def.clan}</div><blockquote>${def.quotes?.[0] ?? ''}</blockquote><div class="hint">Press a slash button</div>`, 'boss', next);
     this.audio.voice(def.id, 'intro', 0);
   }
