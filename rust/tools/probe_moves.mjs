@@ -78,8 +78,15 @@ const game = {
     breath: (f, b) => rec('breath', f?.side, b?.range, b?.color, !!b?.dragon),
   },
   audio: {
-    sfx: (name, delay, vol) => rec('sfx', name, delay, vol),
-    voice: (id, line, side, chance) => rec('voice', id, line, side, chance),
+    // Defaults mirror audio.js:189 (`sfx(name, delayFrames = 0, gain = 1)`) —
+    // fighter.js:380 calls sfx(name) with one arg; the mock must record the
+    // EFFECTIVE call the real audio.js would make (Rust normalises the same
+    // way: hooks.sfx(name, 0.0, 1.0)).
+    sfx: (name, delay = 0, vol = 1) => rec('sfx', name, delay, vol),
+    // Defaults mirror audio.js:139 (`voice(id, line, side = 0, chance = 1, …)`)
+    // — fighter.js:347 calls voice with three args for specials; the Rust port
+    // normalises chance to 1.0 (fighter.rs:1475), so the mock must too.
+    voice: (id, line, side = 0, chance = 1) => rec('voice', id, line, side, chance),
     duck: () => {},
   },
   // Top-level game sinks (verified against every this.game.* call site in
@@ -332,6 +339,120 @@ for (const fid of FIGHTER_IDS) {
     if (res) {
       emitMove('cancel.super.move', f, 'special');
       num('cancel.super.rageAfter', f.rage);   // super reset rage to 0
+    }
+  }
+}
+
+// ============================================================================
+// GROUP 4 — runMove execution layer (frame + call tokens).
+// Every roster special and super, stepped tick-by-tick after construction.
+// Per tick: one frame token (the state runMove leaves behind) + one call token
+// per game-side effect fired (drained from the recording mock; construction
+// calls — voice/superFlash — drain at f=0).
+//
+// Groups 1-3 never drained `calls` (their construction traffic is pinned by
+// emitMove's st_* fields instead), and the drain below shifts from the FRONT —
+// so the array must start empty or stale leftovers get flushed as if they were
+// this scenario's calls. Clear it first.
+//
+// rise/leap specials ALSO get a ".land" variant: runMove never integrates y,
+// so the probe plants the fighter on the ground (y=0, vy=0) at frame
+// startup+3 — the first tick where the :395 airborne branch is live (f >
+// startup+2) — to exercise the grounded path: quake+shake on leap landing,
+// the landed flag, vx stop past the active window, toNeutral at total. The
+// pure variant instead pins the :399 hold-recovery branch (mf held at
+// total-1 while airborne) up to the maxF cap.
+// ============================================================================
+calls.length = 0;
+const frameTok = (prefix, frame, f) => {
+  const buffs = Object.entries(f.buffs).map(([k, b]) => `${k}=${b.t}:${b.mag}`).join(';');
+  flush({
+    id: `${prefix}.f${frame}`, t: 'frame', f: frame,
+    mf: chkNum(`${prefix}.mf`, f.mf), state: f.state,
+    ctr: !!f.countering, act: f.isActive(),
+    vx: chkNum(`${prefix}.vx`, f.vx), vy: chkNum(`${prefix}.vy`, f.vy),
+    y: chkNum(`${prefix}.y`, f.y), hp: chkNum(`${prefix}.hp`, f.hp),
+    focus: chkNum(`${prefix}.focus`, f.focus),
+    invuln: chkNum(`${prefix}.invuln`, f.generalInvuln),
+    hitCount: chkNum(`${prefix}.hitCount`, f.hitCount),
+    buffs,
+  });
+};
+const fmtArg = (prefix, a) => {
+  if (a === null || a === undefined) return null;
+  if (typeof a === 'number') return chkNum(`${prefix}.arg`, a);
+  if (typeof a === 'boolean' || typeof a === 'string') return a;
+  throw new Error(`probe_moves: unsupported call arg at ${prefix}: ${typeof a}`);
+};
+
+function execScenario(prefix, setup) {
+  const mark = calls.length;
+  const f = setup();
+  const drain = (frame) => {
+    while (calls.length > mark) {
+      const c = calls.shift();
+      flush({ id: prefix, t: 'call', f: frame, name: c.name, args: c.args.map((a) => fmtArg(prefix, a)) });
+    }
+  };
+  drain(0); // construction-time traffic (startSpecial's voice / superFlash)
+  const total = Math.ceil(f.move.total);
+  const maxF = total + 6;
+  let landed = false;
+  const wantLand = prefix.endsWith('.land');
+  for (let frame = 1; frame <= maxF; frame++) {
+    if (wantLand && !landed && f.move && (f.move.rise || f.move.leap) && frame === f.move.startup + 3) {
+      f.y = 0; f.vy = 0; landed = true;
+    }
+    if (!f.move || f.state !== 'attack') break;
+    f.runMove(null);
+    frameTok(prefix, frame, f);
+    drain(frame);
+  }
+  bool(`${prefix}.moved`, !!f.move);
+  str(`${prefix}.endState`, f.state);
+  num(`${prefix}.endMf`, f.mf);
+}
+
+for (const fid of FIGHTER_IDS) {
+  const def = BY_ID[fid];
+  const airborne = (sp, strength, isSuper) => {
+    // throwaway construction to detect rise/leap; its calls are discarded.
+    const mark = calls.length;
+    const p = mkFighter(fid); p.state = 'idle';
+    if (isSuper) { p.rage = 50; p.rageT = 3; }
+    p.startSpecial(sp, strength, isSuper);
+    const out = !!(p.move.rise || p.move.leap);
+    calls.length = mark;
+    return out;
+  };
+  def.specials.forEach((sp, i) => {
+    execScenario(`exec.sp.${fid}.${i}`, () => {
+      const f = mkFighter(fid); f.state = 'idle';
+      f.startSpecial(sp, 1, false);
+      return f;
+    });
+    if (airborne(sp, 1, false)) {
+      execScenario(`exec.sp.${fid}.${i}.land`, () => {
+        const f = mkFighter(fid); f.state = 'idle';
+        f.startSpecial(sp, 1, false);
+        return f;
+      });
+    }
+  });
+  if (def.super) {
+    execScenario(`exec.super.${fid}`, () => {
+      const f = mkFighter(fid); f.state = 'idle';
+      f.rage = 50; f.rageT = 3;   // the super resets both — f=0 calls pin it
+      f.startSpecial(def.super, 2, true);
+      return f;
+    });
+    if (airborne(def.super, 2, true)) {
+      execScenario(`exec.super.${fid}.land`, () => {
+        const f = mkFighter(fid); f.state = 'idle';
+        f.rage = 50; f.rageT = 3;
+        f.startSpecial(def.super, 2, true);
+        return f;
+      });
     }
   }
 }

@@ -282,6 +282,10 @@ fn load_vectors() -> Vec<(String, Vec<(String, J)>)> {
     let text = std::fs::read_to_string(path).expect("read move-vectors.jsonl (run: node rust/tools/probe_moves.mjs)");
     text.lines()
         .filter(|l| !l.trim().is_empty())
+        // Skip the GROUP 4 execution section (owned by exec_parity.rs). Those
+        // `call` tokens carry `args:[...]` arrays, which this flat parser
+        // rejects by design; every exec token's id starts with "exec.".
+        .filter(|l| !l.contains("\"id\":\"exec."))
         .map(|l| {
             let obj = parse_obj(l);
             let id = as_str(jget(&obj, "id")).to_string();
