@@ -835,4 +835,459 @@ impl Fighter {
             self.vx = 0.0;
         }
     }
+
+    // ------------------------------------------------------- P4: per-frame update
+
+    /// `update(it, opp)` (fighter.js:103-185) — one sim frame for this fighter.
+    ///
+    /// `pickFrame()` (:184) is deliberately NOT ported: `frame` is a render-only
+    /// sprite name that never enters the recorded schema; the P12 renderer owns it.
+    pub fn update(&mut self, it: &Intent, opp: &Fighter, hooks: &mut impl SimHooks) {
+        self.intent = *it;
+        self.vz = 0.0;
+        self.sf += 1.0;
+        // Buff tick (:107-110) — insertion order matters: poison DoT and regen
+        // heal apply MID-loop, so a poison+regen pair resolves in insertion
+        // order (the clamp interaction makes the two orders observable).
+        let n_buffs = self.buffs.len();
+        for i in 0..n_buffs {
+            let kind = self.buffs[i].0;
+            let mut poison = false;
+            let mut regen = false;
+            let mut regen_mag = 0.0;
+            {
+                let (_, b) = &mut self.buffs[i];
+                if b.t > 0.0 {
+                    b.t -= 1.0 / 60.0;
+                    if self.sf % 30.0 == 0.0 {
+                        if kind == BuffKind::Poison && self.hp > 1.0 {
+                            poison = true;
+                        }
+                        if kind == BuffKind::Regen {
+                            regen = true;
+                            regen_mag = b.mag;
+                        }
+                    }
+                }
+            }
+            if poison {
+                let dmg = 12.0_f64.min(self.hp - 1.0);
+                self.hurt_raw(dmg);
+            }
+            if regen {
+                self.heal(self.max_hp * regen_mag / 10.0);
+            }
+        }
+        // Timers (:111-115). rageT clears rage only on an exact 0 landing —
+        // fractional rageT never would (faithful: gainRage/training set 600).
+        if self.rage_t > 0.0 {
+            self.rage_t -= 1.0;
+            if self.rage_t == 0.0 {
+                self.rage = 0.0;
+            }
+        }
+        if self.general_invuln > 0.0 {
+            self.general_invuln -= 1.0;
+        }
+        if self.flash > 0.0 {
+            self.flash -= 1.0;
+        }
+        if self.afterimage > 0.0 {
+            self.afterimage -= 1.0;
+        }
+        if let Some(b) = self.buffer.as_mut() {
+            b.t -= 1.0;
+            if b.t <= 0.0 {
+                self.buffer = None;
+            }
+        }
+        self.sample_buttons(*it, false);
+
+        match self.state {
+            // (:119-121) Match settles completion after this tick's contacts.
+            State::Taunt | State::GraspHold | State::Grasped => {
+                self.buffer = None;
+            }
+            // (:122) frozen states — nothing ticks here.
+            State::Intro | State::Win | State::Ko | State::Down => {}
+            // (:123-125)
+            State::Hitstun | State::Blockstun | State::Stunned => {
+                self.stun -= 1.0;
+                if self.stun <= 0.0 {
+                    self.to_neutral();
+                }
+            }
+            // (:126-131)
+            State::Knockdown => {
+                if self.grounded() && self.sf > 4.0 {
+                    self.state = State::Down;
+                    self.sf = 0.0;
+                    self.vx = 0.0;
+                    hooks.sfx("slam", 0.0, 0.65);
+                }
+            }
+            // (:132-134)
+            State::Getup => {
+                if self.sf > 22.0 {
+                    self.to_neutral();
+                }
+            }
+            // (:135-138) — cancelInto/runMove are P5 tripwires until then.
+            State::Attack => {
+                if !self.cancel_into(it, hooks) {
+                    self.run_move(hooks);
+                }
+            }
+            // (:139-142)
+            State::Dodge | State::Roll => {
+                let frames = data::evade(self.state.as_str())
+                    .map(|e| e.frames)
+                    .expect("dodge/roll always have an EVADE def");
+                if self.sf >= frames {
+                    self.to_neutral();
+                    self.neutral_input(it, opp, hooks);
+                } else {
+                    self.run_evade();
+                }
+            }
+            // (:143-147)
+            State::Dash => {
+                self.vx = self.facing * 7.5 / 60.0 * self.speed_mul();
+                if self.sf > 14.0 {
+                    self.to_neutral();
+                } else if it.btn.is_some() || it.motion.is_some() {
+                    self.neutral_input(it, opp, hooks);
+                }
+            }
+            // (:148-151) — `invuln = 6` goes through the setter each tick < 3.
+            State::Backstep => {
+                if self.sf < 3.0 {
+                    self.set_invuln(6.0);
+                }
+                if self.grounded() && self.sf > 4.0 {
+                    self.to_neutral();
+                }
+            }
+            // (:152-159) — the air-attack startNormal is a P5 tripwire.
+            State::Jump => {
+                if let Some(btn) = it.btn {
+                    if !self.air_attack_used {
+                        self.air_attack_used = true;
+                        let n = if btn == "D" || btn == "HK" {
+                            "jKick"
+                        } else if btn == "C" {
+                            "jHeavy"
+                        } else {
+                            "jLight"
+                        };
+                        let mul = if btn == "B" { 1.25 } else { 1.0 };
+                        self.start_normal(n, mul, hooks);
+                    }
+                }
+                if self.grounded() && self.sf > 2.0 {
+                    self.to_neutral();
+                    self.land(hooks);
+                }
+            }
+            // (:160-161)
+            State::Idle | State::Walk | State::Crouch => {
+                self.neutral_input(it, opp, hooks);
+            }
+        }
+
+        // (:163-168)
+        if self.rise_ticks > 0.0 {
+            self.rise_ticks -= 1.0;
+        }
+        // Evade is a press edge, not a recovery buffer (:164).
+        self.frozen_evade = None;
+        if self.state == State::Down {
+            if self.hp <= 0.0 {
+                self.state = State::Ko;
+            } else if self.sf > 36.0 {
+                self.state = State::Getup;
+                self.sf = 0.0;
+                self.set_invuln(24.0);
+            }
+        }
+
+        // Physics (:169-179). `grounded` is re-evaluated AFTER the y/vy change.
+        if !self.grounded() || self.vy > 0.0 {
+            let floaty = self.move_.as_ref().is_some_and(|m| m.floaty);
+            self.vy += data::GRAV * if floaty { 0.6 } else { 1.0 };
+            self.y += self.vy;
+            if self.y <= 0.0 {
+                self.y = 0.0;
+                if self.vy < 0.0 {
+                    self.vy = 0.0;
+                }
+            }
+        }
+        self.x += self.vx;
+        // JS Math.max/min propagate NaN; f64::max/min pick the non-NaN operand.
+        // z/vz are always finite in the sim, so the two agree on every value
+        // the sim can produce (documented divergence, unreachable input).
+        self.z = (-data::STAGE_DEPTH).max(data::STAGE_DEPTH.min(self.z + self.vz));
+        if self.grounded() && !matches!(self.state, State::Dash | State::Attack | State::Knockdown) {
+            self.vx *= 0.7;
+        }
+        if self.state == State::Knockdown && self.grounded() {
+            self.vx *= 0.8;
+        }
+        self.x = (-data::STAGE_HALF).max(data::STAGE_HALF.min(self.x));
+
+        // Weapon pickup (:180-183). The fighter stores the drop's ID; the hook
+        // resolves the live position (Match owns the records — P9) and clears
+        // `weapon_drop` in `weapon_pickup` (game.js:482-485).
+        if self.disarmed {
+            if let Some(id) = self.weapon_drop {
+                if self.grounded() && self.free() {
+                    if let Some((dx, dz)) = hooks.drop_pos(id) {
+                        if crate::jsmath::js_hypot(self.x - dx, self.z - dz) < 0.5 {
+                            self.disarmed = false;
+                            hooks.weapon_pickup(self);
+                        }
+                    }
+                }
+            }
+        }
+        // (:184) `this.frame = this.pickFrame()` — render-only, never recorded.
+    }
+
+    /// `runEvade()` (fighter.js:187-194) — smoothstep travel, then stationary
+    /// recovery once `sf >= travelFrames` (progress saturates at 1).
+    pub fn run_evade(&mut self) {
+        let e = data::evade(self.state.as_str()).expect("run_evade only runs in dodge/roll");
+        let progress = |frame: f64| {
+            let t = 1.0_f64.min(frame / e.travel_frames);
+            t * t * (3.0 - 2.0 * t)
+        };
+        let delta = self.evade_dir * e.distance * (progress(self.sf + 1.0) - progress(self.sf));
+        self.vx = if self.state == State::Roll { self.facing * delta } else { 0.0 };
+        self.vz = if self.state == State::Dodge { delta } else { 0.0 };
+    }
+
+    /// `neutralInput(it, opp)` (fighter.js:196-247).
+    pub fn neutral_input(&mut self, it: &Intent, opp: &Fighter, hooks: &mut impl SimHooks) {
+        if !self.grounded() {
+            return;
+        }
+        // (:199-202) taunt — Match settles completion at TAUNT_TICKS (P6).
+        if it.taunt && self.free() {
+            self.state = State::Taunt;
+            self.sf = 0.0;
+            self.vx = 0.0;
+            self.buffer = None;
+            return;
+        }
+        // (:203-209) evade — the live press, else the copy held() stashed.
+        let evade = if it.evade { Some(*it) } else { self.frozen_evade };
+        if let Some(ev) = evade {
+            if self.free() {
+                // JS: evade.depth || !evade.x ? 'dodge' : 'roll'
+                let depth_t = ev.depth.is_some_and(|d| d != 0.0);
+                self.state = if depth_t || ev.x == 0.0 { State::Dodge } else { State::Roll };
+                // JS: Math.sign(evade.depth || evade.x || 1) — the || chain
+                // guarantees a nonzero base, so sign is ±1 (never 0/NaN).
+                let base = ev
+                    .depth
+                    .filter(|d| *d != 0.0)
+                    .unwrap_or(if ev.x != 0.0 { ev.x } else { 1.0 });
+                self.evade_dir = if base > 0.0 { 1.0 } else { -1.0 };
+                self.sf = 0.0;
+                self.buffer = None;
+                self.run_evade();
+                return;
+            }
+        }
+        // (:210) the live intent wins when a button is pressed; else the buffer.
+        let want: Option<Intent> =
+            if it.btn.is_some() { Some(*it) } else { self.buffer.map(|b| b.intent) };
+        // (:211-212) super — every roster def has a super (generator-asserted),
+        // so the JS `this.def.super` truthiness check is always true. P5 tripwire.
+        if let Some(w) = &want {
+            if w.super_req && self.raging() {
+                self.buffer = None;
+                self.start_special(&self.def.super_move, 2.0, true, hooks);
+                return;
+            }
+        }
+        // (:213-216) motion specials — `blind` blocks the start and FALLS
+        // THROUGH (no buffer clear, no return). P5 tripwire on the start.
+        if let Some(w) = &want {
+            if let Some(motion) = w.motion {
+                if w.btn != Some("HK") {
+                    let sp = self.def.specials.iter().find(|s| {
+                        s.input == Some(motion)
+                            && if s.btn == Some("S") { w.btn != Some("D") } else { w.btn == Some("D") }
+                    });
+                    if let Some(sp) = sp {
+                        if self.buff(BuffKind::Blind).is_none() {
+                            self.buffer = None;
+                            self.start_special(sp, w.strength, false, hooks);
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+        // (:217) dash
+        if it.dash > 0.0 && self.state != State::Dash {
+            self.state = State::Dash;
+            self.sf = 0.0;
+            hooks.dust(self.x, 0.0, -self.facing, self.z);
+            return;
+        }
+        // (:218) backstep
+        if it.dash < 0.0 {
+            self.state = State::Backstep;
+            self.sf = 0.0;
+            self.vy = 4.5 / 60.0;
+            self.vx = -self.facing * 5.0 / 60.0;
+            return;
+        }
+        // (:219-230) buttons — startNormal is a P5 tripwire.
+        if let Some(w) = &want {
+            if let Some(btn) = w.btn {
+                // (:220-221) rising read BEFORE the buffer clears.
+                let rising = self.buffer.as_ref().is_some_and(|b| b.rising) && self.rise_ticks > 0.0;
+                self.buffer = None;
+                if btn == "B" && rising {
+                    self.start_normal("risingMid", 1.0, hooks);
+                    return;
+                }
+                // (:223) close-range throw gate.
+                let close = (opp.z - self.z).abs() < data::MELEE_DEPTH
+                    && (opp.x - self.x).abs() < 0.95
+                    && opp.grounded()
+                    && !matches!(opp.state, State::Knockdown | State::Down | State::Getup);
+                // (:224) — `want.x` truthiness: any nonzero direction throws.
+                if btn == "C" && w.x != 0.0 && close {
+                    self.start_normal("throw", 1.0, hooks);
+                    return;
+                }
+                // (:226) — buffered heavy kick keeps the press-time direction.
+                if btn == "HK" {
+                    let n = if w.down {
+                        "sweep"
+                    } else if w.x > 0.0 {
+                        "trackingStrike"
+                    } else {
+                        "heavyKick"
+                    };
+                    self.start_normal(n, 1.0, hooks);
+                    return;
+                }
+                // (:227-229) — `cr` reads the LIVE intent's down, not want's.
+                let cr = it.down;
+                let n = if cr {
+                    match btn {
+                        "A" => "crLight",
+                        "B" => "crMedium",
+                        "C" => "crHeavy",
+                        "D" => "crKick",
+                        // JS would call startNormal(undefined) -> NORMALS[undefined]
+                        // throws; buttons are A-D/HK by construction upstream.
+                        other => unreachable!("button {other} in the crouch normal map"),
+                    }
+                } else {
+                    match btn {
+                        "A" => "light",
+                        "B" => "medium",
+                        "C" => "heavy",
+                        "D" => "kick",
+                        other => unreachable!("button {other} in the normal map"),
+                    }
+                };
+                self.start_normal(n, 1.0, hooks);
+                return;
+            }
+        }
+        // (:231-235) jump
+        if it.up {
+            self.state = State::Jump;
+            self.sf = 0.0;
+            self.air_attack_used = false;
+            self.vy = 10.4 / 60.0;
+            self.vx = it.x * self.facing * 3.0 / 60.0 * self.speed_mul();
+            return;
+        }
+        // (:236) crouch
+        if it.down {
+            self.state = State::Crouch;
+            self.vx = 0.0;
+            return;
+        }
+        // (:237-245) walk — depth defaults to 0; the diagonal uses V8's exact
+        // hypot (the walk branch is where CPU intents hit it with depth 0).
+        if it.x != 0.0 || it.depth.is_some_and(|d| d != 0.0) {
+            self.state = State::Walk;
+            let sp =
+                if it.x > 0.0 { self.def.stats.walk } else { self.def.stats.walk * 0.78 } * self.speed_mul();
+            let depth = it.depth.unwrap_or(0.0);
+            let diagonal = 1.0_f64.max(crate::jsmath::js_hypot(it.x, depth));
+            self.vx = it.x * self.facing * sp / (60.0 * diagonal);
+            self.vz = depth * self.def.stats.walk * self.speed_mul() * 0.84 / (60.0 * diagonal);
+            return;
+        }
+        // (:246)
+        self.state = State::Idle;
+    }
+
+    /// `land()` (fighter.js:253) — dust + land sfx (sinks; args mirror the
+    /// `fx.dust(x, 0, dir, z)` call shape).
+    pub fn land(&mut self, hooks: &mut impl SimHooks) {
+        hooks.dust(self.x, 0.0, 0.0, self.z);
+        hooks.sfx("land", 0.0, 0.37);
+    }
+
+    // ------------------------------------------------- P5 tripwires
+    // The move constructors/runner (fighter.js:256-408). P5 replaces these
+    // bodies; until then they are loud tripwires so the P4 gate provably
+    // never depends on unported code.
+
+    /// `startNormal(name, dmgMul = 1)` (fighter.js:256-268).
+    pub fn start_normal(&mut self, _name: &str, _dmg_mul: f64, _hooks: &mut impl SimHooks) {
+        unimplemented!("U1-P5: startNormal (fighter.js:256)")
+    }
+
+    /// `startSpecial(sp, s, isSuper)` (fighter.js:270-349).
+    pub fn start_special(
+        &mut self,
+        _sp: &'static Special,
+        _strength: f64,
+        _is_super: bool,
+        _hooks: &mut impl SimHooks,
+    ) {
+        unimplemented!("U1-P5: startSpecial (fighter.js:270)")
+    }
+
+    /// `cancelInto(it)` (fighter.js:360-371).
+    pub fn cancel_into(&mut self, _it: &Intent, _hooks: &mut impl SimHooks) -> bool {
+        unimplemented!("U1-P5: cancelInto (fighter.js:360)")
+    }
+
+    /// `runMove()` (fighter.js:373-402) — JS takes `opp` but never reads it.
+    pub fn run_move(&mut self, _hooks: &mut impl SimHooks) {
+        unimplemented!("U1-P5: runMove (fighter.js:373)")
+    }
+}
+
+/// Presentation/Match-side effects `update` triggers in JS through the `game`
+/// reference. The crate stays renderer-agnostic: Match (P6) implements this;
+/// the P4 gate uses a recording stub.
+///
+/// JS call sites: `game.fx.dust(...)` (fighter.js:217 dash, :253 land),
+/// `game.audio.sfx(name, delay, vol)` (:129 slam, :253 land),
+/// `game.onPickup(this)` (:182), and the drop record's live `.x`/`.z` (:181).
+pub trait SimHooks {
+    /// `fx.dust(x, y, dir, z)` — third arg is `-facing` on dash, `0` on land.
+    fn dust(&mut self, x: f64, y: f64, dir: f64, z: f64);
+    /// `audio.sfx(name, delay, vol)`.
+    fn sfx(&mut self, name: &str, delay: f64, vol: f64);
+    /// `game.onPickup(f)` — Match removes the drop record, pops up, plays sfx;
+    /// the crate contract also clears `f.weapon_drop` (game.js:482-485).
+    fn weapon_pickup(&mut self, f: &mut Fighter);
+    /// Live position of the dropped-weapon record (fighter.js:181).
+    fn drop_pos(&self, id: u64) -> Option<(f64, f64)>;
 }
