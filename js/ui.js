@@ -81,7 +81,7 @@ export class UI {
         <div class="pv-info"><div class="nm">${r.name}</div><div class="tt">${r.title} · <span style="color:${r.color}">${r.clan}</span></div>
         <div class="wp">Weapon: ${r.weapon === 'fists' ? 'bare hands (kiho)' : r.weapon}</div>
         <label class="outfit-slot">P${p} outfit </label>
-        <div class="colours">${PAL_KEYS[p].map((k, n) => `<button type="button" class="sw${st[p].done && (st[p].pal ?? 0) === n ? ' on' : ''}" data-n="${n}" style="--sw:${n ? `hsl(${PAL_HUE[n]},55%,58%)` : r.color}" ${st[p].done ? 'disabled' : ''}><i></i>${k}</button>`).join('')}<span>colour</span></div>
+        <div class="colours">${PAL_KEYS[p].map((k, n) => `<button type="button" class="sw${st[p].done && (st[p].pal ?? 0) === n ? ' on' : ''}" data-n="${n}" title="P${p} colour ${n + 1} — press ${k}" aria-label="P${p} colour ${n + 1}, press ${k}" style="--sw:${n ? `hsl(${PAL_HUE[n]},55%,58%)` : r.color}" ${st[p].done ? 'disabled' : ''}><i></i>${k}</button>`).join('')}<span>colour</span></div>
         <ol class="moves">${r.specials.map(sp => `<li><b>${sp.name}</b><i>${inputText(sp.input, sp.btn)}</i></li>`).join('')}
         <li class="sup"><b>${r.super.name}</b><i>Rage: C + D</i></li></ol></div>`;
       pv.classList.toggle('done', st[p].done);
@@ -174,7 +174,7 @@ export class UI {
     const list = [{ id: 'random', name: 'Random', sub: 'Let the Fortunes decide' }, ...ARENAS];
     const box = $('.stages', s);
     const tiles = list.map((a, i) => {
-      const t = el('div', 'st', a.id === 'random' ? `<div class="img q">?</div>` : `<div class="img" style="background-image:url('assets/stages/${a.id}.webp')"></div><b>${a.name}</b><small>${a.sub}</small>`);
+      const t = el('div', 'st', a.id === 'random' ? `<div class="img q">運</div>` : `<div class="img" style="background-image:url('assets/stages/${a.id}.webp')"></div><b>${a.name}</b><small>${a.sub}</small>`);
       t.onclick = () => { idx = i; pick(); }; box.appendChild(t); return t;
     });
     let idx = 0;
@@ -251,10 +251,10 @@ export class UI {
   moveList(defs, onClose) {
     const o = this.overlay('movelist');
     o.innerHTML = `<div class="panel wide">${defs.map(r => `<div class="ml"><img src="${bust(r.id)}"><div><h3 style="color:${r.color}">${r.name}</h3>
-      <table>${r.specials.map(sp => `<tr><td>${sp.name}</td><td>${inputText(sp.input, sp.btn)}</td></tr>`).join('')}
-      <tr class="sup"><td>${r.super.name} <small>(super)</small></td><td>Rage full: C + D</td></tr></table></div></div>`).join('')}
+      <table><tr class="fdh"><th></th><th></th><th>Start</th><th>Act</th><th>Rec</th><th>Dmg</th></tr>${r.specials.map(sp => `<tr><td>${sp.name}</td><td>${inputText(sp.input, sp.btn)}</td><td class="fd">${sp.startup ?? '—'}</td><td class="fd">${sp.active ?? '—'}</td><td class="fd">${sp.recovery ?? '—'}</td><td class="fd">${sp.dmg ?? '—'}</td></tr>`).join('')}
+      <tr class="sup"><td>${r.super.name} <small>(super)</small></td><td>Rage full: C + D</td><td class="fd">${r.super.startup ?? '—'}</td><td class="fd">${r.super.active ?? '—'}</td><td class="fd">${r.super.recovery ?? '—'}</td><td class="fd">—</td></tr></table></div></div>`).join('')}
       <h3>Everyone</h3><table>${UNIVERSAL.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>
-      <div class="hint">Slash strength (A / B / C) sets the speed and reach of specials. Press any button to close.</div></div>`;
+      <div class="hint">Frames = startup / active / recovery in 60ths of a second. Slash strength (A / B / C) sets the speed and reach of specials. Press any button to close.</div></div>`;
     o.onclick = () => onClose();
     return o;
   }
