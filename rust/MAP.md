@@ -51,19 +51,27 @@ and `rust-anything map --write` output when crates exist. States: `open`,
 
 ## Research (rust/research/, primary sources only, cited)
 
-- record-harness.md — headless sim recording options for rust-anything — running (wave-1 re-dispatch)
-- renderer-wgpu.md — Three.js→wgpu look parity, GLB/skinning pipeline — running (wave-1 re-dispatch)
-- audio-rust.md — ogg/voice/SFX/ducking crates — queued (wave-2; first batch lost to host RAM)
-- ui-native.md — egui vs custom for the stylized screens — queued (wave-2)
-- input-motion-clip.md — input mapping + motion clip format/retargeting — queued (wave-2)
+- record-harness.md — DONE 2026-12-05 (364 lines): Node-stub recording harness design,
+  EMPIRICALLY VALIDATED (real Match+step()+render() headless in Node; same-seed byte-identical,
+  diff-seed diverges; 5400 frames in 2.6s; exhaustive stub surface + 14 traps). Next: promote
+  the probe → rust/tools/record-sim.mjs (record0), browser-CDP demoted to visual QA only.
+- renderer-wgpu.md — DONE 2026-12-05 (462 lines): three r160 → wgpu parity fact base;
+  flat-vs-smooth RESOLVED (flat shading IS the approved look — body/arena GLBs ship without
+  NORMAL); gltf 1.4.1 + custom 43-bone palette skinning + instanced-quad particles; camera
+  lock reproduced as asymmetric projection; 20 traps + screenshot-diff plan. Read before U4.
+- audio-rust.md — running (wave-2, deleg_7370e882)
+- input-motion-clip.md — running (wave-2, deleg_7370e882)
+- ui-native.md — queued (dispatch after wave-2 lands)
 
 Read a topic's file BEFORE porting any unit it covers.
 
 ## Open questions (round-2 frontier)
 
 - ~~First-unit approval~~ — ANSWERED 2026-12-05: U0 approved → DONE (unit index).
+- ~~Recording harness shape~~ — ANSWERED 2026-12-05 by record-harness.md: Node-stub CLI
+  harness (`rust/tools/record-sim.mjs`, argv→JSONL) wired into `app record/replay` with
+  --float-tolerance 1e-9 --no-traps; browser-CDP only as optional cross-check.
 - UI approach for the native screens — waits on research ui-native.md.
-- Recording harness shape — waits on research record-harness.md facts.
 
 ## Out of scope
 
@@ -96,3 +104,9 @@ Read a topic's file BEFORE porting any unit it covers.
   not correctly rounded (1-ulp on seed 1234 draw 2) — gate uses core
   str::parse instead. Record→port→diff workflow proven at unit scale.
   Next: U1 sim-core port prep once record-harness.md lands.
+- 2026-12-05 ~09:50 — Wave-1 research LANDED + verified on disk (record-harness.md 364 ln,
+  renderer-wgpu.md 462 ln; tree clean besides rust/research/). Determinism claim
+  independently re-checked: probe traces a.jsonl == b.jsonl sha256 12b8b55c… (seed-43
+  trace differs). Harness shape decided: Node-stub CLI (rust/tools/record-sim.mjs) wired
+  into app record/replay. Next: record0 — promote probe, first app-record baseline →
+  rust/app-cases/. Wave-2 (input-motion-clip, audio-rust) still running; ui-native queued.
