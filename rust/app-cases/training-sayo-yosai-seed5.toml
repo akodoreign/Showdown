@@ -1,0 +1,4 @@
+bin.name = "record-sim"
+args = ["--p1", "sayo", "--p2", "yosai", "--seed", "5", "--frames", "600", "--training"]
+status.code = 0
+fs.sandbox = true

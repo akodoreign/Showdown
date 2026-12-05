@@ -1,0 +1,10 @@
+{
+  "schema": "rust-anything/app-cases@1",
+  "name": "record-sim",
+  "run": [
+    "node",
+    "rust/tools/record-sim.mjs"
+  ],
+  "timeout_secs": 30,
+  "float_tolerance": 1e-9
+}

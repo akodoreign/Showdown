@@ -1,0 +1,13 @@
+{"name":"core-a-seed42","args":["--p1","natsuko","--p2","rensei","--seed","42","--frames","300"]}
+{"name":"core-a-seed43","args":["--p1","natsuko","--p2","rensei","--seed","43","--frames","300"]}
+{"name":"core-b-seed1234","args":["--p1","gendo","--p2","shizue","--seed","1234","--frames","900"]}
+{"name":"poison-sayo-seed7","args":["--p1","sayo","--p2","mitsue","--seed","7","--frames","600"]}
+{"name":"weapons-gendo-sachiko-seed99","args":["--p1","gendo","--p2","sachiko","--seed","99","--frames","900"]}
+{"name":"training-sayo-yosai-seed5","args":["--p1","sayo","--p2","yosai","--seed","5","--frames","600","--training"]}
+{"name":"training-rage-seed6","args":["--p1","natsuko","--p2","rensei","--seed","6","--frames","300","--training","rage"]}
+{"name":"rounds1-timer0-seed8","args":["--p1","haruki","--p2","tamotsu","--seed","8","--frames","900","--rounds","1","--timer","0"]}
+{"name":"super-soak-seed42","args":["--p1","natsuko","--p2","rensei","--seed","42","--frames","5400"]}
+{"name":"error-unknown-fighter","args":["--p1","ghost","--p2","rensei","--seed","1"]}
+{"name":"error-missing-seed","args":["--p1","natsuko","--p2","rensei"]}
+{"name":"error-script-u1","args":["--p1","natsuko","--p2","rensei","--seed","1","--script","x"]}
+{"name":"error-unknown-option","args":["--p1","natsuko","--p2","rensei","--sed","5"]}

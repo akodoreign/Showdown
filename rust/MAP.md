@@ -76,7 +76,10 @@ and `rust-anything map --write` output when crates exist. States: `open`,
   the game NEVER uses AnimationMixer (grep-verified) — hand-rolled ~200-line sampler on glam
   (Quat::slerp == three's slerpFlat shortest-path); retargeting stays offline (the baked JSONs
   ARE the retarget). Read before U3/U6.
-- ui-native.md — running (dispatched ~11:15)
+- ui-native.md — DONE 2026-12-05 (51.9KB, sourced; U7 verdict: egui 0.37 + egui-wgpu 0.37 on the
+  port's own winit 0.30.13/wgpu 30 loop, no eframe/WebView; epaint-painted HUD; MenuNav from the
+  U6 action layer; Shippori Mincho OFL-1.1 bundled + fontique system fonts; floem/iced set aside;
+  `makeui` nonexistent). Research 5/5 DONE.
 
 Read a topic's file BEFORE porting any unit it covers.
 
@@ -86,7 +89,9 @@ Read a topic's file BEFORE porting any unit it covers.
 - ~~Recording harness shape~~ — ANSWERED 2026-12-05 by record-harness.md: Node-stub CLI
   harness (`rust/tools/record-sim.mjs`, argv→JSONL) wired into `app record/replay` with
   --float-tolerance 1e-9 --no-traps; browser-CDP only as optional cross-check.
-- UI approach for the native screens — research running (ui-native.md dispatched ~11:15).
+- ~~UI approach for the native screens~~ — ANSWERED 2026-12-05 by ui-native.md: egui 0.37 +
+  egui-wgpu on the port's own winit/wgpu loop (3D scene first, egui paint jobs onto the same
+  swapchain pass), hand-painted epaint HUD, MenuNav input from U6. Research 5/5 complete.
 - ~~Motion-pack bake pipeline missing~~ — RESOLVED 2026-12-05 (user: "include the motion bake
   pipeline we made that is license cleared and available on git"). The authoring pipeline lives
   in the companion workspace `work/mixamo-native/` (not git); copied verbatim into the repo at
@@ -151,3 +156,15 @@ Read a topic's file BEFORE porting any unit it covers.
   + README (re-bake after GLB edits — clips bind via targetSha256; licensing per CREDITS.md
   + the v0.91.2 motion-pack record). (b) "U5 player facing sounds upgrade approved" → ADR-010.
   (c) record0 approved. Next: build record-sim.mjs from the validated probe + baseline.
+- 2026-12-05 ~12:35 — record0 DONE: rust/tools/record-sim.mjs promoted from the validated probe
+  (CLI --p1/--p2/--seed/--cpu/--difficulty/--rounds/--timer/--frames/--arena/--training; --script
+  deliberately errors until U1; unknown options rejected; harness error = one {kind:'error'} line
+  + exit 2, unexpected crash = stderr + exit 1 so the kit rejects invalid runs). Frame schema
+  FROZEN (probe snap/projSnap verbatim). Evidence: promoted harness reproduces probe a.jsonl
+  frame+final lines byte-identical (diff 0); double-run sha256 identical (6d842e24…); `app record`
+  13/13 → rust/app-cases/ (14MB; the 5400f super soak carries the rngCalls-2583 canary +
+  super×3/ko×1/roundStart×2 profile == probe); `app replay` 13/13 passed (replay-report.md).
+  Coverage: disarm/weaponDrop (:475), moveSuper+cutIn (:545), spear/quake projectiles (:596
+  puff-adjacent), grasp/throwBreak, training + rage, rounds1/timer0. GAP: poison never triggers
+  in any baseline case (0 pouch frames, zero '"poison"' in all traces) — U1 scripted-input cases
+  must force pouch usage. Also committing ui-native.md (research 5/5) — statuses above updated.
