@@ -51,17 +51,17 @@ and `rust-anything map --write` output when crates exist. States: `open`,
 
 ## Research (rust/research/, primary sources only, cited)
 
-- renderer-wgpu.md — Three.js→wgpu look parity, GLB/skinning pipeline — running
-- audio-rust.md — ogg/voice/SFX/ducking crates — running
-- ui-native.md — egui vs custom for the stylized screens — running
-- record-harness.md — headless sim recording options for rust-anything — running
-- input-motion-clip.md — input mapping + motion clip format/retargeting — running
+- record-harness.md — headless sim recording options for rust-anything — running (wave-1 re-dispatch)
+- renderer-wgpu.md — Three.js→wgpu look parity, GLB/skinning pipeline — running (wave-1 re-dispatch)
+- audio-rust.md — ogg/voice/SFX/ducking crates — queued (wave-2; first batch lost to host RAM)
+- ui-native.md — egui vs custom for the stylized screens — queued (wave-2)
+- input-motion-clip.md — input mapping + motion clip format/retargeting — queued (wave-2)
 
 Read a topic's file BEFORE porting any unit it covers.
 
 ## Open questions (round-2 frontier)
 
-- ~~First-unit approval~~ — ANSWERED 2026-12-05: U0 (seeded PRNG) approved, in progress.
+- ~~First-unit approval~~ — ANSWERED 2026-12-05: U0 approved → DONE (unit index).
 - UI approach for the native screens — waits on research ui-native.md.
 - Recording harness shape — waits on research record-harness.md facts.
 
@@ -87,4 +87,12 @@ Read a topic's file BEFORE porting any unit it covers.
   stripped so rematches advance); determinism probe evidence in the unit index;
   CHANGELOG 07:15 entry. Wave-1 research (record-harness, renderer-wgpu)
   re-dispatched after the RAM-starved 5-way batch failed — still running.
+  Next: U1 sim-core port prep once record-harness.md lands.
+- 2026-12-05 ~07:45 — Rust workspace skeleton: rust/Cargo.toml (workspace) +
+  crates/sim (rokugan-sim). U0's mulberry32 ported to Rust (src/rng.rs); JS
+  behavior recorded as parity vectors (rust/tools/gen_rng_vectors.mjs →
+  tests/rng-vectors.json: 5 seeds × 1000 draws + int6 + nextSeed chain);
+  gate tests/rng_parity.rs 3/3 bit-exact. Found serde_json's float parser is
+  not correctly rounded (1-ulp on seed 1234 draw 2) — gate uses core
+  str::parse instead. Record→port→diff workflow proven at unit scale.
   Next: U1 sim-core port prep once record-harness.md lands.

@@ -1,0 +1,9 @@
+//! rokugan-sim — the deterministic match simulation, ported from js/ (ADR-001/007).
+//!
+//! Unit U0: the seeded PRNG. `rng` mirrors js/rng.js exactly — mulberry32,
+//! u32 state, identical operation order — so JS and Rust produce
+//! bit-identical streams for the same seed and call order.
+//! Parity gate: tests/rng_parity.rs against recorded vectors
+//! (regenerate with: node rust/tools/gen_rng_vectors.mjs from the repo root).
+
+pub mod rng;
