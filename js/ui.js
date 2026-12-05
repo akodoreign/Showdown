@@ -346,7 +346,7 @@ class HUD {
       <div class="clock">60</div>
       <div class="bar p2"><img class="por"><div class="life"><i class="red"></i><i class="hp"></i></div><div class="nm"></div><div class="wins"></div><div class="rage"><i></i><span>怒</span></div><div class="buffs"></div></div>
       <div class="announce"></div><div class="pops p1"></div><div class="pops p2"></div>
-      <div class="cutin"><img><div class="mv"></div></div><div class="victory"><img><div class="txt"><b></b><q></q></div></div><div class="train"><ol class="inputs"></ol><div class="frames"></div></div>
+      <div class="cutin"><img><div class="mv"></div></div><div class="victory"><img><div class="txt"><b></b><q></q></div></div><div class="train"><ol class="inputs"></ol><div class="frames"></div><div class="ttools"></div></div>
       <div class="combo p1"></div><div class="combo p2"></div><div class="callout p1"></div><div class="callout p2"></div>
       <div class="stampbox"></div><div class="wipe"></div><div class="flash"></div>`;
     $('.wipe', this.el).style.backgroundImage = `url(${brushStroke()})`;
@@ -417,6 +417,22 @@ class HUD {
       <tr><th>On hit</th><td class="${I.onHit < 0 ? 'neg' : 'pos'}">${sgn(I.onHit)}</td></tr><tr><th>Damage</th><td>${I.dmg || '—'}</td></tr>
       <tr><th>Combo</th><td>${T.combo ? T.combo + ' hit' + (T.combo > 1 ? 's' : '') + ' · ' + Math.round(T.comboDmg) : '—'}</td></tr></table>` : '<h4>Frame data</h4><p>Attack to see it.</p>';
     if (fr !== this.lastFr) { this.lastFr = fr; $('.frames', box).innerHTML = fr; }
+    const D = { none: 'stand', crouch: 'crouch', block: 'block', jump: 'jump', attack: 'attack' };
+    const tt = `<button class="tt" data-tt="dummy">Dummy: ${D[T.dummy] ?? 'stand'}<kbd>T</kbd></button>`
+      + `<button class="tt" data-tt="boxes">Boxes: ${T.boxes ? 'on' : 'off'}<kbd>G</kbd></button>`
+      + `<button class="tt" data-tt="step">Step 1f<kbd>F</kbd></button>`;
+    if (tt !== this.lastTT) {
+      this.lastTT = tt;
+      const el = $('.ttools', box);
+      el.innerHTML = tt;
+      el.onclick = (ev) => {
+        const b = ev.target.closest('[data-tt]');
+        if (!b) return;
+        if (b.dataset.tt === 'dummy') this.app.cycleDummy();
+        else if (b.dataset.tt === 'boxes') { m.train.boxes = !m.train.boxes; this.app.toast('Hitboxes: ' + (m.train.boxes ? 'on' : 'off')); }
+        else if (b.dataset.tt === 'step') this.app.frameStep();
+      };
+    }
   }
   // round call: a red hanko stamp slams down with the round's numeral, the words under it
   stamp(kanji, words) {

@@ -32,7 +32,7 @@ export class Match {
     this.camX = 0; this.camZ = 12.6; this.camDepth = 0;
     this.over = false;
     // training dojo: player 1's input history and the frame data of their last move
-    this.train = this.opts.training ? { hist: [], info: null, lastMove: null, last: '', combo: 0, comboDmg: 0, t: 0 } : null;
+    this.train = this.opts.training ? { hist: [], info: null, lastMove: null, last: '', combo: 0, comboDmg: 0, t: 0, dummy: 'none', dummyT: 0, boxes: false } : null;
     this.startRound();
   }
 
@@ -76,7 +76,7 @@ export class Match {
     // players' sticks and buttons are read every frame, hitstop included: a motion or a press made during the
     // freeze is kept in the fighter's buffer and comes out on the first frame they can act (cancels, punishes)
     const human = this.readHumans();
-    if (this.train) this.trainInput(human[0]);
+    if (this.train) { this.trainInput(human[0]); if (this.train.dummy !== 'none' && human[1]) human[1] = this.dummyIntent(); }
     const held = () => {
       this.f.forEach((f, i) => {
         if (this.grasp) {
@@ -188,6 +188,27 @@ export class Match {
       if (f.state === 'grasped' && pressed.A) intent.btn = 'A';
       return intent;
     });
+  }
+  // Training dummy behavior: synthesize a pad state and run it through the side-2 reader,
+  // so the dummy gets the same facing-relative intent a real controller would produce.
+  dummyIntent() {
+    const T = this.train; T.dummyT++;
+    const d = T.dummyT, beh = T.dummy, f = this.f[1], opp = this.f[0];
+    const cur = { depth: 0, up: false, down: false, left: false, right: false,
+      A: false, B: false, C: false, D: false, HK: false, evade: false, start: false,
+      costume: false, back: false, hkPressed: false };
+    const pressed = { A: false, B: false, C: false, D: false, evade: false };
+    const away = f.x >= opp.x; // hold the direction that walks away from the opponent = guard
+    if (beh === 'crouch') cur.down = true;
+    else if (beh === 'block') {
+      // Crouch guard: down+back is stationary (blocking() allows crouch/walk/idle, not backstep).
+      // Guards mid and low; high attacks correctly beat it, like a real training dummy.
+      cur.down = true;
+      if (Math.abs(opp.x - f.x) < 2.6 || opp.state === 'attack') { if (away) cur.right = true; else cur.left = true; }
+    }
+    else if (beh === 'jump') { if (d % 150 < 8) cur.up = true; }
+    else if (beh === 'attack') { if (d % 70 === 1) { cur.A = true; pressed.A = true; } }
+    return this.readers[1].read(cur, pressed, f.facing);
   }
   faceEachOther() {
     const [a, b] = this.f;

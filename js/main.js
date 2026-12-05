@@ -11,6 +11,7 @@ import { loadFighters, loadWardrobe, loadOutfitCatalog, hasFighterModel, outfits
 import { titleOutfit } from './showcase-outfits.js';
 import { openMotionBrowser } from './anim/motion-browser.js';
 import { Showcase } from './showcase.js';
+import { TrainViz } from './train-viz.js';
 
 export const VERSION = '0.91.2';
 
@@ -29,7 +30,16 @@ class App {
     this.audio = new Audio({ voiceLang: new URLSearchParams(location.search).get('voiceLang') });
     this.fx = new FX(this.scene); this.arena = new Arena(this.scene);
     this.ui = new UI(document.getElementById('ui'), this);
+    // Training dojo shortcuts: T dummy behavior, G hitboxes, F frame step (pauses, then advances 1).
+    window.addEventListener('keydown', (e) => {
+      const m = this.match;
+      if (!m?.train || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.code === 'KeyT' && !this.overlay) this.cycleDummy();
+      else if (e.code === 'KeyG' && !this.overlay) { m.train.boxes = !m.train.boxes; this.toast('Hitboxes: ' + (m.train.boxes ? 'on' : 'off')); }
+      else if (e.code === 'KeyF') this.frameStep();
+    });
     this.showcase = new Showcase(this.scene, this.camera);
+    this.trainViz = new TrainViz(this.scene);
     this.showcase.onChange = () => this.ui.markLive?.([this.showcase.has(0), this.showcase.has(1)]);
     this.showcase.onError = i => this.ui.previewError(i);
     this.listeners = {};
@@ -68,6 +78,7 @@ class App {
       this.tick();
     }
     this.fx.update(dt);
+    this.trainViz.update(this.match);
     this.arena.update(dt, t / 1000);
     if (!this.match) { if (this.showcase.active) this.showcase.update(dt, t / 1000); else this.idleCamera(t / 1000); }
     this.renderer.render(this.scene, this.camera);
@@ -259,12 +270,25 @@ class App {
     const m = this.match;
     this.paused = this.ui.pause(m.f[0].def, m.f[1].def, [
       { label: 'Resume', act: () => { this.paused.el.remove(); this.paused = null; } },
-      ...(m.opts.training ? [{ label: 'Motion library', act: () => openMotionBrowser(this) }] : []),
+      ...(m.opts.training ? [{ label: 'Step one frame', act: () => this.frameStep() }, { label: 'Motion library', act: () => openMotionBrowser(this) }] : []),
       { label: 'Move List', act: () => { this.overlay = this.ui.moveList([m.f[0].def, m.f[1].def], () => { this.overlay?.remove(); this.overlay = null; }); } },
       { label: 'Options', act: () => { this.overlay?.remove?.(); this.overlay = this.ui.options(this, () => { this.overlay?.remove(); this.overlay = null; }); } },
       { label: 'Restart', act: () => this.startMatch(this.lastOpts) },
       { label: 'Quit to Title', act: () => this.quit() },
     ], (it) => it.act());
+  }
+  cycleDummy() {
+    const T = this.match?.train; if (!T) return;
+    const order = ['none', 'crouch', 'block', 'jump', 'attack'];
+    T.dummy = order[(order.indexOf(T.dummy) + 1) % order.length];
+    T.dummyT = 0;
+    this.toast('Dummy: ' + (T.dummy === 'none' ? 'stand' : T.dummy));
+  }
+  frameStep() {
+    if (!this.match?.train) return;
+    if (!this.paused) this.pause();
+    this.input.poll();
+    this.match.step();
   }
   quit() {
     const embedded = this.embed;
