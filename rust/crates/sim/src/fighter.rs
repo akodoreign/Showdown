@@ -80,6 +80,37 @@ impl State {
             State::Win => "win",
         }
     }
+
+    /// Inverse of [`State::as_str`]: maps a JS `fighter.state` string back to
+    /// the enum. Used by parity gates that seed fighters from recorded vector
+    /// descriptors. Panics on an unknown string — the oracle owns the state
+    /// vocabulary, so this can only mean fighter.js grew a new state.
+    pub fn from_data(s: &str) -> State {
+        match s {
+            "intro" => State::Intro,
+            "idle" => State::Idle,
+            "walk" => State::Walk,
+            "crouch" => State::Crouch,
+            "jump" => State::Jump,
+            "attack" => State::Attack,
+            "dodge" => State::Dodge,
+            "roll" => State::Roll,
+            "dash" => State::Dash,
+            "backstep" => State::Backstep,
+            "blockstun" => State::Blockstun,
+            "hitstun" => State::Hitstun,
+            "stunned" => State::Stunned,
+            "knockdown" => State::Knockdown,
+            "down" => State::Down,
+            "getup" => State::Getup,
+            "ko" => State::Ko,
+            "taunt" => State::Taunt,
+            "graspHold" => State::GraspHold,
+            "grasped" => State::Grasped,
+            "win" => State::Win,
+            other => panic!("unknown fighter state: {other}"),
+        }
+    }
 }
 
 // ---------------------------------------------------------------- buffs

@@ -17,7 +17,7 @@
 //! (P8), train/KO state (P10), AI (P11/U2), input readers (P6e/step).
 
 use crate::data;
-use crate::fighter::Fighter;
+use crate::fighter::{Fighter, Move, State};
 use crate::rng::Rng;
 
 /// Round numerals for the round stamp (game.js:61). Beyond the seventh round
@@ -220,5 +220,91 @@ impl Match {
         };
         let index = (self.rng.next() * mult).floor();
         hooks.voice(id, "intro", side, 1.0, index).unwrap_or(0.0)
+    }
+
+    // ---------------------------------------------------- P7a primitives
+    // faceEachOther / pushApart / damageOf (game.js:215-262, 450-452). Pure
+    // simulation math — no MatchHooks traffic — so the fight core's geometry
+    // and damage primitives are proven before hit() leans on them (P7c).
+
+    /// `faceEachOther()` (game.js:215-220). A grounded, actionable fighter —
+    /// `free` (idle/walk/crouch) or still holding the intro pose — turns toward
+    /// the other side. Mirrors the JS two-pass loop: each pass reads the OTHER
+    /// fighter's x and writes only `facing`, so both passes see pre-call x
+    /// (x is never touched here).
+    pub fn face_each_other(&mut self) {
+        for idx in [0usize, 1usize] {
+            let (turn, x, ox) = {
+                let f = &self.f[idx];
+                let o = &self.f[1 - idx];
+                ((f.free() || f.state == State::Intro) && f.grounded(), f.x, o.x)
+            };
+            if turn {
+                self.f[idx].facing = if ox >= x { 1.0 } else { -1.0 };
+            }
+        }
+    }
+
+    /// `pushApart()` (game.js:221-238). Resolves body overlap and keeps both
+    /// fighters on stage. `this.grasp` is null until P8, so the grab guard never
+    /// fires in this slice. A through-move's active window or a down/ko state
+    /// blocks the push; otherwise overlapping bodies separate symmetrically
+    /// (clamped to the stage) and a wider-than-8.4 span is re-centred.
+    pub fn push_apart(&mut self) {
+        if is_through(&self.f[0]) || is_through(&self.f[1]) {
+            return;
+        }
+        if matches!(self.f[0].state, State::Down | State::Ko)
+            || matches!(self.f[1].state, State::Down | State::Ko)
+        {
+            return;
+        }
+        let dx = self.f[1].x - self.f[0].x;
+        let dz = self.f[1].z - self.f[0].z;
+        // .55 ** 2 in JS is the same correctly-rounded product as 0.55 * 0.55.
+        let min = (0.55 * 0.55 - dz * dz).max(0.0).sqrt();
+        if dx.abs() < min && (self.f[0].y - self.f[1].y).abs() < 1.3 {
+            let push = (min - dx.abs()) / 2.0 * (if dx >= 0.0 { 1.0 } else { -1.0 });
+            self.f[0].x -= push;
+            self.f[1].x += push;
+            for f in self.f.iter_mut() {
+                f.x = (-data::STAGE_HALF).max(data::STAGE_HALF.min(f.x));
+            }
+        }
+        // keep both on screen
+        let span = 8.4;
+        if self.f[1].x - self.f[0].x > span {
+            let c = (self.f[0].x + self.f[1].x) / 2.0;
+            self.f[0].x = c - span / 2.0;
+            self.f[1].x = c + span / 2.0;
+        }
+        if self.f[0].x - self.f[1].x > span {
+            let c = (self.f[0].x + self.f[1].x) / 2.0;
+            self.f[1].x = c - span / 2.0;
+            self.f[0].x = c + span / 2.0;
+        }
+    }
+
+    /// `damageOf(att, def, m)` (game.js:450-452): per-hit damage scaled by the
+    /// attacker's damage multiplier over the defender's defense. The `|| 0` /
+    /// `|| 1` mirror JS falsy-coalescing (0, -0 and NaN take the fallback);
+    /// multiplication order is left-to-right exactly as written.
+    pub fn damage_of(&self, att: &Fighter, def: &Fighter, m: &Move) -> f64 {
+        let dmg = if m.dmg != 0.0 && !m.dmg.is_nan() { m.dmg } else { 0.0 };
+        let hits = if m.hits != 0.0 && !m.hits.is_nan() { m.hits } else { 1.0 };
+        dmg / hits * att.dmg_mul() / def.def.stats.defense
+    }
+}
+
+/// `through(f)` (game.js:224): an attacker mid a through-move's active window.
+/// JS short-circuits on `f.move?.through`, so a null move (or a non-attack
+/// state) is false — mirrored by the `None` arm.
+fn is_through(f: &Fighter) -> bool {
+    if f.state != State::Attack {
+        return false;
+    }
+    match f.move_.as_ref() {
+        Some(m) => m.through && f.mf > m.startup && f.mf <= m.startup + m.active,
+        None => false,
     }
 }
