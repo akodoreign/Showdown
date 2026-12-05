@@ -87,11 +87,16 @@ Read a topic's file BEFORE porting any unit it covers.
   harness (`rust/tools/record-sim.mjs`, argv→JSONL) wired into `app record/replay` with
   --float-tolerance 1e-9 --no-traps; browser-CDP only as optional cross-check.
 - UI approach for the native screens — research running (ui-native.md dispatched ~11:15).
-- Motion-pack bake pipeline is NOT in the repo (input-motion-clip.md open Q1): GLB edits
-  invalidate every clip's targetSha256 — locate/rebuild the bake tool before any model work
-  (L4-5 ↔ U3/U4 interplay).
-- U5 player-facing sound changes (music-through-compressor, the 0.6 delay-factor fix) need
-  user sign-off AFTER the parity gate; verbatim-first per kit rule (audio-rust.md Q1/Q2).
+- ~~Motion-pack bake pipeline missing~~ — RESOLVED 2026-12-05 (user: "include the motion bake
+  pipeline we made that is license cleared and available on git"). The authoring pipeline lives
+  in the companion workspace `work/mixamo-native/` (not git); copied verbatim into the repo at
+  `tools/motion-bake/` + README (chain: extract.py → retarget.py/retarget-vector.py →
+  batch-native.py/refresh.py orchestrators; fit-packs.py verify; baked clips license-cleared
+  per CREDITS.md + the v0.91.2 motion-pack record). Re-bake required after any fighter GLB
+  change (clips bind via targetSha256).
+- ~~U5 player-facing sound sign-off~~ — APPROVED 2026-12-05 → ADR-010 (music-through-compressor,
+  0.6 delay-factor normalization, compressor knee gap: post-gate U5 upgrades; output-only, so
+  ADR-002 sim parity unaffected; recordings/harness stay verbatim).
 
 ## Out of scope
 
@@ -138,3 +143,11 @@ Read a topic's file BEFORE porting any unit it covers.
   sub-tracks under a compressor, Tween-based ducking. ui-native dispatched (last topic,
   deleg_ac46bddb). Research: 4/5 DONE. Next: record0 — promote probe →
   rust/tools/record-sim.mjs → first app-record baseline → rust/app-cases/.
+- 2026-12-05 ~12:10 — User corrections + approvals: (a) "include the motion bake pipeline we
+  made that is license cleared and available on git" — pipeline located in the companion
+  `work/mixamo-native/` (the `retarget.py` already committed under
+  `.cursor/skills/blender-animation/scripts/` is a DIFFERENT, older script — it has no
+  native-motion.v1 writer); the 9-script bake chain copied verbatim → `tools/motion-bake/`
+  + README (re-bake after GLB edits — clips bind via targetSha256; licensing per CREDITS.md
+  + the v0.91.2 motion-pack record). (b) "U5 player facing sounds upgrade approved" → ADR-010.
+  (c) record0 approved. Next: build record-sim.mjs from the validated probe + baseline.

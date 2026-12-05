@@ -1,0 +1,40 @@
+# tools/motion-bake — motion-pack bake pipeline
+
+Bakes Mixamo FBX source animations into the game's native motion clips
+(`showdown.native-motion.v1` JSON, consumed at runtime by `js/anim/native-motion.js`,
+stored per fighter under `js/anim/local-motions-pack/<slug>/<fighter>.json`).
+
+Copied verbatim 2026-12-05 from the authoring workspace (`work/mixamo-native/`) per user
+direction ("include the motion bake pipeline we made that is license cleared and available
+on git"). The scripts are original project code; the baked clips are license-cleared per
+`CREDITS.md` and the v0.91.2 motion-pack licensing record (companion workspace:
+`outputs/Showdown-motion-pack-prune-2026-12-04/` manifests).
+
+## The chain
+
+1. `extract.py` — Blender headless FBX reader:
+   `blender --background --factory-startup --python extract.py -- source.fbx extracted.json`
+   → bone names, rest pose, per-frame transforms (7 floats/bone: quat + position).
+2. `retarget.py` — **the writer**: `extracted.json` + a fighter GLB → one v1 record
+   (`bindLegLength`, `times`, `rootTravel`, `feet`, 62 bone-quaternion tracks + Hips.position,
+   and `targetSha256` = SHA-256 of the target GLB bytes). Needs numpy + scipy.
+   `retarget-vector.py` — variant with a different pelvis-drop / leg-workspace IK block.
+3. `batch-native.py` / `refresh.py` — orchestrators: iterate the fighters in
+   `art/True3d/roster-receipt.json` and run the retarget per fighter (`refresh.py` also
+   re-extracts via the Blender runtime when a source extraction is missing).
+4. `fit-packs.py` — batch fit/verification (stable-order hash compare of evaluated
+   rotations, translations, axes and sample times).
+5. `fbx-catalog.py` / `packs.py` — catalog downloaded source FBX (they use a vendored
+   `io_scene_fbx` parser from the authoring Blender runtime — not bundled here).
+6. `summarize.py` — QA montage builder (PIL).
+
+## Notes
+
+- **Re-bake after any model change**: `targetSha256` binds every clip to its fighter GLB,
+  so editing a GLB (L4-5 quality pass, U4 renderer work) invalidates that fighter's clips —
+  rerun the chain for the affected folders.
+- Scripts keep their authoring-workspace absolute paths (`work/mixamo-native`,
+  `C:/Users/akodo/Downloads`, the Blender runtime under `work/yosai-cervical/`).
+  Parameterizing those paths and/or a Rust rewrite is a post-gate upgrade (ADR-009).
+- The full authoring copy (QA batch scripts, `private/` extraction data, render passes)
+  stays in the companion workspace; this directory carries the bake chain only.

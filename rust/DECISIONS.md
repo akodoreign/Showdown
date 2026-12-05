@@ -126,3 +126,16 @@ improvement is the expected outcome wherever a real choice exists. A unit is don
 when its parity gate passes (kit rule); upgrades land after the gate, never as a
 way to dodge it. Player-facing behavior changes beyond quality/visual improvement
 still need user sign-off (they would break ADR-002 sim parity by definition).
+
+## ADR-010: U5 player-facing sound upgrades approved (post-gate)
+Status: accepted (2026-12-05) — user: "U5 player facing sounds upgrade approved"
+Context: rust/research/audio-rust.md flagged player-facing sound decisions that
+would change what players hear versus the JS game: routing music through the
+compressor bus, normalizing the sfx delay factor (the 0.6 value), and the
+compressor knee gap. ADR-009 requires user sign-off for player-facing changes.
+Decision: The user approved these upgrades. They are output-only — audio never
+feeds simulation state, and the U5 parity gate is behavioral (no sim-state
+feedback), so ADR-002 sim parity is unaffected. Recordings and the harness stay
+verbatim; the upgrades land only after U5's gate passes.
+Consequences: No further sign-off needed for the three items above. Any future
+player-facing change that DOES feed back into simulation still requires sign-off.
