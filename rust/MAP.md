@@ -59,9 +59,24 @@ and `rust-anything map --write` output when crates exist. States: `open`,
   flat-vs-smooth RESOLVED (flat shading IS the approved look — body/arena GLBs ship without
   NORMAL); gltf 1.4.1 + custom 43-bone palette skinning + instanced-quad particles; camera
   lock reproduced as asymmetric projection; 20 traps + screenshot-diff plan. Read before U4.
-- audio-rust.md — running (wave-2, deleg_7370e882)
-- input-motion-clip.md — running (wave-2, deleg_7370e882)
-- ui-native.md — queued (dispatch after wave-2 lands)
+- audio-rust.md — DONE 2026-12-05 (wave-2, deleg_7370e882): U5 audio graph fact base. Two-system
+  graph (WebAudio SFX+voice under a -14dB/ratio-4 compressor; BGM = HTMLAudio element, bypasses
+  it); all 813 assets ogg/vorbis (music 12×57-84s streamed, sfx 51 names/189 takes ≈25MB loaded,
+  voice lazy ~2.7MB/fighter-lang); `voice()` returns duration (intro timing); 4 cosmetic
+  Math.random sites → seeded cosmetic Rng; duck = music-only snap/hold/0.6s-linear. Decision:
+  kira 0.12 (cpal+symphonia defaults) — tweened sub-track ducking, StaticSoundData for SFX/voice,
+  StreamingSoundData+loop_region for BGM; rodio fallback (mid-rewrite, issue #901); `paw` = no
+  such audio crate (name is a 2019 CLI parser). 8 open questions (0.6 delay factor, music-
+  through-compressor sign-off, compressor knee gap, WASAPI latency measurement). Read before U5.
+- input-motion-clip.md — DONE 2026-12-05 (398 lines, wave-2): U6+U3 fact base. winit
+  PhysicalKey::Code == JS e.code namespace (1:1 keymap, no translation table); gilrs 0.11.2
+  for pads (needs a W3C→SDL button translation layer); CommandReader + fighter buffer are pure
+  sim structs (port as-is, headless-proven); clips = showdown.native-motion.v1 JSON (68 folders,
+  1005 per-fighter files, targetSha256-bound to fighter GLBs) + legacy 59-byte direction bank;
+  the game NEVER uses AnimationMixer (grep-verified) — hand-rolled ~200-line sampler on glam
+  (Quat::slerp == three's slerpFlat shortest-path); retargeting stays offline (the baked JSONs
+  ARE the retarget). Read before U3/U6.
+- ui-native.md — running (dispatched ~11:15)
 
 Read a topic's file BEFORE porting any unit it covers.
 
@@ -71,7 +86,12 @@ Read a topic's file BEFORE porting any unit it covers.
 - ~~Recording harness shape~~ — ANSWERED 2026-12-05 by record-harness.md: Node-stub CLI
   harness (`rust/tools/record-sim.mjs`, argv→JSONL) wired into `app record/replay` with
   --float-tolerance 1e-9 --no-traps; browser-CDP only as optional cross-check.
-- UI approach for the native screens — waits on research ui-native.md.
+- UI approach for the native screens — research running (ui-native.md dispatched ~11:15).
+- Motion-pack bake pipeline is NOT in the repo (input-motion-clip.md open Q1): GLB edits
+  invalidate every clip's targetSha256 — locate/rebuild the bake tool before any model work
+  (L4-5 ↔ U3/U4 interplay).
+- U5 player-facing sound changes (music-through-compressor, the 0.6 delay-factor fix) need
+  user sign-off AFTER the parity gate; verbatim-first per kit rule (audio-rust.md Q1/Q2).
 
 ## Out of scope
 
@@ -110,3 +130,11 @@ Read a topic's file BEFORE porting any unit it covers.
   trace differs). Harness shape decided: Node-stub CLI (rust/tools/record-sim.mjs) wired
   into app record/replay. Next: record0 — promote probe, first app-record baseline →
   rust/app-cases/. Wave-2 (input-motion-clip, audio-rust) still running; ui-native queued.
+- 2026-12-05 ~11:15 — Wave-2 research LANDED + verified: input-motion-clip.md (398 ln) +
+  audio-rust.md (617 ln; the audio child flipped its own MAP research line — reviewed, kept).
+  Decisions: U6 = hand-port js/input.js onto winit PhysicalKey + gilrs 0.11 (CommandReader/
+  buffer stay pure sim structs); U3 = keep native-motion.v1 JSON + hand-rolled glam sampler
+  (no crate fits; the game never uses AnimationMixer); U5 = kira 0.12 with sfx/voice/music
+  sub-tracks under a compressor, Tween-based ducking. ui-native dispatched (last topic,
+  deleg_ac46bddb). Research: 4/5 DONE. Next: record0 — promote probe →
+  rust/tools/record-sim.mjs → first app-record baseline → rust/app-cases/.
