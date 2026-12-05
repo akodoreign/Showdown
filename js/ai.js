@@ -8,13 +8,14 @@ import { EVADE } from './evasion.js';
 export class AI {
   constructor(match, idx, difficulty = 2) {
     this.m = match; this.i = idx;
+    this.rng = match.rng;   // shared per-match stream (ADR-007)
     const d = this.d = Math.max(1, Math.min(4, difficulty | 0 || 2));
     this.react = [22, 15, 11, 8][d - 1];            // frames before it "sees" an attack start
     this.blockP = [0.3, 0.55, 0.75, 0.88][d - 1];
     this.punishP = [0.25, 0.5, 0.75, 0.92][d - 1];
     this.antiAirP = [0.2, 0.45, 0.65, 0.82][d - 1];
     this.cancelP = [0.1, 0.3, 0.55, 0.75][d - 1];
-    this.style = 0.3 + Math.random() * 0.5;           // 0 patient .. 1 reckless, per match
+    this.style = 0.3 + this.rng.next() * 0.5;           // 0 patient .. 1 reckless, per match
     this.hold = null; this.holdT = 0;                 // a footsie decision held for a few frames, like a hand on a stick
     this.guardT = 0; this.guardLow = false;
     this.judged = null;                               // the opponent move already judged (one roll per move)
@@ -50,7 +51,7 @@ export class AI {
   sp(...kinds) { return this.me.def.specials.find(s => kinds.includes(s.type)); }
   ready(k) { return !(this.cd[k] > 0); }
   cool(k, n) { this.cd[k] = n; }
-  roll(p) { return Math.random() < p; }
+  roll(p) { return this.rng.next() < p; }
   special(s, strength = 1) { return { btn: ['A', 'B', 'C'][strength] ?? 'B', motion: s.input, strength }; }
 
   think() {
@@ -188,7 +189,7 @@ export class AI {
       if (this.flankZ == null && !om && !proj && op.free && dist > 1.5 &&
           this.ready('flank') && this.m.ai?.[1-this.i]?.flankZ == null && this.roll(rearRoom < 1 ? .10 : .025)) {
         const dir = Math.abs(me.z) > .4 ? -Math.sign(me.z) : this.roll(.5) ? 1 : -1;
-        this.flankZ = dir * STAGE_DEPTH * (.75 + Math.random() * .17);
+        this.flankZ = dir * STAGE_DEPTH * (.75 + this.rng.next() * .17);
         this.flankTicks = 65; this.cool('flank', 185); this.holdT = 0;
       }
       if (this.flankZ != null) {
@@ -216,7 +217,7 @@ export class AI {
     // ---- Rage: spend the super on an opening, or point blank
     const superReach = me.def.super?.dist ? Math.max(reach, (Array.isArray(me.def.super.dist) ? me.def.super.dist[1] : me.def.super.dist) * 0.8) : reach + 0.4;
     if (me.raging && me.def.super && this.superCd <= 0 && dist < superReach && (opRecovering && opLeft >= 14 || op.state === 'stunned' || me.rageT < 90 && this.roll(0.05))) {
-      this.superCd = 1500 + Math.floor(Math.random() * 900);
+      this.superCd = 1500 + Math.floor(this.rng.next() * 900);
       return { ...it, btn: 'C', superReq: true };
     }
 
@@ -257,42 +258,42 @@ export class AI {
     // keep-away: crowded inside the tip -- step or hop back out (and sometimes slash on the way)
     if (G.crowd && !urgent && dist < reach * G.crowd && op.free && this.roll(0.08 * G.crowd)) {
       if (this.roll(0.35)) return { ...it, dash: -1, x: -1 };
-      return pick(-1, 8 + Math.floor(Math.random() * 8));
+      return pick(-1, 8 + Math.floor(this.rng.next() * 8));
     }
     if (dist > tip + 1.8) {                                         // far
-      if (projSp && this.ready('proj') && this.roll((0.05 + 0.02 * this.d) * G.proj)) { this.cool('proj', (70 + Math.random() * 80) / Math.sqrt(G.proj)); return { ...it, ...this.special(projSp, Math.floor(Math.random() * 3)) }; }
+      if (projSp && this.ready('proj') && this.roll((0.05 + 0.02 * this.d) * G.proj)) { this.cool('proj', (70 + this.rng.next() * 80) / Math.sqrt(G.proj)); return { ...it, ...this.special(projSp, Math.floor(this.rng.next() * 3)) }; }
       const self = this.sp('buff', 'heal', 'song');
       if (self && this.ready('self') && (self.type !== 'heal' || me.hp < me.maxHp * 0.55) && this.roll(0.02)) { this.cool('self', 600); return { ...it, ...this.special(self, 1) }; }
       if (this.roll((0.06 + 0.06 * agg) * G.dash)) return { ...it, dash: 1, x: 1 };
       if (this.roll(0.02 * agg * G.jump)) return { ...it, up: true, x: 1 };   // a rare jump-in from far
-      if (G.name === 'keepaway' && projSp && this.roll(0.5)) return pick(this.roll(0.5) ? 0 : -1, 10 + Math.floor(Math.random() * 12));   // hold the range
-      return pick(this.roll(0.85) ? 1 : 0, 8 + Math.floor(Math.random() * 14));
+      if (G.name === 'keepaway' && projSp && this.roll(0.5)) return pick(this.roll(0.5) ? 0 : -1, 10 + Math.floor(this.rng.next() * 12));   // hold the range
+      return pick(this.roll(0.85) ? 1 : 0, 8 + Math.floor(this.rng.next() * 14));
     }
     if (dist > tip + 0.25) {                                        // just outside: the footsie dance
       const rush = this.sp('rush', 'leap');
-      if (rush && this.ready('rush') && dist < 3.6 && this.roll(0.02 + 0.03 * agg)) { this.cool('rush', 120); return { ...it, ...this.special(rush, Math.floor(Math.random() * 3)) }; }
+      if (rush && this.ready('rush') && dist < 3.6 && this.roll(0.02 + 0.03 * agg)) { this.cool('rush', 120); return { ...it, ...this.special(rush, Math.floor(this.rng.next() * 3)) }; }
       if (op.state === 'walk' && op.intent?.x > 0 && this.roll(0.25)) return { ...it, btn: this.roll(0.5) ? 'B' : 'D' };   // stuff their walk-in
       if (this.ready('jump') && this.roll(0.01 * agg * G.jump)) { this.cool('jump', 240); return { ...it, up: true, x: 1 }; }   // now and then, a jump-in
-      const r = Math.random();
+      const r = this.rng.next();
       if (G.name === 'rushdown' && this.roll(0.12)) return { ...it, dash: 1, x: 1 };
-      if (r < (0.45 + agg * 0.25) * (G.name === 'keepaway' ? 0.6 : G.name === 'rushdown' ? 1.3 : 1)) return pick(1, 5 + Math.floor(Math.random() * 8));
-      if (r < 0.8) return pick(-1, 6 + Math.floor(Math.random() * 10));
-      return pick(0, 6 + Math.floor(Math.random() * 10));
+      if (r < (0.45 + agg * 0.25) * (G.name === 'keepaway' ? 0.6 : G.name === 'rushdown' ? 1.3 : 1)) return pick(1, 5 + Math.floor(this.rng.next() * 8));
+      if (r < 0.8) return pick(-1, 6 + Math.floor(this.rng.next() * 10));
+      return pick(0, 6 + Math.floor(this.rng.next() * 10));
     }
     // in range: poke, mix high / low, or back off and guard
     if (this.roll((0.12 + 0.18 * agg) * G.poke)) {
       if (G.heavy > 1 && dist > tip * 0.75 && this.roll(0.12 * G.heavy)) return { ...it, btn: 'C', down: this.roll(0.25) };   // the big tip-range swing
-      const r = Math.random();
+      const r = this.rng.next();
       if (r < 0.26) return { ...it, btn: 'B' };
       if (r < 0.44) return { ...it, btn: 'B', down: true };
       if (r < 0.56) return { ...it, btn: 'D', down: this.roll(0.4) };
       if (r < 0.68) return { ...it, btn: 'A', down: this.roll(0.3) };
       if (r < 0.8 && dist > tip * 0.7) return { ...it, btn: 'C', down: this.roll(0.3) };    // the big tip-range heavy
       const s = this.sp('rush', 'rising', 'grab', 'breath', 'shout');
-      if (s && this.ready('close')) { this.cool('close', 90); return { ...it, ...this.special(s, Math.floor(Math.random() * 3)) }; }
+      if (s && this.ready('close')) { this.cool('close', 90); return { ...it, ...this.special(s, Math.floor(this.rng.next() * 3)) }; }
       return { ...it, btn: 'B' };
     }
-    if (this.roll(0.5)) return pick(-1, 6 + Math.floor(Math.random() * 8));   // step out, make them whiff
+    if (this.roll(0.5)) return pick(-1, 6 + Math.floor(this.rng.next() * 8));   // step out, make them whiff
     this.guardLow = this.roll(0.4); return pick(-1, 8, { down: this.guardLow });   // sit in guard
   }
 

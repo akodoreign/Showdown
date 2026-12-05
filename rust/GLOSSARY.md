@@ -26,6 +26,7 @@ terms. Original = JS (file:concept); Rust = target name in the port crates.
 | showcase (`js/showcase.js`) | menu-screen fighter previews | `Showcase` |
 | input intent (`intent.x/y`, commands) | facing-relative movement + command buffer | `Intent`, `CommandReader` |
 | train-viz (`js/train-viz.js`) | hitbox/hurtbox overlay + frame step | `TrainViz` |
+| match RNG (`js/rng.js` `Rng`) | one seeded mulberry32 stream per match, shared by Match + both AI; `?seed=` session cursor | identical algorithm + call order in the sim crate |
 
 ## Naming rules
 - JS `Math.random` call sites → explicit `Rng` handle (seeded, mulberry32); never a global.

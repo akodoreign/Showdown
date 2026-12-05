@@ -12,6 +12,7 @@ import { titleOutfit } from './showcase-outfits.js';
 import { openMotionBrowser } from './anim/motion-browser.js';
 import { Showcase } from './showcase.js';
 import { TrainViz } from './train-viz.js';
+import { randomSeed, nextSeed } from './rng.js';
 
 export const VERSION = '0.91.2';
 
@@ -253,9 +254,12 @@ class App {
     if (request!==this.matchRequest) { visuals.dispose(); return; }
     this.showcase.stop(); this.showcase.disposeCache();
     this.ui.clear();
+    const seed = o.seed != null ? o.seed >>> 0 : (this.seed ?? randomSeed());
+    this.seed = nextSeed(seed);
     this.lastOpts = { ...o, p1, p2, arena };
+    delete this.lastOpts.seed;   // rematch derives from the cursor, not a frozen seed
     this.audio.playMusic(arena.music ?? arena.id);
-    this.match = new Match({ p1, p2, cpu: o.cpu || {}, difficulty: o.difficulty ?? this.difficulty, rounds: o.rounds ?? 2, timer: o.timer ?? 60, training: o.training },
+    this.match = new Match({ p1, p2, cpu: o.cpu || {}, difficulty: o.difficulty ?? this.difficulty, rounds: o.rounds ?? 2, timer: o.timer ?? 60, training: o.training, seed },
       { scene: this.scene, camera: this.camera, arena: this.arena, fx: this.fx, audio: this.audio, hud: this.ui.hud, input: this.input, visuals,
         events: (t, d) => this.emit(t, d) });
     this.ui.hud.show(this.match);
@@ -391,12 +395,14 @@ addEventListener('message', (e) => {
 });
 // URL parameters: ?p1=natsuko&p2=akuro&arena=kaiu_wall&cpu=2&difficulty=3&rounds=2&return=../game/index.html
 const q = new URLSearchParams(location.search);
+if (q.get('seed') !== null && q.get('seed') !== '' && Number.isFinite(+q.get('seed'))) app.seed = (+q.get('seed') >>> 0);   // seeded session: every mode derives from it (ADR-007)
 if (q.get('p1') && q.get('p2')) {
   const cpu = {}; for (const s of (q.get('cpu') ?? '2').split(',')) if (s) cpu[s] = true;
   window.RokuganShowdown.start({ p1: q.get('p1'), p2: q.get('p2'), arena: q.get('arena') || undefined, cpu,
     p1Outfit:q.get('p1Outfit') || undefined, p2Outfit:q.get('p2Outfit') || undefined,
     difficulty: +(q.get('difficulty') || 2), rounds: +(q.get('rounds') || 2), timer: +(q.get('timer') || 60), returnTo: q.get('return') || undefined,
-    training: q.get('training') ? (q.get('training') === 'rage' ? 'rage' : true) : undefined });
+    training: q.get('training') ? (q.get('training') === 'rage' ? 'rage' : true) : undefined,
+    seed: q.get('seed') !== null && q.get('seed') !== '' && Number.isFinite(+q.get('seed')) ? (+q.get('seed') >>> 0) : undefined });
 } else if (!q.has('tour')) app.toTitle();
 // ?tour: the SS3-style attract tour (js/tour.js) drives the game in this page (demo.html forwards here)
 if (q.has('tour')) loadWardrobe().then(() => ROSTER.every(f => hasFighterModel(f.id))

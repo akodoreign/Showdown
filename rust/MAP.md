@@ -30,7 +30,10 @@ and `rust-anything map --write` output when crates exist. States: `open`,
 - Wave 2 engine core — analyzer says `js/`, `js/anim/` = one tangled 13,838-line
   piece. Kit rule: take a tangled core as one piece, BUT the port decomposes it
   into claimable sub-units (MAP owns the decomposition):
-  - U0 rng/determinism (JS side, ADR-007) — open
+  - U0 rng/determinism (JS side, ADR-007) — DONE 2026-12-05 (js/rng.js mulberry32;
+    25 seeded draws across 22 lines: ai.js 17 occ/16 lines + game.js 8 occ/6 lines;
+    Match.rng shared with both AI; ?seed= session cursor; evidence: same-seed
+    1500/1500 ticks identical, diff-seed diverges t98, smoke 15/15, tour 8/8 0 err)
   - U1 sim-core: fighter.js + game.js match resolution — open
   - U2 ai.js CPU — open
   - U3 anim: animator + motion clips + rig playback — open
@@ -79,3 +82,9 @@ Read a topic's file BEFORE porting any unit it covers.
   task FAILED (host RAM floor 719MiB<1024MiB) — re-dispatch after batch completes.
   U0 site map confirmed: ai.js 16 + game.js 6 = 22 sim sites to seed; fx/audio/
   ui/main/arena sites are flow/cosmetic/ambient → later units (U6/U8), not U0.
+- 2026-12-05 07:15 — U0 DONE + VERIFIED: js/rng.js (mulberry32, Rng, randomSeed,
+  nextSeed); ?seed= URL param + per-match cursor in startMatch (lastOpts seed
+  stripped so rematches advance); determinism probe evidence in the unit index;
+  CHANGELOG 07:15 entry. Wave-1 research (record-harness, renderer-wgpu)
+  re-dispatched after the RAM-starved 5-way batch failed — still running.
+  Next: U1 sim-core port prep once record-harness.md lands.

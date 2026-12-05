@@ -10,6 +10,7 @@ import { CommandReader } from './input.js';
 import { AI } from './ai.js';
 import { attackMaterial, guardSound, impactSound, releaseSound } from './audio.js';
 import { settings } from './settings.js';
+import { Rng } from './rng.js';
 
 const TAUNT_TICKS = 60;
 const LENS_SHIFT = 0.19;   // share of the screen height the view is shifted down (see render)
@@ -22,6 +23,7 @@ export class Match {
   constructor(opts, ctx) {
     this.opts = { rounds: 2, timer: 60, difficulty: 2, ...opts };
     Object.assign(this, ctx);   // scene, camera, fx, audio, hud, input, events
+    this.rng = new Rng(opts.seed);   // seeded stream: Match + both AI (ADR-007)
     this.time = 0;
     this.f = [new Fighter(opts.p1, 1, this), new Fighter(opts.p2, 2, this)];
     this.sprites = this.f.map((f,i) => createFighterVisual(f,this.scene,this.visuals.views[i]));
@@ -41,7 +43,7 @@ export class Match {
   // Choose the gesture even when voices are disabled or not decoded yet. Both
   // languages ship two intro lines per fighter except the Silent Blade's one.
   speakIntro(f) {
-    const index = Math.floor(Math.random() * (f.def.id === 'yasurugi' ? 1 : 2));
+    const index = Math.floor(this.rng.next() * (f.def.id === 'yasurugi' ? 1 : 2));
     f.emoteCue = { kind: 'intro', index, startFrame: f.sf };
     return this.audio.voice(f.def.id, 'intro', f.side, 1, index) ?? 0;
   }
@@ -345,7 +347,7 @@ export class Match {
     // counter stances (Razor's Edge, Kakita's First Stance, Wolf's Bite, When the Veil Moves)
     if (def.countering && !proj) return this.counterStrike(def, att);
     if (def.countering && proj && def.move?.def?.id === 'razor') { this.popup(def, 'Evaded'); proj.dead = true; return; }
-    if (!toss && def.state !== 'taunt' && def.buff('evade') && !m.super && Math.random() < def.buff('evade').mag) { this.popup(def, 'Evade!'); def.afterimage = 12; return; }
+    if (!toss && def.state !== 'taunt' && def.buff('evade') && !m.super && this.rng.next() < def.buff('evade').mag) { this.popup(def, 'Evade!'); def.afterimage = 12; return; }
     const dir = Math.sign(def.x - (proj ? proj.x - proj.vx : att.x)) || att.facing;
     const material = attackMaterial(att, m, proj);
     // guard
@@ -470,7 +472,7 @@ export class Match {
 
   disarm(def) {
     def.disarmed = true;
-    const x = Math.max(-STAGE_HALF + 0.5, Math.min(STAGE_HALF - 0.5, def.x - def.facing * (2 + Math.random() * 1.5)));
+    const x = Math.max(-STAGE_HALF + 0.5, Math.min(STAGE_HALF - 0.5, def.x - def.facing * (2 + this.rng.next() * 1.5)));
     const view=this.sprites[def.side-1];
     const mesh = view.dropped?.() ?? this.fx.dropWeapon(def.x, def.def.weapon);
     const d = { mesh, x, z: def.z, f: def, t: 0, x0: def.x };
@@ -516,7 +518,7 @@ export class Match {
     }
     if (this.pf === 140 && this.koWinner && this.koWinner.wins + 1 >= this.opts.rounds) {   // the match is won: the winner speaks
       const winner = this.koWinner, quotes = winner.def.quotes ?? [];
-      const index = Math.floor(Math.random() * quotes.length);
+      const index = Math.floor(this.rng.next() * quotes.length);
       this.quote = quotes[index];
       if (this.quote) winner.emoteCue = { kind: 'win', index, startFrame: winner.sf };
       this.hud.victory?.(winner.def, this.quote, winner.hp >= winner.maxHp);
@@ -591,7 +593,7 @@ export class Match {
     }
     this.projectiles = this.projectiles.filter(p => { if (p.dead) { this.scene.remove(p.mesh); const u = p.mesh.userData; u.halo?.material.dispose(); u.streak?.material.dispose(); } return !p.dead; });
   }
-  puff(p) { for (let i = 0; i < 20; i++) this.fx.norm.emit(p.x, 0.4, p.z + 0.3, (Math.random() - 0.5) * 2, Math.random() * 1.5, 0, p.color, 0.5, 0.8, 0, 1.5); }
+  puff(p) { for (let i = 0; i < 20; i++) this.fx.norm.emit(p.x, 0.4, p.z + 0.3, (this.rng.next() - 0.5) * 2, this.rng.next() * 1.5, 0, p.color, 0.5, 0.8, 0, 1.5); }
   spawnPillar(owner, sp) {
     const target = this.f[owner.side === 1 ? 1 : 0];
     const x = target.x;
@@ -701,7 +703,7 @@ export class Match {
     this.camY = (this.camY ?? ty) + (ty - (this.camY ?? ty)) * 0.1;
     this.camAim = (this.camAim ?? aim) + (aim - (this.camAim ?? aim)) * .23;
     let sx = 0, sy = 0;
-    if (this.shakeT > 0) { this.shakeT--; sx = (Math.random() - 0.5) * this.shakeMag; sy = (Math.random() - 0.5) * this.shakeMag; if (!this.shakeT) this.shakeMag = 0; }
+    if (this.shakeT > 0) { this.shakeT--; sx = (this.rng.next() - 0.5) * this.shakeMag; sy = (this.rng.next() - 0.5) * this.shakeMag; if (!this.shakeT) this.shakeMag = 0; }
     const pz = this.punch > 0 ? 1 - 0.07 * this.punch : 1;          // impact: a quick push-in that eases back
     if (this.punch > 0) this.punch = Math.max(0, this.punch - 0.05);
     this.camDepth += (focusZ - this.camDepth) * .12;
