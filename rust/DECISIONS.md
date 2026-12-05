@@ -110,3 +110,19 @@ first-unit approval (kit step 1) happened via round-1/round-2 grilling; no
 further per-wave approval pauses unless a decision changes.
 Consequences: Work continues across waves without blocking; surprises surface at
 checkpoints and in HANDOFF.md.
+
+## ADR-009: Prefer upgrade over keep when the conversion offers a choice
+Status: accepted (2026-12-05) — user steering: "if given a choice update and
+upgrade rather than keep"
+Context: The port could drift into pure transliteration. Engine upgrades were
+already authorized mid-port (user, 2026-12-05); this sets the standing tie-break.
+Decision: Wherever a conversion decision offers a keep-as-is option and an
+improve option that does not violate ADR-002 locks (sim-parity gate, camera
+framing VIEW=2.0 / feet ~82%, approved art direction) or the ADR-004 cutover bar,
+choose the upgrade: better crates, cleaner Rust structure after the gate passes,
+renderer/material/lighting quality work, better tooling and tests.
+Consequences: The kit's "faithful first, idiomatic after" is not optional polish —
+improvement is the expected outcome wherever a real choice exists. A unit is done
+when its parity gate passes (kit rule); upgrades land after the gate, never as a
+way to dodge it. Player-facing behavior changes beyond quality/visual improvement
+still need user sign-off (they would break ADR-002 sim parity by definition).

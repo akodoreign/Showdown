@@ -14,8 +14,9 @@ are in scope (ADR-003). Determinism first (ADR-007).
 
 ## ADRs
 
-`DECISIONS.md` ADR-001 … ADR-008 (shape/stack, equivalence bar, scope, cutover,
-targets, saves, seeded-PRNG unit #0, checkpoint cadence). Supersede, never edit.
+`DECISIONS.md` ADR-001 … ADR-009 (shape/stack, equivalence bar, scope, cutover,
+targets, saves, seeded-PRNG unit #0, checkpoint cadence, upgrade-over-keep policy).
+Supersede, never edit.
 
 ## Unit index and states
 
@@ -57,9 +58,9 @@ Read a topic's file BEFORE porting any unit it covers.
 
 ## Open questions (round-2 frontier)
 
-- UI approach for the native screens (Q6 — asked; research ui-native.md feeds).
-- Recording harness shape (Q7 — waits on record-harness.md facts).
-- First-unit approval (kit step 1) — proposed: U0 seeded PRNG (asked as Q8).
+- ~~First-unit approval~~ — ANSWERED 2026-12-05: U0 (seeded PRNG) approved, in progress.
+- UI approach for the native screens — waits on research ui-native.md.
+- Recording harness shape — waits on research record-harness.md facts.
 
 ## Out of scope
 
@@ -73,3 +74,8 @@ Read a topic's file BEFORE porting any unit it covers.
 - 2026-12-05 ~05:00 — kit installed (fork @ a17a9e70, v2.0.0); analyze --whole-app
   committed (rust/plan.md, 48a94c1); round-1 grill answered; ADR-001…008 written;
   GLOSSARY seeded; research dispatched (5 topics). Next: round-2 answers → U0.
+- 2026-12-05 ~05:30 — round 2: U0 approved (start now). User steering: prefer
+  upgrade over keep wherever a choice exists → ADR-009. renderer-wgpu research
+  task FAILED (host RAM floor 719MiB<1024MiB) — re-dispatch after batch completes.
+  U0 site map confirmed: ai.js 16 + game.js 6 = 22 sim sites to seed; fx/audio/
+  ui/main/arena sites are flow/cosmetic/ambient → later units (U6/U8), not U0.
