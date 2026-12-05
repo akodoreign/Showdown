@@ -23,7 +23,7 @@
 //! the render jitter) but is not recorded.
 
 use crate::data;
-use crate::model::{Effect, FighterDef, Special, Weapon};
+use crate::model::{Effect, FighterDef, Proj, Special, Weapon};
 
 // ---------------------------------------------------------------- state machine
 
@@ -282,6 +282,9 @@ pub struct Move {
     pub super_move: bool,
     /// JS `m.type` — specials only ("projectile", "rush", ...).
     pub mv_type: Option<&'static str>,
+    /// JS `m.def` — specials only: the `sp` record. runMove reads
+    /// `m.def?.anim === 'iai'` (drawSteel sfx) and `m.def?.color` (leap quake).
+    pub def: Option<&'static Special>,
     pub startup: f64,
     pub active: f64,
     pub recovery: f64,
@@ -348,6 +351,7 @@ impl Move {
             special: false,
             super_move: false,
             mv_type: None,
+            def: None,
             startup: 0.0,
             active: 0.0,
             recovery: 0.0,
@@ -780,9 +784,11 @@ impl Fighter {
 
     // ------------------------------------------------------------- vitals
 
-    /// `heal(n)` (fighter.js:427) — the fx.healNumbers call is a renderer sink.
-    pub fn heal(&mut self, n: f64) {
+    /// `heal(n)` (fighter.js:427) — the fx.healNumbers sink fires here exactly
+    /// as JS does (every heal site gets it: regen tick, song, heal special).
+    pub fn heal(&mut self, n: f64, hooks: &mut impl SimHooks) {
         self.hp = self.max_hp.min(self.hp + n);
+        hooks.heal_numbers(self, n);
     }
 
     /// `hurtRaw(n)` (fighter.js:428) — raw damage, floor 1 (never kills;
@@ -875,7 +881,7 @@ impl Fighter {
                 self.hurt_raw(dmg);
             }
             if regen {
-                self.heal(self.max_hp * regen_mag / 10.0);
+                self.heal(self.max_hp * regen_mag / 10.0, hooks);
             }
         }
         // Timers (:111-115). rageT clears rage only on an exact 0 landing —
@@ -1104,7 +1110,7 @@ impl Fighter {
         let want: Option<Intent> =
             if it.btn.is_some() { Some(*it) } else { self.buffer.map(|b| b.intent) };
         // (:211-212) super — every roster def has a super (generator-asserted),
-        // so the JS `this.def.super` truthiness check is always true. P5 tripwire.
+        // so the JS `this.def.super` truthiness check is always true.
         if let Some(w) = &want {
             if w.super_req && self.raging() {
                 self.buffer = None;
@@ -1113,7 +1119,7 @@ impl Fighter {
             }
         }
         // (:213-216) motion specials — `blind` blocks the start and FALLS
-        // THROUGH (no buffer clear, no return). P5 tripwire on the start.
+        // THROUGH (no buffer clear, no return).
         if let Some(w) = &want {
             if let Some(motion) = w.motion {
                 if w.btn != Some("HK") {
@@ -1146,7 +1152,7 @@ impl Fighter {
             self.vx = -self.facing * 5.0 / 60.0;
             return;
         }
-        // (:219-230) buttons — startNormal is a P5 tripwire.
+        // (:219-230) buttons.
         if let Some(w) = &want {
             if let Some(btn) = w.btn {
                 // (:220-221) rising read BEFORE the buffer clears.
@@ -1241,36 +1247,531 @@ impl Fighter {
         hooks.sfx("land", 0.0, 0.37);
     }
 
-    // ------------------------------------------------- P5 tripwires
-    // The move constructors/runner (fighter.js:256-408). P5 replaces these
-    // bodies; until then they are loud tripwires so the P4 gate provably
-    // never depends on unported code.
+    // ------------------------------------------------------- P5: the moves
+    // fighter.js:256-408 — startNormal / startSpecial / begin / applyBuff /
+    // cancelInto / runMove / isActive. Game-side effects go through SimHooks;
+    // the crate stays renderer-free.
 
     /// `startNormal(name, dmgMul = 1)` (fighter.js:256-268).
-    pub fn start_normal(&mut self, _name: &str, _dmg_mul: f64, _hooks: &mut impl SimHooks) {
-        unimplemented!("U1-P5: startNormal (fighter.js:256)")
+    pub fn start_normal(&mut self, name: &'static str, dmg_mul: f64, hooks: &mut impl SimHooks) {
+        let n = data::normal(name);
+        let w = self.weapon();
+        // :258 — the fists speed is -1: JS Math.round(-0.5) === -0 while Rust's
+        // f64::round gives -1; jsmath::js_round pins the oracle (the whole
+        // disarmed startup column in the P5 gate hangs on this).
+        let slow = if name == "heavy" || name == "crHeavy" {
+            w.speed
+        } else {
+            crate::jsmath::js_round(w.speed / 2.0)
+        };
+        // :259 — reach override XOR reach multiplier (generator invariant).
+        let reach_base = match (n.reach, n.reach_mul) {
+            (Some(r), _) => r,
+            (None, Some(mul)) => w.reach * mul,
+            (None, None) => panic!("normal {name} has neither reach nor reachMul"),
+        };
+        let reach = reach_base * self.scale();
+        let mut m = Move {
+            name,
+            normal: true,
+            startup: 2.0_f64.max(n.startup + slow),
+            dmg: n.dmg * w.power * dmg_mul,
+            reach: [0.15, reach],
+            hits: 1.0,
+            active: n.active,
+            recovery: n.recovery,
+            y: n.y,
+            guard: n.guard,
+            hs: n.hs,
+            bs: n.bs,
+            push: n.push,
+            stop: n.stop,
+            kick: n.kick,
+            heavy: n.heavy,
+            crouch: n.crouch,
+            knock: n.knock,
+            air: n.air,
+            depth_arc: n.depth_arc,
+            ..Move::blank(name)
+        };
+        // :262-264 — `m.frames` is render-only (pickFrame), not ported.
+        if name == "trackingStrike" && (self.disarmed || self.def.weapon == "fists") {
+            m.kick = true;
+        }
+        // :265 — true-fists characters (yosai, akuro): throw becomes a 4-frame
+        // active poke. Disarmed non-fists fighters do NOT take this branch
+        // (they keep throw's active and eat the :266 exemption instead).
+        if name == "throw" && self.def.weapon == "fists" {
+            m.active = 4.0;
+        }
+        // :266 — unarmed penalty; kicks and throws are exempt. Read AFTER
+        // :262 so a disarmed trackingStrike (now a kick) keeps full damage.
+        if self.disarmed && !m.kick && !matches!(name, "kick" | "crKick" | "jKick" | "throw") {
+            m.dmg *= 0.75;
+        }
+        self.begin(m, hooks);
     }
 
     /// `startSpecial(sp, s, isSuper)` (fighter.js:270-349).
     pub fn start_special(
         &mut self,
-        _sp: &'static Special,
+        sp: &'static Special,
+        strength: f64,
+        is_super: bool,
+        hooks: &mut impl SimHooks,
+    ) {
+        let w = self.weapon();
+        let scale = self.scale();
+        // :272-279 the base move literal. startup/recovery/type are
+        // generator-asserted present on every roster special; `active` keeps
+        // the JS `?? 2` default at the read site (Option in the model).
+        let dmg = sp.dmg.unwrap_or_else(|| sp.proj.map_or(0.0, |p| p.dmg));
+        let mut m = Move {
+            name: sp.id,
+            special: true,
+            super_move: is_super,
+            def: Some(sp),
+            mv_type: Some(sp.mv_type),
+            startup: sp.startup,
+            active: sp.active.unwrap_or(2.0),
+            recovery: sp.recovery,
+            dmg,
+            hits: sp.hits.unwrap_or(1.0),
+            guard: if sp.unblockable.unwrap_or(false) { "unblockable" } else { "mid" },
+            reach: [0.1, (w.reach + 0.2) * scale],
+            y: [0.0, 1.9],
+            hs: Some(22.0),
+            bs: Some(14.0),
+            push: Some(0.9),
+            stop: if is_super { 16.0 } else { 10.0 },
+            knock: true,
+            invuln_to: sp.invuln.unwrap_or(0.0),
+            armor: sp.armor.unwrap_or(false),
+            guard_break: sp.guard_break.unwrap_or(false),
+            strength,
+            effect: sp.effect,
+            chip: true,
+            ..Move::blank(sp.id)
+        };
+        // :280-284 super: frames are render-only; rage resets; superFlash is a sink.
+        if is_super {
+            self.rage = 0.0;
+            self.rage_t = 0.0;
+            hooks.super_flash(self, sp);
+        }
+        // :285 focus spend — `this.focus` truthiness: 0 skips.
+        if sp.uses_focus.unwrap_or(false) && self.focus != 0.0 {
+            m.dmg *= 1.0 + 0.35 * self.focus;
+            m.used_focus = Some(self.focus);
+            self.focus = 0.0;
+        }
+        let st = m.startup; // :286
+        // Type switch (:287-343). JS stores hooks as object keys (auto-sorted
+        // ascending); we keep a Vec and sort — runMove looks up by frame, so
+        // order never matters. `st - 1 < 1` hooks are faithfully dead (runMove's
+        // f starts at 1).
+        match sp.mv_type {
+            "projectile" => {
+                m.active = 1.0;
+                m.dmg = 0.0;
+                m.hooks.push((st as i32, Hook::SpawnProjectile { sp, strength, is_super }));
+                if sp.self_dmg.is_some_and(|sd| sd != 0.0) {
+                    m.hooks.push(((st - 1.0) as i32, Hook::SelfDmgFrac { frac: sp.self_dmg.unwrap() }));
+                }
+            }
+            "song" => {
+                m.active = 1.0;
+                m.dmg = 0.0;
+                m.hooks.push((st as i32, Hook::Song { sp, strength, is_super }));
+            }
+            "rush" => {
+                m.vx = pick_dist(sp, strength) / m.active;
+                m.through = sp.through.unwrap_or(false);
+                m.hit_interval = Some(2.0_f64.max((m.active / m.hits).floor()));
+                m.reach = [-0.2, (w.reach * 0.85 + 0.3) * scale];
+            }
+            "leap" => {
+                m.leap = Some(Leap { dist: pick_dist(sp, strength), landed: false });
+                m.y = [-0.6, 1.6];
+                m.hit_interval = Some(3.0_f64.max((m.active / m.hits).floor()));
+            }
+            "rising" => {
+                m.rise = Some(Rise {
+                    vy: sp.vy.unwrap_or(9.0) / 60.0,
+                    vx: sp.vx.unwrap_or(1.0) / 60.0,
+                });
+                m.y = [0.4, 2.5];
+                m.floaty = true;
+                m.hit_interval = Some(3.0_f64.max((m.active / m.hits).floor()));
+                m.launch = true;
+                m.reach = [-0.1, (w.reach * 0.7 + 0.2) * scale];
+            }
+            "counter" => {
+                let window = sp.window.expect("counter special carries window");
+                m.counter = Some([st, st + window]);
+                m.active = window;
+                m.dmg = 0.0;
+                m.counter_dmg = sp.dmg;
+                m.counter_anim = sp.counter_anim;
+            }
+            "buff" => {
+                m.active = 1.0;
+                m.dmg = 0.0;
+                m.hooks.push((st as i32, Hook::ApplyBuff { sp }));
+            }
+            "heal" => {
+                m.active = 1.0;
+                m.dmg = 0.0;
+                m.hooks.push((st as i32, Hook::Heal { sp }));
+            }
+            "teleport" => {
+                m.active = 1.0;
+                m.dmg = 0.0;
+                m.hooks.push((st as i32, Hook::TeleportBehind));
+            }
+            "grab" => {
+                m.active = 2.0;
+                m.dmg = 0.0;
+                m.contact = Some(Contact::TryGrab { sp });
+            }
+            "shout" => {
+                m.active = 1.0;
+                m.dmg = 0.0;
+                m.contact = Some(Contact::Shout { sp });
+            }
+            "pillar" => {
+                m.active = 1.0;
+                m.dmg = 0.0;
+                m.hooks.push((st as i32, Hook::SpawnPillar { sp }));
+            }
+            "breath" => {
+                let range = sp.range.expect("breath special carries range");
+                m.breath = Some(Breath { range, color: sp.color, dragon: sp.dragon.unwrap_or(false) });
+                m.reach = [0.2, range];
+                m.y = [0.3, 1.9];
+                m.hit_interval = Some(3.0_f64.max((m.active / m.hits).floor()));
+                if sp.self_dmg.is_some_and(|sd| sd != 0.0) {
+                    m.hooks.push((st as i32, Hook::BreathSelfDmg { raw: sp.self_dmg.unwrap() }));
+                }
+            }
+            other => panic!("unknown special type: {other}"),
+        }
+        m.hooks.sort_by_key(|(f, _)| *f);
+        // :344 super unblockable passthrough — only while the move still has dmg.
+        if is_super && m.dmg != 0.0 {
+            m.unblockable = sp.unblockable.unwrap_or(false);
+        }
+        self.begin(m, hooks); // :345
+        // :346-347 voice. indexOf is specials-only; the super is -1 but takes
+        // the 'super' branch, so max(0, ·) only ever guards that case.
+        let si = self
+            .def
+            .specials
+            .iter()
+            .position(|s| std::ptr::eq(s, sp))
+            .map_or(0, |i| i as i32)
+            .max(0);
+        let line = if is_super { "super".to_string() } else { format!("special{si}") };
+        hooks.voice(self.def.id, &line, self.side, 1.0);
+        // :348
+        self.afterimage = if is_super { 60.0 } else { 20.0 };
+    }
+
+    /// `begin(m)` (fighter.js:351-357).
+    fn begin(&mut self, mut m: Move, hooks: &mut impl SimHooks) {
+        m.total = m.startup + m.active + m.recovery;
+        // Read the flags before the move is stored (m is moved below).
+        let air = m.air;
+        let heavy = m.heavy;
+        let special = m.special;
+        let super_move = m.super_move;
+        self.move_ = Some(m);
+        self.mf = 0.0;
+        self.state = State::Attack;
+        self.sf = 0.0;
+        self.hit_count = 0.0;
+        self.last_hit_f = -99.0;
+        self.hit_done = false;
+        self.hit_done_frame = -1.0;
+        if !air {
+            self.vx = 0.0;
+        }
+        // :356 — normals only; specials voice after begin (:347).
+        if !special && !super_move {
+            let line = if heavy { "heavy" } else { "attack" };
+            let vol = if heavy { 0.85 } else { 0.4 };
+            hooks.voice(self.def.id, line, self.side, vol);
+        }
+    }
+
+    /// `applyBuff(sp)` (fighter.js:418-425).
+    pub fn apply_buff(&mut self, sp: &Special, hooks: &mut impl SimHooks) {
+        let b = sp.buff.expect("buff-type special carries sp.buff");
+        if b.kind == "focus" {
+            // JS Math.min(b.stacks, focus + 1); focus templates always carry
+            // stacks (roster.js:50). A missing stacks would be NaN in JS but
+            // Rust's min picks the non-NaN operand — unreachable by data.
+            self.focus = b.stacks.unwrap_or(f64::NAN).min(self.focus + 1.0);
+            self.set_buff(BuffKind::Focus, Buff { t: b.dur, mag: self.focus });
+        } else {
+            let kind = BuffKind::from_data(b.kind);
+            self.set_buff(kind, Buff { t: b.dur, mag: b.mag.unwrap_or(1.0) });
+        }
+        if b.kind == "armor" {
+            self.armor_t = b.dur * 60.0;
+        }
+        hooks.aura(self, sp.color.unwrap_or(0xffffff), 45.0);
+        hooks.popup(self, sp.name, sp.color);
+    }
+
+    /// `cancelInto(it)` (fighter.js:360-371) — a connected slash can be
+    /// cancelled into a special or the super early in its recovery.
+    pub fn cancel_into(&mut self, it: &Intent, hooks: &mut impl SimHooks) -> bool {
+        // :361 — `(it.motion || it.superReq) ? it : this.buffer`.
+        let want: Option<Intent> =
+            if it.motion.is_some() || it.super_req { Some(*it) } else { self.buffer.map(|b| b.intent) };
+        let Some(w) = want else { return false };
+        // :362 — `!m?.normal`: no move at all is a false.
+        let Some(m) = self.move_.as_ref() else { return false };
+        if !m.normal || m.heavy || m.air || m.name == "throw" || self.hit_count == 0.0 || self.disarmed {
+            return false;
+        }
+        // :363 — window: early recovery only.
+        if self.mf > m.startup + m.active + 8.0 {
+            return false;
+        }
+        // :364 — super cancel. `self.def` is a &'static copy, so the super
+        // reference outlives the mutable borrow start_special needs.
+        if w.super_req && self.raging() {
+            self.buffer = None;
+            self.start_special(&self.def.super_move, 2.0, true, hooks);
+            return true;
+        }
+        // :365 — motion-cancel gates.
+        let motion = match w.motion {
+            Some(mo) if w.btn != Some("HK") && self.buff(BuffKind::Blind).is_none() => mo,
+            _ => return false,
+        };
+        // :366 — the same lookup predicate as neutralInput.
+        let sp = self.def.specials.iter().find(|s| {
+            s.input == Some(motion)
+                && if s.btn == Some("S") { w.btn != Some("D") } else { w.btn == Some("D") }
+        });
+        let Some(sp) = sp else { return false };
+        // :368-370
+        self.buffer = None;
+        hooks.aura(self, sp.color.unwrap_or(0xffffff), 12.0);
+        self.start_special(sp, w.strength, false, hooks);
+        true
+    }
+
+    /// `runMove(opp)` (fighter.js:373-402). JS takes `opp` but never reads it.
+    /// The move is cloned once per frame: hooks mutate `self` mid-run, and the
+    /// only write-back to the move object is the leap `landed` flag (written
+    /// through immediately — the landing branch below can `return`).
+    pub fn run_move(&mut self, hooks: &mut impl SimHooks) {
+        let m = self.move_.clone().expect("run_move only runs in attack state");
+        let f = self.mf + 1.0; // :374 `const f = ++this.mf`
+        self.mf = f;
+        // :375 iai draw.
+        if m.def.is_some_and(|d| d.anim == "iai") && f == 1.0_f64.max(m.startup - 7.0) {
+            hooks.sfx("drawSteel", 0.0, 0.52);
+        }
+        // :376-379 swing.
+        if f == 1.0_f64.max(m.startup - 3.0) && m.breath.is_none() && m.dmg != 0.0 && m.counter.is_none() {
+            if let Some(swing) = crate::sound::swing_sound(self, &m) {
+                let vol = if m.heavy || m.super_move { 0.81 } else { 0.56 };
+                hooks.sfx(swing, 0.0, vol);
+            }
+        }
+        // :380 breath sfx — JS calls sfx(name) with one arg; audio.js:189
+        // defaults delayFrames=0, gain=1.
+        if f == m.startup + 1.0 {
+            if let Some(breath) = m.breath {
+                hooks.sfx(if breath.dragon { "dragonBreath" } else { "fireball" }, 0.0, 1.0);
+            }
+        }
+        // :381 scheduled hooks (sorted; lookup by frame).
+        let hook: Option<Hook> = m.hooks.iter().find(|(hf, _)| *hf as f64 == f).map(|(_, h)| *h);
+        if let Some(hook) = hook {
+            self.run_hook(&hook, hooks);
+        }
+        // :382 invuln passthrough. JS reads the `invuln` getter, which during
+        // an attack equals generalInvuln (evade frames need dodge/roll state).
+        if m.invuln_to != 0.0 && f <= m.invuln_to {
+            let g = self.general_invuln.max(1.0);
+            self.set_invuln(g);
+        }
+        // :383-384.
+        let act = f > m.startup && f <= m.startup + m.active;
+        self.countering = m.counter.is_some_and(|c| f >= c[0] && f <= c[1]);
+        // :385-386 rush dash.
+        if m.vx != 0.0 && act {
+            self.vx = self.facing * m.vx * self.speed_mul();
+        } else if m.vx != 0.0 && f == m.startup + m.active + 1.0 {
+            self.vx = 0.0;
+        }
+        // :387 rising takeoff.
+        if let Some(rise) = m.rise {
+            if f == m.startup + 1.0 {
+                self.vy = rise.vy;
+                self.vx = self.facing * rise.vx;
+            }
+        }
+        // :388-391 leap takeoff — `t` is the full airtime for vy = 8.5/60.
+        if let Some(leap) = m.leap {
+            if f == m.startup + 1.0 {
+                let t = 2.0 * (8.5 / 60.0) / -data::GRAV;
+                self.vy = 8.5 / 60.0;
+                self.vx = self.facing * leap.dist / t;
+            }
+        }
+        // :392 breath cone fx every 3rd active frame.
+        if let Some(breath) = m.breath {
+            if act && f % 3.0 == 0.0 {
+                hooks.breath_fx(self, breath);
+            }
+        }
+        // :393 air normals land early.
+        if m.air && self.grounded() && f > 2.0 {
+            self.to_neutral();
+            self.land(hooks);
+            return;
+        }
+        // :395-400 airborne rise/leap: recover on landing, hold in the air.
+        if (m.rise.is_some() || m.leap.is_some()) && f > m.startup + 2.0 {
+            if self.grounded() {
+                if let Some(leap) = m.leap {
+                    if !leap.landed {
+                        if let Some(l) = self.move_.as_mut().and_then(|mv| mv.leap.as_mut()) {
+                            l.landed = true;
+                        }
+                        let color = m.def.and_then(|d| d.color).unwrap_or(0xaaaaaa);
+                        hooks.quake(self.x, color, self.z);
+                        hooks.shake(10.0);
+                    }
+                }
+                if f > m.startup + m.active {
+                    self.vx = 0.0;
+                    if f >= m.total {
+                        self.to_neutral();
+                    }
+                    return;
+                }
+            } else if f >= m.total {
+                // :399 hold recovery until landing.
+                self.mf = m.total - 1.0;
+                return;
+            }
+        }
+        if f >= m.total {
+            self.to_neutral();
+        }
+    }
+
+    /// Execute one scheduled `m.hooks[f]` closure (the startSpecial hook
+    /// sites). Self-only effects run here; game-side effects go through the
+    /// hooks sink (Match implements for real — P6/P9; the gates record).
+    fn run_hook(&mut self, hook: &Hook, hooks: &mut impl SimHooks) {
+        match *hook {
+            Hook::SpawnProjectile { sp, strength, is_super } => {
+                let proj = sp.proj.expect("projectile special carries proj");
+                hooks.spawn_projectile(self, &proj, strength, is_super, sp.return_weapon.unwrap_or(false));
+            }
+            Hook::SelfDmgFrac { frac } => {
+                self.hurt_raw(self.max_hp * frac);
+            }
+            Hook::Song { sp, strength, is_super } => {
+                self.heal(self.max_hp * sp.heal.expect("song special carries heal"), hooks);
+                hooks.notes(self);
+                let proj = sp.proj.expect("song special carries proj");
+                // :295 — the song call omits returnWeapon (undefined ≡ false).
+                hooks.spawn_projectile(self, &proj, strength, is_super, false);
+            }
+            Hook::ApplyBuff { sp } => self.apply_buff(sp, hooks),
+            Hook::Heal { sp } => {
+                self.heal(self.max_hp * sp.amount.expect("heal special carries amount"), hooks);
+                if sp.regen.is_some_and(|r| r != 0.0) {
+                    self.set_buff(BuffKind::Regen, Buff { t: 4.0, mag: sp.regen.unwrap() });
+                }
+                hooks.aura(self, sp.color.unwrap_or(0x88ffcc), 40.0);
+            }
+            Hook::TeleportBehind => hooks.teleport_behind(self),
+            Hook::SpawnPillar { sp } => {
+                hooks.spawn_pillar(self, sp);
+                if let Some(sd) = sp.self_dmg {
+                    if sd != 0.0 {
+                        self.hurt_raw(self.max_hp * sd);
+                    }
+                }
+            }
+            Hook::BreathSelfDmg { raw } => self.hurt_raw(raw),
+        }
+    }
+
+    /// `isActive()` (fighter.js:403-408) — the multi-hit gate Match reads in
+    /// resolveHits (P7).
+    pub fn is_active(&self) -> bool {
+        let Some(m) = self.move_.as_ref() else { return false };
+        // JS `!m.dmg` — 0 is falsy.
+        if self.state != State::Attack || m.dmg == 0.0 {
+            return false;
+        }
+        let f = self.mf;
+        if m.leap.is_some() {
+            return f > m.startup
+                && self.vy < 0.02
+                && f <= m.startup + m.active + 30.0
+                && self.hit_count < m.hits;
+        }
+        f > m.startup
+            && f <= m.startup + m.active
+            && self.hit_count < m.hits
+            && f - self.last_hit_f >= m.hit_interval.unwrap_or(99.0)
+    }
+}
+
+/// `pick(sp.dist, s)` (fighter.js:8) for the generator-normalized `[v; 3]`
+/// dist arrays: JS `v[Math.min(s, v.length - 1)]`. Strength is integer-valued
+/// upstream (AI specials send 1..3, the super path sends 2); a fractional
+/// strength would index undefined in JS — unreachable by construction.
+fn pick_dist(sp: &Special, strength: f64) -> f64 {
+    let dist = sp.dist.expect("rush/leap specials carry dist");
+    dist[strength.clamp(0.0, 2.0) as usize]
+}
+
+/// All-sink `SimHooks` — for gates that exercise pure sim methods without
+/// recording effects (P3's heal/hurtRaw vectors) and for hosts that only care
+/// about some channels.
+pub struct NoopHooks;
+
+impl SimHooks for NoopHooks {
+    fn dust(&mut self, _x: f64, _y: f64, _dir: f64, _z: f64) {}
+    fn sfx(&mut self, _name: &str, _delay: f64, _vol: f64) {}
+    fn weapon_pickup(&mut self, _f: &mut Fighter) {}
+    fn drop_pos(&self, _id: u64) -> Option<(f64, f64)> {
+        None
+    }
+    fn voice(&mut self, _id: &str, _line: &str, _side: i32, _chance: f64) {}
+    fn aura(&mut self, _f: &Fighter, _color: u32, _frames: f64) {}
+    fn popup(&mut self, _f: &Fighter, _text: &str, _color: Option<u32>) {}
+    fn notes(&mut self, _f: &Fighter) {}
+    fn heal_numbers(&mut self, _f: &Fighter, _n: f64) {}
+    fn quake(&mut self, _x: f64, _color: u32, _z: f64) {}
+    fn shake(&mut self, _mag: f64) {}
+    fn breath_fx(&mut self, _f: &Fighter, _breath: Breath) {}
+    fn super_flash(&mut self, _f: &Fighter, _sp: &Special) {}
+    fn spawn_projectile(
+        &mut self,
+        _f: &mut Fighter,
+        _proj: &Proj,
         _strength: f64,
         _is_super: bool,
-        _hooks: &mut impl SimHooks,
+        _return_weapon: bool,
     ) {
-        unimplemented!("U1-P5: startSpecial (fighter.js:270)")
     }
-
-    /// `cancelInto(it)` (fighter.js:360-371).
-    pub fn cancel_into(&mut self, _it: &Intent, _hooks: &mut impl SimHooks) -> bool {
-        unimplemented!("U1-P5: cancelInto (fighter.js:360)")
-    }
-
-    /// `runMove()` (fighter.js:373-402) — JS takes `opp` but never reads it.
-    pub fn run_move(&mut self, _hooks: &mut impl SimHooks) {
-        unimplemented!("U1-P5: runMove (fighter.js:373)")
-    }
+    fn spawn_pillar(&mut self, _f: &Fighter, _sp: &Special) {}
+    fn teleport_behind(&mut self, _f: &mut Fighter) {}
 }
 
 /// Presentation/Match-side effects `update` triggers in JS through the `game`
@@ -1290,4 +1791,38 @@ pub trait SimHooks {
     fn weapon_pickup(&mut self, f: &mut Fighter);
     /// Live position of the dropped-weapon record (fighter.js:181).
     fn drop_pos(&self, id: u64) -> Option<(f64, f64)>;
+
+    // ---- P5: move-constructor / runMove effect sinks (fighter.js:256-408) ----
+
+    /// `audio.voice(id, line, side, chance)` (fighter.js:347, :356).
+    fn voice(&mut self, id: &str, line: &str, side: i32, chance: f64);
+    /// `game.fx.aura(f, color, frames)` (fighter.js:320, :370, :424).
+    fn aura(&mut self, f: &Fighter, color: u32, frames: f64);
+    /// `game.popup(f, text, color)` (fighter.js:425).
+    fn popup(&mut self, f: &Fighter, text: &str, color: Option<u32>);
+    /// `game.fx.notes(f)` (fighter.js:295) — song special.
+    fn notes(&mut self, f: &Fighter);
+    /// `game.fx.healNumbers?.(f, n)` (fighter.js:428) — fires on every heal.
+    fn heal_numbers(&mut self, f: &Fighter, n: f64);
+    /// `game.fx.quake(x, color, z)` (fighter.js:397) — leap landing.
+    fn quake(&mut self, x: f64, color: u32, z: f64);
+    /// `game.shake(mag)` (fighter.js:398) — leap landing.
+    fn shake(&mut self, mag: f64);
+    /// breath cone fx (fighter.js:392) — every 3rd active frame.
+    fn breath_fx(&mut self, f: &Fighter, breath: Breath);
+    /// `game.superFlash(f, sp)` (fighter.js:283).
+    fn super_flash(&mut self, f: &Fighter, sp: &Special);
+    /// `game.spawnProjectile(f, sp.proj, s, isSuper, returnWeapon)` (:290, :295).
+    fn spawn_projectile(
+        &mut self,
+        f: &mut Fighter,
+        proj: &Proj,
+        strength: f64,
+        is_super: bool,
+        return_weapon: bool,
+    );
+    /// `game.spawnPillar(f, sp)` (fighter.js:336).
+    fn spawn_pillar(&mut self, f: &Fighter, sp: &Special);
+    /// `game.teleportBehind(f)` (fighter.js:324).
+    fn teleport_behind(&mut self, f: &mut Fighter);
 }

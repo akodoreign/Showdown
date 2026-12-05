@@ -38,7 +38,45 @@ pub fn js_hypot(x: f64, y: f64) -> f64 {
     (na * na + nb * nb).sqrt() * max
 }
 
-// P5 will add `js_round` here: JS `Math.round` is half-toward-+inf
-// (round(-0.5) === -0), NOT Rust's half-away-from-zero (round(-0.5) == -1).
-// It matters: `fists` has speed -1.0 and startNormal computes
-// Math.round(W.speed / 2) = Math.round(-0.5) = -0 (fighter.js:258).
+/// ECMAScript `Math.round` (ES-262): nearest integer, ties toward +INF — NOT
+/// Rust's `f64::round` (ties away from zero) and NOT `floor(x + 0.5)`.
+///
+/// Why not `floor(x + 0.5)`: the addend can round UP to the next integer.
+/// Measured on V8: `0.49999999999999994 + 0.5 === 1`, so `floor(x+0.5) === 1`
+/// but `Math.round(0.49999999999999994) === 0`. The port below compares the
+/// EXACT fractional part against 0.5 instead. `x - floor(x)` is exact for every
+/// finite x (Sterbenz: for x >= 1, floor(x) is within a factor of 2 of x; for
+/// 0 < x < 1, floor(x) === 0), so the comparison never sees a rounding artifact.
+/// Verified bit-exact against Node's `Math.round` on 220,035 inputs (adversarial
+/// edges + 200k random + near-half sweeps), 0 mismatches.
+///
+/// Spec steps: NaN/±Inf/±0 pass through (±0 keeps its sign); x > 0 rounds half
+/// toward +INF (`frac >= 0.5`); x < 0 is `-roundHalfDown(|x|)` (ties toward zero
+/// on the magnitude === toward +INF on x), and `-r` at r === 0 yields `-0`
+/// (V8: `Math.round(-0.25) === -0`, `Math.round(-0.5) === -0`).
+///
+/// Why the sim cares: `WEAPONS.fists.speed === -1` and startNormal computes
+/// `Math.round(W.speed / 2)` = `Math.round(-0.5)` = **-0** (fighter.js:258),
+/// while Rust's `(-0.5).round()` is -1 — a one-frame startup divergence on
+/// every disarmed/fists normal. Gates: tests/round-vectors.jsonl + the fists
+/// normals in tests/move-vectors.jsonl (P5).
+pub fn js_round(x: f64) -> f64 {
+    // NaN / ±Inf pass through unchanged.
+    if x.is_nan() || x.is_infinite() {
+        return x;
+    }
+    // ±0 passes through with its sign.
+    if x == 0.0 {
+        return x;
+    }
+    if x > 0.0 {
+        // Nearest, ties toward +INF.
+        let f = x.floor();
+        return if x - f >= 0.5 { f + 1.0 } else { f };
+    }
+    // x < 0: nearest, ties toward +INF == -roundHalfDown(|x|).
+    let y = -x;
+    let f = y.floor();
+    let r = if y - f > 0.5 { f + 1.0 } else { f };
+    -r // r === 0.0 -> -0.0, matching V8's signed zero for negative inputs
+}

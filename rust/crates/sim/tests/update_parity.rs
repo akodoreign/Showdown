@@ -153,6 +153,27 @@ impl SimHooks for StubHooks {
     fn drop_pos(&self, id: u64) -> Option<(f64, f64)> {
         self.drops.get(&id).copied()
     }
+    // P5 sinks — the P4 scenarios never fire them; recorded by move_parity.
+    fn voice(&mut self, _id: &str, _line: &str, _side: i32, _chance: f64) {}
+    fn aura(&mut self, _f: &Fighter, _color: u32, _frames: f64) {}
+    fn popup(&mut self, _f: &Fighter, _text: &str, _color: Option<u32>) {}
+    fn notes(&mut self, _f: &Fighter) {}
+    fn heal_numbers(&mut self, _f: &Fighter, _n: f64) {}
+    fn quake(&mut self, _x: f64, _color: u32, _z: f64) {}
+    fn shake(&mut self, _mag: f64) {}
+    fn breath_fx(&mut self, _f: &Fighter, _breath: rokugan_sim::fighter::Breath) {}
+    fn super_flash(&mut self, _f: &Fighter, _sp: &rokugan_sim::model::Special) {}
+    fn spawn_projectile(
+        &mut self,
+        _f: &mut Fighter,
+        _proj: &rokugan_sim::model::Proj,
+        _strength: f64,
+        _is_super: bool,
+        _return_weapon: bool,
+    ) {
+    }
+    fn spawn_pillar(&mut self, _f: &Fighter, _sp: &rokugan_sim::model::Special) {}
+    fn teleport_behind(&mut self, _f: &mut Fighter) {}
 }
 
 fn nat() -> Fighter {

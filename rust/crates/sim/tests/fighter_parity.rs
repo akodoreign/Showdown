@@ -680,12 +680,12 @@ fn blocking_suite() {
 fn vitals_buff_neutral() {
     let mut v = V::load();
 
-    // S13 — heal / hurtRaw
+    // S13 — heal / hurtRaw (heal now takes the hooks sink for healNumbers)
     let mut f = nat();
-    f.heal(50.0);
+    f.heal(50.0, &mut rokugan_sim::fighter::NoopHooks);
     v.num("heal.full", f.hp);
     f.hp = 900.0;
-    f.heal(200.0);
+    f.heal(200.0, &mut rokugan_sim::fighter::NoopHooks);
     v.num("heal.clamp", f.hp);
     f.hp = 100.0;
     f.hurt_raw(150.0);

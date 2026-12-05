@@ -15,3 +15,4 @@ pub mod fighter;
 pub mod jsmath;
 pub mod model;
 pub mod rng;
+pub mod sound;
