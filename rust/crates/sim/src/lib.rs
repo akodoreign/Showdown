@@ -5,5 +5,11 @@
 //! bit-identical streams for the same seed and call order.
 //! Parity gate: tests/rng_parity.rs against recorded vectors
 //! (regenerate with: node rust/tools/gen_rng_vectors.mjs from the repo root).
+//!
+//! Unit U1: the deterministic match simulation. `model` + `data` carry the
+//! roster/weapon/normal/evade tables (data.rs is generated — see
+//! rust/tools/gen_roster.mjs); the Fighter/Match/AI state machines follow.
 
+pub mod data;
+pub mod model;
 pub mod rng;
