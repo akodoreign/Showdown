@@ -162,7 +162,7 @@ export class Audio {
     for (const id of new Set(had)) this.loadVoices(id);
   }
   save() { try { localStorage.setItem('rs_audio', JSON.stringify({ m: this.musicVol, s: this.sfxVol, v: this.voiceVol, lang: this.voiceLang })); } catch { /* none */ } }
-  setVolumes(m, s) { this.musicVol = m; this.sfxVol = s; if (this.master) this.master.gain.value = s; if (this.music) this.music.volume = m; this.save(); }
+  setVolumes(m, s, v) { this.musicVol = m; this.sfxVol = s; if (v != null) this.voiceVol = v; if (this.master) this.master.gain.value = this.sfxVol; if (this.music) this.music.volume = this.musicVol; if (this.voiceBus) this.voiceBus.gain.value = this.voiceVol; this.save(); }
 
   playMusic(key) {
     if (this.music?.dataset.key === key) return;

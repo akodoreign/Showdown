@@ -3,6 +3,7 @@ import { ROSTER, UNIVERSAL } from './roster.js';
 import { ARENAS } from './arena.js';
 import { DEFAULT_KEYS, DEFAULT_PAD, padFamily, padLabel } from './input.js';
 import { hasFighterModel, outfitsFor, loadOutfitCatalog } from './live-fighter.js';
+import { settings } from './settings.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -216,6 +217,37 @@ export class UI {
     o.innerHTML = `<div class="panel"><h2>Paused</h2><ul class="menu"></ul></div>`;
     const m = this.menu($('.menu', o), items, onPick); m.el = o; return m;
   }
+  // Options: audio volumes + voice language (audio.js, 'rs_audio') and presentation comfort
+  // ('rs_settings': screen shake, screen flash). Changes apply and save immediately.
+  options(app, onClose) {
+    const a = app.audio;
+    const LANGS = { ja: '日本語 Japanese', en: 'English', off: 'Off' };
+    const o = this.overlay('options');
+    o.innerHTML = `<div class="panel"><h2>Options</h2>
+      <div class="optrow"><label for="opt-music">Music</label><input id="opt-music" type="range" min="0" max="1" step="0.05" value="${a.musicVol}"></div>
+      <div class="optrow"><label for="opt-sfx">Sound effects</label><input id="opt-sfx" type="range" min="0" max="1" step="0.05" value="${a.sfxVol}"></div>
+      <div class="optrow"><label for="opt-voice">Voices</label><input id="opt-voice" type="range" min="0" max="1" step="0.05" value="${a.voiceVol}"></div>
+      <div class="optrow"><label for="opt-lang">Voice language</label><button id="opt-lang" type="button">${LANGS[a.voiceLang] ?? a.voiceLang}</button></div>
+      <div class="optrow"><label for="opt-shake">Screen shake</label><input id="opt-shake" type="checkbox"${settings.shake ? ' checked' : ''}></div>
+      <div class="optrow"><label for="opt-flash">Screen flash</label><input id="opt-flash" type="checkbox"${settings.flash ? ' checked' : ''}></div>
+      <div class="hint">Changes save to this browser automatically.</div>
+      <div class="optdone"><button id="opt-done" type="button">Done</button></div></div>`;
+    const close = () => { o.remove(); onClose?.(); };
+    $('#opt-music', o).oninput = e => a.setVolumes(+e.target.value, a.sfxVol, a.voiceVol);
+    $('#opt-sfx', o).oninput = e => a.setVolumes(a.musicVol, +e.target.value, a.voiceVol);
+    $('#opt-voice', o).oninput = e => a.setVolumes(a.musicVol, a.sfxVol, +e.target.value);
+    $('#opt-lang', o).onclick = () => {
+      const order = ['ja', 'en', 'off'];
+      a.setVoiceLang(order[(order.indexOf(a.voiceLang) + 1) % 3]);
+      $('#opt-lang', o).textContent = LANGS[a.voiceLang] ?? a.voiceLang;
+    };
+    $('#opt-shake', o).onchange = e => settings.set('shake', e.target.checked);
+    $('#opt-flash', o).onchange = e => settings.set('flash', e.target.checked);
+    $('#opt-done', o).onclick = close;
+    o.onclick = ev => { if (ev.target === o) close(); };
+    return o;
+  }
+
   moveList(defs, onClose) {
     const o = this.overlay('movelist');
     o.innerHTML = `<div class="panel wide">${defs.map(r => `<div class="ml"><img src="${bust(r.id)}"><div><h3 style="color:${r.color}">${r.name}</h3>
@@ -422,5 +454,5 @@ class HUD {
     c.classList.remove('go'); void c.offsetWidth; c.classList.add('go');
     setTimeout(() => { this.cutFighter = null; }, 820);
   }
-  flash(a) { const f = $('.flash', this.el); f.style.transition = 'none'; f.style.opacity = a; requestAnimationFrame(() => { f.style.transition = 'opacity .35s'; f.style.opacity = 0; }); }
+  flash(a) { if (!settings.flash) return; const f = $('.flash', this.el); f.style.transition = 'none'; f.style.opacity = a; requestAnimationFrame(() => { f.style.transition = 'opacity .35s'; f.style.opacity = 0; }); }
 }

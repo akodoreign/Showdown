@@ -132,6 +132,7 @@ class App {
       { label: 'Training Dojo', act: () => this.versusStart(1, true) },
       { label: 'Move List', act: () => { this.overlay = this.ui.moveList(ROSTER, () => { this.overlay?.remove(); this.overlay = null; }); } },
       { label: 'Controls', act: () => { this.overlay = this.ui.controls(this.input); } },
+      { label: 'Options', act: () => { this.overlay?.remove?.(); this.overlay = this.ui.options(this, () => { this.overlay?.remove(); this.overlay = null; }); } },
       { label: `Difficulty: ${['', 'Easy', 'Normal', 'Hard', 'Master'][this.difficulty]}`, act: () => { this.difficulty = this.difficulty % 4 + 1; localStorage.setItem('rs_diff', this.difficulty); this.toTitle(); } },
       { label: `Voices: ${{ ja: '日本語 Japanese', en: 'English', off: 'Off' }[this.audio.voiceLang]}`, act: () => {
         const order = ['ja', 'en', 'off']; this.audio.setVoiceLang(order[(order.indexOf(this.audio.voiceLang) + 1) % 3]); this.toTitle(); } },
@@ -260,6 +261,7 @@ class App {
       { label: 'Resume', act: () => { this.paused.el.remove(); this.paused = null; } },
       ...(m.opts.training ? [{ label: 'Motion library', act: () => openMotionBrowser(this) }] : []),
       { label: 'Move List', act: () => { this.overlay = this.ui.moveList([m.f[0].def, m.f[1].def], () => { this.overlay?.remove(); this.overlay = null; }); } },
+      { label: 'Options', act: () => { this.overlay?.remove?.(); this.overlay = this.ui.options(this, () => { this.overlay?.remove(); this.overlay = null; }); } },
       { label: 'Restart', act: () => this.startMatch(this.lastOpts) },
       { label: 'Quit to Title', act: () => this.quit() },
     ], (it) => it.act());

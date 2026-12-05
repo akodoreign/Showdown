@@ -241,3 +241,12 @@ h2 { font-family: var(--brush); letter-spacing: .08em; font-weight: 600; margin:
 .pv .colours .sw i { width: 16px; height: 16px; background: var(--sw); border: 1px solid #000; }
 .pv .colours .sw.on { border-color: var(--gold); box-shadow: 0 0 8px var(--gold); }
 .pv .colours .sw:disabled:not(.on) { opacity: .35; cursor: default; }
+
+/* Options overlay: audio volumes, voice language, presentation comfort */
+.optrow { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 9px 0; }
+.optrow label { color: #f4ecdc; }
+.optrow input[type="range"] { width: 230px; accent-color: #e8b84a; }
+.optrow input[type="checkbox"] { width: 18px; height: 18px; accent-color: #e8b84a; }
+.optrow button { background: #2a1d14; color: #f4ecdc; border: 1px solid #6a4a2a; padding: 4px 12px; cursor: pointer; }
+.optdone { text-align: center; margin-top: 16px; }
+.optdone button { background: #e8b84a; color: #20180e; border: 1px solid #6a4a2a; padding: 7px 22px; cursor: pointer; font-weight: 600; }

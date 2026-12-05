@@ -9,6 +9,7 @@ import { restoreYasurugiChestCap, applyYasurugiChestCap } from './anim/yasurugi-
 import { CommandReader } from './input.js';
 import { AI } from './ai.js';
 import { attackMaterial, guardSound, impactSound, releaseSound } from './audio.js';
+import { settings } from './settings.js';
 
 const TAUNT_TICKS = 60;
 const LENS_SHIFT = 0.19;   // share of the screen height the view is shifted down (see render)
@@ -625,7 +626,7 @@ export class Match {
   popup(f, text, color = 0xffffff) { this.hud.popup(f.side, text, color); }
   // the struck fighter trembles through the hitstop (render-only offset, see render())
   shakeHit(f, frames) { f.hitShake = Math.max(f.hitShake ?? 0, frames); }
-  shake(n) { this.shakeT = Math.max(this.shakeT, n); this.shakeMag = Math.max(this.shakeMag, n * 0.012); }
+  shake(n) { if (!settings.shake) return; this.shakeT = Math.max(this.shakeT, n); this.shakeMag = Math.max(this.shakeMag, n * 0.012); }
 
   // ---------------------------------------------------------------- camera + render sync
   render() {
