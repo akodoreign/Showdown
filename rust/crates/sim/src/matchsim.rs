@@ -1,0 +1,224 @@
+//! matchsim.rs — the Match (game.js `Match` class), ported unit by unit.
+//!
+//! U1-P6 establishes the skeleton: the sim state, the constructor, `startRound`
+//! and `speakIntro`. The design rule carried over from Fighter (P3-P5): Match
+//! holds **only simulation state** — every method takes its output sink as a
+//! `hooks: &mut impl MatchHooks` parameter, so the crate stays free of
+//! renderer/audio/HUD concerns and the parity probe can record every call.
+//!
+//! Parity-critical RNG sites in this slice (the shared `Match.rng` stream,
+//! ADR-007):
+//!   - `speakIntro` draws exactly once (game.js:46) — the intro gesture index.
+//!   - `render()` draws twice per call while `shakeT > 0` (game.js:706) and
+//!     bumps `drop.t` (game.js:672); those land with the step/render port (P6e).
+//!
+//! Deferred to their own units (fields absent here on purpose — adding an
+//! unused field would trip dead_code): projectiles/pillars/drops (P9), grasp
+//! (P8), train/KO state (P10), AI (P11/U2), input readers (P6e/step).
+
+use crate::data;
+use crate::fighter::Fighter;
+use crate::rng::Rng;
+
+/// Round numerals for the round stamp (game.js:61). Beyond the seventh round
+/// the stamp falls back to the arabic numeral (game.js:62 `?? this.round`).
+const ROUND_NUMERALS: [&str; 7] = ["壱", "弐", "参", "肆", "伍", "陸", "漆"];
+
+/// Match construction options (game.js:24 `this.opts = { rounds: 2, timer: 60,
+/// difficulty: 2, ...opts }`). The JS merge applies defaults for anything the
+/// caller omits; `MatchOpts::new` reproduces that so a partial spec behaves
+/// exactly like the JS spread.
+#[derive(Clone, Debug)]
+pub struct MatchOpts {
+    /// Fighter ids from the roster (js/roster.js); resolved via data::fighter_def.
+    /// Held as String so a probe can build opts from parsed JSON ids (the JS
+    /// `opts.p1/p2` are def objects; the id is the sim-relevant half).
+    pub p1: String,
+    pub p2: String,
+    pub seed: u32,
+    pub rounds: f64,
+    pub timer: f64,
+    pub difficulty: f64,
+    /// `false` / `true` / `'rage'` in JS (game.js:37, :119). Modelled as an
+    /// enum; only `Off` is exercised until the training port (P10).
+    pub training: Training,
+    /// AI-controlled sides (game.js:31). Consumed by the AI port (P11/U2);
+    /// held here so the constructor shape stays faithful.
+    pub cpu1: bool,
+    pub cpu2: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Training {
+    Off,
+    Basic,
+    Rage,
+}
+
+impl MatchOpts {
+    /// Defaults mirror game.js:24 (`rounds: 2, timer: 60, difficulty: 2`).
+    pub fn new(p1: impl Into<String>, p2: impl Into<String>, seed: u32) -> MatchOpts {
+        MatchOpts {
+            p1: p1.into(),
+            p2: p2.into(),
+            seed,
+            rounds: 2.0,
+            timer: 60.0,
+            difficulty: 2.0,
+            training: Training::Off,
+            cpu1: false,
+            cpu2: false,
+        }
+    }
+}
+
+/// Match-level output sinks (game.js `this.audio` / `this.hud` / `this.events`,
+/// reached through the ctx that `Object.assign(this, ctx)` installs at :25).
+/// Fighter-level effects travel through `fighter::SimHooks` instead — this
+/// trait is only what Match itself emits around the sim.
+///
+/// Object-safe by construction (scalar/`&str` args only), so a probe can hold
+/// `Box<dyn MatchHooks>` if it ever needs to.
+pub trait MatchHooks {
+    /// `audio.voice(id, line, side, chance, index)` (game.js:48). Returns the
+    /// line length in seconds; `None` is JS `undefined`, which `speakIntro`
+    /// coalesces to 0 (`?? 0`). The headless harness stubs this to undefined,
+    /// pinning replyFrame=16 / fightFrame=100 for the recorded baselines.
+    fn voice(&mut self, id: &str, line: &str, side: i32, chance: f64, index: f64) -> Option<f64>;
+    /// `audio.sfx(name)` (game.js:64 'taiko', :104 'fight').
+    fn sfx(&mut self, name: &str);
+    /// `hud.stamp(big, small)` (game.js:62) — the round hanko.
+    fn stamp(&mut self, big: &str, small: &str);
+    /// `hud.victoryOff?.()` (game.js:59) — optional chain; always called here.
+    fn victory_off(&mut self);
+    /// `emit('roundStart', { round })` (game.js:72) via `this.events` (:41).
+    fn emit(&mut self, kind: &str, round: f64);
+}
+
+/// The Match simulation state. Renderer/ctx fields (scene, camera, fx, sprites,
+/// arena) are deliberately absent — they are output concerns, not sim state.
+#[derive(Debug)]
+pub struct Match {
+    /// Seeded stream shared with both AI instances (game.js:26, ADR-007).
+    pub rng: Rng,
+    /// Seconds elapsed (game.js:27, += 1/60 each step).
+    pub time: f64,
+    /// Side 1 then side 2 (game.js:28).
+    pub f: [Fighter; 2],
+
+    // round / flow state (game.js:33-35, :58-66)
+    pub round: f64,
+    pub hitstop: f64,
+    pub freeze: f64,
+    pub slow: f64,
+    pub shake_t: f64,
+    pub shake_mag: f64,
+    /// 'intro' | 'fight' | 'ko' (game.js:58, :106).
+    pub phase: &'static str,
+    /// Phase frame counter (game.js:58).
+    pub pf: f64,
+    /// Round clock in seconds (game.js:58).
+    pub clock: f64,
+    pub first_blood: bool,
+    /// Per-side combo hit counts (game.js:63).
+    pub combo: [f64; 2],
+    /// Intro pacing (game.js:65-66, :69-70).
+    pub fight_frame: f64,
+    pub reply_frame: f64,
+    pub over: bool,
+
+    // camera state (game.js:34; the render-side lens/aim/punch land with P6e/P12)
+    pub cam_x: f64,
+    pub cam_z: f64,
+    pub cam_depth: f64,
+
+    pub opts: MatchOpts,
+}
+
+impl Match {
+    /// `new Match(opts, ctx)` (game.js:23-39). `ctx`'s output surface is the
+    /// `hooks` parameter; the sprite/reader/AI construction lines (:29-31) are
+    /// render/input/AI concerns that land with their own units.
+    pub fn new(hooks: &mut impl MatchHooks, opts: MatchOpts) -> Match {
+        let mut m = Match {
+            rng: Rng::new(opts.seed),
+            time: 0.0,
+            f: [
+                Fighter::new(data::fighter_def(&opts.p1), 1),
+                Fighter::new(data::fighter_def(&opts.p2), 2),
+            ],
+            round: 1.0,
+            hitstop: 0.0,
+            freeze: 0.0,
+            slow: 0.0,
+            shake_t: 0.0,
+            shake_mag: 0.0,
+            phase: "intro",
+            pf: 0.0,
+            clock: opts.timer,
+            first_blood: false,
+            combo: [0.0, 0.0],
+            fight_frame: 100.0,
+            reply_frame: 0.0,
+            over: false,
+            cam_x: 0.0,
+            cam_z: 12.6,
+            cam_depth: 0.0,
+            opts,
+        };
+        m.start_round(hooks);
+        m
+    }
+
+    /// `startRound()` (game.js:51-73).
+    ///
+    /// The projectile/pillar/drop mesh teardown (:53-55) and `grasp = null`
+    /// (:52) are omitted here: those lists are always empty at construction and
+    /// during the intro, and the fields land with P8/P9. `scene.remove` is a
+    /// render sink regardless.
+    pub fn start_round(&mut self, hooks: &mut impl MatchHooks) {
+        self.f[0].reset(-2.2);
+        self.f[1].reset(2.2);
+        // emoteCue is a render cue (game.js:57) — not modelled (P12).
+        self.phase = "intro";
+        self.pf = 0.0;
+        self.clock = self.opts.timer;
+        hooks.victory_off();
+        let final_round = self.f.iter().all(|f| f.wins == self.opts.rounds - 1.0) && self.opts.rounds > 1.0;
+        let round_num = format!("{}", self.round as i64);
+        let big = if final_round {
+            "決"
+        } else {
+            ROUND_NUMERALS
+                .get((self.round as usize).saturating_sub(1))
+                .copied()
+                .unwrap_or(round_num.as_str())
+        };
+        let small_owned = format!("Round {}", self.round as i64);
+        let small = if final_round { "Final Round" } else { small_owned.as_str() };
+        hooks.stamp(big, small);
+        self.first_blood = false;
+        self.combo = [0.0, 0.0];
+        hooks.sfx("taiko");
+        self.fight_frame = 100.0;
+        self.reply_frame = 0.0;
+        if self.round == 1.0 {
+            let seconds = self.speak_intro(hooks, 0);
+            self.reply_frame = 16.0_f64.max((seconds * 60.0).ceil() + 9.0);
+            self.fight_frame = 100.0_f64.max(self.reply_frame + 35.0);
+        }
+        hooks.emit("roundStart", self.round);
+    }
+
+    /// `speakIntro(f)` (game.js:45-49). Draws ONE value from the shared stream
+    /// (the intro gesture index) and returns the voice line length in seconds
+    /// (`?? 0`). `f.emoteCue` is a render cue and is not modelled.
+    fn speak_intro(&mut self, hooks: &mut impl MatchHooks, idx: usize) -> f64 {
+        let (id, side, mult) = {
+            let f = &self.f[idx];
+            (f.def.id, f.side, if f.def.id == "yasurugi" { 1.0 } else { 2.0 })
+        };
+        let index = (self.rng.next() * mult).floor();
+        hooks.voice(id, "intro", side, 1.0, index).unwrap_or(0.0)
+    }
+}
