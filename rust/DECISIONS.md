@@ -1,0 +1,112 @@
+# DECISIONS — Rokugan Showdown → Rust (rust-anything whole-app port)
+
+Source of truth for the port. Numbered in order, never renumbered; a changed
+decision gets a new superseding ADR. Format per the rust-anything whole-app skill.
+
+## ADR-001: Native Rust app on a custom wgpu stack
+Status: accepted (2026-12-05) — user round 1 Q1
+Context: The game is a browser app (index.html + ES modules + Three.js) hosted
+today by the WebView2 launcher in `desktop/`. "Whole engine in Rust" means no JS
+at runtime. Analyzer fit for `three` is unknown — there is no Rust crate for it;
+it is the thing being replaced, not bridged.
+Decision: The lifted app is a native desktop application: winit windowing,
+custom wgpu renderer, Rust simulation/animation/audio/UI. No WebView, no JS, no
+V8 at runtime. The existing `desktop/` launcher keeps hosting the JS game for the
+v0.91.x line until cutover (ADR-004).
+Consequences: The renderer, skinning, material/lighting pipeline, UI, and audio
+graph are all written (or crate-assembled) in Rust. Three.js semantic traps
+(sRGB/tone mapping, PBR model, UTF-16 strings, insertion-ordered maps, JS number
+formatting) become Rust implementation concerns tracked in rust/research/.
+
+## ADR-002: Equivalence bar — sim parity + approved-look visuals
+Status: accepted (2026-12-05) — user round 1 Q2
+Context: GPU output can never be byte-identical across APIs; the match simulation
+can be, once the engine is deterministic (ADR-007). The camera framing (VIEW=2.0,
+fighters at half size, feet ~82%) and approved art direction are user-locked.
+Decision: Per unit, parity = identical simulation state after N frames with a
+seeded RNG (float tolerance 1e-9 on record/replay), verified by rust-anything
+diff/gate. Visual parity = the approved look preserved (camera framing locked;
+per-wave screenshot comparisons against the JS game). Engine upgrades are
+authorized mid-port (user 2026-12-05: "don't hesitate to update and upgrade the
+engine while you convert it") — improvements land after a unit's parity gate
+passes, never as a way to dodge it.
+Consequences: Determinism work precedes recording. Visual review is per wave,
+not per frame. Upgrades are tracked as their own units/notes in MAP.md.
+
+## ADR-003: Scope — the whole repo, QA tools included
+Status: accepted (2026-12-05) — user round 1 Q3 (user chose beyond recommendation)
+Context: Analyzer: 104 units — 47 ready, 4 caution, 53 blocked (all
+`tools/playtest/*.mjs` QA scripts, blocked on dynamic code: eval / new Function /
+computed imports), `vendor/` Three.js 31k lines.
+Decision: Port scope = game engine + assets + audio + UI, AND the 53 QA tools
+reworked in Rust. Blocked units follow the kit rule: research the blocker first,
+then port them together with the piece that uses them (dynamic-code parts become
+explicit registries or Rust-side dispatch). `vendor/` (three, jsm loaders/utils)
+is REPLACED by Rust crates, not ported unit-by-unit. The 121 hidden test
+dependency files stay hidden.
+Consequences: QA tooling parity matters for future regression work; the blocked
+list is work, not exclusion. Vendor replacement is tracked as research topics,
+not units.
+
+## ADR-004: Cutover at the first fully-playable Rust milestone
+Status: accepted (2026-12-05) — user round 1 Q4 (user chose beyond recommendation)
+Context: Kit default is lift-only-at-zero-fallback; the JS game keeps shipping
+(v0.91.2 release untouched) meanwhile.
+Decision: The cutover point is the first fully-playable Rust app — every shipped
+feature working (roster, outfits, stages, arcade, versus, training, options,
+attract tour). At that milestone the Rust app becomes the shipping game; the JS
+game remains the parity oracle and reference. The kit lift cleanup (remove
+fallbacks/kill switches, flatten crates, app_cases in CI) follows as hardening,
+not as the cutover gate. Per-wave checkpoint reports continue (ADR-008).
+Consequences: "Fully playable" is the acceptance bar at cutover; partial-feature
+Rust builds are dev milestones only. The v0.91.2 GitHub release stays as is;
+the next release ships the Rust app.
+
+## ADR-005: Cross-platform from day one
+Status: accepted (2026-12-05) — user round 1 Q5 (user chose beyond recommendation)
+Context: winit/wgpu are portable; the current release is Windows-only x64 and all
+local development/testing happens on Windows 11.
+Decision: Windows x64, macOS, and Linux are all targets from day one: portable
+code only (no Windows-only assumptions in engine crates; platform layering behind
+traits), Windows is the primary dev/test platform. Cross-build verification
+(CI matrix or local cross toolchains) lands before cutover; it does not block
+engine work.
+Consequences: Input mapping, filesystem paths, audio backends, and windowing go
+through portable crate APIs. A GitHub Actions matrix (or equivalent) is a
+cutover-prep unit in MAP.md.
+
+## ADR-006: Fresh saves; same settings semantics
+Status: accepted (2026-12-05) — standing default, stated for the record
+Context: Browser settings live in localStorage (`rs_audio`, `rs_settings`,
+`rs_diff`, `rs_keys`, `rs_pad`, `rs_padowner`); a native app cannot read them.
+Decision: The Rust app starts with fresh saves/settings; the options UI and key
+semantics stay identical; on-disk config = JSON under the platform appdata dir
+(`%LOCALAPPDATA%\Rokugan Showdown` on Windows), replacing the WebView2 profile
+path convention.
+Consequences: No save migration tooling. localStorage keys remain authoritative
+for the JS game until cutover.
+
+## ADR-007: Determinism first — seeded PRNG is engine unit #0
+Status: accepted (2026-12-05) — prerequisite implied by ADR-002 + kit method
+Context: rust-anything record/replay requires the original to be reproducible.
+The JS engine draws on Math.random at 22+ sites (ai.js 16 incl. per-match AI
+style, game.js evade/variant/pushback/quotes/puffs/shake). This was already List
+#4 item L4-4 (replay system, user-approved: "sure you got unlimited time").
+Decision: Before recording, the JS game gets a seeded PRNG (mulberry32, new
+`js/rng.js`) replacing gameplay-affecting Math.random sites; cosmetic sites
+(particles/shake/quotes) may stay random or be seeded — recorded cases normalize
+cosmetic noise. Behavior distribution is unchanged; replays become possible.
+Consequences: L4-4 merges into the port as unit #0 (JS side). The Rust engine is
+born deterministic (no Math.random equivalent; explicit seeded Rng handles).
+
+## ADR-008: Checkpoint cadence — report per wave, HANDOFF per session
+Status: accepted (2026-12-05) — kit default kept alongside ADR-004
+Context: Kit default stops for user go-ahead after each wave; the user set the
+cutover milestone (ADR-004) and works autonomously ("im just going to let you
+run").
+Decision: Report at each wave completion (units done, gate + diff results,
+fallback rate, what is left); write `rust/HANDOFF.md` at session end. Plan and
+first-unit approval (kit step 1) happened via round-1/round-2 grilling; no
+further per-wave approval pauses unless a decision changes.
+Consequences: Work continues across waves without blocking; surprises surface at
+checkpoints and in HANDOFF.md.

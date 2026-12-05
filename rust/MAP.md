@@ -1,0 +1,75 @@
+# MAP — Rokugan Showdown whole-engine port to Rust
+
+Carries the port between sessions (rust-anything whole-app method). Read this
+first, then `HANDOFF.md` if it exists, then `DECISIONS.md` for the live ADRs.
+Pointers only — nothing here copies another file.
+
+## Goal
+
+The whole engine in Rust: a native app (winit + custom wgpu stack, ADR-001) that
+plays Rokugan Showdown with sim parity (ADR-002) against the JS game, which stays
+as the parity oracle and reference until cutover at the first fully-playable
+Rust milestone (ADR-004). Cross-platform targets from day one (ADR-005). QA tools
+are in scope (ADR-003). Determinism first (ADR-007).
+
+## ADRs
+
+`DECISIONS.md` ADR-001 … ADR-008 (shape/stack, equivalence bar, scope, cutover,
+targets, saves, seeded-PRNG unit #0, checkpoint cadence). Supersede, never edit.
+
+## Unit index and states
+
+Measured state: `rust/plan.md` (rust-anything analyze --whole-app, commit 48a94c1)
+and `rust-anything map --write` output when crates exist. States: `open`,
+`claimed by <session> <date>`, `done` (with gate + replay results).
+
+- Wave 0 leaves (`js/fit/`, decal data, playtest leaves): open.
+- Wave 1 (`tools/`, `vendor/jsm/loaders/`): open — loaders are REPLACED not
+  ported (ADR-003); `tools/` QA units rework dynamic-code blockers per kit rule.
+- Wave 2 engine core — analyzer says `js/`, `js/anim/` = one tangled 13,838-line
+  piece. Kit rule: take a tangled core as one piece, BUT the port decomposes it
+  into claimable sub-units (MAP owns the decomposition):
+  - U0 rng/determinism (JS side, ADR-007) — open
+  - U1 sim-core: fighter.js + game.js match resolution — open
+  - U2 ai.js CPU — open
+  - U3 anim: animator + motion clips + rig playback — open
+  - U4 renderer: live-fighter/showcase/fx → wgpu — open
+  - U5 audio graph — open
+  - U6 input (keyboard/pad, facing-relative intent) — open
+  - U7 UI/screens (select/HUD/cards/options/dojo) — open
+  - U8 modes/flow: arcade road, versus, training, attract tour — open
+  (Sub-unit boundaries are proposals; refine when claimed. One session claims one
+  unit at a time; claimed units are not touched by others.)
+- Waves 3+ QA tools (53 blocked units): open — rework per ADR-003, ported with
+  the pieces that use them.
+- `vendor/` (three 31k lines, jsm utils): REPLACED — not ported (ADR-003);
+  tracked via research topics below.
+
+## Research (rust/research/, primary sources only, cited)
+
+- renderer-wgpu.md — Three.js→wgpu look parity, GLB/skinning pipeline — running
+- audio-rust.md — ogg/voice/SFX/ducking crates — running
+- ui-native.md — egui vs custom for the stylized screens — running
+- record-harness.md — headless sim recording options for rust-anything — running
+- input-motion-clip.md — input mapping + motion clip format/retargeting — running
+
+Read a topic's file BEFORE porting any unit it covers.
+
+## Open questions (round-2 frontier)
+
+- UI approach for the native screens (Q6 — asked; research ui-native.md feeds).
+- Recording harness shape (Q7 — waits on record-harness.md facts).
+- First-unit approval (kit step 1) — proposed: U0 seeded PRNG (asked as Q8).
+
+## Out of scope
+
+- The 121 hidden test-dependency files under tools/playtest (stay hidden).
+- The published v0.91.2 release (ZIP/assets untouched; next release ships Rust).
+- akodoreign/Traveler + akodoreign/Squirrel repos (READ-ONLY lore reference).
+- Camera framing changes (VIEW=2.0, feet ~82% are user-locked; ADR-002).
+
+## Session log
+
+- 2026-12-05 ~05:00 — kit installed (fork @ a17a9e70, v2.0.0); analyze --whole-app
+  committed (rust/plan.md, 48a94c1); round-1 grill answered; ADR-001…008 written;
+  GLOSSARY seeded; research dispatched (5 topics). Next: round-2 answers → U0.
