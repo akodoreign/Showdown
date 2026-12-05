@@ -11,5 +11,6 @@
 //! rust/tools/gen_roster.mjs); the Fighter/Match/AI state machines follow.
 
 pub mod data;
+pub mod fighter;
 pub mod model;
 pub mod rng;
