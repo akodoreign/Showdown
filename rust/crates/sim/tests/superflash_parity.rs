@@ -358,6 +358,16 @@ impl MatchHooks for RecHooks {
                 self.calls.push(J::Arr(vec![J::Str("emit".into()), J::Str(kind.into()), J::Obj(vec![])]));
             }
             // Hit is never emitted by the method under test — exhaustiveness arm.
+            EmitPayload::Block { attacker, defender } => {
+                self.calls.push(J::Arr(vec![
+                    J::Str("emit".into()),
+                    J::Str(kind.into()),
+                    J::Obj(vec![
+                        ("attacker".into(), J::Str(attacker)),
+                        ("defender".into(), J::Str(defender)),
+                    ]),
+                ]));
+            }
             EmitPayload::Hit { .. } => {}
         }
     }

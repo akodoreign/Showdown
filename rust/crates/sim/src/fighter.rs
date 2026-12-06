@@ -370,6 +370,11 @@ pub struct Move {
     /// (frame, action) pairs, ascending — max two (projectile startup + pre-cost).
     pub hooks: Vec<(i32, Hook)>,
     pub contact: Option<Contact>,
+    /// JS `m.graspRelease` — the toss direction (+-1.0, `Math.sign(press.x) || 1`)
+    /// written by updateGrasp's throw release (game.js:304, lands with P8) and
+    /// read by hit for the toss flag (game.js:339 `!proj && !!m.graspRelease`).
+    /// None mirrors JS absent/undefined (falsy).
+    pub grasp_release: Option<f64>,
 }
 
 impl Move {
@@ -423,6 +428,7 @@ impl Move {
             counter_anim: None,
             hooks: Vec::new(),
             contact: None,
+            grasp_release: None,
         }
     }
 }

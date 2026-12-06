@@ -361,6 +361,16 @@ impl MatchHooks for RecHooks {
             EmitPayload::Clash => {
                 self.calls.push(J::Arr(vec![J::Str("emit".into()), J::Str(kind.into()), J::Obj(vec![])]));
             }
+            EmitPayload::Block { attacker, defender } => {
+                self.calls.push(J::Arr(vec![
+                    J::Str("emit".into()),
+                    J::Str(kind.into()),
+                    J::Obj(vec![
+                        ("attacker".into(), J::Str(attacker)),
+                        ("defender".into(), J::Str(defender)),
+                    ]),
+                ]));
+            }
             EmitPayload::Hit { attacker, defender, dmg, move_name, is_super, counter } => {
                 let mut obj: Vec<(String, J)> = vec![
                     ("attacker".into(), J::Str(attacker)),

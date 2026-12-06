@@ -14,18 +14,19 @@
 //!
 //! Deferred to their own units (fields absent here on purpose — adding an
 //! unused field would trip dead_code): the pillar list and the projectile
-//! UPDATE/puff machinery (they call hit — lands with the P7 hit group), train
-//! state (P10e), AI (P11/U2), input readers (P6e/step). Landed since this
-//! note was first written: drops (P9), koStep's winner/quote state (P10d),
-//! the KO-flow state (ko_winner/ko_loser/punch/shake_enabled, P10a), grasp
-//! (P8b2) and the projectile list + spawn leaf (P9b).
+//! UPDATE/puff machinery (they call hit — land with the update/pillar leaf),
+//! train state + the trainFrames calls inside hit (P10e), AI (P11/U2), input
+//! readers (P6e/step). Landed since this note was first written: drops (P9),
+//! koStep's winner/quote state (P10d), the KO-flow state (ko_winner/ko_loser/
+//! punch/shake_enabled, P10a), grasp (P8b2), the projectile list + spawn leaf
+//! (P9b) and the hit resolution leaf (P7 hit group).
 
 use crate::data;
 use crate::fighter::{Buff, BuffKind, Fighter, Move, State};
 use crate::jsmath;
 use crate::model::{Effect, Proj, Special};
 use crate::rng::Rng;
-use crate::sound::{attack_material, release_sound};
+use crate::sound::{attack_material, attack_material_projectile, guard_sound, impact_sound, release_sound};
 
 /// Round numerals for the round stamp (game.js:61). Beyond the seventh round
 /// the stamp falls back to the arabic numeral (game.js:62 `?? this.round`).
@@ -82,8 +83,9 @@ impl MatchOpts {
 /// The payload of a `this.events(kind, payload)` emission (game.js:41). Each
 /// variant mirrors one object literal the JS game emits; [`EmitPayload::kind`]
 /// is the event name. The enum is Sized, so `MatchHooks` stays object-safe.
-/// Further emit kinds (super, hit, throwBreak, matchEnd) add variants as their
-/// ports land.
+/// Landed so far: roundStart, ko, super, matchEnd, clash, hit (both the
+/// damage-branch and the armored call sites) and block. The remaining emit
+/// kind is throwBreak (game.js:291, lands with P8's updateGrasp).
 #[derive(Clone, Debug, PartialEq)]
 pub enum EmitPayload {
     /// `emit('roundStart', { round })` (game.js:72).
@@ -109,6 +111,10 @@ pub enum EmitPayload {
     /// `emit('clash', {})` (game.js:333) — both armed normal attacks met on the
     /// same frame; the empty object payload carries no fields.
     Clash,
+    /// `emit('block', { attacker, defender })` (game.js:369) — a guarded hit.
+    /// Both values are def.id strings; the JS key order is attacker then
+    /// defender (jcmp is order-sensitive).
+    Block { attacker: String, defender: String },
     /// `emit('hit', {...})` — a landed hit. The JS object literal differs per
     /// call site: armored (game.js:419) carries only `{attacker, defender,
     /// dmg}`; the normal damage branch (:438) adds `{move, super}`;
@@ -139,6 +145,7 @@ impl EmitPayload {
             EmitPayload::Super { .. } => "super",
             EmitPayload::MatchEnd { .. } => "matchEnd",
             EmitPayload::Clash => "clash",
+            EmitPayload::Block { .. } => "block",
             EmitPayload::Hit { .. } => "hit",
         }
     }
@@ -1367,6 +1374,355 @@ impl Match {
         // this.audio.sfx(releaseSound(P.kind));  (game.js:567 — outside the
         // loop; audio.js:5-10 RELEASES table, 'throw' fallback.)
         hooks.sfx(release_sound(p.kind));
+    }
+
+    // ------------------------------------------------------------- P7: hit
+
+    // `hit(att, def, m, proj = null)` (game.js:336-439) — the single damage
+    // resolution leaf. Every landed contact in the game funnels through it:
+    // resolveHits' melee scan (P6e), updateProjectiles' projectile contacts
+    // (the update leaf), updatePillars' lane strike (the pillar leaf),
+    // updateGrasp's throw release and tryGrab (P8). Callers pass the move by
+    // reference — melee paths clone `att.move_`, projectile paths clone
+    // `projectiles[i].move_` (JS passes the live objects; hit itself never
+    // mutates the move). `proj` is an INDEX into `self.projectiles` (JS passes
+    // the object; indices are this port's identity pattern — Grasp, Drop and
+    // Projectile.owner all work the same way), and :349's `proj.dead = true`
+    // mutates through the index.
+    //
+    // The ONE rng draw is the evade-buff roll (:350), short-circuited by
+    // !toss, a non-taunt state, a live evade buff (t > 0) and a non-super
+    // move; every other path draws nothing (the hurt voice uses audio.js's
+    // internal Math.random, which the record harness stubs out and which
+    // never touches Match.rng).
+    //
+    // Emits: Block (:369, new variant), the armored 3-key Hit (:419 — RAW
+    // dmg, early return, the victim keeps its state), and the main 5-key Hit
+    // (:438 — ROUNDED dmg + move + super). ko/counter_strike emit their own
+    // payloads from inside.
+    //
+    // Dropped as render-only (documented at each site): pos (:341),
+    // fx.sparks/impact/blood (:357/:363/:385-386), the bladed computation
+    // (:384 — feeds fx only), sprites/hasPlates/'armorHit' (:389-392 — the
+    // record harness stubs sprites empty, so the oracle never fires the plate
+    // sound), dmgTaken/burst/wearDamage (:395-405 — not modeled), rumble
+    // (:408-409), visualHitRole/visualHeadHit (:426/:429 — not modeled),
+    // hud.comboCount/callout (:434-437 — the first_blood STATE write is kept,
+    // the callouts are not), ai.noteBlock (:367 — P11) and both trainFrames
+    // calls (:368/:431 — P10e; train is null outside training, so the oracle
+    // never sees them). The sfx VOLUME argument (:391) is audio-internal and
+    // never recorded. `hitShake` IS kept (fighter.rs:507 — "set by shakeHit").
+    //
+    // Fidelity notes: `m.stop` is a plain f64 — JS's `?? 8` fallback (:406)
+    // is baked into move construction (the P5 move gates pin it); a blank
+    // move's 0.0 is a test placeholder and blank moves are never hit sources.
+    // Math.max's NaN semantics diverge from Rust's f64::max (JS Math.max(2,
+    // NaN) = NaN vs Rust 2.0.max(NaN)… Rust ignores NaN), but damage_of is
+    // finite by construction (coalesced dmg/hits, finite stats) so the
+    // divergence is unreachable.
+    pub fn hit(&mut self, att: usize, def: usize, m: &Move, proj: Option<usize>, hooks: &mut impl MatchHooks) {
+        // :337 `if (!m || this.phase === 'ko') return;` — m is a &Move (cannot
+        // be null); the phase guard is the live half.
+        if self.phase == "ko" {
+            return;
+        }
+        // :338 wasHurt — feeds the match-level combo bookkeeping (:433) and the
+        // deferred trainFrames calls (:368/:431).
+        let was_hurt = matches!(
+            self.f[def].state,
+            State::Hitstun | State::Knockdown | State::Stunned
+        );
+        // :339 `const toss = !proj && !!m.graspRelease;`
+        let toss = proj.is_none() && m.grasp_release.is_some();
+        // :340 one landed hit per swing — the ledger below writes hitDoneFrame.
+        if proj.is_none() && self.f[att].hit_done_frame == self.f[att].mf {
+            return;
+        }
+        // :342-345 contact ledger: `if (!proj || att.move?.guard !== 'throw')`
+        // — a lingering projectile has its own ledger and never spends the new
+        // grab's catch. (`!proj` is `proj.is_none()`; the throw-guard clause
+        // keeps writing for a None move via map_or's default.)
+        if proj.is_none() || self.f[att].move_.as_ref().map_or(true, |am| am.guard != "throw") {
+            self.f[att].hit_count += 1.0;
+            self.f[att].last_hit_f = self.f[att].mf;
+            self.f[att].hit_done_frame = self.f[att].mf;
+        }
+        // :346 `if (def.invulnAgainst(proj ? null : m) > 0 || def.state === 'ko') return;`
+        // — invuln_against reads only the move NAME (fighter.js:76).
+        if self.f[def].invuln_against(if proj.is_some() { None } else { Some(m.name) }) > 0.0
+            || self.f[def].state == State::Ko
+        {
+            return;
+        }
+        // :348 counter stances (Razor's Edge, Kakita's First Stance, Wolf's
+        // Bite, When the Veil Moves) — a bare counter eats the hit and strikes
+        // back. JS calls counterStrike(def, att): the counter-Holder leads.
+        if self.f[def].countering && proj.is_none() {
+            self.counter_strike(def, att, hooks);
+            return;
+        }
+        // :349 Razor additionally EVADES a live projectile (the move's def is
+        // the counter special; id 'razor' — natsuko, roster.js:31).
+        if let Some(pi) = proj {
+            if self.f[def].countering
+                && self.f[def].move_.as_ref().and_then(|mv| mv.def).is_some_and(|sp| sp.id == "razor")
+            {
+                let def_side = self.f[def].side;
+                hooks.popup(def_side, "Evaded", 0xffffff);
+                self.projectiles[pi].dead = true;
+                return;
+            }
+        }
+        // :350 the evade-buff roll — THE ONLY rng DRAW in hit. JS short-circuits:
+        // the draw happens only when !toss, the defender is not taunting, the
+        // evade buff is live and the move is not a super.
+        if !toss && self.f[def].state != State::Taunt && !m.super_move {
+            let evade_mag = self.f[def].buff(BuffKind::Evade).map(|b| b.mag);
+            if let Some(mag) = evade_mag {
+                let roll = self.rng.next();
+                if roll < mag {
+                    let def_side = self.f[def].side;
+                    hooks.popup(def_side, "Evade!", 0xffffff);
+                    self.f[def].afterimage = 12.0;
+                    return;
+                }
+            }
+        }
+        // :351 `Math.sign(def.x - (proj ? proj.x - proj.vx : att.x)) || att.facing`
+        // — Math.sign's 0 AND NaN both fall through to att.facing (JS `||`).
+        let gap = match proj {
+            Some(pi) => {
+                let p = &self.projectiles[pi];
+                self.f[def].x - (p.x - p.vx)
+            }
+            None => self.f[def].x - self.f[att].x,
+        };
+        let s = gap.signum();
+        let dir = if s != 0.0 && !s.is_nan() { s } else { self.f[att].facing };
+        // :352 material — the projectile branch is a pure function of kind
+        // (audio.js:22-28); the move branch reads att (audio.js:29-34).
+        let material = match proj {
+            Some(pi) => attack_material_projectile(self.projectiles[pi].kind),
+            None => attack_material(&self.f[att], m),
+        };
+        // ---- :354-371 GUARD BRANCH ----
+        if self.f[def].blocking(m.guard) && !m.unblockable {
+            // :355-359 guard break: the guard explodes — neutral, stunned 45,
+            // popup, 'break' sfx, hitstop 10 — and NO damage, NO block emit.
+            if m.guard_break {
+                self.f[def].to_neutral();
+                self.f[def].state = State::Stunned;
+                self.f[def].stun = 45.0;
+                let def_side = self.f[def].side;
+                hooks.popup(def_side, "Guard Break!", 0xffd34a);
+                // fx.sparks (:357) — render-only.
+                hooks.sfx("break");
+                self.hitstop = 10.0;
+                return;
+            }
+            // :360 blockstun + pushback.
+            let bs = m.bs.unwrap_or(12.0);
+            let push = m.push.unwrap_or(0.8);
+            self.f[def].state = State::Blockstun;
+            self.f[def].sf = 0.0;
+            self.f[def].stun = bs;
+            self.f[def].vx = dir * push * 4.0 / 60.0;
+            // :361 chip: specials and supers chip through the guard (hurtRaw
+            // floors at 1 — chip can never kill, fighter.js:428).
+            if m.special || m.super_move {
+                let chip = (self.damage_of(&self.f[att], &self.f[def], m) * 0.12).max(2.0);
+                self.f[def].hurt_raw(chip);
+            }
+            // :362 blocking builds rage.
+            self.f[def].rage = (self.f[def].rage + 2.0).min(100.0);
+            // :363 fx.impact — render-only. :364 shakeHit (fighter.rs:507).
+            self.f[def].hit_shake = self.f[def].hit_shake.max(4.0);
+            // :365 guard sfx + hitstop floor.
+            let gs = guard_sound(material, self.f[def].disarmed, self.f[def].def.weapon);
+            hooks.sfx(gs);
+            self.hitstop = self.hitstop.max(5.0);
+            // :366 the attacker recoils on a blocked MELEE hit.
+            if self.f[att].state == State::Attack && proj.is_none() {
+                let att_facing = self.f[att].facing;
+                self.f[att].vx = -att_facing * 1.5 / 60.0;
+            }
+            // :367 ai.noteBlock — P11. :368 trainFrames — P10e.
+            // :369 the block emit.
+            hooks.emit(EmitPayload::Block {
+                attacker: self.f[att].def.id.to_string(),
+                defender: self.f[def].def.id.to_string(),
+            });
+            return;
+        }
+        // ---- :373-438 DAMAGE BRANCH ----
+        // :373-375 counter hit: the defender was caught in its own startup.
+        let mut dmg = self.damage_of(&self.f[att], &self.f[def], m);
+        let counter_hit = self.f[def].state == State::Attack
+            && self.f[def].mf <= self.f[def].move_.as_ref().map_or(0.0, |dm| dm.startup);
+        if counter_hit {
+            dmg *= 1.25;
+        }
+        // :376-377 armored: the armor buff, or an armor move inside its own
+        // window. Only the BUFF magnitude multiplies the damage.
+        let armor_mag = self.f[def].buff(BuffKind::Armor).map(|b| b.mag);
+        let armored = !toss
+            && (armor_mag.is_some()
+                || (self.f[def].state == State::Attack
+                    && self
+                        .f[def]
+                        .move_
+                        .as_ref()
+                        .is_some_and(|dm| dm.armor && self.f[def].mf <= dm.startup + dm.active)));
+        if armored {
+            if let Some(mag) = armor_mag {
+                dmg *= mag;
+            }
+        }
+        // :378-381 damage, flash, combo, rage.
+        self.f[def].hp = (self.f[def].hp - dmg).max(0.0);
+        self.f[def].flash = 4.0;
+        self.f[def].combo += 1.0;
+        self.gain_rage(def, dmg * 0.3, hooks);
+        // :383 heavy: move flag, super, or raw damage past 120.
+        let heavy = m.heavy || m.super_move || dmg > 120.0;
+        // :384-386 bladed + fx.impact/fx.blood — render-only.
+        // :387 camera punch (the field exists; ko/clash write it too).
+        let p_floor = if heavy { 1.0 } else { 0.35 };
+        self.punch = self.punch.max(p_floor);
+        // :388 shakeHit.
+        self.f[def].hit_shake = self.f[def].hit_shake.max(if heavy { 10.0 } else { 6.0 });
+        // :389-392 sprites/hasPlates/'armorHit' sfx — render layer; the record
+        // harness stubs sprites empty, so the oracle never fires the plate
+        // sound and the port models neither.
+        // :391 impact sfx — the volume argument (0.42 for elemental projectile
+        // hits) is audio-internal and never recorded. impact_sound maps every
+        // material the two branches produce, so the None arm is unreachable
+        // (sound.rs:118-120); JS would call sfx(undefined) (silence) there.
+        if let Some(name) = impact_sound(material, heavy, armored) {
+            hooks.sfx(name);
+        }
+        // :393 hurt voice — hp is POST-damage; a lethal hit stays silent.
+        if self.f[def].hp > 0.0 {
+            let voice_id = self.f[def].def.id;
+            let voice_side = self.f[def].side;
+            let chance = if heavy { 0.9 } else { 0.45 };
+            hooks.voice(voice_id, "hurt", voice_side, chance, None);
+        }
+        // :395-405 dmgTaken / burst / wearDamage — render-only, not modeled.
+        // :406 hitstop: move stop + heavy + counter bonuses.
+        let stop_add = m.stop + (if heavy { 6.0 } else { 0.0 }) + (if counter_hit { 4.0 } else { 0.0 });
+        self.hitstop = self.hitstop.max(stop_add);
+        // :407 heavy presentation: shake + HUD flash (both recorded).
+        if heavy {
+            let n = if m.super_move { 14.0 } else { 8.0 };
+            self.shake(n);
+            let fl = if m.super_move { 0.7 } else { 0.35 };
+            hooks.flash(fl);
+        }
+        // :408-409 input.rumble — input plumbing, not modeled.
+        // :411-414 effects: the move's effect wins; a projectile's effect is
+        // the fallback (the synthesized projectile move carries none).
+        let eff = m.effect.or(proj.and_then(|pi| self.projectiles[pi].effect));
+        if let Some(e) = eff {
+            if let Some(poison) = e.poison {
+                self.f[def].set_buff(BuffKind::Poison, Buff { t: poison, mag: 1.0 });
+            }
+            if let Some(blind) = e.blind {
+                self.f[def].set_buff(BuffKind::Blind, Buff { t: blind, mag: 1.0 });
+                let def_side = self.f[def].side;
+                hooks.popup(def_side, "Blinded", 0xffffff);
+            }
+            if let Some(text) = e.text {
+                let def_side = self.f[def].side;
+                hooks.popup(def_side, text, 0xffd34a);
+            }
+        }
+        // :416 a landed super disarms (Samurai Shodown weapon break) — unarmed
+        // fighters keep their weapons, disarmed fighters are skipped, and a
+        // KO (hp 0) skips it (the ko path owns the body).
+        if m.super_move
+            && self.f[def].def.weapon != "fists"
+            && !self.f[def].disarmed
+            && self.f[def].hp > 0.0
+        {
+            self.disarm(def, hooks);
+        }
+        // :417 a landed hit breaks an active grasp unless the victim was
+        // armored (armor holds the grab; supers and lethal hits still break).
+        if self.grasp.is_some() && (!armored || m.super_move || self.f[def].hp <= 0.0) {
+            self.break_grasp();
+        }
+        // :418 the killing blow.
+        if self.f[def].hp <= 0.0 {
+            self.ko(att, def, Some(m), hooks);
+            return;
+        }
+        // :419 the armored emit: the bare 3-key payload with RAW dmg, and the
+        // victim keeps its state (no move clear, no hitstun — armor absorbs
+        // the reaction).
+        if armored && !m.super_move && self.f[def].state != State::Taunt {
+            hooks.emit(EmitPayload::Hit {
+                attacker: self.f[att].def.id.to_string(),
+                defender: self.f[def].def.id.to_string(),
+                dmg,
+                move_name: None,
+                is_super: None,
+                counter: None,
+            });
+            return;
+        }
+        // :420-421 the reaction strip: move + counter stance cleared; a pull
+        // effect on a projectile yanks the victim to the attacker's face.
+        self.f[def].move_ = None;
+        self.f[def].countering = false;
+        if eff.map_or(false, |e| e.pull.unwrap_or(false)) && proj.is_some() {
+            let att_x = self.f[att].x;
+            let att_facing = self.f[att].facing;
+            let att_z = self.f[att].z;
+            self.f[def].x = att_x + att_facing * 0.9;
+            self.f[def].z = att_z;
+        }
+        // :422-430 the reaction state machine: stun effect > knockdown >
+        // hitstun. JS's `eff?.stun` optional chain runs the chain even without
+        // an effect (None falls to the else-if), mirrored by `eff.and_then`.
+        let stun_eff = eff.and_then(|e| e.stun);
+        if let Some(stun_ticks) = stun_eff {
+            self.f[def].state = State::Stunned;
+            self.f[def].stun = stun_ticks;
+            self.f[def].sf = 0.0;
+        } else if m.knock || m.launch || !self.f[def].grounded() || (heavy && m.special) {
+            self.f[def].state = State::Knockdown;
+            self.f[def].sf = 0.0;
+            let vy = if m.launch { 7.0 } else { 4.5 };
+            self.f[def].vy = vy / 60.0;
+            self.f[def].vx = dir * 3.2 / 60.0;
+        } else {
+            // :426 visualHitRole + :429 visualHeadHit — render-only.
+            self.f[def].state = State::Hitstun;
+            self.f[def].sf = 0.0;
+            self.f[def].stun = m.hs.unwrap_or(16.0);
+            self.f[def].vx = dir * m.push.unwrap_or(0.8) * 4.0 / 60.0;
+        }
+        // :431 trainFrames — P10e (train is null outside training).
+        // :432-434 match-level combo bookkeeping (the HUD callout is render).
+        let ci = (self.f[att].side - 1) as usize;
+        self.combo[ci] = if was_hurt { self.combo[ci] + 1.0 } else { 1.0 };
+        // :435-437 first blood / reversal / counter callouts — the callouts are
+        // HUD (render) and reversalMove is not modeled; the first_blood STATE
+        // write is kept (the field exists).
+        if !self.first_blood {
+            self.first_blood = true;
+        }
+        // :438 the main hit emit — dmg ROUNDS here (the armored site :419 does
+        // not) and carries move + super.
+        hooks.emit(EmitPayload::Hit {
+            attacker: self.f[att].def.id.to_string(),
+            defender: self.f[def].def.id.to_string(),
+            dmg: dmg.round(),
+            move_name: Some(m.name.to_string()),
+            is_super: Some(m.super_move),
+            counter: None,
+        });
     }
 }
 
