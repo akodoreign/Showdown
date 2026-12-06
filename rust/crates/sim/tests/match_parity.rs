@@ -325,6 +325,21 @@ impl MatchHooks for RecMatchHooks {
                     ]),
                 ]);
             }
+            EmitPayload::MatchEnd { winner, side, p1_wins, p2_wins, p1_hp, p2_hp, rounds } => {
+                self.push(vec![
+                    J::Str("emit".into()),
+                    J::Str(kind.into()),
+                    J::Obj(vec![
+                        ("winner".into(), winner.map_or(J::Null, J::Str)),
+                        ("side".into(), J::Num(side as f64)),
+                        ("p1Wins".into(), J::Num(p1_wins)),
+                        ("p2Wins".into(), J::Num(p2_wins)),
+                        ("p1Hp".into(), J::Num(p1_hp)),
+                        ("p2Hp".into(), J::Num(p2_hp)),
+                        ("rounds".into(), J::Num(rounds)),
+                    ]),
+                ]);
+            }
         }
     }
     fn popup(&mut self, side: i32, text: &str, color: u32) {
@@ -346,6 +361,17 @@ impl MatchHooks for RecMatchHooks {
     }
     fn cut_in(&mut self, fighter_id: &str, move_name: &str) {
         self.push(vec![J::Str("cutIn".into()), J::Str(fighter_id.into()), J::Str(move_name.into())]);
+    }
+    fn victory(&mut self, fighter_id: &str, quote: Option<&str>, perfect: bool) {
+        self.push(vec![
+            J::Str("victory".into()),
+            J::Str(fighter_id.into()),
+            quote.map_or(J::Null, |q| J::Str(q.to_string())),
+            J::Bool(perfect),
+        ]);
+    }
+    fn wipe(&mut self) {
+        self.push(vec![J::Str("wipe".into())]);
     }
 }
 

@@ -91,6 +91,18 @@ pub enum EmitPayload {
     /// `emit('super', { fighter, move })` (game.js:548) — the super activation
     /// banner event. The JS key is `move`; the field is `move_name`.
     Super { fighter: String, move_name: String },
+    /// `emit('matchEnd', {...})` (game.js:536-537) — the match resolves. The JS
+    /// keys p1Wins/p2Wins/p1Hp/p2Hp map to snake_case fields; `winner` is the
+    /// winner's def.id or null (draw); `side` is the winner's side or 0.
+    MatchEnd {
+        winner: Option<String>,
+        side: i32,
+        p1_wins: f64,
+        p2_wins: f64,
+        p1_hp: f64,
+        p2_hp: f64,
+        rounds: f64,
+    },
 }
 
 impl EmitPayload {
@@ -100,6 +112,7 @@ impl EmitPayload {
             EmitPayload::RoundStart { .. } => "roundStart",
             EmitPayload::Ko { .. } => "ko",
             EmitPayload::Super { .. } => "super",
+            EmitPayload::MatchEnd { .. } => "matchEnd",
         }
     }
 }
@@ -146,6 +159,14 @@ pub trait MatchHooks {
     /// `hud.cutIn(f.def, sp.name)` (game.js:545) — the super activation cut-in.
     /// The def object's sim-relevant half is its id; the HUD stub records that.
     fn cut_in(&mut self, fighter_id: &str, move_name: &str);
+    /// `hud.victory?.(winner.def, this.quote, perfect)` (game.js:524) — the
+    /// match-win victory screen. `quote` is `None` when the winner has no line
+    /// (defensive; every roster fighter carries three). Optional chain in JS;
+    /// the port's sink always exists.
+    fn victory(&mut self, fighter_id: &str, quote: Option<&str>, perfect: bool);
+    /// `hud.wipe?.()` (game.js:528) — the screen wipe on a no-decision KO.
+    /// Optional chain in JS; the port's sink always exists.
+    fn wipe(&mut self);
 }
 
 /// The Match simulation state. Renderer/ctx fields (scene, camera, fx, sprites,
@@ -190,6 +211,12 @@ pub struct Match {
     /// null — P10c; koStep reads them, P10d).
     pub ko_winner: Option<usize>,
     pub ko_loser: Option<usize>,
+    /// Match-end winner index (game.js:534 `this.winner = w || null`). JS leaves
+    /// it `undefined` until the match resolves; `None` mirrors that.
+    pub winner: Option<usize>,
+    /// Win quote shown at match end (game.js:522 `this.quote = quotes[index]`).
+    /// `None` is JS `undefined` (set only when the winner speaks at pf 140).
+    pub quote: Option<String>,
     /// Camera punch-in (game.js:492 ko 1.4; :330 clash 0.6; :387 hit; decayed
     /// by render at :707-708). JS leaves this `undefined` until the first
     /// write and render coalesces `?? 0` — 0.0 is the effective default.
@@ -232,6 +259,8 @@ impl Match {
             over: false,
             ko_winner: None,
             ko_loser: None,
+            winner: None,
+            quote: None,
             punch: 0.0,
             cam_x: 0.0,
             cam_z: 12.6,
@@ -554,6 +583,102 @@ impl Match {
             fighter: f_id.to_string(),
             move_name: sp_name.to_string(),
         });
+    }
+
+    // ------------------------------------------------------------- P10d: koStep
+    // koStep() (game.js:512-540). The frame-gated KO flow, called from step()
+    // when phase=='ko' (P6e); gated here via direct probe calls at each pf.
+    // Reads self.pf and runs the branch for that frame:
+    //   - pf 110 (+ koWinner): winner poses (state win, sf 0); popup '完勝
+    //     Perfect' when hp >= maxHp. The roundWin emoteCue is a render cue,
+    //     dropped.
+    //   - pf 140 (+ koWinner, wins+1 >= rounds): the match is won — the winner
+    //     speaks. Draws ONE rng value for the quote index (stream-affecting),
+    //     sets quote, then victory + voice hooks (voice only when quote exists).
+    //     The win emoteCue is a render cue, dropped.
+    //   - pf 188 (!quote, nobody about to win, not a final draw): hud.wipe.
+    //   - pf (quote ? 320 : 220): winner.wins++ (when koWinner), then match-end
+    //     (over/winner + matchEnd emit + emoteCue null) or round++/startRound.
+    // Every emoteCue write is a render cue (game.js:57) and not modelled.
+
+    /// `koStep()` (game.js:512-540). Frame-gated; the probe plants `pf` and the
+    /// pre-call state, then calls this once per branch.
+    pub fn ko_step(&mut self, hooks: &mut impl MatchHooks) {
+        // pf === 110 && koWinner: the winner strikes the pose.
+        if self.pf == 110.0 {
+            if let Some(wi) = self.ko_winner {
+                self.f[wi].state = State::Win;
+                self.f[wi].sf = 0.0;
+                // winner.emoteCue = {kind:'roundWin', ...} (wins+1 < rounds) —
+                // render cue, dropped (game.js:57).
+                if self.f[wi].hp >= self.f[wi].max_hp {
+                    let side = self.f[wi].side;
+                    hooks.popup(side, "完勝 Perfect", 0xffd34a);
+                }
+            }
+        }
+        // pf === 140 && koWinner && wins+1 >= rounds: the match is won — the
+        // winner speaks (one rng draw for the quote index).
+        if self.pf == 140.0 {
+            if let Some(wi) = self.ko_winner {
+                if self.f[wi].wins + 1.0 >= self.opts.rounds {
+                    let quotes = self.f[wi].def.quotes;
+                    let index = (self.rng.next() * quotes.len() as f64).floor() as usize;
+                    self.quote = Some(quotes[index].to_string());
+                    // winner.emoteCue = {kind:'win', ...} — render cue, dropped.
+                    let perfect = self.f[wi].hp >= self.f[wi].max_hp;
+                    let fid = self.f[wi].def.id;
+                    hooks.victory(fid, self.quote.as_deref(), perfect);
+                    if self.quote.is_some() {
+                        hooks.voice(fid, "win", 0, 1.0, Some(index as f64));
+                    }
+                }
+            }
+        }
+        // pf === 188 && !quote && nobody about to win && not a final draw: wipe.
+        if self.pf == 188.0 && self.quote.is_none() {
+            let any_about_to_win = self.f.iter().enumerate().any(|(i, f)| {
+                let inc = if self.ko_winner == Some(i) { 1.0 } else { 0.0 };
+                f.wins + inc >= self.opts.rounds
+            });
+            let final_draw = self.ko_winner.is_none() && self.round >= self.opts.rounds * 2.0 - 1.0;
+            if !any_about_to_win && !final_draw {
+                hooks.wipe();
+            }
+        }
+        // pf === (quote ? 320 : 220): resolve the round / the match.
+        let target = if self.quote.is_some() { 320.0 } else { 220.0 };
+        if self.pf == target {
+            if let Some(wi) = self.ko_winner {
+                self.f[wi].wins += 1.0;
+            }
+            let w = self.f.iter().position(|f| f.wins >= self.opts.rounds);
+            let draw = self.ko_winner.is_none();
+            if w.is_some() || (draw && self.round >= self.opts.rounds * 2.0 - 1.0) {
+                self.over = true;
+                self.winner = w;
+                // for (const f of this.f) f.emoteCue = null — render cue, dropped.
+                let winner_id = w.map(|i| self.f[i].def.id.to_string());
+                let side = w.map(|i| self.f[i].side).unwrap_or(0);
+                let p1_wins = self.f[0].wins;
+                let p2_wins = self.f[1].wins;
+                let p1_hp = self.f[0].hp / self.f[0].max_hp;
+                let p2_hp = self.f[1].hp / self.f[1].max_hp;
+                let rounds = self.round;
+                hooks.emit(EmitPayload::MatchEnd {
+                    winner: winner_id,
+                    side,
+                    p1_wins,
+                    p2_wins,
+                    p1_hp,
+                    p2_hp,
+                    rounds,
+                });
+            } else {
+                self.round += 1.0;
+                self.start_round(hooks);
+            }
+        }
     }
 }
 

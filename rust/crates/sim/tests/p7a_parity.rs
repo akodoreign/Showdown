@@ -241,6 +241,8 @@ impl MatchHooks for NoopMatchHooks {
     fn flash(&mut self, _amount: f64) {}
     fn duck(&mut self, _level: f64, _sec: f64) {}
     fn cut_in(&mut self, _fighter_id: &str, _move_name: &str) {}
+    fn victory(&mut self, _fighter_id: &str, _quote: Option<&str>, _perfect: bool) {}
+    fn wipe(&mut self) {}
 }
 
 // ------------------------------------------------------------- scenario setup
