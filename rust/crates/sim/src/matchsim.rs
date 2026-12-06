@@ -14,7 +14,9 @@
 //!
 //! Deferred to their own units (fields absent here on purpose — adding an
 //! unused field would trip dead_code): projectiles/pillars/drops (P9), grasp
-//! (P8), train/KO state (P10), AI (P11/U2), input readers (P6e/step).
+//! (P8), train state (P10e), koStep's winner/quote state (P10d), AI (P11/U2),
+//! input readers (P6e/step). The KO-flow state (ko_winner/ko_loser/punch/
+//! shake_enabled) landed with P10a's Match::ko.
 
 use crate::data;
 use crate::fighter::{Buff, BuffKind, Fighter, Move, State};
@@ -74,6 +76,30 @@ impl MatchOpts {
     }
 }
 
+/// The payload of a `this.events(kind, payload)` emission (game.js:41). Each
+/// variant mirrors one object literal the JS game emits; [`EmitPayload::kind`]
+/// is the event name. The enum is Sized, so `MatchHooks` stays object-safe.
+/// Further emit kinds (super, hit, throwBreak, matchEnd) add variants as their
+/// ports land.
+#[derive(Clone, Debug, PartialEq)]
+pub enum EmitPayload {
+    /// `emit('roundStart', { round })` (game.js:72).
+    RoundStart { round: f64 },
+    /// `emit('ko', { winner, loser, super })` (game.js:497). The JS key is
+    /// `super`; the field is `is_super` (`super` is a Rust keyword).
+    Ko { winner: String, loser: String, is_super: bool },
+}
+
+impl EmitPayload {
+    /// The first argument of `this.events(kind, payload)`.
+    pub fn kind(&self) -> &'static str {
+        match self {
+            EmitPayload::RoundStart { .. } => "roundStart",
+            EmitPayload::Ko { .. } => "ko",
+        }
+    }
+}
+
 /// Match-level output sinks (game.js `this.audio` / `this.hud` / `this.events`,
 /// reached through the ctx that `Object.assign(this, ctx)` installs at :25).
 /// Fighter-level effects travel through `fighter::SimHooks` instead — this
@@ -86,19 +112,33 @@ pub trait MatchHooks {
     /// line length in seconds; `None` is JS `undefined`, which `speakIntro`
     /// coalesces to 0 (`?? 0`). The headless harness stubs this to undefined,
     /// pinning replyFrame=16 / fightFrame=100 for the recorded baselines.
-    fn voice(&mut self, id: &str, line: &str, side: i32, chance: f64, index: f64) -> Option<f64>;
-    /// `audio.sfx(name)` (game.js:64 'taiko', :104 'fight').
+    /// `index` is an Option because audio.js:139's parameter is optional —
+    /// ko's three-argument `voice(id, 'ko', side)` (game.js:496) leaves it
+    /// undefined (`None`); `chance` carries audio.js's default of 1, passed
+    /// explicitly by every call site.
+    fn voice(&mut self, id: &str, line: &str, side: i32, chance: f64, index: Option<f64>) -> Option<f64>;
+    /// `audio.sfx(name)` (game.js:64 'taiko', :104 'fight', :495 'ko').
     fn sfx(&mut self, name: &str);
     /// `hud.stamp(big, small)` (game.js:62) — the round hanko.
     fn stamp(&mut self, big: &str, small: &str);
     /// `hud.victoryOff?.()` (game.js:59) — optional chain; always called here.
     fn victory_off(&mut self);
-    /// `emit('roundStart', { round })` (game.js:72) via `this.events` (:41).
-    fn emit(&mut self, kind: &str, round: f64);
+    /// `this.events(kind, payload)` (game.js:41) — the payload variant carries
+    /// both the event name and the object literal (see [`EmitPayload`]).
+    fn emit(&mut self, payload: EmitPayload);
     /// `hud.popup(side, text, color)` (game.js:649 `popup()` → `hud.popup`). The
     /// floating combat text — a shout floats its 'ROAR'/'SHAKEN' over the victim.
     /// `color` is the 0xRRGGBB tint the caller coalesced (absent source → white).
     fn popup(&mut self, side: i32, text: &str, color: u32);
+    /// `hud.announce(text, kind)` (game.js:494 '一本！ Ippon!' / '一閃 ISSEN',
+    /// :503 'Time!') — the round-ending banner.
+    fn announce(&mut self, text: &str, kind: &str);
+    /// `hud.flash(amount)` (game.js:495 — 0.9 on the KO) — the screen flash.
+    fn flash(&mut self, amount: f64);
+    /// `audio.duck?.(level, sec)` (game.js:495 — 0.25/2.4 on the KO) — dips the
+    /// music under the KO call. Optional chain in JS; the port's sink always
+    /// exists, so this is always called (same treatment as `victory_off`).
+    fn duck(&mut self, level: f64, sec: f64);
 }
 
 /// The Match simulation state. Renderer/ctx fields (scene, camera, fx, sprites,
@@ -119,6 +159,12 @@ pub struct Match {
     pub slow: f64,
     pub shake_t: f64,
     pub shake_mag: f64,
+    /// Mirror of `settings.shake` (js/settings.js DEFAULTS `{ shake: true,
+    /// flash: true }`), gating `shake()` (game.js:652). JS reads the module
+    /// global live inside shake(); the port has no globals, and the record
+    /// harness pins this true (record-sim.mjs:112 — "pin stream-affecting
+    /// presentation settings").
+    pub shake_enabled: bool,
     /// 'intro' | 'fight' | 'ko' (game.js:58, :106).
     pub phase: &'static str,
     /// Phase frame counter (game.js:58).
@@ -132,8 +178,17 @@ pub struct Match {
     pub fight_frame: f64,
     pub reply_frame: f64,
     pub over: bool,
+    /// KO flow (game.js:491): winner/loser indices into `self.f`. JS stores the
+    /// fighter objects; `None` is JS `undefined`/`null` (timeUp's draw sets
+    /// null — P10c; koStep reads them, P10d).
+    pub ko_winner: Option<usize>,
+    pub ko_loser: Option<usize>,
+    /// Camera punch-in (game.js:492 ko 1.4; :330 clash 0.6; :387 hit; decayed
+    /// by render at :707-708). JS leaves this `undefined` until the first
+    /// write and render coalesces `?? 0` — 0.0 is the effective default.
+    pub punch: f64,
 
-    // camera state (game.js:34; the render-side lens/aim/punch land with P6e/P12)
+    // camera state (game.js:34; the render-side lens/aim land with P6e/P12)
     pub cam_x: f64,
     pub cam_z: f64,
     pub cam_depth: f64,
@@ -159,6 +214,7 @@ impl Match {
             slow: 0.0,
             shake_t: 0.0,
             shake_mag: 0.0,
+            shake_enabled: true,
             phase: "intro",
             pf: 0.0,
             clock: opts.timer,
@@ -167,6 +223,9 @@ impl Match {
             fight_frame: 100.0,
             reply_frame: 0.0,
             over: false,
+            ko_winner: None,
+            ko_loser: None,
+            punch: 0.0,
             cam_x: 0.0,
             cam_z: 12.6,
             cam_depth: 0.0,
@@ -213,7 +272,7 @@ impl Match {
             self.reply_frame = 16.0_f64.max((seconds * 60.0).ceil() + 9.0);
             self.fight_frame = 100.0_f64.max(self.reply_frame + 35.0);
         }
-        hooks.emit("roundStart", self.round);
+        hooks.emit(EmitPayload::RoundStart { round: self.round });
     }
 
     /// `speakIntro(f)` (game.js:45-49). Draws ONE value from the shared stream
@@ -225,7 +284,7 @@ impl Match {
             (f.def.id, f.side, if f.def.id == "yasurugi" { 1.0 } else { 2.0 })
         };
         let index = (self.rng.next() * mult).floor();
-        hooks.voice(id, "intro", side, 1.0, index).unwrap_or(0.0)
+        hooks.voice(id, "intro", side, 1.0, Some(index)).unwrap_or(0.0)
     }
 
     // ---------------------------------------------------- P7a primitives
@@ -380,6 +439,85 @@ impl Match {
                 hooks.popup(o.side, text, color);
             }
         }
+    }
+
+    // -------------------------------------------------------------- P10a: ko
+    // ko(att, def, m) (game.js:487-498) + shake(n) (game.js:652). The
+    // round-ending blow: the loser goes down, the match enters the 'ko' phase,
+    // and the KO presentation fires in source order. Fidelity notes:
+    //   - finishRoundClothes() (:488 → :509-511, sprite.wearDamage on round 2)
+    //     and fx.impact (:493) are render-only; the sim port emits neither
+    //     (deliberate drops, same as shout's fx.ring).
+    //   - `m` is read only for `launch`/`super`. tryGrab's synthetic
+    //     `{ name: sp.id }` (game.js:632) is observationally `None` here — ko
+    //     never reads name, and both forms lack launch/super.
+    //   - shakeT/shakeMag ARE in the frozen frame schema (record-sim.mjs:164),
+    //     so shake() is sim-observable state, not pure presentation.
+
+    /// `shake(n)` (game.js:652). The camera kick, gated by the user's shake
+    /// setting (`Match::shake_enabled`; settings.js defaults true and the
+    /// record harness pins it true). Both amplitudes take the max with the
+    /// current value, so repeated kicks never stack.
+    pub fn shake(&mut self, n: f64) {
+        if !self.shake_enabled {
+            return;
+        }
+        self.shake_t = self.shake_t.max(n);
+        self.shake_mag = self.shake_mag.max(n * 0.012);
+    }
+
+    /// `ko(att, def, m)` (game.js:487-498). `att_idx`/`def_idx` index
+    /// `self.f` — JS passes the fighter objects and stores them in
+    /// `koWinner`/`koLoser`; the port stores indices. The attacker is strictly
+    /// read-only — every fighter mutation lands on the loser.
+    pub fn ko(&mut self, att_idx: usize, def_idx: usize, m: Option<&Move>, hooks: &mut impl MatchHooks) {
+        // finishRoundClothes() (game.js:488) — sprite wear is render-only; dropped.
+        let (launch, is_super) = match m {
+            Some(mv) => (mv.launch, mv.super_move),
+            None => (false, false),
+        };
+        // Read both fighters' contributions before the loser's mutable borrow:
+        // att.x/def.x give the knockback direction, def.grounded is sampled
+        // BEFORE the state overwrite (game.js:489-490 order), and the ids/side
+        // feed the voice + emit calls.
+        let (att_x, att_id, def_id, def_side, def_grounded, def_x) = {
+            let att = &self.f[att_idx];
+            let def = &self.f[def_idx];
+            (att.x, att.def.id, def.def.id, def.side, def.grounded(), def.x)
+        };
+        {
+            let def = &mut self.f[def_idx];
+            // def.visualGroundKO = def.grounded && !m?.launch && !m?.super;
+            def.visual_ground_ko = def_grounded && !launch && !is_super;
+            def.state = State::Knockdown;
+            def.sf = 0.0;
+            def.vy = 6.0 / 60.0;
+            // (Math.sign(def.x - att.x) || 1) * 4 / 60 — sign of ±0 and NaN
+            // coalesces to +1 (JS `|| 1`), so `< 0.0` is the only -1 branch.
+            def.vx = (if def_x - att_x < 0.0 { -1.0 } else { 1.0 }) * 4.0 / 60.0;
+            def.move_ = None;
+        }
+        self.phase = "ko";
+        self.pf = 0.0;
+        self.slow = 120.0;
+        self.ko_winner = Some(att_idx);
+        self.ko_loser = Some(def_idx);
+        self.hitstop = 26.0;
+        self.punch = 1.4;
+        // fx.impact (game.js:493) — render-only particle; dropped.
+        hooks.announce(if is_super { "一閃 ISSEN" } else { "一本！ Ippon!" }, "ko");
+        hooks.sfx("ko");
+        hooks.duck(0.25, 2.4);
+        hooks.flash(0.9);
+        self.shake(16.0);
+        // audio.voice(def.def.id, 'ko', def.side) — audio.js:139 defaults:
+        // chance 1, index undefined.
+        hooks.voice(def_id, "ko", def_side, 1.0, None);
+        hooks.emit(EmitPayload::Ko {
+            winner: att_id.to_string(),
+            loser: def_id.to_string(),
+            is_super,
+        });
     }
 }
 

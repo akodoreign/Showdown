@@ -505,6 +505,10 @@ pub struct Fighter {
     pub hidden: bool,
     /// Set by shakeHit (game.js:651); read only by the render jitter.
     pub hit_shake: f64,
+    /// Set by ko() (game.js:489): whether the KO went down grounded (vs.
+    /// launched or supered). Read only by the KO animation pick
+    /// (humanoid-playback.js:755); JS reset() does not clear it.
+    pub visual_ground_ko: bool,
     /// Whether the player is holding crouch-guard (blocking() side effect).
     pub crouch_guard: bool,
     /// The fighter's own intent, set at the top of update (fighter.js:104).
@@ -560,6 +564,7 @@ impl Fighter {
             afterimage: 0.0,
             hidden: false,
             hit_shake: 0.0,
+            visual_ground_ko: false,
             crouch_guard: false,
             intent: Intent::neutral(),
         };
@@ -591,8 +596,8 @@ impl Fighter {
         self.hit_count = 0.0;
         self.last_hit_f = -99.0;
         // NB: JS reset() does NOT touch hitDone/hitDoneFrame (begin() owns
-        // them), prev_state, crouch_guard, hit_shake, hidden or wins — the
-        // gaps are faithful and the probe vectors pin them.
+        // them), prev_state, crouch_guard, hit_shake, visual_ground_ko, hidden
+        // or wins — the gaps are faithful and the probe vectors pin them.
         self.stun = 0.0;
         // JS `this.invuln = 0` goes through the setter -> generalInvuln = 0.
         self.general_invuln = 0.0;

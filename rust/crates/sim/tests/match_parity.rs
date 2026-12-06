@@ -19,7 +19,7 @@
 //!
 //! Regenerate after ANY change to js/game.js, js/roster.js or js/fighter.js.
 
-use rokugan_sim::matchsim::{Match, MatchHooks, MatchOpts};
+use rokugan_sim::matchsim::{EmitPayload, Match, MatchHooks, MatchOpts};
 
 // ---------------------------------------------------------------- JSON reader
 
@@ -278,14 +278,14 @@ impl RecMatchHooks {
 }
 
 impl MatchHooks for RecMatchHooks {
-    fn voice(&mut self, id: &str, line: &str, side: i32, chance: f64, index: f64) -> Option<f64> {
+    fn voice(&mut self, id: &str, line: &str, side: i32, chance: f64, index: Option<f64>) -> Option<f64> {
         self.push(vec![
             J::Str("voice".into()),
             J::Str(id.into()),
             J::Str(line.into()),
             J::Num(side as f64),
             J::Num(chance),
-            J::Num(index),
+            index.map_or(J::Null, J::Num),
         ]);
         self.voice_return
     }
@@ -298,8 +298,24 @@ impl MatchHooks for RecMatchHooks {
     fn victory_off(&mut self) {
         self.push(vec![J::Str("victoryOff".into())]);
     }
-    fn emit(&mut self, kind: &str, round: f64) {
-        self.push(vec![J::Str("emit".into()), J::Str(kind.into()), J::Num(round)]);
+    fn emit(&mut self, payload: EmitPayload) {
+        let kind = payload.kind();
+        match payload {
+            EmitPayload::RoundStart { round } => {
+                self.push(vec![J::Str("emit".into()), J::Str(kind.into()), J::Num(round)]);
+            }
+            EmitPayload::Ko { winner, loser, is_super } => {
+                self.push(vec![
+                    J::Str("emit".into()),
+                    J::Str(kind.into()),
+                    J::Obj(vec![
+                        ("winner".into(), J::Str(winner)),
+                        ("loser".into(), J::Str(loser)),
+                        ("super".into(), J::Bool(is_super)),
+                    ]),
+                ]);
+            }
+        }
     }
     fn popup(&mut self, side: i32, text: &str, color: u32) {
         self.push(vec![
@@ -308,6 +324,15 @@ impl MatchHooks for RecMatchHooks {
             J::Str(text.into()),
             J::Num(color as f64),
         ]);
+    }
+    fn announce(&mut self, text: &str, kind: &str) {
+        self.push(vec![J::Str("announce".into()), J::Str(text.into()), J::Str(kind.into())]);
+    }
+    fn flash(&mut self, amount: f64) {
+        self.push(vec![J::Str("flash".into()), J::Num(amount)]);
+    }
+    fn duck(&mut self, level: f64, sec: f64) {
+        self.push(vec![J::Str("duck".into()), J::Num(level), J::Num(sec)]);
     }
 }
 

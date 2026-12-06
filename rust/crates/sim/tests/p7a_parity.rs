@@ -21,7 +21,7 @@
 //! Regenerate after ANY change to js/game.js, js/roster.js or js/fighter.js.
 
 use rokugan_sim::fighter::{Fighter, Move, State};
-use rokugan_sim::matchsim::{Match, MatchHooks, MatchOpts};
+use rokugan_sim::matchsim::{EmitPayload, Match, MatchHooks, MatchOpts};
 
 // ---------------------------------------------------------------- JSON reader
 // Copied verbatim from match_parity.rs (the P6 gate) — the P7a vectors carry
@@ -229,14 +229,17 @@ fn check_num(ctx: &str, field: &str, expected: f64, actual: f64) {
 /// pacing coalesces to 0 — irrelevant to the P7a comparisons.
 struct NoopMatchHooks;
 impl MatchHooks for NoopMatchHooks {
-    fn voice(&mut self, _id: &str, _line: &str, _side: i32, _chance: f64, _index: f64) -> Option<f64> {
+    fn voice(&mut self, _id: &str, _line: &str, _side: i32, _chance: f64, _index: Option<f64>) -> Option<f64> {
         None
     }
     fn sfx(&mut self, _name: &str) {}
     fn stamp(&mut self, _big: &str, _small: &str) {}
     fn victory_off(&mut self) {}
-    fn emit(&mut self, _kind: &str, _round: f64) {}
+    fn emit(&mut self, _payload: EmitPayload) {}
     fn popup(&mut self, _side: i32, _text: &str, _color: u32) {}
+    fn announce(&mut self, _text: &str, _kind: &str) {}
+    fn flash(&mut self, _amount: f64) {}
+    fn duck(&mut self, _level: f64, _sec: f64) {}
 }
 
 // ------------------------------------------------------------- scenario setup

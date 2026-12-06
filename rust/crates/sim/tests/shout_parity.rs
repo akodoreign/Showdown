@@ -20,7 +20,7 @@
 //! Regenerate after ANY change to js/game.js, js/roster.js or js/fighter.js.
 
 use rokugan_sim::fighter::{Buff, BuffKind, Fighter, Move, State};
-use rokugan_sim::matchsim::{Match, MatchHooks, MatchOpts};
+use rokugan_sim::matchsim::{EmitPayload, Match, MatchHooks, MatchOpts};
 use rokugan_sim::model::{Debuff, EMPTY_SPECIAL, Special};
 
 // ---------------------------------------------------------------- JSON reader
@@ -258,16 +258,19 @@ impl RecHooks {
     }
 }
 impl MatchHooks for RecHooks {
-    fn voice(&mut self, _id: &str, _line: &str, _side: i32, _chance: f64, _index: f64) -> Option<f64> {
+    fn voice(&mut self, _id: &str, _line: &str, _side: i32, _chance: f64, _index: Option<f64>) -> Option<f64> {
         None
     }
     fn sfx(&mut self, _name: &str) {}
     fn stamp(&mut self, _big: &str, _small: &str) {}
     fn victory_off(&mut self) {}
-    fn emit(&mut self, _kind: &str, _round: f64) {}
+    fn emit(&mut self, _payload: EmitPayload) {}
     fn popup(&mut self, side: i32, text: &str, color: u32) {
         self.popups.push((side, text.to_string(), color));
     }
+    fn announce(&mut self, _text: &str, _kind: &str) {}
+    fn flash(&mut self, _amount: f64) {}
+    fn duck(&mut self, _level: f64, _sec: f64) {}
 }
 
 // ------------------------------------------------------------- sp construction
