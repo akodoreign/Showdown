@@ -23,6 +23,7 @@ use crate::fighter::{Buff, BuffKind, Fighter, Move, State};
 use crate::jsmath;
 use crate::model::Special;
 use crate::rng::Rng;
+use crate::sound::attack_material;
 
 /// Round numerals for the round stamp (game.js:61). Beyond the seventh round
 /// the stamp falls back to the arabic numeral (game.js:62 `?? this.round`).
@@ -103,6 +104,9 @@ pub enum EmitPayload {
         p2_hp: f64,
         rounds: f64,
     },
+    /// `emit('clash', {})` (game.js:333) — both armed normal attacks met on the
+    /// same frame; the empty object payload carries no fields.
+    Clash,
 }
 
 impl EmitPayload {
@@ -113,6 +117,7 @@ impl EmitPayload {
             EmitPayload::Ko { .. } => "ko",
             EmitPayload::Super { .. } => "super",
             EmitPayload::MatchEnd { .. } => "matchEnd",
+            EmitPayload::Clash => "clash",
         }
     }
 }
@@ -720,6 +725,48 @@ impl Match {
         // this.audio.voice(f.def.id, 'rage', f.side); — chance/index defaults.
         hooks.voice(id, "rage", side, 1.0, None);
         // this.input.rumble(f.side, 0.9, 400) — dropped (presentation).
+    }
+
+    // ---------------------------------------------------------------- P7: clash
+    // clash() (game.js:324-334). Both armed normal (non-kick, non-fists,
+    // non-disarmed) attacks meet on the same frame (resolveHits :256-258); the
+    // blades clash: a clang (woodGuard against a wood weapon) sfx, hitstop 18,
+    // shake 8, punch 0.6, flash 0.3 and the '鍔迫り合い Clash!' announce, then
+    // BOTH fighters go to blockstun (stun 16) and are pushed back. Fidelity:
+    //   - the clash sound is 'woodGuard' if EITHER fighter's move material is
+    //     'wood' (attackMaterial, the P5a move branch), else 'clang'.
+    //   - fx.sparks/ring/impact (:327-328) are render-only — dropped.
+    //   - emit('clash', {}) carries an EMPTY object payload (EmitPayload::Clash).
+    //   - toNeutral() runs before the blockstun assignment, so the pushback
+    //     velocity uses the post-neutral facing.
+
+    /// `clash()` (game.js:324-334). Both armed attacks met — see the section
+    /// comment. `hooks` carries sfx/flash/announce/emit.
+    pub fn clash(&mut self, hooks: &mut impl MatchHooks) {
+        // const clashSound = [a,b].some(f => attackMaterial(f, f.move) === 'wood')
+        //   ? 'woodGuard' : 'clang';  (clash is only reached with both moves set)
+        let wood = self
+            .f
+            .iter()
+            .any(|f| f.move_.as_ref().map_or(false, |m| attack_material(f, m) == "wood"));
+        // this.audio.sfx(clashSound);
+        hooks.sfx(if wood { "woodGuard" } else { "clang" });
+        // this.hitstop = 18; this.shake(8); this.punch = 0.6; this.hud.flash(0.3);
+        self.hitstop = 18.0;
+        self.shake(8.0);
+        self.punch = 0.6;
+        hooks.flash(0.3);
+        // this.hud.announce('鍔迫り合い Clash!', 'small');
+        hooks.announce("鍔迫り合い Clash!", "small");
+        // for (const f of this.f) { f.toNeutral(); f.state = 'blockstun'; f.stun = 16; f.vx = -f.facing * 5 / 60; }
+        for f in self.f.iter_mut() {
+            f.to_neutral();
+            f.state = State::Blockstun;
+            f.stun = 16.0;
+            f.vx = -(f.facing as f64) * 5.0 / 60.0;
+        }
+        // this.emit('clash', {});
+        hooks.emit(EmitPayload::Clash);
     }
 }
 

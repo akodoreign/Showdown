@@ -370,6 +370,9 @@ impl MatchHooks for RecHooks {
                     ]),
                 ]));
             }
+            EmitPayload::Clash => {
+                self.calls.push(J::Arr(vec![J::Str("emit".into()), J::Str(kind.into()), J::Obj(vec![])]));
+            }
         }
     }
     fn popup(&mut self, side: i32, text: &str, color: u32) {
