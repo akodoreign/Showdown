@@ -13,17 +13,19 @@
 //!     bumps `drop.t` (game.js:672); those land with the step/render port (P6e).
 //!
 //! Deferred to their own units (fields absent here on purpose — adding an
-//! unused field would trip dead_code): projectiles/pillars (P9b), train state
-//! (P10e), AI (P11/U2), input readers (P6e/step). Landed since this note was
-//! first written: drops (P9), koStep's winner/quote state (P10d), the KO-flow
-//! state (ko_winner/ko_loser/punch/shake_enabled, P10a) and grasp (P8b2).
+//! unused field would trip dead_code): the pillar list and the projectile
+//! UPDATE/puff machinery (they call hit — lands with the P7 hit group), train
+//! state (P10e), AI (P11/U2), input readers (P6e/step). Landed since this
+//! note was first written: drops (P9), koStep's winner/quote state (P10d),
+//! the KO-flow state (ko_winner/ko_loser/punch/shake_enabled, P10a), grasp
+//! (P8b2) and the projectile list + spawn leaf (P9b).
 
 use crate::data;
 use crate::fighter::{Buff, BuffKind, Fighter, Move, State};
 use crate::jsmath;
-use crate::model::Special;
+use crate::model::{Effect, Proj, Special};
 use crate::rng::Rng;
-use crate::sound::attack_material;
+use crate::sound::{attack_material, release_sound};
 
 /// Round numerals for the round stamp (game.js:61). Beyond the seventh round
 /// the stamp falls back to the arabic numeral (game.js:62 `?? this.round`).
@@ -229,6 +231,62 @@ pub struct Grasp {
     pub def: usize,
 }
 
+/// A live projectile (game.js:555-560 `const p = {...}`, spawned by
+/// [`Match::spawn_projectile`]). Render-only fields are deliberately absent:
+///   - `mesh` (:561 `sprites[..].projectile?.() ?? fx.projectileMesh` +
+///     :562 `fx.dressProjectile` + :563 `scale.x = -1`) — pure view state;
+///   - `sourceMove: owner.move` (:556) — its ONLY reader is hit's
+///     `spr.wearDamage?.(undefined, proj?.sourceMove ?? m)` (game.js:404),
+///     render-only garment damage (dropped across the P7 group);
+///   - `returnWeapon` (:558) — its only readers are weapon-mesh visibility
+///     checks (live-fighter.js:1058, anim/natsuko-yari.js:256), render-only;
+///     the sim-side effect (`owner.hidden = false`, :566) is applied at
+///     spawn, so the field itself never needs to exist.
+/// `dead` has no counterpart in the spawn literal — it is set by
+/// updateProjectiles' cancel/hit-exhaustion paths (game.js:588-594, which
+/// land with the update leaf); the field exists now so the struct covers the
+/// whole lifecycle, and the recorded schema never contains it.
+#[derive(Clone, Debug)]
+pub struct Projectile {
+    /// Index into `Match.f` of the thrower (JS `owner`; record-sim dumps
+    /// `owner.side` — record-sim.mjs:151).
+    pub owner: usize,
+    pub x: f64,
+    pub y: f64,
+    pub z: f64,
+    pub vx: f64,
+    pub vy: f64,
+    /// P.kind (game.js:557) — also the synthesized move's name and the
+    /// release-sound key (audio.js:5-10).
+    pub kind: &'static str,
+    pub dmg: f64,
+    /// Resolved `P.hits ?? 1` (game.js:557).
+    pub hits: f64,
+    pub hit_count: f64,
+    pub cd: f64,
+    /// `(P.life ?? 1.5) * 60` frames (game.js:557). The generator guarantees
+    /// `life`/`size` on every roster proj (data.rs P1/P2 parity), so the
+    /// `??` defaults never fire.
+    pub life: f64,
+    pub size: f64,
+    pub ground: bool,
+    pub low: bool,
+    pub arc: bool,
+    /// P.effect — hit reads `m.effect || proj?.effect` (game.js:411) and the
+    /// synthesized move carries NO effect, so the projectile is the carrier
+    /// for poison/blind/stun on this path.
+    pub effect: Option<Effect>,
+    pub color: u32,
+    /// JS `super: isSuper` (game.js:558; Rust keyword clash).
+    pub super_move: bool,
+    /// Set by updateProjectiles (super-cancel / hit exhaustion); false at
+    /// spawn. Not in the recorded schema.
+    pub dead: bool,
+    /// The synthesized hit move (game.js:559). See [`Match::spawn_projectile`]
+    /// for the field-by-field classification.
+    pub move_: Move,
+}
+
 /// The Match simulation state. Renderer/ctx fields (scene, camera, fx, sprites,
 /// arena) are deliberately absent — they are output concerns, not sim state.
 #[derive(Debug)]
@@ -301,6 +359,12 @@ pub struct Match {
     /// first catchGrasp; startRound clears it (:52). See [`Grasp`].
     pub grasp: Option<Grasp>,
 
+    // --- P9b: projectiles (game.js:32, :550-568) ---
+    /// Live projectiles (game.js:32 `this.projectiles = []`); startRound
+    /// clears the list (:55). The UPDATE/puff machinery lands with the hit
+    /// group (it calls hit). See [`Projectile`] for the field classification.
+    pub projectiles: Vec<Projectile>,
+
     pub opts: MatchOpts,
 }
 
@@ -342,6 +406,7 @@ impl Match {
             drops: Vec::new(),
             next_drop_id: 0,
             grasp: None,
+            projectiles: Vec::new(),
             opts,
         };
         m.start_round(hooks);
@@ -350,13 +415,15 @@ impl Match {
 
     /// `startRound()` (game.js:51-73).
     ///
-    /// The projectile/pillar mesh teardown (:53-54) and the projectile/pillar
-    /// list resets (:55) are omitted: those lists land with P9b. The grasp
-    /// field (:52) and the drops list (:55) ARE cleared now (P8b2/P9) —
-    /// `scene.remove(d.mesh)` (:54) is a render sink regardless.
+    /// The mesh teardown (:53-54) is render-only and omitted. The grasp field
+    /// (:52), the projectiles list and the drops list (:55) ARE cleared
+    /// (P8b2/P9b/P9). The pillar list (:55) lands with the pillar leaf.
     pub fn start_round(&mut self, hooks: &mut impl MatchHooks) {
         // this.grasp = null;  (game.js:52 — first statement of startRound)
         self.grasp = None;
+        // this.projectiles = [];  (game.js:55 — the line's order: projectiles,
+        // then pillars (absent until its leaf), then drops)
+        self.projectiles.clear();
         // this.drops = [];  (game.js:55 — drops cleared each round; the
         // :54 scene.remove loop is render-only)
         self.drops.clear();
@@ -1181,6 +1248,125 @@ impl Match {
         }
         // this.grasp = null;
         self.grasp = None;
+    }
+
+    // --- P9b: projectile spawn (game.js:550-568) ---------------------------
+
+    /// `spawnProjectile(owner, P, s, isSuper, returnWeapon)` (game.js:550-568).
+    ///
+    /// `pick` (game.js:18) is PURE — `pick(P.speed, s)` is the strength-tier
+    /// selector and draws zero rng, so this method draws nothing from the
+    /// shared stream (the spawn vectors pin rng 1→1). The strength index
+    /// mirrors [`Fighter::pick_dist`]'s precedent (fighter.rs:1774): JS
+    /// `Math.min(s, len - 1)` with integer-valued s upstream (AI specials
+    /// 1..3, super path 2); a fractional s would index undefined in JS —
+    /// unreachable by construction. `count` is integer-valued in the roster
+    /// (shuriken: 3); the `as usize` truncation diverges from JS only on
+    /// fractional counts the generator cannot produce.
+    ///
+    /// The `sfx(releaseSound(P.kind))` (:567) fires OUTSIDE the count loop:
+    /// one sfx per spawn call, not per projectile (the shuriken vector pins
+    /// it — 3 projectiles, 1 call).
+    ///
+    /// Dropped as render-only (see [`Projectile`]): `p.mesh` (:561),
+    /// `fx.dressProjectile` (:562) and the `scale.x = -1` flip (:563). The
+    /// `sourceMove`/`returnWeapon` FIELDS are absent; the returnWeapon
+    /// ARGUMENT still drives the one sim write (:566 `owner.hidden = false`).
+    pub fn spawn_projectile(
+        &mut self,
+        owner_idx: usize,
+        p: &Proj,
+        strength: f64,
+        is_super: bool,
+        return_weapon: bool,
+        hooks: &mut impl MatchHooks,
+    ) {
+        // const count = P.count ?? 1;  (game.js:551)
+        let count = p.count.unwrap_or(1.0);
+        // Owner reads are hoisted: the loop never mutates the owner, so
+        // reading once is observationally identical to the JS per-iteration
+        // reads (and avoids holding a & borrow across the &mut push).
+        // (game.js:556-557: x = owner.x + owner.facing * 0.6; z = owner.z)
+        let (ox, oy, oz, ofacing) = {
+            let o = &self.f[owner_idx];
+            (o.x, o.y, o.z, o.facing)
+        };
+        // owner.scale — get scale() (fighter.js:54) = combatScale(def.id).
+        let oscale = self.f[owner_idx].scale();
+        // for (let i = 0; i < count; i++) {  (game.js:552)
+        for i in 0..count as usize {
+            // const speed = pick(P.speed, s) / 60;  (game.js:553)
+            let speed = p.speed[strength.clamp(0.0, 2.0) as usize] / 60.0;
+            // const y = P.ground ? 0.35 : (owner.y + 1.2 * owner.scale) +
+            //   (count > 1 ? (i - (count - 1) / 2) * P.spread : 0);  (:554)
+            // count/spread are shuriken-only (model.rs:89-92) and the roster
+            // always pairs them, so unwrap_or(0.0) diverges from JS NaN only
+            // on inputs the generator cannot produce.
+            let y = if p.ground {
+                0.35
+            } else {
+                (oy + 1.2 * oscale)
+                    + if count > 1.0 {
+                        (i as f64 - (count - 1.0) / 2.0) * p.spread.unwrap_or(0.0)
+                    } else {
+                        0.0
+                    }
+            };
+            // const p = { ... move: {...} };  (game.js:555-560). The
+            // synthesized move carries NO effect — hit reads
+            // `m.effect || proj?.effect` (:411), so the PROJECTILE is the
+            // effect carrier on this path. `def` stays None: the JS
+            // `def: { color: P.color }` has only render-only readers (hit
+            // sparks/puff); the projectile keeps its own `color`.
+            // startup/active/recovery/total stay 0.0 — absent in the JS
+            // literal and unread on this path (trainFrames' `m.total` is
+            // training-only, P10e); `strength` stays 0.0 ≡ JS undefined.
+            let mut mv = Move::blank(p.kind);
+            mv.dmg = p.dmg;
+            mv.hits = p.hits.unwrap_or(1.0);
+            mv.guard = if p.low { "low" } else { "mid" };
+            mv.hs = Some(20.0);
+            mv.bs = Some(14.0);
+            mv.push = Some(1.0);
+            mv.stop = if is_super { 12.0 } else { 8.0 };
+            mv.knock = is_super || p.dmg >= 90.0;
+            mv.special = true;
+            mv.super_move = is_super;
+            // this.projectiles.push(p);  (game.js:564 — field order mirrors
+            // the JS literal :556-559)
+            self.projectiles.push(Projectile {
+                owner: owner_idx,
+                z: oz,
+                x: ox + ofacing * 0.6,
+                y,
+                vx: ofacing * speed,
+                vy: if p.arc { 5.5 / 60.0 } else { 0.0 },
+                kind: p.kind,
+                dmg: p.dmg,
+                hits: p.hits.unwrap_or(1.0),
+                hit_count: 0.0,
+                cd: 0.0,
+                life: p.life * 60.0,
+                size: p.size,
+                ground: p.ground,
+                low: p.low,
+                arc: p.arc,
+                effect: p.effect,
+                color: p.color,
+                super_move: is_super,
+                dead: false,
+                move_: mv,
+            });
+        }
+        // if (returnWeapon) owner.hidden = false;  (game.js:566 — hidden is
+        // recorded (record-sim.mjs:148); nothing in the sim ever sets it
+        // true, so the probe seeds it to make the write observable.)
+        if return_weapon {
+            self.f[owner_idx].hidden = false;
+        }
+        // this.audio.sfx(releaseSound(P.kind));  (game.js:567 — outside the
+        // loop; audio.js:5-10 RELEASES table, 'throw' fallback.)
+        hooks.sfx(release_sound(p.kind));
     }
 }
 
