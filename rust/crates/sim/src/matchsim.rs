@@ -766,6 +766,61 @@ impl Match {
         });
     }
 
+    // ---------------------------------------------------------- P10c: timeUp
+    /// `timeUp()` (game.js:499-508) — the round timer ran out. step()'s
+    /// clock countdown (game.js:111 `this.clock--; if (this.clock <= 0)
+    /// return this.timeUp();`) is the only caller; step() itself lands with
+    /// P6e.
+    ///
+    /// Fidelity notes (source order preserved):
+    ///   - :500 `this.breakGrasp()` — pure state (P8b2): no grasp -> early
+    ///     return; with one, buffer/frozenEvade cleared on BOTH members,
+    ///     toNeutral only for members still in graspHold/grasped, grasp =
+    ///     null. No calls, no rng draws, no hooks.
+    ///   - :501 `this.finishRoundClothes()` (game.js:509-511) — round===2
+    ///     sprite wearDamage is render-only; dropped (the fourth Match
+    ///     method to drop a JS call rather than hook it, after shout's
+    ///     fx.ring, ko's finishRoundClothes/fx.impact and superFlash's
+    ///     fx.ring). The tu.round2-no-extra-calls vector pins the drop.
+    ///   - :503 `this.hud.announce('Time!', 'ko')` — the ONLY recorded call.
+    ///   - :504-507 the winner is by HP RATIO (`hp / maxHp`), NOT raw hp:
+    ///     `Math.abs(ra - rb) < 0.001` is a STRICT < (the exact-0.001 pair
+    ///     natsuko hp 1 vs rensei hp 0 lands on the winner branch, pinning
+    ///     < against <=) -> draw with koWinner/koLoser null; else the higher
+    ///     ratio wins. :505 phase 'ko', pf 0 — no slow/hitstop/shake,
+    ///     unlike ko().
+    ///
+    /// Draws no rng (breakGrasp draws none, announce draws none) — the gate
+    /// asserts purity on every vector.
+    pub fn time_up(&mut self, hooks: &mut impl MatchHooks) {
+        // this.breakGrasp(); — game.js:500. Pure state, no hooks (P8b2).
+        self.break_grasp();
+        // this.finishRoundClothes(); — game.js:501 + :509-511. Sprite
+        // clothing wear (round===2) is render-only; dropped, same as ko()'s
+        // :488.
+        // this.hud.announce('Time!', 'ko'); — game.js:503.
+        hooks.announce("Time!", "ko");
+        // const [a, b] = this.f;
+        // const ra = a.hp / a.maxHp, rb = b.hp / b.maxHp; — game.js:504.
+        let ra = self.f[0].hp / self.f[0].max_hp;
+        let rb = self.f[1].hp / self.f[1].max_hp;
+        // this.phase = 'ko'; this.pf = 0; — game.js:505.
+        self.phase = "ko";
+        self.pf = 0.0;
+        // if (Math.abs(ra - rb) < 0.001) { this.koWinner = this.koLoser = null; }
+        // else { this.koWinner = ra > rb ? a : b; this.koLoser = ra > rb ? b : a; }
+        if (ra - rb).abs() < 0.001 {
+            self.ko_winner = None;
+            self.ko_loser = None;
+        } else if ra > rb {
+            self.ko_winner = Some(0);
+            self.ko_loser = Some(1);
+        } else {
+            self.ko_winner = Some(1);
+            self.ko_loser = Some(0);
+        }
+    }
+
     // --------------------------------------------------------- P10b: superFlash
     // superFlash(f, sp) (game.js:543-549). The super activation flash, called
     // from the fighter's move construction on isSuper (fighter.js:283
