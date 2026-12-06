@@ -301,6 +301,14 @@ impl MatchHooks for RecMatchHooks {
     fn emit(&mut self, kind: &str, round: f64) {
         self.push(vec![J::Str("emit".into()), J::Str(kind.into()), J::Num(round)]);
     }
+    fn popup(&mut self, side: i32, text: &str, color: u32) {
+        self.push(vec![
+            J::Str("popup".into()),
+            J::Num(side as f64),
+            J::Str(text.into()),
+            J::Num(color as f64),
+        ]);
+    }
 }
 
 // ---------------------------------------------------------------- comparison

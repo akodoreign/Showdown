@@ -236,6 +236,7 @@ impl MatchHooks for NoopMatchHooks {
     fn stamp(&mut self, _big: &str, _small: &str) {}
     fn victory_off(&mut self) {}
     fn emit(&mut self, _kind: &str, _round: f64) {}
+    fn popup(&mut self, _side: i32, _text: &str, _color: u32) {}
 }
 
 // ------------------------------------------------------------- scenario setup

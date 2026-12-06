@@ -17,7 +17,9 @@
 //! (P8), train/KO state (P10), AI (P11/U2), input readers (P6e/step).
 
 use crate::data;
-use crate::fighter::{Fighter, Move, State};
+use crate::fighter::{Buff, BuffKind, Fighter, Move, State};
+use crate::jsmath;
+use crate::model::Special;
 use crate::rng::Rng;
 
 /// Round numerals for the round stamp (game.js:61). Beyond the seventh round
@@ -93,6 +95,10 @@ pub trait MatchHooks {
     fn victory_off(&mut self);
     /// `emit('roundStart', { round })` (game.js:72) via `this.events` (:41).
     fn emit(&mut self, kind: &str, round: f64);
+    /// `hud.popup(side, text, color)` (game.js:649 `popup()` → `hud.popup`). The
+    /// floating combat text — a shout floats its 'ROAR'/'SHAKEN' over the victim.
+    /// `color` is the 0xRRGGBB tint the caller coalesced (absent source → white).
+    fn popup(&mut self, side: i32, text: &str, color: u32);
 }
 
 /// The Match simulation state. Renderer/ctx fields (scene, camera, fx, sprites,
@@ -293,6 +299,87 @@ impl Match {
         let dmg = if m.dmg != 0.0 && !m.dmg.is_nan() { m.dmg } else { 0.0 };
         let hits = if m.hits != 0.0 && !m.hits.is_nan() { m.hits } else { 1.0 };
         dmg / hits * att.dmg_mul() / def.def.stats.defense
+    }
+
+    // ------------------------------------------------------------- P8: shout
+    // shout(f, sp) (game.js:637-647). A Shout special is an area "voice attack":
+    // a ring of effect that damages, debuffs, pushes and stuns the opponent when
+    // they stand inside `sp.range`, then floats `sp.text` over them. Two fidelity
+    // notes:
+    //   - the `fx.ring` particle (game.js:640) is render-only; the sim port emits
+    //     no particles, so the parity gate compares sim state + the popup call.
+    //   - unlike its grasp sibling tryGrab (which can `ko` the victim), shout
+    //     floors hp at 1 (`Math.max(1, …)`) — a shout never kills, so this slice
+    //     carries no ko()/hit() coupling.
+    // Every optional field gates on JS truthiness (0 / -0 / NaN / "" / absent all
+    // skip their branch), mirrored with the same `!= 0.0 && !is_nan()` idiom
+    // `damage_of` uses.
+
+    /// `shout(f, sp)` (game.js:637-647). `att_idx` is the attacker's index in
+    /// `self.f`; the victim is the other fighter (`o_idx = 1 - att_idx`). The
+    /// attacker is strictly read-only — every mutation lands on the victim.
+    pub fn shout(&mut self, att_idx: usize, sp: &Special, hooks: &mut impl MatchHooks) {
+        if self.phase == "ko" {
+            return;
+        }
+        let o_idx = 1 - att_idx;
+        // Read the attacker's contributions first so the victim's mutable borrow
+        // below is the only live borrow of `self.f`.
+        let (ax, az, afacing, apower) = {
+            let f = &self.f[att_idx];
+            (f.x, f.z, f.facing, f.dmg_mul())
+        };
+        // Guard: out of range, invulnerable, or already down — nothing lands.
+        let range = sp.range.unwrap_or(2.5);
+        {
+            let o = &self.f[o_idx];
+            if jsmath::js_hypot(o.x - ax, o.z - az) > range || o.invuln() > 0.0 || o.state == State::Ko {
+                return;
+            }
+        }
+        let o = &mut self.f[o_idx];
+        // if (sp.dmg) { d = sp.dmg * f.dmgMul() / o.def.stats.defense; o.hp = max(1, o.hp - d); o.flash = 4; }
+        if let Some(dmg) = sp.dmg {
+            if dmg != 0.0 && !dmg.is_nan() {
+                let d = dmg * apower / o.def.stats.defense;
+                o.hp = 1.0_f64.max(o.hp - d);
+                o.flash = 4.0;
+            }
+        }
+        // if (sp.debuff?.atkdown) o.buffs.atkdown = { t: sp.debuff.atkdown, mag: 0.7 };
+        if let Some(db) = sp.debuff {
+            if let Some(atkdown) = db.atkdown {
+                if atkdown != 0.0 && !atkdown.is_nan() {
+                    o.set_buff(BuffKind::Atkdown, Buff { t: atkdown, mag: 0.7 });
+                }
+            }
+        }
+        // if (sp.push) o.vx = f.facing * sp.push / 60;
+        if let Some(push) = sp.push {
+            if push != 0.0 && !push.is_nan() {
+                o.vx = afacing * push / 60.0;
+            }
+        }
+        // if (sp.stun && o.grounded && (o.state === 'taunt' || !o.buff('armor'))) { o.move = null; o.state = 'stunned'; o.stun = sp.stun; o.sf = 0; }
+        if let Some(stun) = sp.stun {
+            if stun != 0.0
+                && !stun.is_nan()
+                && o.grounded()
+                && (o.state == State::Taunt || o.buff(BuffKind::Armor).is_none())
+            {
+                o.move_ = None;
+                o.state = State::Stunned;
+                o.stun = stun;
+                o.sf = 0.0;
+            }
+        }
+        // if (sp.text) this.popup(o, sp.text, sp.color); — popup() defaults color to white.
+        if let Some(text) = sp.text {
+            if !text.is_empty() {
+                let color = sp.color.unwrap_or(0xffffff);
+                hooks.popup(o.side, text, color);
+            }
+        }
     }
 }
 
