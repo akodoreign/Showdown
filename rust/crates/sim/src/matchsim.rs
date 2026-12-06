@@ -107,6 +107,25 @@ pub enum EmitPayload {
     /// `emit('clash', {})` (game.js:333) — both armed normal attacks met on the
     /// same frame; the empty object payload carries no fields.
     Clash,
+    /// `emit('hit', {...})` — a landed hit. The JS object literal differs per
+    /// call site: armored (game.js:419) carries only `{attacker, defender,
+    /// dmg}`; the normal damage branch (:438) adds `{move, super}`;
+    /// counterStrike (:470) adds `{move, counter}`; tryGrab (:635) adds
+    /// `{move}`. The optional fields are `None` when a site omits the key, so
+    /// serialization reproduces each site's exact key set AND key order
+    /// (attacker, defender, dmg, move, super, counter) — jcmp is order-sensitive.
+    Hit {
+        attacker: String,
+        defender: String,
+        dmg: f64,
+        /// JS key `move` — the move/special id (renamed; `move` is fine in Rust
+        /// but `move_name` keeps the EmitPayload field naming consistent).
+        move_name: Option<String>,
+        /// JS key `super` (`super` is a Rust keyword).
+        is_super: Option<bool>,
+        /// JS key `counter` — set only by counterStrike (:470).
+        counter: Option<bool>,
+    },
 }
 
 impl EmitPayload {
@@ -118,6 +137,7 @@ impl EmitPayload {
             EmitPayload::Super { .. } => "super",
             EmitPayload::MatchEnd { .. } => "matchEnd",
             EmitPayload::Clash => "clash",
+            EmitPayload::Hit { .. } => "hit",
         }
     }
 }
@@ -799,6 +819,117 @@ impl Match {
         f.facing = if o_x > f.x { 1.0 } else { -1.0 };
         // this.audio.sfx('vanish');
         hooks.sfx("vanish");
+    }
+
+    // ---------------------------------------------------------------- P7: counterStrike
+    // counterStrike(def, att) (game.js:454-471). The counter-attacker's payoff:
+    // `def` is the fighter who was counting (def.countering), `att` the one who
+    // got read and now eats the counter. def is repositioned just past att
+    // (att.x - att.facing*0.2, clamped to the stage, then +att.facing*0.9),
+    // turned to face att, and its move is rebuilt into the counter-attack
+    // (counter cleared, total 22, startup 2, active 4, recovery 16, dmg 0; the
+    // frames list is render-only — Move has no frames field). att takes
+    // counterDmg * def.dmgMul() / att.defense, flashes, drops its move. A
+    // lethal counter ends the round via ko(def, att, m) — note the SWAPPED
+    // roles: def wins, att loses. Otherwise att is knocked down and a 'hit'
+    // event fires with attacker=def.def.id / defender=att.def.id / counter:true.
+    // wearDamage + fx.sparks/ring/blood are render-only — dropped. No rng.
+
+    /// `counterStrike(def, att)` (game.js:454-471). `def_idx` is the
+    /// counter-attacker, `att_idx` the fighter being countered. `hooks` carries
+    /// popup/sfx/flash/emit (+ ko's sinks on the lethal path).
+    pub fn counter_strike(&mut self, def_idx: usize, att_idx: usize, hooks: &mut impl MatchHooks) {
+        // const m = def.move;  — cloned: def.move_ is rebuilt below. A counter
+        // special always carries a move; JS would throw on undefined.
+        let m = self
+            .f[def_idx]
+            .move_
+            .clone()
+            .expect("counterStrike: def must be mid-move (a counter special)");
+        // this.popup(def, m.def.name, 0xffffff);  — m.def is Some for a counter
+        // special; JS would throw on undefined, so unwrap_or is unreachable for
+        // well-formed input (the probe/gate always attach a special).
+        let sp_name: &'static str = m.def.map(|sp| sp.name).unwrap_or("");
+        // Read every field counterStrike touches into locals so the def/att
+        // mutable borrows below never overlap (JS interleaves them freely).
+        let def_side = self.f[def_idx].side;
+        let def_id = self.f[def_idx].def.id;
+        let att_x = self.f[att_idx].x;
+        let att_facing = self.f[att_idx].facing;
+        let att_id = self.f[att_idx].def.id;
+        let att_defense = self.f[att_idx].def.stats.defense;
+
+        // this.popup(def, m.def.name, 0xffffff);
+        hooks.popup(def_side, sp_name, 0xffffff);
+        // this.fx.sparks(...); this.fx.ring(...);  — render-only, dropped.
+        // this.audio.sfx('counter');
+        hooks.sfx("counter");
+        // this.hitstop = 18;
+        self.hitstop = 18.0;
+        // this.shake(8);
+        self.shake(8.0);
+        // this.hud.flash(0.5);
+        hooks.flash(0.5);
+
+        // def.countering = false;
+        self.f[def_idx].countering = false;
+        // def.x = att.x - att.facing * 0.2; def.x = clamp(def.x + att.facing * 0.9);
+        let mut nx = att_x - att_facing * 0.2;
+        nx = (-data::STAGE_HALF).max(data::STAGE_HALF.min(nx + att_facing * 0.9));
+        // def.facing = att.x > def.x ? 1 : -1;  (def.x is nx now)
+        let def_facing = if att_x > nx { 1.0 } else { -1.0 };
+        self.f[def_idx].x = nx;
+        self.f[def_idx].facing = def_facing;
+        // def.move = { ...m, counter: null, frames: [...], total: 22, startup: 2,
+        //              active: 4, recovery: 16, dmg: 0 };
+        // `frames` is render-only (pickFrame) — Move has no frames field, so it
+        // is dropped; every sim-relevant override lands on the clone.
+        let mut nm = m.clone();
+        nm.counter = None;
+        nm.total = 22.0;
+        nm.startup = 2.0;
+        nm.active = 4.0;
+        nm.recovery = 16.0;
+        nm.dmg = 0.0;
+        self.f[def_idx].move_ = Some(nm);
+        // def.mf = 3;
+        self.f[def_idx].mf = 3.0;
+
+        // const dmg = m.counterDmg * def.dmgMul() / att.def.stats.defense;
+        // (m.counterDmg is Some for a counter special; undefined would poison
+        // dmg to NaN in JS — the probe/gate always set it.) Read AFTER the move
+        // rebuild, matching the JS statement order.
+        let dmg = m.counter_dmg.unwrap_or(0.0) * self.f[def_idx].dmg_mul() / att_defense;
+        // att.hp = Math.max(0, att.hp - dmg); att.flash = 6; att.move = null;
+        let att_hp = self.f[att_idx].hp;
+        self.f[att_idx].hp = (att_hp - dmg).max(0.0);
+        self.f[att_idx].flash = 6.0;
+        self.f[att_idx].move_ = None;
+        // if (dmg>0) this.sprites[att.side-1].wearDamage?.(undefined, m);  — render, dropped.
+        // this.fx.blood(...);  — render-only, dropped.
+
+        // if (att.hp <= 0) return this.ko(def, att, m);
+        // SWAPPED roles: def (the counter-attacker) wins, att loses.
+        if self.f[att_idx].hp <= 0.0 {
+            self.ko(def_idx, att_idx, Some(&m), hooks);
+            return;
+        }
+        // att.state = 'knockdown'; att.sf = 0; att.vy = 5 / 60; att.vx = def.facing * 3 / 60;
+        // (def.facing is the local def_facing set above — nothing mutates it since.)
+        self.f[att_idx].state = State::Knockdown;
+        self.f[att_idx].sf = 0.0;
+        self.f[att_idx].vy = 5.0 / 60.0;
+        self.f[att_idx].vx = def_facing * 3.0 / 60.0;
+        // this.emit('hit', { attacker: def.def.id, defender: att.def.id,
+        //                    dmg: Math.round(dmg), move: m.name, counter: true });
+        hooks.emit(EmitPayload::Hit {
+            attacker: def_id.to_string(),
+            defender: att_id.to_string(),
+            dmg: jsmath::js_round(dmg),
+            move_name: Some(m.name.to_string()),
+            is_super: None,
+            counter: Some(true),
+        });
     }
 }
 

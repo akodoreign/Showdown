@@ -343,6 +343,8 @@ impl MatchHooks for RecMatchHooks {
             EmitPayload::Clash => {
                 self.push(vec![J::Str("emit".into()), J::Str(kind.into()), J::Obj(vec![])]);
             }
+            // Hit is never emitted by the method under test — exhaustiveness arm.
+            EmitPayload::Hit { .. } => {}
         }
     }
     fn popup(&mut self, side: i32, text: &str, color: u32) {
