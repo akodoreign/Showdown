@@ -246,6 +246,18 @@ pub struct Box2 {
     pub y1: f64,
 }
 
+/// overlap(a, b) (game.js:17) — the AABB test every contact read uses
+/// (resolveHits' melee scan, updateProjectiles' projectile boxes,
+/// updatePillars' pillar boxes). JS's `a && b &&` null-safety: a missing
+/// hurtbox (Option::None) never overlaps. Strict inequalities — touching
+/// edges do NOT overlap.
+pub fn overlap(a: &Box2, b: Option<&Box2>) -> bool {
+    match b {
+        Some(b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0,
+        None => false,
+    }
+}
+
 // ---------------------------------------------------------------- moves
 
 /// rising special takeoff (fighter.js:307).

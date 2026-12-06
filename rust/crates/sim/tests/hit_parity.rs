@@ -1056,7 +1056,7 @@ fn replay(v: &J) -> (Match, RecHooks) {
                     }
                 };
                 if let Some(mv) = mv {
-                    m.hit(att, def, &mv, proj_idx, &mut hooks);
+                    m.hit(att, def, &mv, proj_idx.map(rokugan_sim::matchsim::ProjArg::List), &mut hooks);
                 }
             }
             "spawn" => {

@@ -13,16 +13,16 @@
 //!     bumps `drop.t` (game.js:672); those land with the step/render port (P6e).
 //!
 //! Deferred to their own units (fields absent here on purpose — adding an
-//! unused field would trip dead_code): the pillar list and the projectile
-//! UPDATE/puff machinery (they call hit — land with the update/pillar leaf),
-//! train state + the trainFrames calls inside hit (P10e), AI (P11/U2), input
-//! readers (P6e/step). Landed since this note was first written: drops (P9),
-//! koStep's winner/quote state (P10d), the KO-flow state (ko_winner/ko_loser/
-//! punch/shake_enabled, P10a), grasp (P8b2), the projectile list + spawn leaf
-//! (P9b) and the hit resolution leaf (P7 hit group).
+//! unused field would trip dead_code): train state + the trainFrames calls
+//! inside hit (P10e), AI (P11/U2), input readers (P6e/step). Landed since
+//! this note was first written: drops (P9), koStep's winner/quote state
+//! (P10d), the KO-flow state (ko_winner/ko_loser/punch/shake_enabled, P10a),
+//! grasp (P8b2), the projectile list + spawn leaf (P9b), the hit resolution
+//! leaf (P7 hit group) and the projectile UPDATE/puff/cancel + pillar leaf
+//! (P9).
 
 use crate::data;
-use crate::fighter::{Buff, BuffKind, Fighter, Intent, Move, NoopHooks, State};
+use crate::fighter::{overlap, Box2, Buff, BuffKind, Fighter, Intent, Move, NoopHooks, State};
 use crate::jsmath;
 use crate::model::{Effect, Proj, Special};
 use crate::rng::Rng;
@@ -269,9 +269,8 @@ pub struct Grasp {
 ///     the sim-side effect (`owner.hidden = false`, :566) is applied at
 ///     spawn, so the field itself never needs to exist.
 /// `dead` has no counterpart in the spawn literal — it is set by
-/// updateProjectiles' cancel/hit-exhaustion paths (game.js:588-594, which
-/// land with the update leaf); the field exists now so the struct covers the
-/// whole lifecycle, and the recorded schema never contains it.
+/// updateProjectiles' cancel/hit-exhaustion paths (game.js:581, :583,
+/// :588-590; landed with P9); the recorded schema never contains it.
 #[derive(Clone, Debug)]
 pub struct Projectile {
     /// Index into `Match.f` of the thrower (JS `owner`; record-sim dumps
@@ -311,6 +310,38 @@ pub struct Projectile {
     /// The synthesized hit move (game.js:559). See [`Match::spawn_projectile`]
     /// for the field-by-field classification.
     pub move_: Move,
+}
+
+/// [`Match::hit`]'s `proj` argument — JS passes the live object, which is
+/// either a member of `Match.projectiles` (game.js:580 `this.hit(p.owner,
+/// target, p.move, p)`) or the pillar's anonymous literal `{ x: p.x, y: 1,
+/// vx: 0 }` (game.js:609). `y` is never read by hit. The kind-less Bare form
+/// falls through every list in audio.js:23-26, so its material is 'element'
+/// (audio.js:27); :349's razor evasion marks `proj.dead = true` — a no-op on
+/// the discarded literal — while still popping up and returning.
+#[derive(Clone, Copy, Debug)]
+pub enum ProjArg {
+    /// Index into `Match.projectiles`.
+    List(usize),
+    /// The pillar's bare literal — x/vx feed the :351 direction read
+    /// (`def.x - (proj.x - proj.vx)`).
+    Bare { x: f64, vx: f64 },
+}
+
+/// A live taint pillar (game.js:601 — spawned by [`Match::spawn_pillar`],
+/// fired by [`Match::update_pillars`]). `owner` is the index into `Match.f`
+/// of the caster (JS stores the fighter object and re-resolves the target by
+/// side at fire time); `x`/`z` are the TARGET's position frozen at spawn;
+/// `t` counts down from the special's `delay` and fires at exactly 0 (then
+/// the `t > 0` filter removes it); `sp` is the pillar special — the roster's
+/// only `type: 'pillar'` is taint (katsuo, roster.js:320-321).
+#[derive(Clone, Debug)]
+pub struct Pillar {
+    pub owner: usize,
+    pub x: f64,
+    pub z: f64,
+    pub t: f64,
+    pub sp: &'static Special,
 }
 
 /// The Match simulation state. Renderer/ctx fields (scene, camera, fx, sprites,
@@ -385,11 +416,14 @@ pub struct Match {
     /// first catchGrasp; startRound clears it (:52). See [`Grasp`].
     pub grasp: Option<Grasp>,
 
-    // --- P9b: projectiles (game.js:32, :550-568) ---
+    // --- P9: projectiles + pillars (game.js:32, :550-613) ---
     /// Live projectiles (game.js:32 `this.projectiles = []`); startRound
-    /// clears the list (:55). The UPDATE/puff machinery lands with the hit
-    /// group (it calls hit). See [`Projectile`] for the field classification.
+    /// clears the list (:55). See [`Projectile`] for the field classification.
     pub projectiles: Vec<Projectile>,
+
+    /// Live pillars (game.js:32 `this.pillars = []`); startRound clears the
+    /// list (:55). See [`Pillar`].
+    pub pillars: Vec<Pillar>,
 
     pub opts: MatchOpts,
 }
@@ -433,6 +467,7 @@ impl Match {
             next_drop_id: 0,
             grasp: None,
             projectiles: Vec::new(),
+            pillars: Vec::new(),
             opts,
         };
         m.start_round(hooks);
@@ -442,16 +477,16 @@ impl Match {
     /// `startRound()` (game.js:51-73).
     ///
     /// The mesh teardown (:53-54) is render-only and omitted. The grasp field
-    /// (:52), the projectiles list and the drops list (:55) ARE cleared
-    /// (P8b2/P9b/P9). The pillar list (:55) lands with the pillar leaf.
+    /// (:52), the projectiles list, the pillar list and the drops list (:55)
+    /// ARE cleared (P8b2/P9b/P9/P9).
     pub fn start_round(&mut self, hooks: &mut impl MatchHooks) {
         // this.grasp = null;  (game.js:52 — first statement of startRound)
         self.grasp = None;
-        // this.projectiles = [];  (game.js:55 — the line's order: projectiles,
-        // then pillars (absent until its leaf), then drops)
+        // this.projectiles = []; this.pillars = []; this.drops = [];
+        // (game.js:55 — the line's order: projectiles, pillars, drops)
         self.projectiles.clear();
-        // this.drops = [];  (game.js:55 — drops cleared each round; the
-        // :54 scene.remove loop is render-only)
+        self.pillars.clear();
+        // (:54 scene.remove loops are render-only)
         self.drops.clear();
         self.f[0].reset(-2.2);
         self.f[1].reset(2.2);
@@ -1630,6 +1665,240 @@ impl Match {
         hooks.sfx(release_sound(p.kind));
     }
 
+    // --- P9: projectile update + pillars (game.js:569-613) -----------------
+
+    /// `updateProjectiles()` (game.js:569-595) — the per-tick projectile
+    /// machine: motion, arc gravity + ground impact, the life/cd countdowns,
+    /// the contact scan against the opponent, the out-of-bounds/life-expiry
+    /// death marks, then the pairwise cancel pass and the dead filter.
+    /// Fidelity notes:
+    ///   - The render-only reads are dropped: mesh position/spin (:573-574),
+    ///     projTrail (:575), the ground sparks (:571) and the cancel sparks
+    ///     (:589); the filter's mesh dispose (:594) too.
+    ///   - The cancel pass iterates the LIVE list in order, ordered pairs
+    ///     (i != j), and skips pairs either side is already dead — including
+    ///     death marks from this same pass, so a third overlapping shot can
+    ///     survive a 2-shot cancel (the JS `p !== q && !p.dead && !q.dead`
+    ///     guard reads the marks as it goes).
+    ///   - The contact scan re-resolves the target BY SIDE every tick
+    ///     (:576) and reads the hurtbox live; p.z is frozen at spawn. The
+    ///     hurtbox read is a pure state computation (fighter.js hurtbox), so
+    ///     hoisting it ahead of the short-circuited condition is
+    ///     observationally identical (same discipline as spawn_projectile's
+    ///     hoisted owner reads).
+    ///   - hitstop/hit presentation all ride [`Match::hit`] (:580) — the
+    ///     projectile's synthesized move clone ends the borrow exactly like
+    ///     the melee/grasp paths.
+    pub fn update_projectiles(&mut self, hooks: &mut impl MatchHooks) {
+        // for (const p of this.projectiles) {  (game.js:570)
+        for i in 0..self.projectiles.len() {
+            // p.x += p.vx; if (p.arc) { p.vy += -18/3600; p.y += p.vy;
+            //   if (p.y <= 0.15) { p.life = 0; fx.sparks(...);
+            //     if (p.effect?.poison) this.puff(p); } }  (:571)
+            self.projectiles[i].x += self.projectiles[i].vx;
+            if self.projectiles[i].arc {
+                self.projectiles[i].vy += -18.0 / 3600.0;
+                self.projectiles[i].y += self.projectiles[i].vy;
+                if self.projectiles[i].y <= 0.15 {
+                    self.projectiles[i].life = 0.0;
+                    // fx.sparks — render-only. The poison check is JS
+                    // truthiness: undefined/0/NaN skip (roster values are
+                    // 5/3, so the NaN arm is belt-and-suspenders, same
+                    // discipline as try_grasp's drain).
+                    let poison = self.projectiles[i].effect.and_then(|e| e.poison);
+                    if poison.is_some_and(|v| v != 0.0 && !v.is_nan()) {
+                        self.puff();
+                    }
+                }
+            }
+            // p.life--; if (p.cd > 0) p.cd--;  (:572)
+            self.projectiles[i].life -= 1.0;
+            if self.projectiles[i].cd > 0.0 {
+                self.projectiles[i].cd -= 1.0;
+            }
+            // (:573-575 mesh position / shuriken spin / projTrail — render-only)
+            // const target = this.f[p.owner.side === 1 ? 1 : 0];  (:576)
+            let owner_idx = self.projectiles[i].owner;
+            let target = if self.f[owner_idx].side == 1 { 1 } else { 0 };
+            // const hb = { x0: p.x - p.size, ... };  (:577 — post-motion box)
+            let (px, py, pz, size, cd) = {
+                let p = &self.projectiles[i];
+                (p.x, p.y, p.z, p.size, p.cd)
+            };
+            let hb = Box2 {
+                x0: px - size,
+                x1: px + size,
+                y0: py - size,
+                y1: py + size,
+            };
+            let hurt = self.f[target].hurtbox(None);
+            // if (p.cd <= 0 && |p.z - target.z| < p.size + .25 && overlap(...))
+            // { p.hitCount++; p.cd = 6; hit(...); if (hitCount >= hits) dead }
+            // (:578-582 — the ledger writes land BEFORE hit, the exhaustion
+            // check AFTER, whatever hit did internally)
+            if cd <= 0.0 && (pz - self.f[target].z).abs() < size + 0.25 && overlap(&hb, hurt.as_ref()) {
+                self.projectiles[i].hit_count += 1.0;
+                self.projectiles[i].cd = 6.0;
+                let mv = self.projectiles[i].move_.clone();
+                self.hit(owner_idx, target, &mv, Some(ProjArg::List(i)), hooks);
+                if self.projectiles[i].hit_count >= self.projectiles[i].hits {
+                    self.projectiles[i].dead = true;
+                }
+            }
+            // if (|p.x| > STAGE_HALF + 3 || p.life <= 0) p.dead = true;  (:583)
+            if self.projectiles[i].x.abs() > data::STAGE_HALF + 3.0 || self.projectiles[i].life <= 0.0 {
+                self.projectiles[i].dead = true;
+            }
+        }
+        // projectiles cancel each other  (:585-593)
+        let n = self.projectiles.len();
+        for i in 0..n {
+            for j in 0..n {
+                if i == j {
+                    continue; // p !== q — identity, and the list holds distinct records
+                }
+                let clash = {
+                    let (p, q) = (&self.projectiles[i], &self.projectiles[j]);
+                    !p.dead
+                        && !q.dead
+                        && p.owner != q.owner
+                        && (p.z - q.z).abs() < p.size + q.size
+                        && (p.x - q.x).abs() < p.size + q.size
+                        && (p.y - q.y).abs() < 0.8
+                };
+                if !clash {
+                    continue;
+                }
+                // :588 — the super eats the non-super; equal class, both die.
+                let (si, sj) = (self.projectiles[i].super_move, self.projectiles[j].super_move);
+                if si && !sj {
+                    self.projectiles[j].dead = true;
+                } else if sj && !si {
+                    self.projectiles[i].dead = true;
+                } else {
+                    self.projectiles[i].dead = true;
+                    self.projectiles[j].dead = true;
+                }
+                // (:589 fx.sparks — render-only)
+                // :590-591 — both sides are real projectiles, so the kind
+                // table (audio.js:22-28) is total; the sfx volume args
+                // (0, .66) are never recorded.
+                let mi = attack_material_projectile(self.projectiles[i].kind);
+                let mj = attack_material_projectile(self.projectiles[j].kind);
+                let name = if mi == "element" || mj == "element" {
+                    "impactDust"
+                } else if mi == "edge" || mj == "edge" {
+                    "block"
+                } else {
+                    "woodGuard"
+                };
+                hooks.sfx(name);
+            }
+        }
+        // this.projectiles = this.projectiles.filter(p => !p.dead);  (:594 —
+        // the mesh dispose inside is render-only)
+        self.projectiles.retain(|p| !p.dead);
+    }
+
+    /// `puff(p)` (game.js:596) — the poison-arc ground burst. Every emitted
+    /// value goes to fx.norm (render-only), but JS evaluates TWO rng draws
+    /// per particle before the call — 40 draws per puff — so the stream
+    /// advance is sim-observable (ADR-007) even though no value enters sim
+    /// state. The port advances the stream identically, two draws per
+    /// particle, in source order.
+    fn puff(&mut self) {
+        for _ in 0..20 {
+            self.rng.next();
+            self.rng.next();
+        }
+    }
+
+    /// `spawnPillar(owner, sp)` (game.js:597-602). fx.warn is render-only;
+    /// the sim effect is the frozen record — x/z are the TARGET's position
+    /// at spawn (the target re-resolves BY SIDE, live, at fire time), and
+    /// `t` counts down from the special's delay. `t: sp.delay` — the
+    /// roster's only pillar special (taint) always carries delay; the
+    /// unwrap_or(NAN) mirrors JS undefined faithfully (--NaN never === 0,
+    /// and NaN > 0 filters the pillar out on the first tick).
+    pub fn spawn_pillar(&mut self, owner_idx: usize, sp: &'static Special) {
+        let target = if self.f[owner_idx].side == 1 { 1 } else { 0 };
+        let (tx, tz) = (self.f[target].x, self.f[target].z);
+        self.pillars.push(Pillar {
+            owner: owner_idx,
+            x: tx,
+            z: tz,
+            t: sp.delay.unwrap_or(f64::NAN),
+            sp,
+        });
+    }
+
+    /// `updatePillars()` (game.js:603-613) — the countdown + fire pass.
+    /// Fidelity notes:
+    ///   - `--p.t === 0` is EXACT equality on the pre-decrement: the pillar
+    ///     fires on the tick its counter reaches 0 and the `t > 0` filter
+    ///     then removes it — one fire per pillar, never a second.
+    ///   - fx.pillarMesh is render-only; sfx('pillar') + shake(5) fire in
+    ///     source order on the fire tick only (shake is max-based, so a
+    ///     stronger existing kick survives).
+    ///   - The collision box is the pillar's FROZEN x with a live target:
+    ///     |p.z - target.z| < .8 (strict) and the 1.1 x 2.2 box against the
+    ///     target's live hurtbox.
+    ///   - The hit literal (game.js:609) carries no startup/active/recovery
+    ///     (Move::blank 0.0 — unread on this path, trainFrames is P10e) and
+    ///     `def: { color }` stays None (render-only readers, same
+    ///     classification as spawn_projectile's synthesized move). sp.dmg's
+    ///     unwrap_or(0.0) follows the try_grasp precedent — taint always
+    ///     carries dmg 95.
+    ///   - The proj argument is the bare { x, y: 1, vx: 0 } literal —
+    ///     [`ProjArg::Bare`] (y unread); direction reads x - vx, material is
+    ///     'element', and the razor evasion's dead-mark is a no-op.
+    pub fn update_pillars(&mut self, hooks: &mut impl MatchHooks) {
+        // for (const p of this.pillars) { if (--p.t === 0) { ... } }  (:604-605)
+        for i in 0..self.pillars.len() {
+            // Hoist the frozen record reads; t mutates in place.
+            let (owner_idx, px, pz, sp) = {
+                let p = &self.pillars[i];
+                (p.owner, p.x, p.z, p.sp)
+            };
+            self.pillars[i].t -= 1.0;
+            if self.pillars[i].t == 0.0 {
+                // fx.pillarMesh — render-only (:606).
+                hooks.sfx("pillar");
+                self.shake(5.0);
+                // const target = this.f[p.owner.side === 1 ? 1 : 0];  (:607 —
+                // re-resolved LIVE at fire time)
+                let target = if self.f[owner_idx].side == 1 { 1 } else { 0 };
+                // if (|p.z - target.z| < .8 && overlap({x0: p.x - 0.55,
+                //   x1: p.x + 0.55, y0: 0, y1: 2.2}, target.hurtbox()))
+                //   this.hit(..., { x: p.x, y: 1, vx: 0 });  (:608-609)
+                let pillar_box = Box2 {
+                    x0: px - 0.55,
+                    x1: px + 0.55,
+                    y0: 0.0,
+                    y1: 2.2,
+                };
+                let hurt = self.f[target].hurtbox(None);
+                if (pz - self.f[target].z).abs() < 0.8 && overlap(&pillar_box, hurt.as_ref()) {
+                    let mut mv = Move::blank(sp.id);
+                    mv.dmg = sp.dmg.unwrap_or(0.0);
+                    mv.hits = 1.0;
+                    mv.guard = "mid";
+                    mv.hs = Some(22.0);
+                    mv.bs = Some(14.0);
+                    mv.push = Some(0.5);
+                    mv.stop = 10.0;
+                    mv.knock = true;
+                    mv.launch = true;
+                    mv.special = true;
+                    self.hit(owner_idx, target, &mv, Some(ProjArg::Bare { x: px, vx: 0.0 }), hooks);
+                }
+            }
+        }
+        // this.pillars = this.pillars.filter(p => p.t > 0);  (:612 — fired
+        // pillars (t 0) and NaN-delay pillars both drop out)
+        self.pillars.retain(|p| p.t > 0.0);
+    }
+
     // ------------------------------------------------------------- P7: hit
 
     // `hit(att, def, m, proj = null)` (game.js:336-439) — the single damage
@@ -1639,10 +1908,12 @@ impl Match {
     // updateGrasp's throw release and tryGrab (P8). Callers pass the move by
     // reference — melee paths clone `att.move_`, projectile paths clone
     // `projectiles[i].move_` (JS passes the live objects; hit itself never
-    // mutates the move). `proj` is an INDEX into `self.projectiles` (JS passes
-    // the object; indices are this port's identity pattern — Grasp, Drop and
-    // Projectile.owner all work the same way), and :349's `proj.dead = true`
-    // mutates through the index.
+    // mutates the move). `proj` is a [`ProjArg`] — JS passes the live object,
+    // which is either a member of `self.projectiles` (the List variant: an
+    // index, this port's identity pattern — Grasp, Drop and Projectile.owner
+    // all work the same way; :349's `proj.dead = true` mutates through the
+    // index) or the pillar's anonymous bare literal (game.js:609 — the Bare
+    // variant, whose dead-mark hits a discarded object).
     //
     // The ONE rng draw is the evade-buff roll (:350), short-circuited by
     // !toss, a non-taunt state, a live evade buff (t > 0) and a non-super
@@ -1674,7 +1945,7 @@ impl Match {
     // NaN) = NaN vs Rust 2.0.max(NaN)… Rust ignores NaN), but damage_of is
     // finite by construction (coalesced dmg/hits, finite stats) so the
     // divergence is unreachable.
-    pub fn hit(&mut self, att: usize, def: usize, m: &Move, proj: Option<usize>, hooks: &mut impl MatchHooks) {
+    pub fn hit(&mut self, att: usize, def: usize, m: &Move, proj: Option<ProjArg>, hooks: &mut impl MatchHooks) {
         // :337 `if (!m || this.phase === 'ko') return;` — m is a &Move (cannot
         // be null); the phase guard is the live half.
         if self.phase == "ko" {
@@ -1716,14 +1987,18 @@ impl Match {
             return;
         }
         // :349 Razor additionally EVADES a live projectile (the move's def is
-        // the counter special; id 'razor' — natsuko, roster.js:31).
-        if let Some(pi) = proj {
+        // the counter special; id 'razor' — natsuko, roster.js:31). The bare
+        // pillar literal (game.js:609) takes the same popup+return; its
+        // `proj.dead = true` marks a discarded object — nothing to mark.
+        if let Some(parg) = proj {
             if self.f[def].countering
                 && self.f[def].move_.as_ref().and_then(|mv| mv.def).is_some_and(|sp| sp.id == "razor")
             {
                 let def_side = self.f[def].side;
                 hooks.popup(def_side, "Evaded", 0xffffff);
-                self.projectiles[pi].dead = true;
+                if let ProjArg::List(pi) = parg {
+                    self.projectiles[pi].dead = true;
+                }
                 return;
             }
         }
@@ -1744,19 +2019,32 @@ impl Match {
         }
         // :351 `Math.sign(def.x - (proj ? proj.x - proj.vx : att.x)) || att.facing`
         // — Math.sign's 0 AND NaN both fall through to att.facing (JS `||`).
+        // NOTE: do NOT use f64::signum() here — on this toolchain
+        // signum(+0.0) == 1.0 (verified via rustc 1.100.1 control), while JS
+        // Math.sign(±0) is ±0 → falsy → the facing fallback. Comparisons put
+        // ±0.0 and NaN on the fallback branch exactly like the JS `||`.
         let gap = match proj {
-            Some(pi) => {
+            Some(ProjArg::List(pi)) => {
                 let p = &self.projectiles[pi];
                 self.f[def].x - (p.x - p.vx)
             }
+            Some(ProjArg::Bare { x, vx }) => self.f[def].x - (x - vx),
             None => self.f[def].x - self.f[att].x,
         };
-        let s = gap.signum();
-        let dir = if s != 0.0 && !s.is_nan() { s } else { self.f[att].facing };
+        let dir = if gap > 0.0 {
+            1.0
+        } else if gap < 0.0 {
+            -1.0
+        } else {
+            self.f[att].facing
+        };
         // :352 material — the projectile branch is a pure function of kind
-        // (audio.js:22-28); the move branch reads att (audio.js:29-34).
+        // (audio.js:22-28); the move branch reads att (audio.js:29-34). The
+        // kind-less pillar literal falls through every list (audio.js:23-26)
+        // to the 'element' return (:27).
         let material = match proj {
-            Some(pi) => attack_material_projectile(self.projectiles[pi].kind),
+            Some(ProjArg::List(pi)) => attack_material_projectile(self.projectiles[pi].kind),
+            Some(ProjArg::Bare { .. }) => "element",
             None => attack_material(&self.f[att], m),
         };
         // ---- :354-371 GUARD BRANCH ----
@@ -1875,8 +2163,12 @@ impl Match {
         }
         // :408-409 input.rumble — input plumbing, not modeled.
         // :411-414 effects: the move's effect wins; a projectile's effect is
-        // the fallback (the synthesized projectile move carries none).
-        let eff = m.effect.or(proj.and_then(|pi| self.projectiles[pi].effect));
+        // the fallback (the synthesized projectile move carries none; the
+        // bare pillar literal carries none either).
+        let eff = m.effect.or(match proj {
+            Some(ProjArg::List(pi)) => self.projectiles[pi].effect,
+            _ => None,
+        });
         if let Some(e) = eff {
             if let Some(poison) = e.poison {
                 self.f[def].set_buff(BuffKind::Poison, Buff { t: poison, mag: 1.0 });
