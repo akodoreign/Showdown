@@ -768,6 +768,38 @@ impl Match {
         // this.emit('clash', {});
         hooks.emit(EmitPayload::Clash);
     }
+
+    // ---------------------------------------------------------------- P9: teleportBehind
+    // teleportBehind(f) (game.js:614-621). A teleport special relocates f behind
+    // the opponent: nx = o.x - o.facing*0.9, flipped to o.x + o.facing*0.9 when
+    // that lands past the stage wall (|nx| > STAGE_HALF). f adopts the opponent's
+    // z and faces them (o.x > f.x ? 1 : -1, read AFTER f.x = nx). Both fx.aura
+    // calls are render-only (the first tints by the teleport special's color) —
+    // dropped; only sfx('vanish') is simulation-relevant. Draws no rng.
+
+    /// `teleportBehind(f)` (game.js:614-621). `f_idx` teleports behind the
+    /// opponent. `hooks` carries sfx only.
+    pub fn teleport_behind(&mut self, f_idx: usize, hooks: &mut impl MatchHooks) {
+        // const o = this.f[f.side === 1 ? 1 : 0];
+        let opp_idx = if self.f[f_idx].side == 1 { 1 } else { 0 };
+        // Read the opponent's fields (all Copy) so that borrow ends before f is
+        // mutated; opp_idx is always != f_idx, but the locals make it moot.
+        let (o_x, o_z, o_facing) = (self.f[opp_idx].x, self.f[opp_idx].z, self.f[opp_idx].facing);
+        // let nx = o.x + o.facing * -0.9;   (== o.x - o.facing*0.9, bit-identical)
+        let mut nx = o_x - o_facing * 0.9;
+        // if (Math.abs(nx) > STAGE_HALF) nx = o.x + o.facing * 0.9;
+        if nx.abs() > data::STAGE_HALF {
+            nx = o_x + o_facing * 0.9;
+        }
+        // this.fx.aura(f, ..., 30) x2 — render-only, dropped.
+        let f = &mut self.f[f_idx];
+        // f.x = nx; f.z = o.z; f.facing = o.x > f.x ? 1 : -1;
+        f.x = nx;
+        f.z = o_z;
+        f.facing = if o_x > f.x { 1.0 } else { -1.0 };
+        // this.audio.sfx('vanish');
+        hooks.sfx("vanish");
+    }
 }
 
 /// `through(f)` (game.js:224): an attacker mid a through-move's active window.

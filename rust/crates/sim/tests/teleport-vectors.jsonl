@@ -1,0 +1,4 @@
+{"id":"teleport.behind","t":"teleport","p1":"natsuko","p2":"rensei","seed":888,"fIdx":0,"ox":2,"oz":0.5,"ofacing":1,"rngBefore":1,"rngAfter":1,"post":{"x":1.1,"z":0.5,"facing":1},"calls":[["sfx","vanish"]]}
+{"id":"teleport.clamp","t":"teleport","p1":"natsuko","p2":"rensei","seed":888,"fIdx":0,"ox":6,"oz":0,"ofacing":-1,"rngBefore":1,"rngAfter":1,"post":{"x":5.1,"z":0,"facing":1},"calls":[["sfx","vanish"]]}
+{"id":"teleport.facing-left","t":"teleport","p1":"natsuko","p2":"rensei","seed":888,"fIdx":0,"ox":0,"oz":0,"ofacing":-1,"rngBefore":1,"rngAfter":1,"post":{"x":0.9,"z":0,"facing":-1},"calls":[["sfx","vanish"]]}
+{"id":"teleport.side2","t":"teleport","p1":"natsuko","p2":"rensei","seed":888,"fIdx":1,"ox":-1.5,"oz":0.3,"ofacing":1,"rngBefore":1,"rngAfter":1,"post":{"x":-2.4,"z":0.3,"facing":1},"calls":[["sfx","vanish"]]}
