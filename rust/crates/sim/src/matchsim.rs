@@ -88,6 +88,9 @@ pub enum EmitPayload {
     /// `emit('ko', { winner, loser, super })` (game.js:497). The JS key is
     /// `super`; the field is `is_super` (`super` is a Rust keyword).
     Ko { winner: String, loser: String, is_super: bool },
+    /// `emit('super', { fighter, move })` (game.js:548) — the super activation
+    /// banner event. The JS key is `move`; the field is `move_name`.
+    Super { fighter: String, move_name: String },
 }
 
 impl EmitPayload {
@@ -96,6 +99,7 @@ impl EmitPayload {
         match self {
             EmitPayload::RoundStart { .. } => "roundStart",
             EmitPayload::Ko { .. } => "ko",
+            EmitPayload::Super { .. } => "super",
         }
     }
 }
@@ -139,6 +143,9 @@ pub trait MatchHooks {
     /// music under the KO call. Optional chain in JS; the port's sink always
     /// exists, so this is always called (same treatment as `victory_off`).
     fn duck(&mut self, level: f64, sec: f64);
+    /// `hud.cutIn(f.def, sp.name)` (game.js:545) — the super activation cut-in.
+    /// The def object's sim-relevant half is its id; the HUD stub records that.
+    fn cut_in(&mut self, fighter_id: &str, move_name: &str);
 }
 
 /// The Match simulation state. Renderer/ctx fields (scene, camera, fx, sprites,
@@ -517,6 +524,35 @@ impl Match {
             winner: att_id.to_string(),
             loser: def_id.to_string(),
             is_super,
+        });
+    }
+
+    // --------------------------------------------------------- P10b: superFlash
+    // superFlash(f, sp) (game.js:543-549). The super activation flash, called
+    // from the fighter's move construction on isSuper (fighter.js:283
+    // `this.game.superFlash(this, sp)`). Straight-line: one sim write (freeze)
+    // and four hook calls. Fidelity notes:
+    //   - fx.ring (:547) reads f.x/f.y/f.z and def.super?.color — all
+    //     render-only; dropped (third Match method to drop a JS call rather
+    //     than hook it, after shout's fx.ring and ko's finishRoundClothes/
+    //     fx.impact).
+    //   - The fighter is strictly read-only here (the rage reset at
+    //     fighter.js:282 belongs to the move construction, not this method).
+    //   - fighter.rs's SimHooks::super_flash is a no-op placeholder; wiring it
+    //     to this method lands with step() (P6e).
+
+    /// `superFlash(f, sp)` (game.js:543-549). `f_idx` indexes `self.f`;
+    /// `sp_name` is the super's display name (`sp.name`).
+    pub fn super_flash(&mut self, f_idx: usize, sp_name: &str, hooks: &mut impl MatchHooks) {
+        self.freeze = 48.0;
+        let f_id = self.f[f_idx].def.id;
+        hooks.cut_in(f_id, sp_name);
+        hooks.sfx("superFlash");
+        hooks.duck(0.35, 1.1);
+        // fx.ring (game.js:547) — render-only; dropped.
+        hooks.emit(EmitPayload::Super {
+            fighter: f_id.to_string(),
+            move_name: sp_name.to_string(),
         });
     }
 }

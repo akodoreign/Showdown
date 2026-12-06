@@ -271,6 +271,7 @@ impl MatchHooks for RecHooks {
     fn announce(&mut self, _text: &str, _kind: &str) {}
     fn flash(&mut self, _amount: f64) {}
     fn duck(&mut self, _level: f64, _sec: f64) {}
+    fn cut_in(&mut self, _fighter_id: &str, _move_name: &str) {}
 }
 
 // ------------------------------------------------------------- sp construction

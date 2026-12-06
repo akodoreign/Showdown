@@ -315,6 +315,16 @@ impl MatchHooks for RecMatchHooks {
                     ]),
                 ]);
             }
+            EmitPayload::Super { fighter, move_name } => {
+                self.push(vec![
+                    J::Str("emit".into()),
+                    J::Str(kind.into()),
+                    J::Obj(vec![
+                        ("fighter".into(), J::Str(fighter)),
+                        ("move".into(), J::Str(move_name)),
+                    ]),
+                ]);
+            }
         }
     }
     fn popup(&mut self, side: i32, text: &str, color: u32) {
@@ -333,6 +343,9 @@ impl MatchHooks for RecMatchHooks {
     }
     fn duck(&mut self, level: f64, sec: f64) {
         self.push(vec![J::Str("duck".into()), J::Num(level), J::Num(sec)]);
+    }
+    fn cut_in(&mut self, fighter_id: &str, move_name: &str) {
+        self.push(vec![J::Str("cutIn".into()), J::Str(fighter_id.into()), J::Str(move_name.into())]);
     }
 }
 
