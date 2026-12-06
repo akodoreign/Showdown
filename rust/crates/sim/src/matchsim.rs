@@ -13,10 +13,10 @@
 //!     bumps `drop.t` (game.js:672); those land with the step/render port (P6e).
 //!
 //! Deferred to their own units (fields absent here on purpose — adding an
-//! unused field would trip dead_code): projectiles/pillars/drops (P9), grasp
-//! (P8), train state (P10e), koStep's winner/quote state (P10d), AI (P11/U2),
-//! input readers (P6e/step). The KO-flow state (ko_winner/ko_loser/punch/
-//! shake_enabled) landed with P10a's Match::ko.
+//! unused field would trip dead_code): projectiles/pillars (P9b), train state
+//! (P10e), AI (P11/U2), input readers (P6e/step). Landed since this note was
+//! first written: drops (P9), koStep's winner/quote state (P10d), the KO-flow
+//! state (ko_winner/ko_loser/punch/shake_enabled, P10a) and grasp (P8b2).
 
 use crate::data;
 use crate::fighter::{Buff, BuffKind, Fighter, Move, State};
@@ -217,6 +217,18 @@ pub struct Drop {
     pub owner: usize,
 }
 
+/// An active throw grasp (game.js:268 `this.grasp = {att, def}`). JS holds the
+/// two fighter objects; the port holds indices into `Match::f` — record-sim
+/// converts to sides at record time (record-sim.mjs:170). JS leaves the field
+/// `undefined` until the first catchGrasp (the constructor never sets it);
+/// `Option::None` mirrors that. Cleared by startRound (:52), breakGrasp (:321)
+/// and the release path (:299 — lands with the hit group).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Grasp {
+    pub att: usize,
+    pub def: usize,
+}
+
 /// The Match simulation state. Renderer/ctx fields (scene, camera, fx, sprites,
 /// arena) are deliberately absent — they are output concerns, not sim state.
 #[derive(Debug)]
@@ -284,6 +296,11 @@ pub struct Match {
     /// so the scheme is free. Private: pure bookkeeping for [`Match::disarm`].
     next_drop_id: u64,
 
+    // --- P8b2: the throw/grasp machine (game.js:264-322) ---
+    /// The active grasp (game.js:268). `None` is JS `undefined` before the
+    /// first catchGrasp; startRound clears it (:52). See [`Grasp`].
+    pub grasp: Option<Grasp>,
+
     pub opts: MatchOpts,
 }
 
@@ -324,6 +341,7 @@ impl Match {
             cam_depth: 0.0,
             drops: Vec::new(),
             next_drop_id: 0,
+            grasp: None,
             opts,
         };
         m.start_round(hooks);
@@ -332,12 +350,13 @@ impl Match {
 
     /// `startRound()` (game.js:51-73).
     ///
-    /// The projectile/pillar mesh teardown (:53-54) and `grasp = null` (:52)
-    /// are omitted here: those lists are always empty at construction and
-    /// during the intro, and the fields land with P8/P9. The drops list IS
-    /// cleared now that P9 owns it (:55) — `scene.remove(d.mesh)` (:54) is a
-    /// render sink regardless.
+    /// The projectile/pillar mesh teardown (:53-54) and the projectile/pillar
+    /// list resets (:55) are omitted: those lists land with P9b. The grasp
+    /// field (:52) and the drops list (:55) ARE cleared now (P8b2/P9) —
+    /// `scene.remove(d.mesh)` (:54) is a render sink regardless.
     pub fn start_round(&mut self, hooks: &mut impl MatchHooks) {
+        // this.grasp = null;  (game.js:52 — first statement of startRound)
+        self.grasp = None;
         // this.drops = [];  (game.js:55 — drops cleared each round; the
         // :54 scene.remove loop is render-only)
         self.drops.clear();
@@ -1044,6 +1063,124 @@ impl Match {
         hooks.popup(side, "Weapon recovered", 0xffffff);
         // this.audio.sfx('pickup');
         hooks.sfx("pickup");
+    }
+
+    // ------------------------------------------------- P8b2: grasp machine
+    // catchGrasp / alignGrasp / breakGrasp (game.js:264-281, :311-322) — the
+    // setup and teardown halves of the throw machine. Pure state: no rng
+    // draws, no emits, no MatchHooks traffic (the methods take no hooks
+    // parameter at all). updateGrasp (:283-309) and tryGrab (:622+) land with
+    // the hit group: updateGrasp's release path calls hit() (:306) and
+    // tryGrab calls ko()/hit(); both are blocked on Match::hit.
+    //
+    // Two JS lines are dropped as render/input plumbing per the port skill's
+    // classify-every-call rule (documented, not silent):
+    //   - `f.frame = f.pickFrame()` (:271, :318) — `frame` is the render-only
+    //     sprite name (fighter.rs header); never recorded, never sim-read.
+    //   - `this.readers[f.side - 1] = new CommandReader()` (:315) — the input
+    //     layer's raw-input reader; its sim-observable effect is the
+    //     buffer/frozenEvade clear on the next line, which IS ported.
+
+    /// `catchGrasp(att, def)` (game.js:264-274). The guard order mirrors JS:
+    /// phase must be 'fight', the defender must be grounded, not invulnerable
+    /// (the `invuln` getter — `invulnAgainst(null)`), and not in one of the
+    /// four unthrowable states. The gap is the defender's position RELATIVE
+    /// to the attacker's facing, exclusive at both ends (0, 0.95). On a catch
+    /// the pair is frozen: states set, defender's move dropped, then both
+    /// fighters' motion/buffer/counter state zeroed — the zeroing is planted
+    /// non-default in the gate so the assignments are observable.
+    pub fn catch_grasp(&mut self, att_idx: usize, def_idx: usize) {
+        // if (this.phase !== 'fight' || !def.grounded || def.invuln ||
+        //     ['knockdown','down','getup','ko'].includes(def.state)) return;
+        if self.phase != "fight" {
+            return;
+        }
+        {
+            let def = &self.f[def_idx];
+            if !def.grounded()
+                || def.invuln() > 0.0
+                || matches!(def.state, State::Knockdown | State::Down | State::Getup | State::Ko)
+            {
+                return;
+            }
+        }
+        // const gap = (def.x - att.x) * att.facing;
+        // if (gap <= 0 || gap >= .95) return;
+        let gap = (self.f[def_idx].x - self.f[att_idx].x) * self.f[att_idx].facing;
+        if gap <= 0.0 || gap >= 0.95 {
+            return;
+        }
+        // this.grasp = {att, def};
+        self.grasp = Some(Grasp { att: att_idx, def: def_idx });
+        // att.state = 'graspHold'; def.state = 'grasped'; def.move = null;
+        self.f[att_idx].state = State::GraspHold;
+        self.f[def_idx].state = State::Grasped;
+        self.f[def_idx].move_ = None;
+        // for (const f of [att, def]) { f.sf = 0; f.y = f.vx = f.vy = f.vz = 0;
+        //   f.buffer = null; f.countering = false; f.frame = f.pickFrame(); }
+        for i in [att_idx, def_idx] {
+            let f = &mut self.f[i];
+            f.sf = 0.0;
+            f.y = 0.0;
+            f.vx = 0.0;
+            f.vy = 0.0;
+            f.vz = 0.0;
+            f.buffer = None;
+            f.countering = false;
+            // f.frame = f.pick_frame() — render-only, dropped (section note).
+        }
+        // this.alignGrasp(att, def);
+        self.align_grasp(att_idx, def_idx);
+    }
+
+    /// `alignGrasp(att, def)` (game.js:276-281). Slide the pair together at a
+    /// wall rather than clamping the victim onto the attacker: def is placed
+    /// at `att.x + facing * 0.56` clamped to the stage, THEN att is pulled
+    /// back so the pair keeps the offset (the wall scenario in the vectors
+    /// proves the slide — att.x moves). Private: updateGrasp (:286) calls it
+    /// every frame once the hit group lands.
+    fn align_grasp(&mut self, att_idx: usize, def_idx: usize) {
+        let att_facing = self.f[att_idx].facing;
+        // const offset = att.facing * .56;
+        let offset = att_facing * 0.56;
+        // def.x = Math.max(-STAGE_HALF, Math.min(STAGE_HALF, att.x + offset));
+        let att_x = self.f[att_idx].x;
+        let def_x = (-data::STAGE_HALF).max(data::STAGE_HALF.min(att_x + offset));
+        // att.x = def.x - offset; def.z = att.z; def.facing = -att.facing;
+        self.f[def_idx].x = def_x;
+        self.f[att_idx].x = def_x - offset;
+        self.f[def_idx].z = self.f[att_idx].z;
+        self.f[def_idx].facing = -att_facing;
+    }
+
+    /// `breakGrasp()` (game.js:311-322). No-op without an active grasp — the
+    /// early return means a stray break never touches buffers (the
+    /// no-grasp vector proves it). With a grasp: both fighters lose their
+    /// buffer/frozenEvade, and ONLY those still in a grasp state go neutral
+    /// (the release path sets att.state='attack' before hit()→breakGrasp(),
+    /// so the thrower keeps the throw — the partial vector pins the
+    /// conditional). The CommandReader rebuild (:315) is input plumbing,
+    /// dropped; `f.frame = f.pickFrame()` (:318) is render-only, dropped.
+    pub fn break_grasp(&mut self) {
+        // if (!this.grasp) return;
+        let Some(g) = self.grasp else {
+            return;
+        };
+        // for (const f of [this.grasp.att, this.grasp.def]) { ... }
+        for i in [g.att, g.def] {
+            // this.readers[f.side - 1] = new CommandReader(); — dropped.
+            // f.buffer = f.frozenEvade = null;
+            self.f[i].buffer = None;
+            self.f[i].frozen_evade = None;
+            // if (f.state === 'graspHold' || f.state === 'grasped') {
+            //   f.toNeutral(); f.frame = f.pickFrame(); }
+            if matches!(self.f[i].state, State::GraspHold | State::Grasped) {
+                self.f[i].to_neutral();
+                // f.frame = f.pick_frame() — render-only, dropped.
+            }
+        }
+        // this.grasp = null;
+        self.grasp = None;
     }
 }
 
