@@ -194,6 +194,29 @@ pub trait MatchHooks {
     fn wipe(&mut self);
 }
 
+/// A dropped-weapon record (game.js:478 `const d = { mesh, x, z: def.z, f: def,
+/// t: 0, x0: def.x }`). `mesh` (game.js:476-477 `view.dropped?.() ??
+/// fx.dropWeapon(...)`) and `x0` (read only by the render drop-arc at :674) are
+/// render-only — deliberately absent. `t` advances ONLY in render()
+/// (:672 `d.t = Math.min(1, d.t + 1/30)`, which the record harness never
+/// calls), so it stays 0.0 in the sim; the field exists for the frozen frame
+/// schema (record-sim.mjs:169 records `{x, z, t, f: d.f.side}`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Drop {
+    /// Monotonic record id. JS has no id — it uses object identity
+    /// (`def.weaponDrop = d`, `drops.filter(x => x !== d)`); the id is the
+    /// faithful stand-in (Fighter.weapon_drop is `Option<u64>` per
+    /// fighter.rs:491-492) and never enters the recorded schema
+    /// (`weaponDrop: !!f.weaponDrop`), so its scheme is free.
+    pub id: u64,
+    pub x: f64,
+    pub z: f64,
+    pub t: f64,
+    /// Index into `Match.f` of the disarmed fighter (JS `d.f`; the recorder
+    /// dumps `d.f.side`).
+    pub owner: usize,
+}
+
 /// The Match simulation state. Renderer/ctx fields (scene, camera, fx, sprites,
 /// arena) are deliberately absent — they are output concerns, not sim state.
 #[derive(Debug)]
@@ -252,6 +275,15 @@ pub struct Match {
     pub cam_z: f64,
     pub cam_depth: f64,
 
+    // --- P9: dropped weapons (game.js:32, :473-485) ---
+    /// Dropped-weapon records (game.js:32 `this.drops = []`); startRound
+    /// clears the list (:55). See [`Drop`] for the field classification.
+    pub drops: Vec<Drop>,
+    /// Monotonic drop-record id — not a JS field (JS uses object identity);
+    /// the id never enters the recorded schema (`weaponDrop: !!f.weaponDrop`),
+    /// so the scheme is free. Private: pure bookkeeping for [`Match::disarm`].
+    next_drop_id: u64,
+
     pub opts: MatchOpts,
 }
 
@@ -290,6 +322,8 @@ impl Match {
             cam_x: 0.0,
             cam_z: 12.6,
             cam_depth: 0.0,
+            drops: Vec::new(),
+            next_drop_id: 0,
             opts,
         };
         m.start_round(hooks);
@@ -298,11 +332,15 @@ impl Match {
 
     /// `startRound()` (game.js:51-73).
     ///
-    /// The projectile/pillar/drop mesh teardown (:53-55) and `grasp = null`
-    /// (:52) are omitted here: those lists are always empty at construction and
-    /// during the intro, and the fields land with P8/P9. `scene.remove` is a
+    /// The projectile/pillar mesh teardown (:53-54) and `grasp = null` (:52)
+    /// are omitted here: those lists are always empty at construction and
+    /// during the intro, and the fields land with P8/P9. The drops list IS
+    /// cleared now that P9 owns it (:55) — `scene.remove(d.mesh)` (:54) is a
     /// render sink regardless.
     pub fn start_round(&mut self, hooks: &mut impl MatchHooks) {
+        // this.drops = [];  (game.js:55 — drops cleared each round; the
+        // :54 scene.remove loop is render-only)
+        self.drops.clear();
         self.f[0].reset(-2.2);
         self.f[1].reset(2.2);
         // emoteCue is a render cue (game.js:57) — not modelled (P12).
@@ -930,6 +968,82 @@ impl Match {
             is_super: None,
             counter: Some(true),
         });
+    }
+
+    // ---------------------------------------------------------------- P9: drops
+    // disarm(def) (game.js:473-481) + onPickup(f) (:482-485) — the dropped-weapon
+    // records behind the super-hit disarm (game.js:416, inside hit) and the
+    // fighter-side pickup (fighter.js:180-183, ported at fighter.rs:1081-1095
+    // behind the SimHooks drop_pos/weapon_pickup pair; the wiring that routes
+    // weapon_pickup back into on_pickup lands with P6e). Render-only and
+    // dropped: the sprite `view.dropped?.()` / `fx.dropWeapon` mesh (:476-477)
+    // and `scene.remove(d.mesh)` (:483). `d.x0` (the drop-arc start, read only
+    // by render at :674) is absent; `d.t` advances ONLY in render (:672, never
+    // called by the record harness — record-sim.mjs:159-173 steps alone), so it
+    // stays 0.0 in the sim and exists for the frozen schema (record-sim.mjs:169
+    // records `{x, z, t, f: d.f.side}`). disarm draws exactly one rng value;
+    // onPickup draws none. Neither emits — no MatchHooks growth needed.
+
+    /// `disarm(def)` (game.js:473-481). `def_idx` loses its weapon: a drop
+    /// record lands at `def.x - def.facing * (2 + rng*1.5)` clamped to
+    /// ±(STAGE_HALF - 0.5), `def.weapon_drop` points at it, and 'Disarmed!'
+    /// floats over the victim. The ONLY call site is a landed super on a
+    /// non-fists fighter that is not already disarmed (game.js:416) — the
+    /// guard lives at the CALL SITE, so this method itself has none: calling
+    /// it twice pushes two records and re-points weapon_drop, mirroring JS.
+    pub fn disarm(&mut self, def_idx: usize, hooks: &mut impl MatchHooks) {
+        // def.disarmed = true;
+        self.f[def_idx].disarmed = true;
+        // Read the fields the x expression touches into locals (all Copy) so
+        // the rng draw and the drops push never overlap a borrow of self.f.
+        // JS evaluates def.x, then def.facing, then the rng draw — no side
+        // effects between them, so the local reads are observationally
+        // identical.
+        let (def_x, def_z, def_facing, def_side) = {
+            let d = &self.f[def_idx];
+            (d.x, d.z, d.facing, d.side)
+        };
+        // const x = Math.max(-STAGE_HALF + 0.5, Math.min(STAGE_HALF - 0.5,
+        //              def.x - def.facing * (2 + this.rng.next() * 1.5)));
+        // (-(STAGE_HALF - 0.5) == -STAGE_HALF + 0.5 bit-for-bit: round-to-
+        // nearest is sign-symmetric. Values are finite, so the f64 min/max
+        // NaN-semantics divergence (fighter.rs:1069-1071) cannot bite.)
+        let r = self.rng.next();
+        let bound = data::STAGE_HALF - 0.5;
+        let x = (-bound).max(bound.min(def_x - def_facing * (2.0 + r * 1.5)));
+        // const d = { mesh, x, z: def.z, f: def, t: 0, x0: def.x };
+        //   — mesh + x0 render-only (section comment above); t stays 0.0.
+        let id = self.next_drop_id;
+        self.next_drop_id += 1;
+        self.drops.push(Drop { id, x, z: def_z, t: 0.0, owner: def_idx });
+        // def.weaponDrop = d;
+        self.f[def_idx].weapon_drop = Some(id);
+        // this.popup(def, 'Disarmed!', 0xffe0a0);
+        hooks.popup(def_side, "Disarmed!", 0xffe0a0);
+    }
+
+    /// `onPickup(f)` (game.js:482-485). Reached from the fighter's own pickup
+    /// check (fighter.js:180-183, which clears `disarmed` BEFORE calling —
+    /// this method does NOT touch it). Removes the drop record, clears
+    /// `weapon_drop`, floats 'Weapon recovered' (popup()'s default white) and
+    /// plays 'pickup'. JS filters by object identity; unique ids make
+    /// retain-by-id equivalent. `scene.remove(d.mesh)` (:483) is render-only —
+    /// dropped. Fires the popup/sfx even with no record (JS does too — they
+    /// sit outside the `if (d)`). Draws no rng, emits nothing.
+    pub fn on_pickup(&mut self, f_idx: usize, hooks: &mut impl MatchHooks) {
+        // const d = f.weaponDrop; if (d) { this.scene.remove(d.mesh);
+        //                                 this.drops = this.drops.filter(x => x !== d); }
+        let wd = self.f[f_idx].weapon_drop;
+        if let Some(id) = wd {
+            self.drops.retain(|d| d.id != id);
+        }
+        // f.weaponDrop = null;
+        self.f[f_idx].weapon_drop = None;
+        let side = self.f[f_idx].side;
+        // this.popup(f, 'Weapon recovered');  — popup()'s default color 0xffffff
+        hooks.popup(side, "Weapon recovered", 0xffffff);
+        // this.audio.sfx('pickup');
+        hooks.sfx("pickup");
     }
 }
 
