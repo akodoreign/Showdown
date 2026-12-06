@@ -354,6 +354,18 @@ impl MatchHooks for RecMatchHooks {
                     ]),
                 ]));
             }
+            // throwBreak fires only from updateGrasp (game.js:291) — exhaustiveness arm.
+            EmitPayload::ThrowBreak { attacker, defender, side } => {
+                self.calls.push(J::Arr(vec![
+                    J::Str("emit".into()),
+                    J::Str(kind.into()),
+                    J::Obj(vec![
+                        ("attacker".into(), J::Str(attacker)),
+                        ("defender".into(), J::Str(defender)),
+                        ("side".into(), J::Num(side as f64)),
+                    ]),
+                ]));
+            }
             EmitPayload::Hit { .. } => {}
         }
     }

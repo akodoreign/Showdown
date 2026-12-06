@@ -22,7 +22,7 @@
 //! (P9b) and the hit resolution leaf (P7 hit group).
 
 use crate::data;
-use crate::fighter::{Buff, BuffKind, Fighter, Move, State};
+use crate::fighter::{Buff, BuffKind, Fighter, Intent, Move, NoopHooks, State};
 use crate::jsmath;
 use crate::model::{Effect, Proj, Special};
 use crate::rng::Rng;
@@ -84,8 +84,8 @@ impl MatchOpts {
 /// variant mirrors one object literal the JS game emits; [`EmitPayload::kind`]
 /// is the event name. The enum is Sized, so `MatchHooks` stays object-safe.
 /// Landed so far: roundStart, ko, super, matchEnd, clash, hit (both the
-/// damage-branch and the armored call sites) and block. The remaining emit
-/// kind is throwBreak (game.js:291, lands with P8's updateGrasp).
+/// damage-branch and the armored call sites), block and throwBreak
+/// (game.js:291, fired by update_grasp).
 #[derive(Clone, Debug, PartialEq)]
 pub enum EmitPayload {
     /// `emit('roundStart', { round })` (game.js:72).
@@ -134,6 +134,11 @@ pub enum EmitPayload {
         /// JS key `counter` — set only by counterStrike (:470).
         counter: Option<bool>,
     },
+    /// `emit('throwBreak', { attacker, defender, side })` (game.js:291) — the
+    /// defender broke a live grasp ('A' inside the window, or the input-loop
+    /// latch). `side` is the DEFENDER's side; the JS key order is attacker,
+    /// defender, side (jcmp is order-sensitive).
+    ThrowBreak { attacker: String, defender: String, side: i32 },
 }
 
 impl EmitPayload {
@@ -147,6 +152,7 @@ impl EmitPayload {
             EmitPayload::Clash => "clash",
             EmitPayload::Block { .. } => "block",
             EmitPayload::Hit { .. } => "hit",
+            EmitPayload::ThrowBreak { .. } => "throwBreak",
         }
     }
 }
@@ -231,11 +237,24 @@ pub struct Drop {
 /// converts to sides at record time (record-sim.mjs:170). JS leaves the field
 /// `undefined` until the first catchGrasp (the constructor never sets it);
 /// `Option::None` mirrors that. Cleared by startRound (:52), breakGrasp (:321)
-/// and the release path (:299 — lands with the hit group).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// and the release path (:299 — [`Match::update_grasp`], P8).
+///
+/// `press`/`break_press` are the input-loop latches (game.js:83-88): while a
+/// grasp is live, the attacker's 'C' intent is stored as `press` and the
+/// defender's 'A' sets `break_press` — updateGrasp reads them at :288/:294.
+/// catchGrasp (:268) creates the record WITHOUT them (JS leaves the fields
+/// `undefined`; the falsy defaults mirror that) and the step() wiring that
+/// sets them lands with P6e. Neither is recorded — the schema dumps the
+/// {att, def} sides only (record-sim.mjs:170).
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Grasp {
     pub att: usize,
     pub def: usize,
+    /// The attacker's latched 'C' intent (game.js:85) — only `.x` is read
+    /// (:300, the release direction). None mirrors JS `undefined`.
+    pub press: Option<Intent>,
+    /// The defender's 'A' latch (game.js:86) — false mirrors `undefined`.
+    pub break_press: bool,
 }
 
 /// A live projectile (game.js:555-560 `const p = {...}`, spawned by
@@ -1184,8 +1203,9 @@ impl Match {
         if gap <= 0.0 || gap >= 0.95 {
             return;
         }
-        // this.grasp = {att, def};
-        self.grasp = Some(Grasp { att: att_idx, def: def_idx });
+        // this.grasp = {att, def}; — press/breakPress start undefined/false
+        // (the input loop, game.js:83-88, latches them while the grasp lives).
+        self.grasp = Some(Grasp { att: att_idx, def: def_idx, press: None, break_press: false });
         // att.state = 'graspHold'; def.state = 'grasped'; def.move = null;
         self.f[att_idx].state = State::GraspHold;
         self.f[def_idx].state = State::Grasped;
@@ -1255,6 +1275,240 @@ impl Match {
         }
         // this.grasp = null;
         self.grasp = None;
+    }
+
+    // --- P8: updateGrasp + tryGrab (game.js:283-309, :622-636) -------------
+
+    /// `updateGrasp()` (game.js:283-309) — the per-frame grasp machine, run
+    /// from step() behind `if (this.grasp)` (:134 — the P6e wiring). The
+    /// caller's guard is an invariant: JS destructures `undefined` and throws
+    /// at :284, so the port `expect`s instead of returning silently.
+    ///
+    /// Flow: state-mismatch guard → breakGrasp (:285); alignGrasp (:286); the
+    /// defender's break window (:288 — `def.sf <= GRASP_BREAK_TICKS` AND
+    /// ('A' this frame OR the input-loop latch); def wins simultaneous
+    /// decisions even out of hitstop) → breakGrasp + 'Throw Break!' popup +
+    /// throwBreak emit (:289-291, order pinned); the attacker's press (:294 —
+    /// the live 'C' intent, else the latched `grasp.press`); no press → hold,
+    /// or timeout-break at `att.sf >= GRASP_HOLD_TICKS` (:295-298); else the
+    /// RELEASE (:299-308): grasp nulled, `dir = Math.sign(press.x) || 1`
+    /// (±0/NaN coalesce to +1 — the ko :687-689 precedent), a negative dir
+    /// PIVOTS the pair by swapping x (no clamp — "including at a wall", :301),
+    /// the facings flip (:302), the throw move is mutated (`graspRelease =
+    /// dir`, `launch = true`, :304), att jumps to the release frame
+    /// (`state 'attack'`, `mf = startup + active`, `sf = mf`, :305), hit()
+    /// resolves the TOSS (:306 — the toss suppresses the evade roll at :350
+    /// and the armor halving at :376 via :339), and a knockdown victim gets
+    /// its vx/vy OVERWRITTEN (:307 — `att.facing * 6/60` and `6/60`, read
+    /// AFTER hit).
+    ///
+    /// Dropped render-only: `att.frame = att.pickFrame(); def.frame =
+    /// def.pickFrame()` (:308). JS throws on a moveless attacker at :303-304
+    /// (`m.graspRelease` of undefined) — unreachable by construction (the
+    /// grasp is only entered from a throw move); the port `expect`s.
+    pub fn update_grasp(&mut self, hooks: &mut impl MatchHooks) {
+        // const {att, def} = this.grasp;
+        let g = self.grasp.expect("update_grasp: grasp active — step() guards the call (game.js:134)");
+        let (att_i, def_i) = (g.att, g.def);
+        // if (att.state !== 'graspHold' || def.state !== 'grasped') return this.breakGrasp();
+        if self.f[att_i].state != State::GraspHold || self.f[def_i].state != State::Grasped {
+            self.break_grasp();
+            return;
+        }
+        // this.alignGrasp(att, def);
+        self.align_grasp(att_i, def_i);
+        // if (def.sf <= GRASP_BREAK_TICKS && (def.intent.btn === 'A' || this.grasp.breakPress)) {
+        let def_breaks = self.f[def_i].sf <= data::GRASP_BREAK_TICKS
+            && (self.f[def_i].intent.btn == Some("A") || g.break_press);
+        if def_breaks {
+            //   this.breakGrasp();
+            //   this.popup(def, 'Throw Break!');
+            //   this.emit('throwBreak', { attacker: att.def.id, defender: def.def.id, side: def.side });
+            //   return;
+            self.break_grasp();
+            let (def_side, def_id, att_id) = {
+                let d = &self.f[def_i];
+                (d.side, d.def.id, self.f[att_i].def.id)
+            };
+            hooks.popup(def_side, "Throw Break!", 0xffffff);
+            hooks.emit(EmitPayload::ThrowBreak {
+                attacker: att_id.to_string(),
+                defender: def_id.to_string(),
+                side: def_side,
+            });
+            return;
+        }
+        // const press = att.intent.btn === 'C' ? att.intent : this.grasp.press;
+        let press: Option<Intent> = if self.f[att_i].intent.btn == Some("C") {
+            Some(self.f[att_i].intent)
+        } else {
+            self.grasp.and_then(|gg| gg.press)
+        };
+        // if (!press) { if (att.sf >= GRASP_HOLD_TICKS) this.breakGrasp(); return; }
+        let Some(press) = press else {
+            if self.f[att_i].sf >= data::GRASP_HOLD_TICKS {
+                self.break_grasp();
+            }
+            return;
+        };
+        // this.grasp = null;
+        self.grasp = None;
+        // const dir = Math.sign(press.x) || 1; — sign of ±0 and NaN coalesces
+        // to +1 (JS `|| 1`), so `< 0.0` is the only -1 branch.
+        let dir = if press.x < 0.0 { -1.0 } else { 1.0 };
+        // if (dir < 0) [att.x, def.x] = [def.x, att.x]; — pivot around the
+        // pair, including at a wall (no clamp: alignGrasp already clamped).
+        if dir < 0.0 {
+            let tmp = self.f[att_i].x;
+            self.f[att_i].x = self.f[def_i].x;
+            self.f[def_i].x = tmp;
+        }
+        // att.facing *= dir; def.facing = -att.facing;
+        self.f[att_i].facing *= dir;
+        self.f[def_i].facing = -self.f[att_i].facing;
+        // const m = att.move; m.graspRelease = dir; m.launch = true;
+        // (JS throws on a moveless attacker — unreachable, see the doc block.)
+        let (startup, active) = {
+            let m = self
+                .f[att_i]
+                .move_
+                .as_mut()
+                .expect("update_grasp: attacker carries the throw move (game.js:303)");
+            m.grasp_release = Some(dir);
+            m.launch = true;
+            (m.startup, m.active)
+        };
+        // att.state = 'attack'; att.mf = m.startup + m.active; att.sf = att.mf;
+        self.f[att_i].state = State::Attack;
+        self.f[att_i].mf = startup + active;
+        self.f[att_i].sf = startup + active;
+        // this.hit(att, def, m); — the clone ends the borrow; hit only READS
+        // the move (the ledger reads self.f[att].move_ itself, game.js:343),
+        // and the clone carries the :304 mutations.
+        let m = self.f[att_i].move_.clone().expect("update_grasp: attacker carries the throw move");
+        self.hit(att_i, def_i, &m, None, hooks);
+        // if (def.state === 'knockdown') { def.vx = att.facing * 6 / 60; def.vy = 6 / 60; }
+        // — read AFTER hit: the toss knockdown's vx/vy are overwritten here.
+        if self.f[def_i].state == State::Knockdown {
+            let att_facing = self.f[att_i].facing;
+            self.f[def_i].vx = att_facing * 6.0 / 60.0;
+            self.f[def_i].vy = 6.0 / 60.0;
+        }
+        // att.frame = att.pickFrame(); def.frame = def.pickFrame(); — render-only.
+    }
+
+    /// `tryGrab(f, sp)` (game.js:622-636) — the 'grab' specials' contact
+    /// callback (fighter.js:326-329 `m.contact = () => this.game.tryGrab(this,
+    /// sp)`, fired on the startup frame by step's contact loop, game.js:137 —
+    /// the P6e wiring; the gate calls the method directly). `f_idx` indexes
+    /// `self.f`; `sp` is the roster Special (trollbreaker / drainblood).
+    ///
+    /// Flow: phase-ko no-op (:623); the opponent BY SIDE (:624 — `f.side === 1
+    /// ? 1 : 0`; side is 1-based, fighter.js:33-34); five guards (:625 —
+    /// depth |dz| >= MELEE_DEPTH, range |dx| > (sp.range ?? 1), !grounded,
+    /// invuln > 0, the unthrowable states knockdown/down/getup/ko); dmg =
+    /// sp.dmg * dmgMul / defense (:626) with hp max(0) + flash 6 (:627); the
+    /// drain heal (:629); the popup (:630); sfx 'slam' + shake(10) + hitstop
+    /// ASSIGN 12 (:631); the lethal path returns through ko() with the
+    /// `{name: sp.id}` literal (:632); else the victim is knocked down and
+    /// repositioned in front of the grabber (:633-634) and the 4-key hit emit
+    /// fires (:635 — {attacker, defender, dmg rounded, move: sp.id}, no
+    /// super/counter keys).
+    ///
+    /// Dropped render-only: `sprites[o.side-1].wearDamage?.(undefined,
+    /// f.move)` (:628) and `fx.sparks` (:631). The heal's `fx.healNumbers`
+    /// sink is render-only and never recorded — NoopHooks carries it (the P3
+    /// heal/hurtRaw precedent, fighter.rs:1785-1788); the hp clamp is the sim
+    /// effect.
+    ///
+    /// `sp.dmg` is undefined-free by roster (both grab specials carry it);
+    /// undefined would poison the dmg to NaN in JS — the probe/gate always
+    /// sets it (the counterStrike precedent at hit's :1049-1052).
+    pub fn try_grasp(&mut self, f_idx: usize, sp: &'static Special, hooks: &mut impl MatchHooks) {
+        // if (this.phase === 'ko') return;
+        if self.phase == "ko" {
+            return;
+        }
+        // const o = this.f[f.side === 1 ? 1 : 0]; — side is 1-based.
+        let o_idx = if self.f[f_idx].side == 1 { 1 } else { 0 };
+        // if (Math.abs(o.z - f.z) >= MELEE_DEPTH || Math.abs(o.x - f.x) > (sp.range ?? 1)
+        //     || !o.grounded || o.invuln > 0
+        //     || ['knockdown', 'down', 'getup', 'ko'].includes(o.state)) return;
+        {
+            let f = &self.f[f_idx];
+            let o = &self.f[o_idx];
+            if (o.z - f.z).abs() >= data::MELEE_DEPTH
+                || (o.x - f.x).abs() > sp.range.unwrap_or(1.0)
+                || !o.grounded()
+                || o.invuln() > 0.0
+                || matches!(o.state, State::Knockdown | State::Down | State::Getup | State::Ko)
+            {
+                return;
+            }
+        }
+        // const dmg = sp.dmg * f.dmgMul() / o.def.stats.defense;
+        // (sp.dmg is Some for both grab specials; undefined would poison dmg
+        // to NaN in JS — the probe/gate always sets it, counterStrike precedent.)
+        let dmg = {
+            let power = self.f[f_idx].dmg_mul();
+            let defense = self.f[o_idx].def.stats.defense;
+            sp.dmg.unwrap_or(0.0) * power / defense
+        };
+        // o.hp = Math.max(0, o.hp - dmg); o.flash = 6;
+        {
+            let o = &mut self.f[o_idx];
+            o.hp = (o.hp - dmg).max(0.0);
+            o.flash = 6.0;
+        }
+        // if (sp.drain) f.heal(dmg * sp.drain); — JS truthiness: undefined/0/NaN skip.
+        if let Some(drain) = sp.drain {
+            if drain != 0.0 && !drain.is_nan() {
+                self.f[f_idx].heal(dmg * drain, &mut NoopHooks);
+            }
+        }
+        // this.popup(o, sp.name, sp.color ?? 0xffffff);
+        let (o_side, o_id, f_id) = {
+            let o = &self.f[o_idx];
+            (o.side, o.def.id, self.f[f_idx].def.id)
+        };
+        hooks.popup(o_side, sp.name, sp.color.unwrap_or(0xffffff));
+        // this.fx.sparks(...) — render-only; audio.sfx('slam'); this.shake(10); this.hitstop = 12;
+        hooks.sfx("slam");
+        self.shake(10.0);
+        self.hitstop = 12.0;
+        // if (o.hp <= 0) return this.ko(f, o, { name: sp.id }); — the literal
+        // carries only the name; ko reads launch/super (both falsy on JS
+        // undefined) and Move::blank mirrors them (fighter.rs:383).
+        if self.f[o_idx].hp <= 0.0 {
+            let blank = Move::blank(sp.id);
+            self.ko(f_idx, o_idx, Some(&blank), hooks);
+            return;
+        }
+        // o.move = null; o.state = 'knockdown'; o.sf = 0; o.vy = 6/60; o.vx = f.facing * 2/60;
+        // o.x = f.x + f.facing * 0.6; o.z = f.z; — f's fields read first (borrow split).
+        let (f_facing, f_x, f_z) = {
+            let f = &self.f[f_idx];
+            (f.facing, f.x, f.z)
+        };
+        {
+            let o = &mut self.f[o_idx];
+            o.move_ = None;
+            o.state = State::Knockdown;
+            o.sf = 0.0;
+            o.vy = 6.0 / 60.0;
+            o.vx = f_facing * 2.0 / 60.0;
+            o.x = f_x + f_facing * 0.6;
+            o.z = f_z;
+        }
+        // this.emit('hit', { attacker, defender, dmg: Math.round(dmg), move: sp.id });
+        hooks.emit(EmitPayload::Hit {
+            attacker: f_id.to_string(),
+            defender: o_id.to_string(),
+            dmg: jsmath::js_round(dmg),
+            move_name: Some(sp.id.to_string()),
+            is_super: None,
+            counter: None,
+        });
     }
 
     // --- P9b: projectile spawn (game.js:550-568) ---------------------------

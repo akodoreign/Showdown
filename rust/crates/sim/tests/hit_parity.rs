@@ -447,11 +447,24 @@ impl MatchHooks for RecHooks {
                     ]),
                 ]));
             }
+            // throwBreak fires only from updateGrasp (game.js:291) — exhaustiveness arm.
+            EmitPayload::ThrowBreak { attacker, defender, side } => {
+                self.calls.push(J::Arr(vec![
+                    J::Str("emit".into()),
+                    J::Str(kind.into()),
+                    J::Obj(vec![
+                        ("attacker".into(), J::Str(attacker)),
+                        ("defender".into(), J::Str(defender)),
+                        ("side".into(), J::Num(side as f64)),
+                    ]),
+                ]));
+            }
             EmitPayload::Hit { attacker, defender, dmg, move_name, is_super, counter } => {
                 // The four JS call sites carry different key sets (game.js:419
                 // armored {attacker,defender,dmg}; :438 normal adds {move,
                 // super}; :470 counterStrike adds {move,counter}; :635
-                // tryGrab adds {move} — lands with P8). Optional fields are
+                // tryGrab adds {move} — the P8 try_grasp emit carries exactly
+                // that set). Optional fields are
                 // appended only when Some, reproducing each site's exact key
                 // set AND order — check_val is order-sensitive.
                 let mut obj: Vec<(String, J)> = vec![
@@ -851,6 +864,8 @@ fn apply_match_seed(m: &mut Match, s: &J, ctx: &str) {
             Some(Grasp {
                 att: as_num(&pair[0]) as usize,
                 def: as_num(&pair[1]) as usize,
+                press: None,
+                break_press: false,
             })
         };
     }
