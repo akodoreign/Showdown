@@ -680,6 +680,47 @@ impl Match {
             }
         }
     }
+
+    // ----------------------------------------------------------- P7: gainRage
+    // gainRage(f, amount) (game.js:441-448). Rage accumulates from landed
+    // damage (hit :381, `dmg * 0.3`) and passively each fight-phase frame
+    // (step :143, `+15`). Reaching 100 makes the fighter RAGE: rageT is set to
+    // 600 and the rage presentation fires in source order. Fidelity notes:
+    //   - `if (f.raging) return` gates on `rageT > 0` (fighter.js:58) — a
+    //     raging fighter gains nothing more, so rageT never re-arms mid-rage.
+    //   - `this.input.rumble(side, 0.9, 400)` (:447) is controller haptics —
+    //     presentation only, dropped (after shout's fx.ring, ko's
+    //     finishRoundClothes/fx.impact and superFlash's fx.ring).
+    //   - voice carries the audio.js:139 defaults (chance=1, index=undefined),
+    //     exactly as ko/superFlash do.
+
+    /// `gainRage(f, amount)` (game.js:441-448). `f_idx` indexes `self.f`; JS
+    /// passes the fighter object. Rage is capped at 100; crossing it arms
+    /// `rage_t = 600` and fires popup + sfx + voice in source order.
+    pub fn gain_rage(&mut self, f_idx: usize, amount: f64, hooks: &mut impl MatchHooks) {
+        let f = &mut self.f[f_idx];
+        // if (f.raging) return;
+        if f.raging() {
+            return;
+        }
+        // f.rage = Math.min(100, f.rage + amount);  (rage/amount always finite)
+        f.rage = (f.rage + amount).min(100.0);
+        // if (f.rage < 100) return;
+        if f.rage < 100.0 {
+            return;
+        }
+        // f.rageT = 600;
+        f.rage_t = 600.0;
+        // Copy the two read-only fields out so the `self.f` borrow ends before
+        // the hooks calls (side is i32, id is &'static str — both Copy).
+        let (side, id) = (f.side, f.def.id);
+        // this.popup(f, '怒り RAGE', 0xff3020); this.audio.sfx('rage');
+        hooks.popup(side, "怒り RAGE", 0xff3020);
+        hooks.sfx("rage");
+        // this.audio.voice(f.def.id, 'rage', f.side); — chance/index defaults.
+        hooks.voice(id, "rage", side, 1.0, None);
+        // this.input.rumble(f.side, 0.9, 400) — dropped (presentation).
+    }
 }
 
 /// `through(f)` (game.js:224): an attacker mid a through-move's active window.
