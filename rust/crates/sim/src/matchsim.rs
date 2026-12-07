@@ -13,13 +13,15 @@
 //!     bumps `drop.t` (game.js:672); those land with the step/render port (P6e).
 //!
 //! Deferred to their own units (fields absent here on purpose — adding an
-//! unused field would trip dead_code): train state + the trainFrames calls
-//! inside hit (P10e), AI (P11/U2), input readers (P6e/step). Landed since
-//! this note was first written: drops (P9), koStep's winner/quote state
+//! unused field would trip dead_code): AI (P11/U2), the input readers and
+//! step()'s inline training blocks (:81 call site, :110 clock guard, :119
+//! regen/rage, :150-157 info tracking) and dummyIntent (P6e/b7). Landed
+//! since this note was first written: drops (P9), koStep's winner/quote state
 //! (P10d), the KO-flow state (ko_winner/ko_loser/punch/shake_enabled, P10a),
 //! grasp (P8b2), the projectile list + spawn leaf (P9b), the hit resolution
-//! leaf (P7 hit group) and the projectile UPDATE/puff/cancel + pillar leaf
-//! (P9).
+//! leaf (P7 hit group), the projectile UPDATE/puff/cancel + pillar leaf
+//! (P9), timeUp (P10c) and the training record + trainInput/trainFrames +
+//! their hit() wiring (P10e).
 
 use crate::data;
 use crate::fighter::{overlap, Box2, Buff, BuffKind, Fighter, Intent, Move, NoopHooks, State};
@@ -48,7 +50,9 @@ pub struct MatchOpts {
     pub timer: f64,
     pub difficulty: f64,
     /// `false` / `true` / `'rage'` in JS (game.js:37, :119). Modelled as an
-    /// enum; only `Off` is exercised until the training port (P10).
+    /// enum. P10e: drives the `train` record (Off → None, game.js:37) and
+    /// the trainInput/trainFrames methods; step()'s inline training blocks
+    /// (:110 clock guard, :119 regen + rage burn) land with P6e.
     pub training: Training,
     /// AI-controlled sides (game.js:31). Consumed by the AI port (P11/U2);
     /// held here so the constructor shape stays faithful.
@@ -344,6 +348,122 @@ pub struct Pillar {
     pub sp: &'static Special,
 }
 
+// --- P10e: the training dojo (game.js:37 record, :161-180 methods) ---
+
+/// One input-history entry (game.js:167 `{ tok, f }` — the token and the
+/// frames it has been held).
+#[derive(Clone, Debug)]
+pub struct HistEntry {
+    pub tok: String,
+    pub f: f64,
+}
+
+/// The frame-advantage value (game.js:174): the STRING 'KD' or a number.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Adv {
+    /// `def.state === 'knockdown'` — the string 'KD'.
+    KD,
+    /// `(def.stun ?? 0) - left`.
+    Num(f64),
+}
+
+/// The frame-data panel record (game.js:154). step()'s info tracking BUILDS
+/// it (P6e); trainFrames (:171-180) reads/updates onBlock/onHit/dmg; the
+/// P10e gate seeds it directly. `name` is always a static roster/move name
+/// (`m.def?.name ?? m.name`).
+#[derive(Clone, Debug)]
+pub struct TrainInfo {
+    pub name: &'static str,
+    /// `m.startup + 1` (:154).
+    pub startup: f64,
+    pub active: f64,
+    pub recovery: f64,
+    pub on_block: Option<Adv>,
+    pub on_hit: Option<Adv>,
+    /// `Math.round(dmg)` (:178) — the ROUNDED display value; the RAW dmg
+    /// accumulates in [`TrainState::combo_dmg`].
+    pub dmg: f64,
+}
+
+/// The train record (game.js:37). `lastMove` is NOT a field: an object
+/// identity reference read only by step()'s info tracking (:152) — it lands
+/// with P6e (mirrored with a per-fighter construction counter). dummy /
+/// dummy_t / boxes are the dummyIntent inputs (game.js:196+, b7) — held at
+/// constructor defaults and snapshotted to pin the record shape.
+#[derive(Clone, Debug)]
+pub struct TrainState {
+    /// Newest first, capped at 16 (:167).
+    pub hist: Vec<HistEntry>,
+    /// Null until step()'s info tracking builds it (:154; P6e).
+    pub info: Option<TrainInfo>,
+    /// The last pushed token (`''` initially — :37/:166-167).
+    pub last: String,
+    /// Train-panel combo hit count (:177-178).
+    pub combo: f64,
+    /// Combo damage — accumulates the RAW dmg (:178).
+    pub combo_dmg: f64,
+    /// Frames since the record was created (:162 — the ++ runs BEFORE the
+    /// null-intent guard, so it ticks even without an intent).
+    pub t: f64,
+    /// The dummy behaviour ('none' — dummyIntent wiring is b7).
+    pub dummy: &'static str,
+    pub dummy_t: f64,
+    pub boxes: bool,
+    /// JS leaves this UNINITIALIZED in the constructor (:37 — undefined ≡
+    /// falsy): read at :177, written at :156 (P6e) and :178.
+    pub combo_ended: bool,
+}
+
+impl TrainState {
+    /// The :37 constructor literal.
+    fn new() -> TrainState {
+        TrainState {
+            hist: Vec::new(),
+            info: None,
+            last: String::new(),
+            combo: 0.0,
+            combo_dmg: 0.0,
+            t: 0.0,
+            dummy: "none",
+            dummy_t: 0.0,
+            boxes: false,
+            combo_ended: false,
+        }
+    }
+}
+
+/// The intent slice trainInput reads (game.js:165). The reader's full intent
+/// (input.js:197) carries more fields; step() projects (P6e). Absent keys
+/// are JS undefined: dir → `?? 5`, taunt/evade/depth → falsy, btn → falsy.
+#[derive(Clone, Copy, Debug)]
+pub struct TrainIntent {
+    /// Numpad 1-9 (input.js:195 `5 + x + y*3`); None ≡ undefined → 5.
+    pub dir: Option<f64>,
+    pub taunt: bool,
+    pub btn: Option<&'static str>,
+    pub evade: bool,
+    /// Depth sign: > 0 ' near', < 0 ' far', 0/-0 falsy → no suffix.
+    pub depth: f64,
+}
+
+/// game.js:164's ARROW map. The reader only produces dir ∈ 1..=9
+/// (input.js:195); any other key is JS `undefined`, which string-concats as
+/// "undefined" — unreachable from a faithful step().
+fn arrow_token(dir: f64) -> &'static str {
+    match dir {
+        1.0 => "↙",
+        2.0 => "↓",
+        3.0 => "↘",
+        4.0 => "←",
+        5.0 => "●",
+        6.0 => "→",
+        7.0 => "↖",
+        8.0 => "↑",
+        9.0 => "↗",
+        _ => "undefined",
+    }
+}
+
 /// The Match simulation state. Renderer/ctx fields (scene, camera, fx, sprites,
 /// arena) are deliberately absent — they are output concerns, not sim state.
 #[derive(Debug)]
@@ -425,6 +545,11 @@ pub struct Match {
     /// list (:55). See [`Pillar`].
     pub pillars: Vec<Pillar>,
 
+    // --- P10e: the training dojo (game.js:37) ---
+    /// The training record; `None` is JS `null` (opts.training falsy —
+    /// game.js:37). See [`TrainState`].
+    pub train: Option<TrainState>,
+
     pub opts: MatchOpts,
 }
 
@@ -468,6 +593,12 @@ impl Match {
             grasp: None,
             projectiles: Vec::new(),
             pillars: Vec::new(),
+            // :37 `this.train = this.opts.training ? { ... } : null;`
+            train: if opts.training == Training::Off {
+                None
+            } else {
+                Some(TrainState::new())
+            },
             opts,
         };
         m.start_round(hooks);
@@ -818,6 +949,117 @@ impl Match {
         } else {
             self.ko_winner = Some(1);
             self.ko_loser = Some(0);
+        }
+    }
+
+    // ------------------------------------------------- P10e: training dojo
+
+    /// `trainInput(it)` (game.js:161-169) — P1's input-history tokens.
+    ///
+    /// `T.t++` runs BEFORE the null-intent guard (:162-163): a frame without
+    /// an intent still ticks the counter. The call site (:81) is guarded by
+    /// `if (this.train)` — JS would throw on a null record, so the internal
+    /// `None -> return` is unreachable from a faithful step() (P6e).
+    pub fn train_input(&mut self, it: Option<&TrainIntent>) {
+        let Some(t) = self.train.as_mut() else {
+            return;
+        };
+        t.t += 1.0; // :162 `const T = this.train; T.t++;`
+        let Some(it) = it else {
+            return; // :163 `if (!it) return;`
+        };
+        // :164-165 ARROW[it.dir ?? 5] + (it.taunt ? ' A+B' : it.btn ? ' ' + it.btn : '')
+        //         + (it.evade ? ' Evade' + (it.depth ? it.depth > 0 ? ' near' : ' far' : '') : '')
+        let mut tok = String::with_capacity(12);
+        tok.push_str(arrow_token(it.dir.unwrap_or(5.0)));
+        if it.taunt {
+            tok.push_str(" A+B");
+        } else if let Some(b) = it.btn {
+            tok.push(' ');
+            tok.push_str(b);
+        }
+        if it.evade {
+            tok.push_str(" Evade");
+            // JS truthiness: depth 0 / -0 is falsy → no suffix.
+            if it.depth != 0.0 {
+                tok.push_str(if it.depth > 0.0 { " near" } else { " far" });
+            }
+        }
+        // :166-168 — a changed token OR any btn pushes a new entry (cap 16,
+        // newest first); otherwise the head entry's held-frame counter ticks.
+        if tok != t.last || it.btn.is_some() {
+            // The clone: JS reads `tok` twice (:167 unshift + `T.last = tok`);
+            // the entry takes the clone, `last` takes the original — the
+            // statement order matches the source exactly.
+            t.hist.insert(0, HistEntry { tok: tok.clone(), f: 0.0 });
+            if t.hist.len() > 16 {
+                t.hist.pop();
+            }
+            t.last = tok;
+        } else if let Some(head) = t.hist.first_mut() {
+            head.f += 1.0;
+        }
+    }
+
+    /// `trainFrames(att, def, m, blocked, dmg, wasHurt)` (game.js:171-180) —
+    /// the frame-data panel's advantage + combo bookkeeping.
+    ///
+    /// Called from hit() at :368 (block branch) and :431 (damage branch),
+    /// both `!proj` guarded — and both AFTER the defender's reaction is
+    /// written (:360 blockstun+bs / :423-427 hitstun+hs / knockdown), so
+    /// `adv` reads the POST-reaction stun. `m` is `Option` only to pin :172's
+    /// `!m` guard for direct calls; hit() can never pass null (:337 guards).
+    pub fn train_frames(
+        &mut self,
+        att: usize,
+        def: usize,
+        m: Option<&Move>,
+        blocked: bool,
+        dmg: f64,
+        was_hurt: bool,
+    ) {
+        // :172 `const T = this.train; if (!T || att.side !== 1 || !T.info || !m) return;`
+        let Some(t) = self.train.as_mut() else {
+            return;
+        };
+        if self.f[att].side != 1 {
+            return;
+        }
+        let Some(info) = t.info.as_mut() else {
+            return;
+        };
+        let Some(m) = m else {
+            return;
+        };
+        // :173 `const left = Math.max(0, (m.total ?? 0) - att.mf);` — the
+        // port's Move.total is a plain f64 (0.0 ≡ undefined for this
+        // subtraction). JS Math.max(0, NaN) = NaN vs f64::max ignoring NaN —
+        // total/mf are finite by construction (the documented divergence).
+        let left = (m.total - self.f[att].mf).max(0.0);
+        // :174 `const adv = def.state === 'knockdown' ? 'KD' : (def.stun ?? 0) - left;`
+        let adv = if self.f[def].state == State::Knockdown {
+            Adv::KD
+        } else {
+            Adv::Num(self.f[def].stun - left)
+        };
+        // :175 `if (blocked) T.info.onBlock = adv; else T.info.onHit = adv;`
+        if blocked {
+            info.on_block = Some(adv);
+        } else {
+            info.on_hit = Some(adv);
+        }
+        // :176-179 — the on-hit combo bookkeeping. comboDmg accumulates the
+        // RAW dmg; info.dmg is the rounded display value (js_round: halves
+        // UP like JS Math.round).
+        if !blocked {
+            if !was_hurt || t.combo_ended {
+                t.combo = 0.0;
+                t.combo_dmg = 0.0;
+            }
+            t.combo += 1.0;
+            t.combo_dmg += dmg;
+            t.combo_ended = false;
+            info.dmg = jsmath::js_round(dmg);
         }
     }
 
@@ -1988,9 +2230,10 @@ impl Match {
     // sound), dmgTaken/burst/wearDamage (:395-405 — not modeled), rumble
     // (:408-409), visualHitRole/visualHeadHit (:426/:429 — not modeled),
     // hud.comboCount/callout (:434-437 — the first_blood STATE write is kept,
-    // the callouts are not), ai.noteBlock (:367 — P11) and both trainFrames
-    // calls (:368/:431 — P10e; train is null outside training, so the oracle
-    // never sees them). The sfx VOLUME argument (:391) is audio-internal and
+    // the callouts are not), ai.noteBlock (:367 — P11); both trainFrames
+    // calls (:368/:431) ARE wired (P10e — `!proj` guarded; train is null
+    // outside training, so they no-op in every non-training replay). The sfx
+    // VOLUME argument (:391) is audio-internal and
     // never recorded. `hitShake` IS kept (fighter.rs:507 — "set by shakeHit").
     //
     // Fidelity notes: `m.stop` is a plain f64 — JS's `?? 8` fallback (:406)
@@ -2143,7 +2386,13 @@ impl Match {
                 let att_facing = self.f[att].facing;
                 self.f[att].vx = -att_facing * 1.5 / 60.0;
             }
-            // :367 ai.noteBlock — P11. :368 trainFrames — P10e.
+            // :367 ai.noteBlock — P11.
+            // :368 `if (!proj) this.trainFrames(att, def, m, true, 0, wasHurt);`
+            // (P10e) — AFTER the blockstun+bs write (:360), so adv reads the
+            // post-reaction stun.
+            if proj.is_none() {
+                self.train_frames(att, def, Some(m), true, 0.0, was_hurt);
+            }
             // :369 the block emit.
             hooks.emit(EmitPayload::Block {
                 attacker: self.f[att].def.id.to_string(),
@@ -2304,7 +2553,14 @@ impl Match {
             self.f[def].stun = m.hs.unwrap_or(16.0);
             self.f[def].vx = dir * m.push.unwrap_or(0.8) * 4.0 / 60.0;
         }
-        // :431 trainFrames — P10e (train is null outside training).
+        // :431 `if (!proj) this.trainFrames(att, def, m, false, dmg, wasHurt);`
+        // (P10e) — AFTER the reaction state machine (:423-427 above), so adv
+        // reads the post-reaction stun; the ko (:418) and armored (:419)
+        // early returns happen BEFORE this line — those hits never feed the
+        // panel. train is null outside training (the methods guard).
+        if proj.is_none() {
+            self.train_frames(att, def, Some(m), false, dmg, was_hurt);
+        }
         // :432-434 match-level combo bookkeeping (the HUD callout is render).
         let ci = (self.f[att].side - 1) as usize;
         self.combo[ci] = if was_hurt { self.combo[ci] + 1.0 } else { 1.0 };
