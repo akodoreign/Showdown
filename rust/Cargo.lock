@@ -53,6 +53,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "rokugan-audio"
+version = "0.1.0"
+
+[[package]]
+name = "rokugan-input"
+version = "0.1.0"
+
+[[package]]
+name = "rokugan-render"
+version = "0.1.0"
+
+[[package]]
 name = "rokugan-scene"
 version = "0.1.0"
 dependencies = [

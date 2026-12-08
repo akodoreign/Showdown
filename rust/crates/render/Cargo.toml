@@ -1,0 +1,7 @@
+[package]
+name = "rokugan-render"
+version = "0.1.0"
+edition = "2024"
+description = "Rokugan Showdown U4 winit + wgpu renderer"
+
+[dependencies]

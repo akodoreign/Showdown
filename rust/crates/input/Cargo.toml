@@ -1,0 +1,7 @@
+[package]
+name = "rokugan-input"
+version = "0.1.0"
+edition = "2024"
+description = "Rokugan Showdown U6 winit/gilrs input"
+
+[dependencies]
