@@ -2,7 +2,7 @@
   "version": 1,
   "actors": {
     "akuro": {
-      "body": "2ea673cf136a30d4bd0fccc4c572607f19434d1ce29a25365e8eaca3a0c657c4",
+      "body": "49dfc14c6d3a9e6293a190ceaa98400724d0776f7454f30bb26b83dd855cc392",
       "hair": "cc0d14dde60ac3173d73a9b90a2b9fad88365b610b26851fb96121c70b7e2e60",
       "view": 35,
       "origin": [
@@ -101,7 +101,7 @@
       "default": "hair-v2-bundles-shag"
     },
     "shizue": {
-      "body": "303c8a6afaae9e2a3e1a1659e3bf79ab24f2aed82c35c26684be6bacf0f778cf",
+      "body": "8db49779e7a9e9b44f3aabe0bae52fe8a806384af456ff0b6fe5592b8c96757c",
       "hair": "57389bf896886691a50cee7d73592dd51c94e5a0e98bef57327b635da5011f43",
       "view": 35,
       "origin": [
@@ -200,7 +200,7 @@
       "default": "hair-v2-bundles-bob"
     },
     "gendo": {
-      "body": "3ae027c8b0c08cdf625f41f989c0d4918e6366da11bd89228c5e4934827e5204",
+      "body": "106ae8c79027c0f74d380b566178d717a424f8beea83e1fcd987da207456afc4",
       "hair": "1d91828fdf022ba5bc2e201ff58bf713a56c3db22ec6bb63e4c24c68601b0f0f",
       "view": 0,
       "origin": [
@@ -307,7 +307,7 @@
       "default": "hair-v2-bundles-fringe"
     },
     "mitsue": {
-      "body": "2ad35db6806ba4cf82e7e28c070be723dda3bd53a354e6792def8a961a938246",
+      "body": "556c262cde5a7ad1b8fa29f0a7276405a32373ae80e7820dcce6d1f1ee528841",
       "hair": "2719c75af126c45015a838928fb68ddb8d9073d36520ef0a2098b7daa59c84b6",
       "view": 35,
       "origin": [
@@ -423,7 +423,7 @@
       "default": "hair-v2-bundles-longflow"
     },
     "natsuko": {
-      "body": "e76012e2b8237987b7cdb10c0efce0831ffe34f66e3a3c842d33e0481b7512df",
+      "body": "cf16b67cc535b9331b55fa810f6d56c00b6957724f35610b47802d0a5772b5d5",
       "hair": "01cb0223fb402ab7f626d81c434b8839acb84563b8327490d9d8e6a761286bd1",
       "view": 90,
       "origin": [
@@ -522,7 +522,7 @@
       "default": "hair-v2-bundles-pony"
     },
     "shogen": {
-      "body": "1bae8fc30cbc69d7cf204341bee909bf25d0201e5785a04ce992b39bd44fbcea",
+      "body": "30af27ed575c941271b15920996591a0ffa18b814e3f75701ad58dd5c45ed80f",
       "hair": "7ddc0d63fbe0aefa83295140f9fc80f4a5f7573fd2d3600034eb5d891024d921",
       "view": 90,
       "origin": [
@@ -621,7 +621,7 @@
       "default": "hair-v2-bundles-white"
     },
     "sachiko": {
-      "body": "7f400f77004f00d67c438f8382f0d032bca1740107c5103afbac4a29f21bfeb4",
+      "body": "1ab1efbde89d54eeaf14cdf26633ff7f3ac4e638b6b3ad6197d33a7ae3288704",
       "hair": "29c05ec1e58e5473c36d8a4ced2300ef3acc86c8997b2c14b1e9cfbceb1aae05",
       "view": 35,
       "origin": [
@@ -749,7 +749,7 @@
       "default": "hair-v2-bundles-parted"
     },
     "haruki": {
-      "body": "d5add07e63f98740e449c8c2ec139800b420c7f44f0123f88a333055e4d4a0fe",
+      "body": "05010dd44db3194cae44861c4dd3bdd51f98f989244db1e72339952bc5536a85",
       "hair": "a70b6e7b89aec5eace938b7e8e79c330a748e62723916dc7fd99c1a1c510df79",
       "view": 35,
       "origin": [

@@ -45,7 +45,7 @@
     ]
   ],
   "fighter": "mitsue",
-  "bodySHA256": "2ad35db6806ba4cf82e7e28c070be723dda3bd53a354e6792def8a961a938246",
+  "bodySHA256": "556c262cde5a7ad1b8fa29f0a7276405a32373ae80e7820dcce6d1f1ee528841",
   "portrait": "assets/busts/mitsue/neutral.png",
   "portraitSHA256": "2368547e4f99b612c1ea2f6a3043a32dbbd096bc55f910a45251050fae57803d",
   "nativeCrown": [
@@ -89,7 +89,7 @@
         "brow sweep",
         "outer temple"
       ],
-      "nativeBodySHA256": "2ad35db6806ba4cf82e7e28c070be723dda3bd53a354e6792def8a961a938246",
+      "nativeBodySHA256": "556c262cde5a7ad1b8fa29f0a7276405a32373ae80e7820dcce6d1f1ee528841",
       "sameCamera": {
         "0": {
           "skinPixelsROI": [

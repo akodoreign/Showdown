@@ -3,7 +3,7 @@
   "actors": {
     "natsuko": {
       "file": "natsuko/natsuko_base.glb",
-      "body": "e76012e2b8237987b7cdb10c0efce0831ffe34f66e3a3c842d33e0481b7512df",
+      "body": "cf16b67cc535b9331b55fa810f6d56c00b6957724f35610b47802d0a5772b5d5",
       "default": "off",
       "options": {
         "face-natsuko-lash": {
@@ -158,7 +158,7 @@
     },
     "shizue": {
       "file": "shizue/shizue_base.glb",
-      "body": "303c8a6afaae9e2a3e1a1659e3bf79ab24f2aed82c35c26684be6bacf0f778cf",
+      "body": "8db49779e7a9e9b44f3aabe0bae52fe8a806384af456ff0b6fe5592b8c96757c",
       "default": "off",
       "options": {
         "face-shizue-iris": {
@@ -239,7 +239,7 @@
     },
     "rensei": {
       "file": "rensei/rensei_base.glb",
-      "body": "74b8fe53087dbdf3ccd1788ba3f7a391e0311490418e01f9773536b3bc962f0c",
+      "body": "8d4e1ca141ecf6c4a0b26a452abc4d4585a43c3f8e27b56b732a9f5039ab11df",
       "default": "off",
       "options": {
         "face-rensei-lower-lid": {
@@ -394,7 +394,7 @@
     },
     "gendo": {
       "file": "gendo/gendo_base.glb",
-      "body": "3ae027c8b0c08cdf625f41f989c0d4918e6366da11bd89228c5e4934827e5204",
+      "body": "106ae8c79027c0f74d380b566178d717a424f8beea83e1fcd987da207456afc4",
       "default": "off",
       "options": {
         "face-gendo-lid-fold": {
@@ -475,7 +475,7 @@
     },
     "akuro": {
       "file": "akuro/akuro_base.glb",
-      "body": "2ea673cf136a30d4bd0fccc4c572607f19434d1ce29a25365e8eaca3a0c657c4",
+      "body": "49dfc14c6d3a9e6293a190ceaa98400724d0776f7454f30bb26b83dd855cc392",
       "default": "off",
       "options": {
         "face-akuro-mouth-seam": {
@@ -632,7 +632,7 @@
     },
     "sachiko": {
       "file": "sachiko/sachiko_base.glb",
-      "body": "7f400f77004f00d67c438f8382f0d032bca1740107c5103afbac4a29f21bfeb4",
+      "body": "1ab1efbde89d54eeaf14cdf26633ff7f3ac4e638b6b3ad6197d33a7ae3288704",
       "default": "off",
       "options": {
         "face-sachiko-tooth-edge": {
@@ -861,7 +861,7 @@
     },
     "chihaya": {
       "file": "chihaya/chihaya_base.glb",
-      "body": "1da1c82f57bd9ae2a0f22147feef142e9e9619e43db0ed128f4705d5759d729f",
+      "body": "c6a1f2c48ae538e366f5095fa96fde70839c8e15240d36a220094fec06496cd0",
       "default": "off",
       "options": {
         "face-chihaya-lip-light": {
@@ -1016,7 +1016,7 @@
     },
     "yasurugi": {
       "file": "yasurugi/yasurugi_base.glb",
-      "body": "2a8d062e2fd43479be4e323cc14c479076e9fe8faa84b1858ae5139aa3d48faf",
+      "body": "bd06f261d0b8ed6e152b095c182746e5c3c1967ed6e9e7579cb3c11aa0c015b1",
       "default": "off",
       "options": {
         "face-yasurugi-alar-shadow": {
@@ -1245,7 +1245,7 @@
     },
     "yosai": {
       "file": "yosai/yosai_base.glb",
-      "body": "5d0f4fa7fe3bf5487855277bd077e9099afa7cf03287647cb583cd1f2a09aac2",
+      "body": "c84a6123207928102e227f7cd71a749264d355ce50c840b3c0588a25372a60ec",
       "default": "off",
       "options": {
         "pigment-yosai-forehead": {
@@ -1698,7 +1698,7 @@
     },
     "sayo": {
       "file": "sayo/sayo_base.glb",
-      "body": "88376fe4780aaadaf87fbdcfafa2ef488bbc29926789de7d4f6d4bac32491a7d",
+      "body": "b834ecb60f241ff1e2e3eef26e1243a02209478c926955242c2718412bdb8ec7",
       "default": "off",
       "options": {
         "pigment-sayo-freckles": {
@@ -1927,7 +1927,7 @@
     },
     "shogen": {
       "file": "shogen/shogen_base.glb",
-      "body": "1bae8fc30cbc69d7cf204341bee909bf25d0201e5785a04ce992b39bd44fbcea",
+      "body": "30af27ed575c941271b15920996591a0ffa18b814e3f75701ad58dd5c45ed80f",
       "default": "off",
       "options": {
         "planes-shogen-brow": {
@@ -2082,7 +2082,7 @@
     },
     "tamotsu": {
       "file": "tamotsu/tamotsu_base.glb",
-      "body": "d836d185141f46220e2e863d2983ab313b2c5f15b4eec4571e47648a5c9d9463",
+      "body": "28f3169714ccd174a0e8319706ac40692051eaf59bda41542c31f617fd2dcdb8",
       "default": "off",
       "options": {
         "planes-tamotsu-moustache": {
@@ -2237,7 +2237,7 @@
     },
     "katsuo": {
       "file": "katsuo/katsuo_base.glb",
-      "body": "dea9414863a2163181f4fb7eaa36bba94e2e8a94dcb438b45cad3578971ea859",
+      "body": "dbe47907e4fa10eb0ce28557833866169ceab537a5ed92852de35557c9fcb7af",
       "default": "off",
       "options": {
         "planes-katsuo-mandible": {
@@ -2318,7 +2318,7 @@
     },
     "haruki": {
       "file": "haruki/haruki_base.glb",
-      "body": "d5add07e63f98740e449c8c2ec139800b420c7f44f0123f88a333055e4d4a0fe",
+      "body": "05010dd44db3194cae44861c4dd3bdd51f98f989244db1e72339952bc5536a85",
       "default": "off",
       "options": {
         "planes-haruki-bridge": {
@@ -2399,7 +2399,7 @@
     },
     "mitsue": {
       "file": "mitsue/mitsue_base.glb",
-      "body": "2ad35db6806ba4cf82e7e28c070be723dda3bd53a354e6792def8a961a938246",
+      "body": "556c262cde5a7ad1b8fa29f0a7276405a32373ae80e7820dcce6d1f1ee528841",
       "default": "off",
       "options": {
         "planes-mitsue-ear": {
