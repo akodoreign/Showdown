@@ -1,0 +1,978 @@
+//! The wgpu renderer: shadow pass, 4x MSAA HDR main pass (sky, arena,
+//! skinned fighters), ACES post pass into the swapchain or an offscreen
+//! sRGB texture (headless PNG path).
+
+use std::sync::Arc;
+
+use bytemuck::{Pod, Zeroable};
+use glam::{Mat4, Vec3};
+use wgpu::util::DeviceExt;
+
+use crate::arenas::Environment;
+use crate::assets::{ArenaAsset, FighterAsset, SkinVertex, StaticVertex, TextureImage};
+use crate::camera::Camera;
+use crate::skin::{MAX_JOINTS, PALETTE_SLOT_BYTES, pack_palette};
+
+/// Renderer error (adapter/device/surface creation, palette validation, readback).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RenderError(pub String);
+
+impl std::fmt::Display for RenderError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for RenderError {}
+
+fn rerr(e: impl std::fmt::Display) -> RenderError {
+    RenderError(e.to_string())
+}
+
+/// Handle to a fighter mesh uploaded with [`Renderer::add_fighter`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct FighterId(pub usize);
+
+/// Handle to an arena uploaded with [`Renderer::add_arena`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct ArenaId(pub usize);
+
+/// One fighter to draw this frame.
+#[derive(Debug, Clone, Copy)]
+pub struct FighterInstance<'a> {
+    pub fighter: FighterId,
+    /// World-from-model transform (see [`FighterAsset::placement`]).
+    pub transform: Mat4,
+    /// Skinning matrices (`world * inverse_bind`, model space), one per joint.
+    pub palette: &'a [Mat4],
+    /// Linear multiplier on the albedo (1 = authored colours).
+    pub tint: Vec3,
+    /// Hit flash 0..1 (blend toward warm white).
+    pub flash: f32,
+}
+
+/// Everything one frame needs.
+#[derive(Debug, Clone, Copy)]
+pub struct FrameScene<'a> {
+    pub camera: Camera,
+    pub fighters: &'a [FighterInstance<'a>],
+    pub arena: Option<ArenaId>,
+    pub environment: Environment,
+    /// Seconds, for time-varying effects.
+    pub time: f32,
+}
+
+pub const HDR_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
+pub const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
+pub const SHADOW_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
+pub const HEADLESS_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
+pub const SHADOW_SIZE: u32 = 2048;
+pub const MSAA_SAMPLES: u32 = 4;
+
+/// Bytes of the per-draw uniform: model, params, joint palette.
+pub const DRAW_UNIFORM_BYTES: u64 = 64 + 16 + PALETTE_SLOT_BYTES;
+
+/// The frame uniform shared by every main-pass shader (matches `Frame` in
+/// scene.wgsl).
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq, Pod, Zeroable)]
+pub struct FrameUniform {
+    pub view_proj: [f32; 16],
+    pub inv_view_proj: [f32; 16],
+    pub light_view_proj: [f32; 16],
+    pub camera_pos: [f32; 4],
+    pub sky_zenith: [f32; 4],
+    pub sky_horizon: [f32; 4],
+    pub ground: [f32; 4],
+    pub fog: [f32; 4],
+    pub key_dir: [f32; 4],
+    pub key_color: [f32; 4],
+    pub fill_dir: [f32; 4],
+    pub fill_color: [f32; 4],
+    pub rim_dir: [f32; 4],
+    pub rim_color: [f32; 4],
+    pub ambient_sky: [f32; 4],
+    pub ambient_ground: [f32; 4],
+    pub shadow: [f32; 4],
+    pub lane: [f32; 4],
+    /// Up to [`MAX_CONTACTS`] fighter feet positions (xyz) with a contact
+    /// shadow radius (w; 0 = unused).
+    pub contacts: [[f32; 4]; MAX_CONTACTS],
+}
+
+/// Fighters that get a contact shadow blob.
+pub const MAX_CONTACTS: usize = 4;
+/// Contact shadow radius (metres).
+pub const CONTACT_RADIUS: f32 = 0.55;
+
+/// js/arena.js clearLane: geometry nearer than this z and above `LANE_Y`
+/// is cut away so props never hide the fighters.
+pub const LANE_Z: f32 = -1.65 - 0.9;
+pub const LANE_Y: f32 = 0.12;
+
+fn v4(v: Vec3, w: f32) -> [f32; 4] {
+    [v.x, v.y, v.z, w]
+}
+
+impl FrameUniform {
+    pub fn new(camera: &Camera, aspect: f32, env: &Environment, light_view_proj: Mat4, time: f32, lane_cut: bool) -> FrameUniform {
+        let vp = camera.view_proj(aspect);
+        FrameUniform {
+            view_proj: vp.to_cols_array(),
+            inv_view_proj: vp.inverse().to_cols_array(),
+            light_view_proj: light_view_proj.to_cols_array(),
+            camera_pos: v4(camera.eye, time),
+            sky_zenith: v4(env.sky_zenith, 0.0),
+            sky_horizon: v4(env.sky_horizon, 0.0),
+            ground: v4(env.ground, 0.0),
+            fog: v4(env.fog, env.fog_start),
+            key_dir: v4(env.key_dir.normalize(), env.fog_density),
+            key_color: v4(env.key_color, env.fighter_light),
+            fill_dir: v4(env.fill_dir.normalize(), 0.0),
+            fill_color: v4(env.fill_color, env.arena_lit),
+            rim_dir: v4(env.rim_dir.normalize(), 0.0),
+            rim_color: v4(env.rim_color, env.exposure),
+            ambient_sky: v4(env.ambient_sky, 0.0),
+            ambient_ground: v4(env.ambient_ground, 0.0),
+            shadow: [1.0 / SHADOW_SIZE as f32, 0.85, 1.0, 0.0],
+            lane: [LANE_Z, LANE_Y, if lane_cut { 1.0 } else { 0.0 }, 0.0],
+            contacts: [[0.0; 4]; MAX_CONTACTS],
+        }
+    }
+}
+
+/// Orthographic key-light camera fitted around the fighters' feet (world
+/// positions) so their shadows land on the floor at full map resolution.
+/// The centre snaps to shadow texels to keep edges from crawling.
+pub fn fit_shadow(key_dir: Vec3, feet: &[Vec3]) -> Mat4 {
+    let key = key_dir.try_normalize().unwrap_or(Vec3::Y);
+    let center = if feet.is_empty() { Vec3::ZERO } else { feet.iter().copied().sum::<Vec3>() / feet.len() as f32 } + Vec3::Y;
+    let radius = feet.iter().map(|p| (*p + Vec3::Y - center).length()).fold(0.0f32, f32::max) + 2.2;
+    let up = if key.y.abs() > 0.99 { Vec3::Z } else { Vec3::Y };
+    let mut view = glam::camera::rh::view::look_at_mat4(center + key * 40.0, center, up);
+    // Texel snap in light space.
+    let texel = 2.0 * radius / SHADOW_SIZE as f32;
+    let c = view.transform_point3(center);
+    let snapped = Vec3::new((c.x / texel).round() * texel, (c.y / texel).round() * texel, c.z);
+    view = Mat4::from_translation(snapped - c) * view;
+    let proj = glam::camera::rh::proj::directx::orthographic(-radius, radius, -radius, radius, 1.0, 90.0);
+    proj * view
+}
+
+/// Bytes per padded row for a texture-to-buffer copy (256-aligned).
+pub fn padded_row_bytes(width: u32) -> u32 {
+    (width * 4).div_ceil(256) * 256
+}
+
+/// Per-draw uniform payload (model, params, used palette prefix).
+pub fn draw_uniform_bytes(model: Mat4, tint: Vec3, flash: f32, palette: &[Mat4], mesh_joints: usize) -> Result<Vec<u8>, RenderError> {
+    let joints = pack_palette(palette, mesh_joints).map_err(rerr)?;
+    let mut f = Vec::with_capacity(20 + joints.len());
+    f.extend_from_slice(&model.to_cols_array());
+    f.extend_from_slice(&[tint.x, tint.y, tint.z, flash]);
+    f.extend_from_slice(&joints);
+    Ok(bytemuck::cast_slice(&f).to_vec())
+}
+
+struct GpuFighter {
+    vertices: wgpu::Buffer,
+    indices: wgpu::Buffer,
+    index_count: u32,
+    material: wgpu::BindGroup,
+    joints: usize,
+}
+
+struct GpuSubmesh {
+    vertices: wgpu::Buffer,
+    indices: wgpu::Buffer,
+    index_count: u32,
+    material: wgpu::BindGroup,
+}
+
+struct GpuArena {
+    submeshes: Vec<GpuSubmesh>,
+    draw: wgpu::BindGroup,
+}
+
+struct DrawSlot {
+    buffer: wgpu::Buffer,
+    bind: wgpu::BindGroup,
+}
+
+struct Targets {
+    width: u32,
+    height: u32,
+    hdr_msaa: Option<wgpu::TextureView>,
+    hdr: wgpu::TextureView,
+    depth: wgpu::TextureView,
+    post_bind: wgpu::BindGroup,
+    /// Headless only: the sRGB output texture.
+    output: Option<wgpu::Texture>,
+}
+
+struct SurfaceState {
+    surface: wgpu::Surface<'static>,
+    config: wgpu::SurfaceConfiguration,
+}
+
+/// The renderer. Create with [`Renderer::new`] (window) or
+/// [`Renderer::headless`] (offscreen, PNG readback).
+pub struct Renderer {
+    device: wgpu::Device,
+    queue: wgpu::Queue,
+    info: wgpu::AdapterInfo,
+    surface: Option<SurfaceState>,
+    output_format: wgpu::TextureFormat,
+    samples: u32,
+    targets: Targets,
+
+    frame_buf: wgpu::Buffer,
+    shadow_frame_buf: wgpu::Buffer,
+    post_buf: wgpu::Buffer,
+    frame_bind: wgpu::BindGroup,
+    shadow_frame_bind: wgpu::BindGroup,
+    shadow_view: wgpu::TextureView,
+
+    material_layout: wgpu::BindGroupLayout,
+    draw_layout: wgpu::BindGroupLayout,
+    post_layout: wgpu::BindGroupLayout,
+    material_sampler: wgpu::Sampler,
+
+    sky_pipeline: wgpu::RenderPipeline,
+    arena_pipeline: wgpu::RenderPipeline,
+    fighter_pipeline: wgpu::RenderPipeline,
+    mirrored_pipeline: wgpu::RenderPipeline,
+    shadow_pipeline: wgpu::RenderPipeline,
+    post_pipeline: wgpu::RenderPipeline,
+
+    fighters: Vec<GpuFighter>,
+    arenas: Vec<GpuArena>,
+    slots: Vec<DrawSlot>,
+    /// Cut away near props (js clearLane). On by default.
+    pub lane_cut: bool,
+    /// Vignette strength 0..1.
+    pub vignette: f32,
+    /// Fighter shadow map on/off.
+    pub shadows: bool,
+    /// Debug view (untonemapped): 0 = normal, 1 = arena shows the shadow
+    /// term, 2 = light-space uv/depth, 3 = shadow-map depth under the arena.
+    pub debug_view: u32,
+}
+
+fn instance() -> wgpu::Instance {
+    wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle())
+}
+
+async fn device_for(instance: &wgpu::Instance, surface: Option<&wgpu::Surface<'_>>) -> Result<(wgpu::Adapter, wgpu::Device, wgpu::Queue), RenderError> {
+    let adapter = instance
+        .request_adapter(&wgpu::RequestAdapterOptions {
+            power_preference: wgpu::PowerPreference::HighPerformance,
+            compatible_surface: surface,
+            ..Default::default()
+        })
+        .await
+        .map_err(|e| RenderError(format!("no GPU adapter: {e}")))?;
+    let (device, queue) = adapter
+        .request_device(&wgpu::DeviceDescriptor { label: Some("rokugan-render"), ..Default::default() })
+        .await
+        .map_err(|e| RenderError(format!("request_device: {e}")))?;
+    Ok((adapter, device, queue))
+}
+
+fn pick_samples(adapter: &wgpu::Adapter) -> u32 {
+    let ok = |f| adapter.get_texture_format_features(f).flags.sample_count_supported(MSAA_SAMPLES);
+    if ok(HDR_FORMAT) && ok(DEPTH_FORMAT) { MSAA_SAMPLES } else { 1 }
+}
+
+impl Renderer {
+    /// A windowed renderer presenting to `window`.
+    pub fn new(window: Arc<winit::window::Window>) -> Result<Renderer, RenderError> {
+        let size = window.inner_size();
+        let instance = instance();
+        let surface = instance.create_surface(window).map_err(|e| RenderError(format!("create_surface: {e}")))?;
+        let (adapter, device, queue) = pollster::block_on(device_for(&instance, Some(&surface)))?;
+        let caps = surface.get_capabilities(&adapter);
+        let format = caps.formats.iter().copied().find(|f| f.remove_srgb_suffix() != *f).or_else(|| caps.formats.first().copied()).ok_or_else(|| RenderError("surface reports no formats".into()))?;
+        let present_mode = if caps.present_modes.contains(&wgpu::PresentMode::Mailbox) { wgpu::PresentMode::Mailbox } else { wgpu::PresentMode::Fifo };
+        let mut config = surface
+            .get_default_config(&adapter, size.width.max(1), size.height.max(1))
+            .ok_or_else(|| RenderError("surface not supported by adapter".into()))?;
+        config.format = format;
+        config.present_mode = present_mode;
+        config.desired_maximum_frame_latency = 2;
+        surface.configure(&device, &config);
+        let mut r = Renderer::build(&adapter, device, queue, format, config.width, config.height, false)?;
+        r.surface = Some(SurfaceState { surface, config });
+        Ok(r)
+    }
+
+    /// An offscreen renderer of `width` x `height` for PNG output and tests.
+    pub fn headless(width: u32, height: u32) -> Result<Renderer, RenderError> {
+        let instance = instance();
+        let (adapter, device, queue) = pollster::block_on(device_for(&instance, None))?;
+        Renderer::build(&adapter, device, queue, HEADLESS_FORMAT, width, height, true)
+    }
+
+    /// Adapter name and backend, e.g. "NVIDIA GeForce ... (Vulkan)".
+    pub fn adapter_description(&self) -> String {
+        format!("{} ({:?})", self.info.name, self.info.backend)
+    }
+
+    pub fn msaa_samples(&self) -> u32 {
+        self.samples
+    }
+
+    pub fn size(&self) -> (u32, u32) {
+        (self.targets.width, self.targets.height)
+    }
+
+    pub fn aspect(&self) -> f32 {
+        self.targets.width as f32 / self.targets.height.max(1) as f32
+    }
+
+    fn build(adapter: &wgpu::Adapter, device: wgpu::Device, queue: wgpu::Queue, output_format: wgpu::TextureFormat, width: u32, height: u32, headless: bool) -> Result<Renderer, RenderError> {
+        let samples = pick_samples(adapter);
+        let info = adapter.get_info();
+
+        let uniform = |binding, visibility| wgpu::BindGroupLayoutEntry {
+            binding,
+            visibility,
+            ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: false, min_binding_size: None },
+            count: None,
+        };
+        let vf = wgpu::ShaderStages::VERTEX_FRAGMENT;
+        let frame_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("frame"),
+            entries: &[
+                uniform(0, vf),
+                wgpu::BindGroupLayoutEntry {
+                    binding: 1,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Texture { sample_type: wgpu::TextureSampleType::Depth, view_dimension: wgpu::TextureViewDimension::D2, multisampled: false },
+                    count: None,
+                },
+                wgpu::BindGroupLayoutEntry { binding: 2, visibility: wgpu::ShaderStages::FRAGMENT, ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Comparison), count: None },
+            ],
+        });
+        let material_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("material"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry {
+                    binding: 0,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Texture { sample_type: wgpu::TextureSampleType::Float { filterable: true }, view_dimension: wgpu::TextureViewDimension::D2, multisampled: false },
+                    count: None,
+                },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::FRAGMENT, ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering), count: None },
+            ],
+        });
+        let draw_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("draw"), entries: &[uniform(0, vf)] });
+        let shadow_frame_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("shadow-frame"), entries: &[uniform(0, wgpu::ShaderStages::VERTEX)] });
+        let post_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("post"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry {
+                    binding: 0,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Texture { sample_type: wgpu::TextureSampleType::Float { filterable: false }, view_dimension: wgpu::TextureViewDimension::D2, multisampled: false },
+                    count: None,
+                },
+                uniform(1, wgpu::ShaderStages::FRAGMENT),
+            ],
+        });
+
+        let frame_buf = device.create_buffer(&wgpu::BufferDescriptor { label: Some("frame"), size: std::mem::size_of::<FrameUniform>() as u64, usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
+        let shadow_frame_buf = device.create_buffer(&wgpu::BufferDescriptor { label: Some("shadow-frame"), size: 64, usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
+        let post_buf = device.create_buffer(&wgpu::BufferDescriptor { label: Some("post"), size: 16, usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
+
+        let shadow_tex = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("shadow-map"),
+            size: wgpu::Extent3d { width: SHADOW_SIZE, height: SHADOW_SIZE, depth_or_array_layers: 1 },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: SHADOW_FORMAT,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
+            view_formats: &[],
+            texture_binding_view_dimension: None,
+        });
+        let shadow_view = shadow_tex.create_view(&Default::default());
+        let shadow_sampler = device.create_sampler(&wgpu::SamplerDescriptor {
+            label: Some("shadow"),
+            address_mode_u: wgpu::AddressMode::ClampToEdge,
+            address_mode_v: wgpu::AddressMode::ClampToEdge,
+            address_mode_w: wgpu::AddressMode::ClampToEdge,
+            mag_filter: wgpu::FilterMode::Linear,
+            min_filter: wgpu::FilterMode::Linear,
+            mipmap_filter: wgpu::MipmapFilterMode::Nearest,
+            lod_min_clamp: 0.0,
+            lod_max_clamp: 32.0,
+            compare: Some(wgpu::CompareFunction::LessEqual),
+            anisotropy_clamp: 1,
+            border_color: None,
+        });
+        let material_sampler = device.create_sampler(&wgpu::SamplerDescriptor {
+            label: Some("material"),
+            address_mode_u: wgpu::AddressMode::Repeat,
+            address_mode_v: wgpu::AddressMode::Repeat,
+            address_mode_w: wgpu::AddressMode::Repeat,
+            mag_filter: wgpu::FilterMode::Linear,
+            min_filter: wgpu::FilterMode::Linear,
+            mipmap_filter: wgpu::MipmapFilterMode::Linear,
+            lod_min_clamp: 0.0,
+            lod_max_clamp: 32.0,
+            compare: None,
+            anisotropy_clamp: 16,
+            border_color: None,
+        });
+        let frame_bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("frame"),
+            layout: &frame_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: frame_buf.as_entire_binding() },
+                wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::TextureView(&shadow_view) },
+                wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::Sampler(&shadow_sampler) },
+            ],
+        });
+        let shadow_frame_bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("shadow-frame"),
+            layout: &shadow_frame_layout,
+            entries: &[wgpu::BindGroupEntry { binding: 0, resource: shadow_frame_buf.as_entire_binding() }],
+        });
+
+        let scene_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("scene.wgsl"), source: wgpu::ShaderSource::Wgsl(include_str!("shaders/scene.wgsl").into()) });
+        let shadow_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("shadow.wgsl"), source: wgpu::ShaderSource::Wgsl(include_str!("shaders/shadow.wgsl").into()) });
+        let post_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("post.wgsl"), source: wgpu::ShaderSource::Wgsl(include_str!("shaders/post.wgsl").into()) });
+
+        let main_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("main"),
+            bind_group_layouts: &[Some(&frame_layout), Some(&material_layout), Some(&draw_layout)],
+            immediate_size: 0,
+        });
+        let sky_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: Some("sky"), bind_group_layouts: &[Some(&frame_layout)], immediate_size: 0 });
+        let shadow_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("shadow"),
+            bind_group_layouts: &[Some(&shadow_frame_layout), Some(&draw_layout)],
+            immediate_size: 0,
+        });
+        let post_pipe_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: Some("post"), bind_group_layouts: &[Some(&post_layout)], immediate_size: 0 });
+
+        let skin_attrs = wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32x2, 3 => Uint16x4, 4 => Float32x4];
+        let skin_layout = wgpu::VertexBufferLayout { array_stride: std::mem::size_of::<SkinVertex>() as u64, step_mode: wgpu::VertexStepMode::Vertex, attributes: &skin_attrs };
+        let shadow_attrs = [skin_attrs[0], skin_attrs[3], skin_attrs[4]];
+        let shadow_vlayout = wgpu::VertexBufferLayout { array_stride: std::mem::size_of::<SkinVertex>() as u64, step_mode: wgpu::VertexStepMode::Vertex, attributes: &shadow_attrs };
+        let static_attrs = wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32x2];
+        let static_layout = wgpu::VertexBufferLayout { array_stride: std::mem::size_of::<StaticVertex>() as u64, step_mode: wgpu::VertexStepMode::Vertex, attributes: &static_attrs };
+
+        let depth = |write: bool, compare| {
+            Some(wgpu::DepthStencilState {
+                format: DEPTH_FORMAT,
+                depth_write_enabled: Some(write),
+                depth_compare: Some(compare),
+                stencil: Default::default(),
+                bias: Default::default(),
+            })
+        };
+        let ms = wgpu::MultisampleState { count: samples, mask: !0, alpha_to_coverage_enabled: false };
+        let hdr_target = [Some(wgpu::ColorTargetState { format: HDR_FORMAT, blend: None, write_mask: wgpu::ColorWrites::ALL })];
+        let make = |label: &str, layout: &wgpu::PipelineLayout, vs: &str, fs: &str, buffers: &[Option<wgpu::VertexBufferLayout>], cull: Option<wgpu::Face>, front_face: wgpu::FrontFace, ds: Option<wgpu::DepthStencilState>| {
+            device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+                label: Some(label),
+                layout: Some(layout),
+                vertex: wgpu::VertexState { module: &scene_shader, entry_point: Some(vs), compilation_options: Default::default(), buffers },
+                primitive: wgpu::PrimitiveState { cull_mode: cull, front_face, ..Default::default() },
+                depth_stencil: ds,
+                multisample: ms,
+                fragment: Some(wgpu::FragmentState { module: &scene_shader, entry_point: Some(fs), compilation_options: Default::default(), targets: &hdr_target }),
+                multiview_mask: None,
+                cache: None,
+            })
+        };
+        // Reverse-Z: nearer is greater.
+        let sky_pipeline = make("sky", &sky_layout, "vs_sky", "fs_sky", &[], None, wgpu::FrontFace::Ccw, depth(false, wgpu::CompareFunction::Always));
+        let arena_pipeline = make("arena", &main_layout, "vs_arena", "fs_arena", &[Some(static_layout)], None, wgpu::FrontFace::Ccw, depth(true, wgpu::CompareFunction::GreaterEqual));
+        let fighter_pipeline = make("fighter", &main_layout, "vs_fighter", "fs_fighter", &[Some(skin_layout.clone())], Some(wgpu::Face::Back), wgpu::FrontFace::Ccw, depth(true, wgpu::CompareFunction::GreaterEqual));
+        // Facing is a mirror (scale.x = -1, as in js/live-fighter.js), which
+        // flips the winding: draw mirrored fighters with clockwise fronts.
+        let mirrored_pipeline = make("fighter-mirrored", &main_layout, "vs_fighter", "fs_fighter", &[Some(skin_layout)], Some(wgpu::Face::Back), wgpu::FrontFace::Cw, depth(true, wgpu::CompareFunction::GreaterEqual));
+        let shadow_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("shadow"),
+            layout: Some(&shadow_layout),
+            vertex: wgpu::VertexState { module: &shadow_shader, entry_point: Some("vs_shadow"), compilation_options: Default::default(), buffers: &[Some(shadow_vlayout)] },
+            primitive: wgpu::PrimitiveState { cull_mode: None, ..Default::default() },
+            depth_stencil: Some(wgpu::DepthStencilState {
+                format: SHADOW_FORMAT,
+                depth_write_enabled: Some(true),
+                depth_compare: Some(wgpu::CompareFunction::LessEqual),
+                stencil: Default::default(),
+                bias: wgpu::DepthBiasState { constant: 2, slope_scale: 2.0, clamp: 0.0 },
+            }),
+            multisample: Default::default(),
+            fragment: None,
+            multiview_mask: None,
+            cache: None,
+        });
+        let post_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("post"),
+            layout: Some(&post_pipe_layout),
+            vertex: wgpu::VertexState { module: &post_shader, entry_point: Some("vs_post"), compilation_options: Default::default(), buffers: &[] },
+            primitive: Default::default(),
+            depth_stencil: None,
+            multisample: Default::default(),
+            fragment: Some(wgpu::FragmentState {
+                module: &post_shader,
+                entry_point: Some("fs_post"),
+                compilation_options: Default::default(),
+                targets: &[Some(wgpu::ColorTargetState { format: output_format, blend: None, write_mask: wgpu::ColorWrites::ALL })],
+            }),
+            multiview_mask: None,
+            cache: None,
+        });
+
+        let targets = make_targets(&device, &post_layout, &post_buf, samples, width, height, headless.then_some(output_format));
+        Ok(Renderer {
+            device,
+            queue,
+            info,
+            surface: None,
+            output_format,
+            samples,
+            targets,
+            frame_buf,
+            shadow_frame_buf,
+            post_buf,
+            frame_bind,
+            shadow_frame_bind,
+            shadow_view,
+            material_layout,
+            draw_layout,
+            post_layout,
+            material_sampler,
+            sky_pipeline,
+            arena_pipeline,
+            fighter_pipeline,
+            mirrored_pipeline,
+            shadow_pipeline,
+            post_pipeline,
+            fighters: Vec::new(),
+            arenas: Vec::new(),
+            slots: Vec::new(),
+            lane_cut: true,
+            vignette: 0.35,
+            shadows: true,
+            debug_view: 0,
+        })
+    }
+
+    /// Resize the swapchain (windowed) or offscreen output (headless).
+    pub fn resize(&mut self, width: u32, height: u32) {
+        let (w, h) = (width.max(1), height.max(1));
+        if (w, h) == (self.targets.width, self.targets.height) {
+            return;
+        }
+        if let Some(s) = &mut self.surface {
+            s.config.width = w;
+            s.config.height = h;
+            s.surface.configure(&self.device, &s.config);
+        }
+        let headless = self.targets.output.is_some().then_some(self.output_format);
+        self.targets = make_targets(&self.device, &self.post_layout, &self.post_buf, self.samples, w, h, headless);
+    }
+
+    fn upload_texture(&self, label: &str, img: &TextureImage) -> wgpu::BindGroup {
+        let chain = img.mip_chain();
+        let tex = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some(label),
+            size: wgpu::Extent3d { width: img.width, height: img.height, depth_or_array_layers: 1 },
+            mip_level_count: chain.len() as u32,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Rgba8UnormSrgb,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+            view_formats: &[],
+            texture_binding_view_dimension: None,
+        });
+        for (level, m) in chain.iter().enumerate() {
+            self.queue.write_texture(
+                wgpu::TexelCopyTextureInfo { texture: &tex, mip_level: level as u32, origin: wgpu::Origin3d::ZERO, aspect: wgpu::TextureAspect::All },
+                &m.rgba,
+                wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(m.width * 4), rows_per_image: Some(m.height) },
+                wgpu::Extent3d { width: m.width, height: m.height, depth_or_array_layers: 1 },
+            );
+        }
+        let view = tex.create_view(&Default::default());
+        self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some(label),
+            layout: &self.material_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&view) },
+                wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::Sampler(&self.material_sampler) },
+            ],
+        })
+    }
+
+    fn buffer(&self, label: &str, contents: &[u8], usage: wgpu::BufferUsages) -> wgpu::Buffer {
+        self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor { label: Some(label), contents, usage })
+    }
+
+    fn draw_slot(&self) -> DrawSlot {
+        let buffer = self.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("draw"),
+            size: DRAW_UNIFORM_BYTES,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("draw"),
+            layout: &self.draw_layout,
+            entries: &[wgpu::BindGroupEntry { binding: 0, resource: buffer.as_entire_binding() }],
+        });
+        DrawSlot { buffer, bind }
+    }
+
+    /// Upload a fighter mesh + texture. The returned id is drawn with any
+    /// palette of at least `asset.joint_count()` matrices.
+    pub fn add_fighter(&mut self, asset: &FighterAsset) -> Result<FighterId, RenderError> {
+        if asset.joint_count() > MAX_JOINTS {
+            return Err(RenderError(format!("{} has {} joints (max {MAX_JOINTS})", asset.id, asset.joint_count())));
+        }
+        let f = GpuFighter {
+            vertices: self.buffer(&asset.id, bytemuck::cast_slice(&asset.vertices), wgpu::BufferUsages::VERTEX),
+            indices: self.buffer(&asset.id, bytemuck::cast_slice(&asset.indices), wgpu::BufferUsages::INDEX),
+            index_count: asset.indices.len() as u32,
+            material: self.upload_texture(&asset.id, &asset.base_color),
+            joints: asset.joint_count(),
+        };
+        self.fighters.push(f);
+        Ok(FighterId(self.fighters.len() - 1))
+    }
+
+    /// Upload a placed arena.
+    pub fn add_arena(&mut self, asset: &ArenaAsset) -> ArenaId {
+        let submeshes = asset
+            .submeshes
+            .iter()
+            .map(|s| GpuSubmesh {
+                vertices: self.buffer(&asset.id, bytemuck::cast_slice(&s.vertices), wgpu::BufferUsages::VERTEX),
+                indices: self.buffer(&asset.id, bytemuck::cast_slice(&s.indices), wgpu::BufferUsages::INDEX),
+                index_count: s.indices.len() as u32,
+                material: self.upload_texture(&asset.id, &s.base_color),
+            })
+            .collect();
+        let slot = self.draw_slot();
+        let bytes = draw_uniform_bytes(Mat4::IDENTITY, Vec3::ONE, 0.0, &[Mat4::IDENTITY], 1).expect("identity palette");
+        self.queue.write_buffer(&slot.buffer, 0, &bytes);
+        self.arenas.push(GpuArena { submeshes, draw: slot.bind });
+        ArenaId(self.arenas.len() - 1)
+    }
+
+    fn encode(&mut self, scene: &FrameScene, output: &wgpu::TextureView, manual_srgb: bool) -> Result<wgpu::CommandEncoder, RenderError> {
+        // Validate and upload per-fighter uniforms.
+        while self.slots.len() < scene.fighters.len() {
+            let s = self.draw_slot();
+            self.slots.push(s);
+        }
+        for (i, f) in scene.fighters.iter().enumerate() {
+            let g = self.fighters.get(f.fighter.0).ok_or_else(|| RenderError(format!("unknown fighter {:?}", f.fighter)))?;
+            let bytes = draw_uniform_bytes(f.transform, f.tint, f.flash, f.palette, g.joints)?;
+            self.queue.write_buffer(&self.slots[i].buffer, 0, &bytes);
+        }
+        if let Some(a) = scene.arena {
+            if a.0 >= self.arenas.len() {
+                return Err(RenderError(format!("unknown arena {a:?}")));
+            }
+        }
+        let env = &scene.environment;
+        let feet: Vec<Vec3> = scene.fighters.iter().map(|f| f.transform.w_axis.truncate()).collect();
+        let light = fit_shadow(env.key_dir, &feet);
+        let mut fu = FrameUniform::new(&scene.camera, self.aspect(), env, light, scene.time, self.lane_cut);
+        fu.shadow[2] = if self.shadows { 1.0 } else { 0.0 };
+        fu.lane[3] = self.debug_view as f32;
+        for (c, p) in fu.contacts.iter_mut().zip(&feet) {
+            *c = [p.x, p.y, p.z, CONTACT_RADIUS];
+        }
+        self.queue.write_buffer(&self.frame_buf, 0, bytemuck::bytes_of(&fu));
+        self.queue.write_buffer(&self.shadow_frame_buf, 0, bytemuck::cast_slice(&light.to_cols_array()));
+        let post = [env.exposure, if manual_srgb { 1.0 } else { 0.0 }, self.vignette, if self.debug_view > 0 { 1.0 } else { 0.0 }];
+        self.queue.write_buffer(&self.post_buf, 0, bytemuck::cast_slice(&post));
+
+        let mut enc = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("frame") });
+        {
+            let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("shadow"),
+                color_attachments: &[],
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view: &self.shadow_view,
+                    depth_ops: Some(wgpu::Operations { load: wgpu::LoadOp::Clear(1.0), store: wgpu::StoreOp::Store }),
+                    stencil_ops: None,
+                }),
+                timestamp_writes: None,
+                occlusion_query_set: None,
+                multiview_mask: None,
+            });
+            pass.set_pipeline(&self.shadow_pipeline);
+            pass.set_bind_group(0, &self.shadow_frame_bind, &[]);
+            for (i, f) in scene.fighters.iter().enumerate() {
+                let g = &self.fighters[f.fighter.0];
+                pass.set_bind_group(1, &self.slots[i].bind, &[]);
+                pass.set_vertex_buffer(0, g.vertices.slice(..));
+                pass.set_index_buffer(g.indices.slice(..), wgpu::IndexFormat::Uint32);
+                pass.draw_indexed(0..g.index_count, 0, 0..1);
+            }
+        }
+        {
+            let t = &self.targets;
+            let (view, resolve) = match &t.hdr_msaa {
+                Some(ms) => (ms, Some(&t.hdr)),
+                None => (&t.hdr, None),
+            };
+            let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("main"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view,
+                    depth_slice: None,
+                    resolve_target: resolve,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
+                        store: if resolve.is_some() { wgpu::StoreOp::Discard } else { wgpu::StoreOp::Store },
+                    },
+                })],
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view: &t.depth,
+                    depth_ops: Some(wgpu::Operations { load: wgpu::LoadOp::Clear(0.0), store: wgpu::StoreOp::Discard }),
+                    stencil_ops: None,
+                }),
+                timestamp_writes: None,
+                occlusion_query_set: None,
+                multiview_mask: None,
+            });
+            pass.set_pipeline(&self.sky_pipeline);
+            pass.set_bind_group(0, &self.frame_bind, &[]);
+            pass.draw(0..3, 0..1);
+            if let Some(a) = scene.arena {
+                let a = &self.arenas[a.0];
+                pass.set_pipeline(&self.arena_pipeline);
+                pass.set_bind_group(2, &a.draw, &[]);
+                for s in &a.submeshes {
+                    pass.set_bind_group(1, &s.material, &[]);
+                    pass.set_vertex_buffer(0, s.vertices.slice(..));
+                    pass.set_index_buffer(s.indices.slice(..), wgpu::IndexFormat::Uint32);
+                    pass.draw_indexed(0..s.index_count, 0, 0..1);
+                }
+            }
+            for (i, f) in scene.fighters.iter().enumerate() {
+                let g = &self.fighters[f.fighter.0];
+                pass.set_pipeline(if f.transform.determinant() < 0.0 { &self.mirrored_pipeline } else { &self.fighter_pipeline });
+                pass.set_bind_group(1, &g.material, &[]);
+                pass.set_bind_group(2, &self.slots[i].bind, &[]);
+                pass.set_vertex_buffer(0, g.vertices.slice(..));
+                pass.set_index_buffer(g.indices.slice(..), wgpu::IndexFormat::Uint32);
+                pass.draw_indexed(0..g.index_count, 0, 0..1);
+            }
+        }
+        {
+            let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("post"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: output,
+                    depth_slice: None,
+                    resolve_target: None,
+                    ops: wgpu::Operations { load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store },
+                })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None,
+                occlusion_query_set: None,
+                multiview_mask: None,
+            });
+            pass.set_pipeline(&self.post_pipeline);
+            pass.set_bind_group(0, &self.targets.post_bind, &[]);
+            pass.draw(0..3, 0..1);
+        }
+        Ok(enc)
+    }
+
+    /// Render one frame. Windowed: acquire, draw and present (a frame the
+    /// surface cannot provide right now is skipped). Headless: draw into the
+    /// offscreen target (read it back with [`Renderer::read_pixels`]).
+    pub fn render(&mut self, scene: &FrameScene) -> Result<(), RenderError> {
+        if let Some(out) = &self.targets.output {
+            let view = out.create_view(&Default::default());
+            let enc = self.encode(scene, &view, false)?;
+            self.queue.submit([enc.finish()]);
+            return Ok(());
+        }
+        let Some(s) = &self.surface else { return Err(RenderError("renderer has no surface".into())) };
+        let frame = match s.surface.get_current_texture() {
+            wgpu::CurrentSurfaceTexture::Success(t) => t,
+            wgpu::CurrentSurfaceTexture::Suboptimal(t) => {
+                // Draw this one; reconfigure before the next.
+                s.surface.configure(&self.device, &s.config);
+                t
+            }
+            wgpu::CurrentSurfaceTexture::Outdated | wgpu::CurrentSurfaceTexture::Lost => {
+                s.surface.configure(&self.device, &s.config);
+                return Ok(());
+            }
+            wgpu::CurrentSurfaceTexture::Timeout | wgpu::CurrentSurfaceTexture::Occluded => return Ok(()),
+            wgpu::CurrentSurfaceTexture::Validation => return Err(RenderError("surface validation error".into())),
+        };
+        let manual = s.config.format.remove_srgb_suffix() == s.config.format;
+        let view = frame.texture.create_view(&Default::default());
+        let enc = self.encode(scene, &view, manual)?;
+        self.queue.submit([enc.finish()]);
+        self.queue.present(frame);
+        Ok(())
+    }
+
+    /// Read the headless output back as tightly packed sRGB RGBA8 rows.
+    pub fn read_pixels(&self) -> Result<TextureImage, RenderError> {
+        let out = self.targets.output.as_ref().ok_or_else(|| RenderError("read_pixels needs a headless renderer".into()))?;
+        let (w, h) = (self.targets.width, self.targets.height);
+        let row = padded_row_bytes(w);
+        let buf = self.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("readback"),
+            size: row as u64 * h as u64,
+            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let mut enc = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("readback") });
+        enc.copy_texture_to_buffer(
+            wgpu::TexelCopyTextureInfo { texture: out, mip_level: 0, origin: wgpu::Origin3d::ZERO, aspect: wgpu::TextureAspect::All },
+            wgpu::TexelCopyBufferInfo { buffer: &buf, layout: wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(row), rows_per_image: Some(h) } },
+            wgpu::Extent3d { width: w, height: h, depth_or_array_layers: 1 },
+        );
+        self.queue.submit([enc.finish()]);
+        let slice = buf.slice(..);
+        let (tx, rx) = std::sync::mpsc::channel();
+        slice.map_async(wgpu::MapMode::Read, move |r| {
+            let _ = tx.send(r);
+        });
+        self.device.poll(wgpu::PollType::wait_indefinitely()).map_err(rerr)?;
+        rx.recv().map_err(rerr)?.map_err(rerr)?;
+        let data = slice.get_mapped_range().map_err(rerr)?;
+        let mut rgba = Vec::with_capacity((w * h * 4) as usize);
+        for y in 0..h as usize {
+            let start = y * row as usize;
+            rgba.extend_from_slice(&data[start..start + w as usize * 4]);
+        }
+        drop(data);
+        buf.unmap();
+        Ok(TextureImage { width: w, height: h, rgba })
+    }
+
+    /// Headless convenience: render `scene` and write a PNG.
+    pub fn render_to_png(&mut self, scene: &FrameScene, path: &std::path::Path) -> Result<TextureImage, RenderError> {
+        self.render(scene)?;
+        let img = self.read_pixels()?;
+        image::save_buffer_with_format(path, &img.rgba, img.width, img.height, image::ColorType::Rgba8, image::ImageFormat::Png).map_err(rerr)?;
+        Ok(img)
+    }
+}
+
+fn make_targets(device: &wgpu::Device, post_layout: &wgpu::BindGroupLayout, post_buf: &wgpu::Buffer, samples: u32, width: u32, height: u32, headless: Option<wgpu::TextureFormat>) -> Targets {
+    let size = wgpu::Extent3d { width, height, depth_or_array_layers: 1 };
+    let tex = |label: &str, format, sample_count, usage| {
+        device.create_texture(&wgpu::TextureDescriptor {
+            label: Some(label),
+            size,
+            mip_level_count: 1,
+            sample_count,
+            dimension: wgpu::TextureDimension::D2,
+            format,
+            usage,
+            view_formats: &[],
+            texture_binding_view_dimension: None,
+        })
+    };
+    let ra = wgpu::TextureUsages::RENDER_ATTACHMENT;
+    let hdr_msaa = (samples > 1).then(|| tex("hdr-msaa", HDR_FORMAT, samples, ra).create_view(&Default::default()));
+    let hdr = tex("hdr", HDR_FORMAT, 1, ra | wgpu::TextureUsages::TEXTURE_BINDING).create_view(&Default::default());
+    let depth = tex("depth", DEPTH_FORMAT, samples, ra).create_view(&Default::default());
+    let output = headless.map(|f| tex("output", f, 1, ra | wgpu::TextureUsages::COPY_SRC));
+    let post_bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: Some("post"),
+        layout: post_layout,
+        entries: &[
+            wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&hdr) },
+            wgpu::BindGroupEntry { binding: 1, resource: post_buf.as_entire_binding() },
+        ],
+    });
+    Targets { width, height, hdr_msaa, hdr, depth, post_bind, output }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn frame_uniform_matches_wgsl_layout() {
+        // 3 mat4 + 15 vec4 + 4 contacts, no padding (matches `Frame` in scene.wgsl).
+        assert_eq!(std::mem::size_of::<FrameUniform>(), 3 * 64 + 15 * 16 + 4 * 16);
+        assert_eq!(DRAW_UNIFORM_BYTES, 8272);
+    }
+
+    #[test]
+    fn draw_uniform_upload_size_tracks_joint_count() {
+        let pal = vec![Mat4::IDENTITY; 65];
+        let b = draw_uniform_bytes(Mat4::IDENTITY, Vec3::ONE, 0.0, &pal, 65).unwrap();
+        assert_eq!(b.len(), 80 + 65 * 64);
+        assert!(b.len() as u64 <= DRAW_UNIFORM_BYTES);
+        assert!(draw_uniform_bytes(Mat4::IDENTITY, Vec3::ONE, 0.0, &pal[..10], 65).is_err());
+        assert!(draw_uniform_bytes(Mat4::IDENTITY, Vec3::ONE, 0.0, &vec![Mat4::IDENTITY; 129], 65).is_err());
+    }
+
+    #[test]
+    fn readback_rows_are_256_aligned() {
+        assert_eq!(padded_row_bytes(1), 256);
+        assert_eq!(padded_row_bytes(64), 256);
+        assert_eq!(padded_row_bytes(65), 512);
+        assert_eq!(padded_row_bytes(1920), 7680);
+    }
+
+    #[test]
+    fn shadow_fit_contains_both_fighters() {
+        let env = Environment::neutral();
+        let feet = [Vec3::new(-2.0, 0.0, 0.0), Vec3::new(2.5, 0.0, 0.3)];
+        let m = fit_shadow(env.key_dir, &feet);
+        for f in feet {
+            for h in [0.0, 1.0, 2.0] {
+                let p = m.project_point3(f + Vec3::Y * h);
+                assert!(p.x.abs() < 1.0 && p.y.abs() < 1.0, "{p}");
+                assert!((0.0..=1.0).contains(&p.z), "{p}");
+            }
+        }
+        // The point nearer the light has the smaller depth (standard Z).
+        let c = Vec3::new(0.0, 1.0, 0.0);
+        assert!(m.project_point3(c + env.key_dir).z < m.project_point3(c).z);
+    }
+}
+
+/// GPU smoke tests. They need an adapter, so they are `#[ignore]`d; run with
+/// `cargo test -p rokugan-render -- --ignored`.
+#[cfg(test)]
+mod gpu_tests {
+    use super::*;
+    use crate::assets::{FighterAsset, repo_root};
+    use crate::camera::{FighterFrame, Framing, frame_fighters};
+    use crate::skin::test_pose;
+
+    #[test]
+    #[ignore = "needs a GPU adapter"]
+    fn headless_renders_a_fighter() {
+        let Some(root) = repo_root() else { return };
+        let mut r = Renderer::headless(320, 180).expect("adapter");
+        let asset = FighterAsset::load_id(&root, "natsuko").unwrap();
+        let id = r.add_fighter(&asset).unwrap();
+        let pal = test_pose(&asset.rig, 0.5);
+        let fighters = [FighterInstance { fighter: id, transform: asset.placement(Vec3::ZERO, 1.0), palette: &pal, tint: Vec3::ONE, flash: 0.0 }];
+        let frames = [FighterFrame { position: Vec3::ZERO, height: asset.height }];
+        let camera = frame_fighters(&Framing::default(), &frames, r.aspect()).camera();
+        let scene = FrameScene { camera, fighters: &fighters, arena: None, environment: Environment::neutral(), time: 0.0 };
+        r.render(&scene).unwrap();
+        let img = r.read_pixels().unwrap();
+        assert_eq!(img.rgba.len(), 320 * 180 * 4);
+        // The centre column crosses the fighter: it must differ from the sky.
+        let px = |x: u32, y: u32| &img.rgba[((y * 320 + x) * 4) as usize..][..3];
+        assert_ne!(px(160, 100), px(5, 100));
+    }
+}

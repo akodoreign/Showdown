@@ -5,3 +5,11 @@ edition = "2024"
 description = "Rokugan Showdown U4 winit + wgpu renderer"
 
 [dependencies]
+rokugan-scene = { path = "../scene" }
+glam = { version = "0.34", features = ["bytemuck"] }
+wgpu = "31"
+winit = "0.30"
+bytemuck = { version = "1", features = ["derive"] }
+pollster = "1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+serde_json = "1"

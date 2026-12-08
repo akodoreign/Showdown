@@ -2,6 +2,15 @@
 name = "rokugan-input"
 version = "0.1.0"
 edition = "2024"
-description = "Rokugan Showdown U6 winit/gilrs input"
+description = "Rokugan Showdown U6 winit/gilrs input: keymaps, gamepads, SOCD, buffer, menu nav"
 
+# Deps are unconditional (the stub's `backend` feature gate was a workaround
+# for the not-yet-written modules; cargo does not warn on unused deps anyway).
+# winit's `serde` feature lets KeyCode round-trip through the config JSON as
+# the same code strings js/input.js used ("KeyW", "Numpad8", ...).
 [dependencies]
+winit = { version = "0.30.13", features = ["serde"] }
+gilrs = "0.11.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rokugan-sim = { path = "../sim" }

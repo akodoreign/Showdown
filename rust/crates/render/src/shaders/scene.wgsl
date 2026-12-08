@@ -1,0 +1,259 @@
+// Rokugan Showdown main pass: sky, arena, skinned fighters.
+// Linear HDR output (Rgba16Float, 4x MSAA); tonemapped in post.wgsl.
+
+struct Frame {
+    view_proj: mat4x4<f32>,
+    inv_view_proj: mat4x4<f32>,
+    light_view_proj: mat4x4<f32>,
+    camera_pos: vec4<f32>,      // w: time (s)
+    sky_zenith: vec4<f32>,
+    sky_horizon: vec4<f32>,
+    ground: vec4<f32>,
+    fog: vec4<f32>,             // w: fog start (m)
+    key_dir: vec4<f32>,         // w: fog density (1/m)
+    key_color: vec4<f32>,       // w: fighter light multiplier
+    fill_dir: vec4<f32>,
+    fill_color: vec4<f32>,      // w: arena direct-light strength
+    rim_dir: vec4<f32>,
+    rim_color: vec4<f32>,       // w: exposure (used in post)
+    ambient_sky: vec4<f32>,
+    ambient_ground: vec4<f32>,
+    shadow: vec4<f32>,          // x: texel size, y: strength, z: enabled
+    lane: vec4<f32>,            // x: lane z, y: lane y, z: enabled, w: debug view (1 = shadow term)
+    contacts: array<vec4<f32>, 4>, // fighter feet xyz, w: radius (0 = unused)
+};
+
+struct Draw {
+    model: mat4x4<f32>,
+    params: vec4<f32>,          // xyz: tint, w: hit flash
+    joints: array<mat4x4<f32>, 128>,
+};
+
+@group(0) @binding(0) var<uniform> frame: Frame;
+@group(0) @binding(1) var shadow_map: texture_depth_2d;
+@group(0) @binding(2) var shadow_sampler: sampler_comparison;
+@group(1) @binding(0) var base_color: texture_2d<f32>;
+@group(1) @binding(1) var base_sampler: sampler;
+@group(2) @binding(0) var<uniform> draw: Draw;
+
+fn sky_color(dir: vec3<f32>) -> vec3<f32> {
+    let y = dir.y;
+    let up = pow(clamp(y, 0.0, 1.0), 0.55);
+    var c = mix(frame.sky_horizon.rgb, frame.sky_zenith.rgb, up);
+    // Sun glow toward the key light, and a soft horizon haze band.
+    let sun = max(dot(dir, frame.key_dir.xyz), 0.0);
+    c += frame.key_color.rgb * (pow(sun, 48.0) * 0.18 + pow(sun, 6.0) * 0.05);
+    c = mix(c, frame.fog.rgb, exp(-abs(y) * 9.0) * 0.45);
+    // Below the horizon: the distant ground, fading through the haze.
+    let below = clamp(-y * 5.0, 0.0, 1.0);
+    return mix(c, frame.ground.rgb, below);
+}
+
+fn apply_fog(c: vec3<f32>, world: vec3<f32>) -> vec3<f32> {
+    let d = world - frame.camera_pos.xyz;
+    let dist = length(d);
+    let f = 1.0 - exp(-max(dist - frame.fog.w, 0.0) * frame.key_dir.w);
+    let haze = mix(frame.fog.rgb, sky_color(d / max(dist, 1e-4)), 0.5);
+    return mix(c, haze, clamp(f, 0.0, 1.0));
+}
+
+fn shadow_at(world: vec3<f32>, n: vec3<f32>) -> f32 {
+    if (frame.shadow.z < 0.5) {
+        return 1.0;
+    }
+    // Normal offset against acne on grazing surfaces.
+    let p = frame.light_view_proj * vec4<f32>(world + n * 0.02, 1.0);
+    let ndc = p.xyz / p.w;
+    let uv = ndc.xy * vec2<f32>(0.5, -0.5) + vec2<f32>(0.5, 0.5);
+    if (any(uv < vec2<f32>(0.0)) || any(uv > vec2<f32>(1.0)) || ndc.z > 1.0 || ndc.z < 0.0) {
+        return 1.0;
+    }
+    let t = frame.shadow.x;
+    var lit = 0.0;
+    // 5x5 tent-ish PCF (25 hardware-filtered taps).
+    for (var y = -2; y <= 2; y++) {
+        for (var x = -2; x <= 2; x++) {
+            let o = vec2<f32>(f32(x), f32(y)) * t * 1.25;
+            lit += textureSampleCompareLevel(shadow_map, shadow_sampler, uv + o, ndc.z - 0.0015);
+        }
+    }
+    lit /= 25.0;
+    return mix(1.0, lit, frame.shadow.y);
+}
+
+// Soft contact shadow (ambient occlusion blob) under each fighter, so they
+// stay grounded even when the key-light shadow falls behind them.
+fn contact_shadow(world: vec3<f32>) -> f32 {
+    var occ = 1.0;
+    for (var i = 0; i < 4; i++) {
+        let c = frame.contacts[i];
+        if (c.w <= 0.0) {
+            continue;
+        }
+        let d = world - c.xyz;
+        let r = length(vec2<f32>(d.x, d.z * 1.3)) / c.w;
+        let h = clamp(1.0 - abs(d.y) / 0.6, 0.0, 1.0);
+        occ *= 1.0 - 0.6 * h * (1.0 - smoothstep(0.15, 1.0, r));
+    }
+    return occ;
+}
+
+// ---------------------------------------------------------------- sky
+
+struct SkyOut {
+    @builtin(position) pos: vec4<f32>,
+    @location(0) ndc: vec2<f32>,
+};
+
+@vertex
+fn vs_sky(@builtin(vertex_index) i: u32) -> SkyOut {
+    let uv = vec2<f32>(f32((i << 1u) & 2u), f32(i & 2u));
+    let ndc = uv * 2.0 - 1.0;
+    var o: SkyOut;
+    o.pos = vec4<f32>(ndc, 0.0, 1.0);
+    o.ndc = ndc;
+    return o;
+}
+
+// Matte lighting shared by the arena and the virtual ground: the arena
+// textures carry baked light, so live light is normalised around 1.
+fn set_light(n: vec3<f32>, sh: f32) -> vec3<f32> {
+    let ndl = max(dot(n, frame.key_dir.xyz), 0.0);
+    let hemi = mix(frame.ambient_ground.rgb, frame.ambient_sky.rgb, n.y * 0.5 + 0.5);
+    let live = (hemi + frame.key_color.rgb * ndl * sh * 0.45) / (frame.ambient_sky.rgb + frame.key_color.rgb * 0.3 + vec3<f32>(1e-3));
+    // Fighter shadows always land, even where arena_lit is low.
+    return mix(vec3<f32>(1.0), live, frame.fill_color.w) * mix(0.42, 1.0, sh);
+}
+
+@fragment
+fn fs_sky(in: SkyOut) -> @location(0) vec4<f32> {
+    let p = frame.inv_view_proj * vec4<f32>(in.ndc, 1.0, 1.0);
+    let dir = normalize(p.xyz / p.w - frame.camera_pos.xyz);
+    // A virtual ground plane just under the stage floor: fills any gap the
+    // diorama or the lane cut leaves with lit, fogged, shadow-receiving
+    // ground instead of sky (js/arena.js used a distant disc at y = -9).
+    let ground_y = -0.04;
+    if (dir.y < -1e-4 && frame.camera_pos.y > ground_y) {
+        let hit = frame.camera_pos.xyz + dir * ((ground_y - frame.camera_pos.y) / dir.y);
+        let up = vec3<f32>(0.0, 1.0, 0.0);
+        let c = frame.ground.rgb * set_light(up, shadow_at(hit, up)) * contact_shadow(hit);
+        return vec4<f32>(apply_fog(c, hit), 1.0);
+    }
+    return vec4<f32>(sky_color(dir), 1.0);
+}
+
+// ---------------------------------------------------------------- arena
+
+struct StaticIn {
+    @location(0) position: vec3<f32>,
+    @location(1) normal: vec3<f32>,
+    @location(2) uv: vec2<f32>,
+};
+
+struct SurfOut {
+    @builtin(position) pos: vec4<f32>,
+    @location(0) world: vec3<f32>,
+    @location(1) normal: vec3<f32>,
+    @location(2) uv: vec2<f32>,
+};
+
+@vertex
+fn vs_arena(v: StaticIn) -> SurfOut {
+    let w = draw.model * vec4<f32>(v.position, 1.0);
+    var o: SurfOut;
+    o.pos = frame.view_proj * w;
+    o.world = w.xyz;
+    o.normal = normalize((draw.model * vec4<f32>(v.normal, 0.0)).xyz);
+    o.uv = v.uv;
+    return o;
+}
+
+@fragment
+fn fs_arena(in: SurfOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
+    // js/arena.js clearLane: cut away everything between the camera and the
+    // back of the stage that rises above the floor.
+    if (frame.lane.z > 0.5 && in.world.z > frame.lane.x && in.world.y > frame.lane.y) {
+        discard;
+    }
+    let albedo = textureSample(base_color, base_sampler, in.uv).rgb;
+    var n = normalize(in.normal);
+    if (!front) {
+        n = -n;
+    }
+    let sh = shadow_at(in.world, n);
+    if (frame.lane.w > 0.5) {
+        // Debug views (untonemapped): 1 shadow term, 2 light-space uv/depth,
+        // 3 shadow-map depth under the surface, 4 the shadow map itself.
+        let lp = frame.light_view_proj * vec4<f32>(in.world, 1.0);
+        let lndc = lp.xyz / lp.w;
+        let luv = lndc.xy * vec2<f32>(0.5, -0.5) + vec2<f32>(0.5, 0.5);
+        if (frame.lane.w < 1.5) {
+            return vec4<f32>(vec3<f32>(sh), 1.0);
+        } else if (frame.lane.w < 2.5) {
+            return vec4<f32>(clamp(luv, vec2<f32>(0.0), vec2<f32>(1.0)), clamp(lndc.z, 0.0, 1.0), 1.0);
+        }
+        var texel = vec2<i32>(clamp(luv, vec2<f32>(0.0), vec2<f32>(0.9999)) * f32(textureDimensions(shadow_map).x));
+        if (frame.lane.w > 3.5) {
+            texel = vec2<i32>(in.pos.xy * 1.6);
+        }
+        return vec4<f32>(vec3<f32>(textureLoad(shadow_map, texel, 0)), 1.0);
+    }
+    let light = set_light(n, sh) * contact_shadow(in.world);
+    return vec4<f32>(apply_fog(albedo * light, in.world), 1.0);
+}
+
+// ---------------------------------------------------------------- fighters
+
+struct SkinIn {
+    @location(0) position: vec3<f32>,
+    @location(1) normal: vec3<f32>,
+    @location(2) uv: vec2<f32>,
+    @location(3) joints: vec4<u32>,
+    @location(4) weights: vec4<f32>,
+};
+
+fn skin_matrix(j: vec4<u32>, w: vec4<f32>) -> mat4x4<f32> {
+    let ws = w / max(w.x + w.y + w.z + w.w, 1e-6);
+    return draw.joints[j.x] * ws.x + draw.joints[j.y] * ws.y + draw.joints[j.z] * ws.z + draw.joints[j.w] * ws.w;
+}
+
+@vertex
+fn vs_fighter(v: SkinIn) -> SurfOut {
+    let m = draw.model * skin_matrix(v.joints, v.weights);
+    let w = m * vec4<f32>(v.position, 1.0);
+    var o: SurfOut;
+    o.pos = frame.view_proj * w;
+    o.world = w.xyz;
+    o.normal = normalize((m * vec4<f32>(v.normal, 0.0)).xyz);
+    o.uv = v.uv;
+    return o;
+}
+
+@fragment
+fn fs_fighter(in: SurfOut) -> @location(0) vec4<f32> {
+    let albedo = textureSample(base_color, base_sampler, in.uv).rgb * draw.params.xyz;
+    let n = normalize(in.normal);
+    let v = normalize(frame.camera_pos.xyz - in.world);
+    let sh = shadow_at(in.world, n);
+
+    // Stylised key: wrapped Lambert with a soft terminator band (anime-ish
+    // two-tone that still reads the sculpt), shadowed.
+    let ndl = dot(n, frame.key_dir.xyz);
+    let wrap = clamp((ndl + 0.35) / 1.35, 0.0, 1.0);
+    let band = smoothstep(0.30, 0.52, wrap);
+    let key = frame.key_color.rgb * mix(wrap * 0.55, band * 0.75 + wrap * 0.25, 0.6) * mix(0.25, 1.0, sh);
+    let fill = frame.fill_color.rgb * clamp(dot(n, frame.fill_dir.xyz) * 0.5 + 0.5, 0.0, 1.0);
+    let hemi = mix(frame.ambient_ground.rgb, frame.ambient_sky.rgb, n.y * 0.5 + 0.5);
+    // Fresnel rim from behind: separates the silhouette from any backdrop.
+    let fres = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0);
+    let rim_side = clamp(dot(n, frame.rim_dir.xyz) * 0.6 + 0.55, 0.0, 1.0);
+    let rim = frame.rim_color.rgb * fres * rim_side * 0.45;
+    // Broad cloth sheen (roughness ~0.9 in the source material).
+    let h = normalize(frame.key_dir.xyz + v);
+    let spec = frame.key_color.rgb * pow(max(dot(n, h), 0.0), 18.0) * 0.05 * sh;
+
+    let fl = frame.key_color.w;
+    var c = albedo * (key * 0.42 + fill * 0.32 + hemi * 0.85) * fl + (rim + spec) * fl;
+    c = mix(c, vec3<f32>(1.0, 0.95, 0.85), draw.params.w);
+    return vec4<f32>(apply_fog(c, in.world), 1.0);
+}

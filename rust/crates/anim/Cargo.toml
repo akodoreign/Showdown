@@ -7,3 +7,6 @@ description = "Rokugan Showdown animation layer (Rust port of js/anim — U3)"
 [dependencies]
 libm = "0.2"
 serde_json = { version = "1", features = ["float_roundtrip"] }
+glam = "0.34"
+rokugan-scene = { path = "../scene" }
+rokugan-sim = { path = "../sim" }

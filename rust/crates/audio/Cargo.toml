@@ -5,3 +5,7 @@ edition = "2024"
 description = "Rokugan Showdown U5 kira audio"
 
 [dependencies]
+kira = "0.12.6"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rokugan-sim = { path = "../sim" }
