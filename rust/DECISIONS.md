@@ -171,6 +171,10 @@ fighter GLBs become 65-bone mixamorig: Mixamo rigs). Combat and AI are open
 for upgrades; the U1/U2 sim/AI parity gates stay as regression tests until an
 improvement needs them retired, which is then done deliberately and noted in
 CHANGELOG-live.md.
-Unchanged: the camera framing (VIEW=2.0, feet ~82%) and fighter sizes (ADR-002
-look lock); determinism (ADR-007); portability (ADR-005); the ADR-004/011
-cutover-release bar.
+Also unlocked (user, same day): camera framing (the VIEW=2.0 / feet ~82% lock),
+fighter sizes/standing heights, and the determinism requirement (ADR-007) are
+open for upgrades. Determinism is kept wherever it is cheap, because replays,
+tests and the attract tour benefit from it, but it no longer blocks a better design.
+New scope: a story mode inside the tournament (arcade road) flow, tracked in
+MAP.md under U8.
+Unchanged: portability (ADR-005) and the ADR-004/011 cutover-release bar.
