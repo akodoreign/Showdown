@@ -1,0 +1,9 @@
+[package]
+name = "rokugan-scene"
+version = "0.1.0"
+edition = "2024"
+description = "Rokugan Showdown scene foundation (U3c): GLB reader, Mixamo rig names/validation, skinned rig + scale-to-height"
+
+[dependencies]
+glam = "0.34"
+serde_json = { version = "1", features = ["float_roundtrip"] }
