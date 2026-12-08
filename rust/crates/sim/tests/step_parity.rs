@@ -587,6 +587,20 @@ fn state_str(s: State) -> &'static str {
     }
 }
 
+/// Map the vector's dummy-behaviour string to the `&'static str` TrainState
+/// stores. The behaviour set is closed (game.js:204-212). Mirrors phase_static
+/// — an unknown value is a vector bug.
+fn dummy_static(s: &str) -> &'static str {
+    match s {
+        "none" => "none",
+        "crouch" => "crouch",
+        "block" => "block",
+        "jump" => "jump",
+        "attack" => "attack",
+        other => panic!("unknown dummy behaviour in vector: {other}"),
+    }
+}
+
 // --------------------------------------------------------------- snapshots
 
 const BUFF_KEYS: [&str; 10] = ["armor", "atk", "atkdown", "blind", "deduce", "evade", "focus", "poison", "regen", "speed"];
@@ -1012,6 +1026,33 @@ fn seed_drops(m: &mut Match, drops: &J, ctx: &str) {
     }
 }
 
+/// Mirror of seedTrain (probe_step.mjs:201-210 + the b7 dummy fields). The
+/// dummy vectors seed only { dummy, dummyT, boxes }; everything else stays at
+/// the ctor default (pinned by train_parity.rs / step.training-rage). Fail
+/// loudly on any other key so a future vector can't silently diverge.
+fn seed_train(m: &mut Match, s: &J, ctx: &str) {
+    let t = m.train.as_mut().unwrap_or_else(|| {
+        panic!("{ctx}: setup.train seeded but m.train is None (training must be on)")
+    });
+    if let J::Obj(fields) = s {
+        for (k, _) in fields {
+            assert!(
+                matches!(k.as_str(), "dummy" | "dummyT" | "boxes"),
+                "{ctx}: seed_train handles dummy/dummyT/boxes only, got {k:?}"
+            );
+        }
+    }
+    if let Some(v) = jget_opt(s, "dummy") {
+        t.dummy = dummy_static(as_str(v));
+    }
+    if let Some(v) = jget_opt(s, "dummyT") {
+        t.dummy_t = as_num(v);
+    }
+    if let Some(v) = jget_opt(s, "boxes") {
+        t.boxes = as_bool(v);
+    }
+}
+
 // ------------------------------------------------------------- scripted input
 
 /// The scripted-human InputSource (probe_step.mjs:224-229, :259-264). Each
@@ -1130,15 +1171,13 @@ fn replay_step(v: &J) {
     }
     apply_match_seed(&mut m, jget(setup, "match"), &format!("{vid}/match"));
     seed_drops(&mut m, jget(setup, "drops"), &format!("{vid}/drops"));
-    // Every step vector carries train null — the train RECORD is seeded and
-    // gated by train_parity.rs (P10e); a future vector that seeds it here must
-    // extend this gate rather than silently diverge.
+    // The train RECORD: null for the plain step vectors (its seeding + gating
+    // is train_parity.rs's domain, P10e). The b7 dummy vectors seed it here
+    // ({ dummy, dummyT }) so step()'s dummy-intent override (:81) has a
+    // behaviour to synthesize — seed_train mirrors probe_dummy.mjs's seedTrain.
     match jget(setup, "train") {
         J::Null => {}
-        other => panic!(
-            "{vid}: setup.train must be null in step vectors (train seeding is \
-             train_parity.rs's domain), got {other:?}"
-        ),
+        other => seed_train(&mut m, other, &format!("{vid}/train")),
     }
 
     // The constructor's traffic (intro voice/stamp/sfx/emit + startRound) is
@@ -1328,4 +1367,102 @@ fn step_coverage_discriminators() {
     let timeup_frames = as_arr(jget(timeup, "frames"));
     let clock0 = timeup_frames.iter().any(|f| as_num(jget(f, "clock")) <= 0.0);
     assert!(clock0, "timeup: the clock must reach 0");
+}
+
+// ================================================================ dummy (b7)
+
+/// The dummy oracle: all 4 dummy vectors, every recorded field bit-exact.
+/// Replays through the SAME harness as the step vectors (replay_step) — the
+/// only difference is setup.train carries { dummy, dummyT }, which seed_train
+/// applies so step()'s dummy-intent override (:81) fires.
+#[test]
+fn dummy_matches_oracle() {
+    let vectors = load_vectors("dummy-vectors.jsonl");
+    assert_eq!(
+        vectors.len(),
+        4,
+        "dummy vector count — regenerate probe_dummy.mjs if this changed"
+    );
+    for v in &vectors {
+        replay_step(v);
+    }
+}
+
+/// The dummy vector id set is exact (no silent add/drop/rename).
+#[test]
+fn dummy_vector_ids_exact() {
+    let vectors = load_vectors("dummy-vectors.jsonl");
+    let ids: Vec<&str> = vectors.iter().map(|v| as_str(jget(v, "id"))).collect();
+    assert_eq!(
+        ids,
+        vec!["dummy.attack", "dummy.block", "dummy.crouch", "dummy.jump"],
+        "dummy vector id set"
+    );
+}
+
+/// Coverage discriminators — each dummy behaviour must actually run (a vector
+/// that silently degraded to a neutral p2 would still "pass" the oracle, so
+/// these pin the observable that proves the override fired + the behaviour
+/// synthesized). The dummy is f[1] (b); p1 (a) stays neutral.
+#[test]
+fn dummy_coverage_discriminators() {
+    let vectors = load_vectors("dummy-vectors.jsonl");
+
+    // attack: the light fires on the first stepped frame (dummyT 0 -> 1, and
+    // 1 % 70 === 1), so b must leave idle into the attack state with the light
+    // move — proving the synthesised A-press reached the side-2 reader.
+    let attack = find(&vectors, "dummy.attack");
+    let a_frames = as_arr(jget(attack, "frames"));
+    let swung = a_frames.iter().any(|f| {
+        let b = jget(f, "b");
+        as_str(jget(b, "state")) == "attack" && as_str(jget(b, "move")) == "light"
+    });
+    assert!(swung, "dummy.attack: the dummy must throw the light (override fired)");
+
+    // block: down HELD with the away direction — b crouches AND its intent
+    // carries a horizontal component (intent.x != 0), which the plain crouch
+    // behaviour never produces. Proves the < 2.6 proximity guard + away dir.
+    let block = find(&vectors, "dummy.block");
+    let b_frames = as_arr(jget(block, "frames"));
+    let guarded = b_frames.iter().any(|f| {
+        let b = jget(f, "b");
+        as_str(jget(b, "state")) == "crouch"
+            && as_bool(jget(jget(b, "intent"), "down"))
+            && as_num(jget(jget(b, "intent"), "x")) != 0.0
+    });
+    assert!(guarded, "dummy.block: the dummy must crouch-guard with the away direction");
+
+    // crouch: down held with NO direction — b crouches and intent.x stays 0.
+    // (Together with block, this pins that the away direction is the only
+    // difference between the two behaviours.)
+    let crouch = find(&vectors, "dummy.crouch");
+    let c_frames = as_arr(jget(crouch, "frames"));
+    let sat = c_frames
+        .iter()
+        .all(|f| {
+            let b = jget(f, "b");
+            as_str(jget(b, "state")) == "crouch"
+                && as_bool(jget(jget(b, "intent"), "down"))
+                && as_num(jget(jget(b, "intent"), "x")) == 0.0
+        });
+    assert!(sat, "dummy.crouch: the dummy must hold crouch with no direction");
+
+    // jump: up is held while dummyT % 150 < 8, launching the jump — b must
+    // leave the ground (state jump + y above the floor).
+    let jump = find(&vectors, "dummy.jump");
+    let j_frames = as_arr(jget(jump, "frames"));
+    let airborne = j_frames.iter().any(|f| {
+        let b = jget(f, "b");
+        as_str(jget(b, "state")) == "jump" && as_num(jget(b, "y")) > 0.0
+    });
+    assert!(airborne, "dummy.jump: the dummy must leave the ground");
+
+    // dummyT ticks once per stepped frame (the :81 override runs before the
+    // freeze/hitstop early returns) — pinned on the block vector's first two.
+    let dts: Vec<f64> = b_frames
+        .iter()
+        .take(2)
+        .map(|f| as_num(jget(jget(f, "train"), "dummyT")))
+        .collect();
+    assert_eq!(dts, vec![1.0, 2.0], "dummy.block: dummyT must tick 1 then 2");
 }

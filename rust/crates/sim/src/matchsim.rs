@@ -32,7 +32,7 @@ use crate::fighter::{
     overlap, Box2, Breath, Buff, BuffKind, Contact, Fighter, Intent, Move, NoopHooks, SimHooks,
     State,
 };
-use crate::input::{CommandReader, InputSource, PressedButtons, ReaderIntent};
+use crate::input::{CommandReader, InputSource, PressedButtons, RawPad, ReaderIntent};
 use crate::jsmath;
 use crate::model::{Effect, Proj, Special};
 use crate::rng::Rng;
@@ -419,7 +419,8 @@ pub struct TrainState {
     /// Frames since the record was created (:162 — the ++ runs BEFORE the
     /// null-intent guard, so it ticks even without an intent).
     pub t: f64,
-    /// The dummy behaviour ('none' — dummyIntent wiring is b7).
+    /// The dummy behaviour — 'none' unless a dummy vector sets it (the
+    /// ctor/record-sim default); dummy_intent reads it (b7).
     pub dummy: &'static str,
     pub dummy_t: f64,
     pub boxes: bool,
@@ -3051,6 +3052,63 @@ impl Match {
         // arena dimTo (:720) and hud.update (:721) — render-only. Dropped.
     }
 
+    /// `dummyIntent()` (game.js:196-214) — the training dummy (b7): build a
+    /// pad state for side 2 from `train.dummy` and run it through the side-2
+    /// reader, so the dummy gets the same facing-relative intent a real
+    /// controller would produce. `dummyT` ticks on EVERY call (:81 runs before
+    /// the freeze/hitstop early returns). The pad/press literals (:199-202)
+    /// start all-neutral; `away` (:203) is the world direction that walks off
+    /// the opponent (the guard direction).
+    fn dummy_intent(&mut self) -> ReaderIntent {
+        // :197 const T = this.train; T.dummyT++;
+        let (d, beh) = {
+            let t = self.train.as_mut().expect("dummy_intent: step guards the train record");
+            t.dummy_t += 1.0;
+            (t.dummy_t, t.dummy)
+        };
+        // :199-201 the fresh held-pad literal — RawPad::default is all-false /
+        // depth None, and read()'s `depth ?? 0` makes None indistinguishable
+        // from the JS `depth: 0`.
+        let mut cur = RawPad::default();
+        // :202 the fresh press map (all false).
+        let mut pressed = PressedButtons::default();
+        // :203 const away = f.x >= opp.x;  (f = side 2, opp = side 1)
+        let away = self.f[1].x >= self.f[0].x;
+        // :204-212 the behaviour synthesis.
+        match beh {
+            "crouch" => cur.down = true,
+            "block" => {
+                // :206-209 crouch guard: down + the away direction, held only
+                // while the opponent is close (< 2.6) or committed to an attack.
+                cur.down = true;
+                if (self.f[0].x - self.f[1].x).abs() < 2.6 || self.f[0].state == State::Attack {
+                    if away {
+                        cur.right = true;
+                    } else {
+                        cur.left = true;
+                    }
+                }
+            }
+            // :210 jump — the first 8 frames of every 150-frame cycle.
+            "jump" => {
+                if d % 150.0 < 8.0 {
+                    cur.up = true;
+                }
+            }
+            // :211 attack — a light every 70 frames (d % 70 === 1).
+            "attack" => {
+                if d % 70.0 == 1.0 {
+                    cur.a = true;
+                    pressed.a = true;
+                }
+            }
+            _ => {}
+        }
+        // :213 return this.readers[1].read(cur, pressed, f.facing);
+        let facing = self.f[1].facing;
+        self.readers[1].read(&cur, &pressed, facing)
+    }
+
     /// `step()` (game.js:76-160) — one 60 Hz frame: the orchestration unit.
     ///
     /// Every leaf step() calls landed and gated in P4-P10 (update P4, hit
@@ -3072,11 +3130,11 @@ impl Match {
         // :78-80 — sticks/buttons are read EVERY frame, hitstop included: a
         // motion or press made during the freeze is kept in the buffer and
         // comes out on the first frame they can act.
-        let human = self.read_humans(input);
-        // :81 — the training call site. dummyIntent (game.js:196-214) is
-        // b7: the ctor keeps dummy 'none' (:37) and record-sim has no
-        // --dummy flag, so the override branch is a loud tripwire, not a
-        // silent stub.
+        let mut human = self.read_humans(input);
+        // :81 — the training call site. dummyIntent (game.js:196-214, b7)
+        // overrides side 2's intent when train.dummy is set; the ctor keeps
+        // dummy 'none' (:37) and record-sim has no --dummy flag, so the
+        // override only fires for the dummy vectors (probe_dummy.mjs).
         if self.train.is_some() {
             let ti = human[0].map(|h| TrainIntent {
                 dir: Some(h.dir),
@@ -3092,9 +3150,7 @@ impl Match {
                 .is_some_and(|t| t.dummy != "none")
                 && human[1].is_some()
             {
-                unreachable!(
-                    "dummyIntent lands with b7 — train.dummy is 'none' in every recorded case"
-                );
+                human[1] = Some(self.dummy_intent());
             }
         }
         // :94-96 — the freeze/hitstop/slow early returns run held() (the
