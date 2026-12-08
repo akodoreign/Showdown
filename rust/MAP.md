@@ -34,8 +34,8 @@ and `rust-anything map --write` output when crates exist. States: `open`,
     25 seeded draws across 22 lines: ai.js 17 occ/16 lines + game.js 8 occ/6 lines;
     Match.rng shared with both AI; ?seed= session cursor; evidence: same-seed
     1500/1500 ticks identical, diff-seed diverges t98, smoke 15/15, tour 8/8 0 err)
-  - U1 sim-core: fighter.js + game.js match resolution — open
-  - U2 ai.js CPU — open
+  - U1 sim-core: fighter.js + game.js match resolution — DONE 2026-12-07 (U1-P1..P6f)
+  - U2 ai.js CPU — DONE 2026-12-08 (6021482; full-frame + 194k-frame soak gates)
   - U3 anim: animator + motion clips + rig playback — open
   - U4 renderer: live-fighter/showcase/fx → wgpu — open
   - U5 audio graph — open
@@ -168,3 +168,32 @@ Read a topic's file BEFORE porting any unit it covers.
   puff-adjacent), grasp/throwBreak, training + rage, rounds1/timer0. GAP: poison never triggers
   in any baseline case (0 pouch frames, zero '"poison"' in all traces) — U1 scripted-input cases
   must force pouch usage. Also committing ui-native.md (research 5/5) — statuses above updated.
+
+## Cutover checklist (ADR-011, checked twice 2026-12-08)
+
+Pass 1 = the U-plan; pass 2 = audited against the repo (js/*.js 8,254 lines,
+js/anim 6,089 lines, assets/, art/True3d, desktop/ packaging, ADR-004 feature
+list). Items added by pass 2 are marked (+).
+
+- [x] U0 determinism · [x] U1 sim core · [x] U2 CPU AI
+- [ ] U3 anim — motion bank loader (humanoid-motions.json/.bin + local-motions-pack),
+      sampler/retarget (fighter-pose.js, pose-math.js), animator.js state→clip,
+      humanoid-playback.js, per-character pose modules (js/anim/*: grips, flourishes,
+      evasion, impact/ko fits, emotes) — parity gate vs JS-sampled bone transforms
+- [ ] U4 renderer — winit+wgpu app crate; locked camera (VIEW=2.0, feet ~82%);
+      gltf + 43-bone palette skinning; flat-shaded approved look; arenas + stage
+      parallax layers (assets/stages *_far/_middle/_depth); live-skin + fighter-noon
+      lighting; (+) decal-v2 hair/character/outfits/accessories/weapons; (+) per-
+      character attachments (mitsue hair flow, chihaya ponytail, katsuo ink aura,
+      tamotsu yumi/scimitar, portrait hair/headwear, axillary folds, body-scale);
+      fx particles/trails; train-viz hitboxes; screenshot diff vs JS per wave
+- [ ] U5 audio — kira: sfx, voice (intro/win lines), music, duck; ADR-010 upgrades
+- [ ] U6 input — winit keys + gilrs pads, rebinding, pad ownership, MenuNav
+- [ ] U7 UI — title, character select, stage select, HUD (bars/rage/combo/
+      callouts/popups/stamps/cut-ins/victory), pause/options, results, dojo panel,
+      (+) wardrobe/tailoring outfit picker, credits
+- [ ] U8 modes — versus (1P/2P), versus-CPU, arcade road, training, (+) attract
+      tour/demo (tour.js, showcase.js), embed/URL-param equivalents as CLI flags
+- [ ] Cutover prep — (+) settings/save (ADR-006), (+) packaging: port
+      tools/build_windows.py to ship the native exe + assets, (+) CI matrix
+      (ADR-005), QA tool rework (ADR-003) — then GitHub release with binary asset

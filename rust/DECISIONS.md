@@ -139,3 +139,19 @@ feedback), so ADR-002 sim parity is unaffected. Recordings and the harness stay
 verbatim; the upgrades land only after U5's gate passes.
 Consequences: No further sign-off needed for the three items above. Any future
 player-facing change that DOES feed back into simulation still requires sign-off.
+
+## ADR-011: No interim Rust release — the next release IS the ADR-004 cutover
+Status: accepted (2026-12-08) — user: "make a list check it twice, then work
+through whats left on it and get a rust based release out", then chose "Full
+ADR-004 cutover only … before any release — multi-session" over a preview
+pre-release or a primitive-graphics tech demo.
+Context: The sim core (U1+U2) is complete and gated. What remains is the whole
+presentation stack: ~8k lines of js/*.js presentation + 6.1k lines of js/anim,
+the 1.3 MB humanoid motion bank + local-motions-pack, ten arena GLBs, fifteen
+True3D fighter bodies with decals/outfits/hair, audio, UI, modes and packaging.
+Decision: No preview or pre-release ships. U3–U8 proceed in order to every-
+feature parity (roster, outfits, stages, arcade, versus, training, options,
+attract tour, decals); the GitHub release ships only at the ADR-004 bar.
+Consequences: Work spans sessions; the checked cutover list lives in MAP.md
+("Cutover checklist") and progress in HANDOFF.md. v0.91.2 stays the latest
+release until cutover.
