@@ -10,6 +10,7 @@
 //! roster/weapon/normal/evade tables (data.rs is generated — see
 //! rust/tools/gen_roster.mjs); the Fighter/Match/AI state machines follow.
 
+pub mod ai;
 pub mod data;
 pub mod fighter;
 pub mod input;

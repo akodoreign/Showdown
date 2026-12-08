@@ -12,10 +12,10 @@
 //!   - `render()` draws twice per call while `shakeT > 0` (game.js:706) and
 //!     bumps `drop.t` (game.js:672); those land with the step/render port (P6e).
 //!
-//! Deferred to their own units (fields absent here on purpose — adding an
-//! unused field would trip dead_code): AI (P11/U2) and dummyIntent (b7 —
-//! dead in every recorded app-case: record-sim has no --dummy flag and the
-//! ctor literal keeps the train dummy 'none', :37). Landed since this note
+//! The CPU opponents (U2, js/ai.js) live in [`crate::ai`]; `Match.ai` holds
+//! them, step() routes CPU sides to `AI::think` (:116), readHumans skips them
+//! (:185) and the block branch reports to `noteBlock` (:367). dummyIntent
+//! (b7) landed as U1-P6f. Landed since this note
 //! was first written: drops (P9), koStep's winner/quote state (P10d), the
 //! KO-flow state (ko_winner/ko_loser/punch/shake_enabled, P10a), grasp
 //! (P8b2), the projectile list + spawn leaf (P9b), the hit resolution leaf
@@ -27,6 +27,7 @@
 //! (:81 call site, :110 clock guard, :119 regen/rage, :150-157 info
 //! tracking) (P6e).
 
+use crate::ai::AI;
 use crate::data;
 use crate::fighter::{
     overlap, Box2, Breath, Buff, BuffKind, Contact, Fighter, Intent, Move, NoopHooks, SimHooks,
@@ -580,6 +581,11 @@ pub struct Match {
     /// mirrors the identity swap with a fresh [`CommandReader::new`].
     pub readers: [CommandReader; 2],
 
+    // --- U2: the CPU opponents (game.js:31) ---
+    /// One optional [`AI`] per side (game.js:31 `this.ai = [opts.cpu?.[1] ?
+    /// new AI(this, 0, ...) : null, ...]`). Both share `self.rng` (ADR-007).
+    pub ai: [Option<AI>; 2],
+
     pub opts: MatchOpts,
 }
 
@@ -589,8 +595,15 @@ impl Match {
     /// render/AI concerns that land with their own units — the reader
     /// construction (:30) lands with P6e.
     pub fn new(hooks: &mut impl MatchHooks, opts: MatchOpts) -> Match {
+        // :26 the shared stream; :31 the AI ctors each draw once (`style`)
+        // BEFORE startRound (:38) — side 1's AI first.
+        let mut rng = Rng::new(opts.seed);
+        let ai = [
+            if opts.cpu1 { Some(AI::new(0, opts.difficulty, &mut rng)) } else { None },
+            if opts.cpu2 { Some(AI::new(1, opts.difficulty, &mut rng)) } else { None },
+        ];
         let mut m = Match {
-            rng: Rng::new(opts.seed),
+            rng,
             time: 0.0,
             f: [
                 Fighter::new(data::fighter_def(&opts.p1), 1),
@@ -632,6 +645,7 @@ impl Match {
             },
             // :30 `this.readers = [new CommandReader(), new CommandReader()];`
             readers: [CommandReader::new(), CommandReader::new()],
+            ai,
             opts,
         };
         m.start_round(hooks);
@@ -2506,7 +2520,10 @@ impl Match {
                 let att_facing = self.f[att].facing;
                 self.f[att].vx = -att_facing * 1.5 / 60.0;
             }
-            // :367 ai.noteBlock — P11.
+            // :367 `for (const ai of this.ai) ai?.noteBlock?.(def);`
+            for a in self.ai.iter_mut().flatten() {
+                a.note_block(def);
+            }
             // :368 `if (!proj) this.trainFrames(att, def, m, true, 0, wasHurt);`
             // (P10e) — AFTER the blockstun+bs write (:360), so adv reads the
             // post-reaction stun.
@@ -2721,6 +2738,10 @@ impl Match {
     fn read_humans(&mut self, input: &mut impl InputSource) -> [Option<ReaderIntent>; 2] {
         let mut out: [Option<ReaderIntent>; 2] = [None, None];
         for i in 0..2 {
+            // :185 `if (this.ai[i]) return null;` — a CPU side reads no pad.
+            if self.ai[i].is_some() {
+                continue;
+            }
             let p = i as i32 + 1; // :186 `const p = i + 1;` (f.side)
             // :187 — the pressed map; construction order A,B,C,D,evade
             // mirrors the JS object literal (values are all that read()
@@ -2789,9 +2810,8 @@ impl Match {
 
     /// game.js:114-118 — one frame's intent for a side. Outside the fight
     /// phase every side gets `{ x: 0 }` (:115 — [`Intent::nonfight`], the
-    /// falsy-default projection). The AI branch (:116 `if (this.ai[i])
-    /// return this.ai[i].think();`) lands with P11; until then readHumans
-    /// never yields null, so a fight-phase side always has its human intent.
+    /// falsy-default projection). CPU sides never reach here in the fight
+    /// phase: step() calls `AI::think` for them (:116) before falling back.
     fn frame_intent(fight: bool, h: Option<ReaderIntent>) -> Intent {
         if !fight {
             return Intent::nonfight();
@@ -2799,7 +2819,7 @@ impl Match {
         match h {
             Some(ri) => ri.intent,
             None => unreachable!(
-                "AI intents land with P11 — a fight-phase null human intent is unreachable until then"
+                "a fight-phase null human intent is a CPU side — step() routes those to AI::think"
             ),
         }
     }
@@ -3216,10 +3236,19 @@ impl Match {
         }
         // :113-118 — the frame intents.
         let fight = self.phase == "fight";
-        let intents: [Intent; 2] = [
-            Self::frame_intent(fight, human[0]),
-            Self::frame_intent(fight, human[1]),
-        ];
+        // The map runs side 1 then side 2, so side 2's AI sees side 1's
+        // fresh flankZ (ai.js:190 reads the sibling live).
+        let mut intents: [Intent; 2] = [Intent::nonfight(), Intent::nonfight()];
+        for i in 0..2 {
+            intents[i] = if fight && self.ai[i].is_some() {
+                // :116 `if (this.ai[i]) return this.ai[i].think();`
+                let opp_flank_z = self.ai[1 - i].as_ref().and_then(|a| a.flank_z());
+                let ai = self.ai[i].as_mut().expect("checked is_some");
+                ai.think(&self.f, &self.projectiles, &mut self.rng, &self.opts, self.clock, opp_flank_z)
+            } else {
+                Self::frame_intent(fight, human[i])
+            };
+        }
         // :119 — the training regen / rage burn.
         if self.opts.training != Training::Off {
             for i in 0..2 {

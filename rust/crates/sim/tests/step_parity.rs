@@ -23,7 +23,8 @@
 //!
 //! Scope (what is NOT here, by design):
 //!   - The AI branch (game.js:116 `if (this.ai[i]) return this.ai[i].think()`)
-//!     — cpu is [false,false] on every vector; the AI port lands with P11/U2.
+//!     — cpu is [false,false] on every step/dummy vector; the U2 AI vectors
+//!       (ai-vectors.jsonl, ai-soak-vectors.jsonl) drive CPU sides.
 //!     frame_intent's null-human arm is therefore unreachable here.
 //!   - setup.train seeding — every step vector carries train null (the train
 //!     RECORD is seeded and gated by train_parity.rs / P10e); the replay
@@ -760,6 +761,49 @@ fn f_snap(f: &Fighter) -> J {
 /// both fSnap, projectiles/pillars/drops/grasp, the train record and the
 /// per-frame calls stream. koWinner/koLoser/grasp/pillars/drops record the
 /// fighter SIDE (p.owner/d.owner/g.att are the Rust index into Match.f).
+/// probe_ai.mjs `aiSnap` — the AI decision state, key order fixed.
+fn ai_snap(a: &rokugan_sim::ai::AI) -> J {
+    let v = a.view();
+    let hold = v.hold.map_or(J::Null, |(x, down)| {
+        let mut o = vec![("x".into(), J::Num(x))];
+        if let Some(d) = down {
+            o.push(("down".into(), J::Bool(d)));
+        }
+        J::Obj(o)
+    });
+    J::Obj(vec![
+        ("d".into(), J::Num(v.d)),
+        ("style".into(), J::Num(v.style)),
+        ("hold".into(), hold),
+        ("holdT".into(), J::Num(v.hold_t)),
+        ("guardT".into(), J::Num(v.guard_t)),
+        ("guardLow".into(), J::Bool(v.guard_low)),
+        ("queued".into(), v.queued.map_or(J::Null, |b| J::Str(b.into()))),
+        ("opBlocks".into(), J::Num(v.op_blocks)),
+        ("superCd".into(), J::Num(v.super_cd)),
+        ("graspWalk".into(), J::Num(v.grasp_walk)),
+        ("lateralRead".into(), J::Num(v.lateral_read)),
+        ("cancelled".into(), J::Bool(v.cancelled)),
+        ("flankZ".into(), v.flank_z.map_or(J::Null, J::Num)),
+        ("flankTicks".into(), J::Num(v.flank_ticks)),
+        ("cd".into(), J::Obj(v.cd.iter().map(|(k, x)| ((*k).to_string(), J::Num(*x))).collect())),
+        ("last".into(), v.last.map_or(J::Null, |it| {
+            J::Obj(vec![
+                ("x".into(), J::Num(it.x)),
+                ("up".into(), J::Bool(it.up)),
+                ("down".into(), J::Bool(it.down)),
+                ("btn".into(), it.btn.map_or(J::Null, |b| J::Str(b.into()))),
+                ("motion".into(), it.motion.map_or(J::Null, |b| J::Str(b.into()))),
+                ("strength".into(), J::Num(it.strength)),
+                ("dash".into(), J::Num(it.dash)),
+                ("superReq".into(), J::Bool(it.super_req)),
+                ("evade".into(), J::Bool(it.evade)),
+                ("depth".into(), it.depth.map_or(J::Null, J::Num)),
+            ])
+        })),
+    ])
+}
+
 fn frame_snap(m: &Match, calls: &[J]) -> J {
     let projectiles = J::Arr(
         m.projectiles
@@ -801,7 +845,7 @@ fn frame_snap(m: &Match, calls: &[J]) -> J {
     });
     let ko_winner = m.ko_winner.map_or(J::Null, |i| J::Num(m.f[i].side as f64));
     let ko_loser = m.ko_loser.map_or(J::Null, |i| J::Num(m.f[i].side as f64));
-    J::Obj(vec![
+    let mut snap = vec![
         ("pf".into(), J::Num(m.pf)),
         ("phase".into(), J::Str(m.phase.into())),
         ("round".into(), J::Num(m.round)),
@@ -830,7 +874,13 @@ fn frame_snap(m: &Match, calls: &[J]) -> J {
         ("grasp".into(), grasp),
         ("train".into(), train_snap(m)),
         ("calls".into(), J::Arr(calls.to_vec())),
-    ])
+    ];
+    // U2: the AI decision state, present only when a side is CPU
+    // (probe_ai.mjs appends it last; step/dummy vectors never carry it).
+    if m.ai.iter().any(Option::is_some) {
+        snap.push(("ai".into(), J::Arr(m.ai.iter().map(|a| a.as_ref().map_or(J::Null, ai_snap)).collect())));
+    }
+    J::Obj(snap)
 }
 
 // ------------------------------------------------------------- seeding
@@ -1465,4 +1515,257 @@ fn dummy_coverage_discriminators() {
         .map(|f| as_num(jget(jget(f, "train"), "dummyT")))
         .collect();
     assert_eq!(dts, vec![1.0, 2.0], "dummy.block: dummyT must tick 1 then 2");
+}
+
+// ------------------------------------------------------------------ U2: AI
+
+const AI_IDS: [&str; 9] = [
+    "ai.cpu-cpu.full-a",
+    "ai.cpu-cpu.full-b",
+    "ai.cpu-cpu.keepaway-power",
+    "ai.cpu-cpu.rush-keepaway",
+    "ai.cpu2.vs-turtle",
+    "ai.cpu1.vs-masher",
+    "ai.cpu-cpu.rage",
+    "ai.cpu2.urgent",
+    "ai.cpu-cpu.super",
+];
+
+/// U2 — the CPU opponent (js/ai.js) inside Match.step, frame-for-frame:
+/// fighters, the shared rng count, the calls stream, AND each AI's decision
+/// state + returned intent (probe_ai.mjs `aiSnap`).
+#[test]
+fn ai_matches_oracle() {
+    let vectors = load_vectors("ai-vectors.jsonl");
+    assert_eq!(vectors.len(), AI_IDS.len(), "ai vector count — regenerate probe_ai.mjs if this changed");
+    for v in &vectors {
+        replay_step(v);
+    }
+}
+
+#[test]
+fn ai_vector_ids_exact() {
+    let vectors = load_vectors("ai-vectors.jsonl");
+    let ids: Vec<&str> = vectors.iter().map(|v| as_str(jget(v, "id"))).collect();
+    assert_eq!(ids, AI_IDS.to_vec(), "ai vector id set");
+}
+
+/// Coverage discriminators — the vectors must actually exercise the branches
+/// the gate claims (a CPU that silently idled would still match an idle
+/// oracle). Counted over every AI side of every frame.
+#[test]
+fn ai_coverage_discriminators() {
+    let vectors = load_vectors("ai-vectors.jsonl");
+    let (mut btn, mut sup, mut flank, mut queued, mut evade, mut depth, mut hold_down) = (0, 0, 0, 0, 0, 0, 0);
+    let mut max_op_blocks = 0.0_f64;
+    let mut ctor_draws = true;
+    for v in &vectors {
+        let cpu = as_arr(jget(v, "cpu"));
+        let n_cpu = cpu.iter().filter(|c| as_bool(c)).count() as f64;
+        // the ctor draws once per AI (style, ai.js:18) — plus speakIntro's one
+        ctor_draws &= as_num(jget(v, "rngBefore")) == n_cpu + 1.0;
+        for f in as_arr(jget(v, "frames")) {
+            for a in as_arr(jget(f, "ai")) {
+                if matches!(a, J::Null) {
+                    continue;
+                }
+                max_op_blocks = max_op_blocks.max(as_num(jget(a, "opBlocks")));
+                if !matches!(jget(a, "flankZ"), J::Null) {
+                    flank += 1;
+                }
+                if !matches!(jget(a, "queued"), J::Null) {
+                    queued += 1;
+                }
+                if let J::Obj(h) = jget(a, "hold") {
+                    if h.len() == 2 {
+                        hold_down += 1;
+                    }
+                }
+                let last = jget(a, "last");
+                if matches!(last, J::Null) {
+                    continue;
+                }
+                if !matches!(jget(last, "btn"), J::Null) {
+                    btn += 1;
+                }
+                if as_bool(jget(last, "superReq")) {
+                    sup += 1;
+                }
+                if as_bool(jget(last, "evade")) {
+                    evade += 1;
+                }
+                if !matches!(jget(last, "depth"), J::Null) {
+                    depth += 1;
+                }
+            }
+        }
+    }
+    assert!(ctor_draws, "rngBefore must be 1 (speakIntro) + one style draw per AI");
+    assert!(btn > 20, "AI pressed buttons ({btn})");
+    assert!(sup > 0, "the Rage super branch fired ({sup})");
+    assert!(flank > 0, "a flank was taken ({flank})");
+    assert!(queued > 0, "an action was queued ({queued})");
+    assert!(evade > 0, "an evade was chosen ({evade})");
+    assert!(depth > 0, "a depth step was chosen ({depth})");
+    assert!(hold_down > 0, "a sit-in-guard hold carried down ({hold_down})");
+    assert!(max_op_blocks >= 2.0, "noteBlock counted blocks ({max_op_blocks})");
+}
+
+// ------------------------------------------------------------- U2: AI soak
+
+/// FNV-1a 32 over f64 bit patterns — probe_ai_soak.mjs's `frameHash`
+/// primitives, byte for byte (tags: 1 num, 2 str, 3/4 bool, 0xff null).
+struct Fnv(u32);
+impl Fnv {
+    fn byte(&mut self, b: u8) {
+        self.0 = (self.0 ^ b as u32).wrapping_mul(16777619);
+    }
+    fn num(&mut self, v: f64) {
+        self.byte(1);
+        let v = if v == 0.0 { 0.0 } else { v };
+        for b in v.to_bits().to_le_bytes() {
+            self.byte(b);
+        }
+    }
+    fn nul(&mut self) {
+        self.byte(0xff);
+    }
+    fn str(&mut self, t: &str) {
+        self.byte(2);
+        for c in t.encode_utf16() {
+            self.byte((c & 0xff) as u8);
+        }
+        self.byte(0);
+    }
+    fn bool(&mut self, v: bool) {
+        self.byte(if v { 3 } else { 4 });
+    }
+}
+
+/// Neutral pads on both sides (both sides are CPU; readHumans skips them).
+struct NoInput;
+impl InputSource for NoInput {
+    fn pressed(&mut self, _player: i32, _btn: &str) -> bool {
+        false
+    }
+    fn cur(&mut self, _player: i32) -> RawPad {
+        RawPad::default()
+    }
+}
+
+fn soak_frame_hash(h: &mut Fnv, m: &Match, calls: &[J]) {
+    h.num(m.rng.calls as f64);
+    h.num(m.pf);
+    h.str(m.phase);
+    h.num(m.round);
+    h.num(m.clock);
+    h.num(m.hitstop);
+    h.bool(m.over);
+    for f in &m.f {
+        for v in [f.x, f.y, f.z, f.vx, f.vy, f.vz, f.facing, f.hp, f.rage, f.rage_t, f.sf, f.mf, f.stun, f.wins] {
+            h.num(v);
+        }
+        h.str(f.state.as_str());
+        match &f.move_ {
+            Some(mv) => h.str(mv.name),
+            None => h.nul(),
+        }
+    }
+    h.num(m.projectiles.len() as f64);
+    for p in &m.projectiles {
+        h.num(p.x);
+        h.num(p.z);
+    }
+    for a in &m.ai {
+        let Some(a) = a else {
+            h.nul();
+            continue;
+        };
+        let v = a.view();
+        for x in [v.hold_t, v.guard_t, v.op_blocks, v.super_cd, v.grasp_walk, v.lateral_read] {
+            h.num(x);
+        }
+        match v.flank_z {
+            Some(z) => h.num(z),
+            None => h.nul(),
+        }
+        let Some(r) = v.last else {
+            h.nul();
+            continue;
+        };
+        h.num(r.x);
+        h.bool(r.up);
+        h.bool(r.down);
+        match r.btn {
+            Some(b) => h.str(b),
+            None => h.nul(),
+        }
+        match r.motion {
+            Some(b) => h.str(b),
+            None => h.nul(),
+        }
+        h.num(r.strength);
+        h.num(r.dash);
+        h.bool(r.super_req);
+        h.bool(r.evade);
+        match r.depth {
+            Some(d) => h.num(d),
+            None => h.nul(),
+        }
+    }
+    h.num(calls.len() as f64);
+    for c in calls {
+        let J::Arr(parts) = c else { panic!("call is not an array") };
+        let kind = as_str(&parts[0]);
+        h.str(kind);
+        if kind == "sfx" {
+            h.str(as_str(&parts[1]));
+        }
+    }
+}
+
+/// U2 soak — 30 complete CPU-vs-CPU matches (every fighter on both sides, all
+/// four difficulties, ~194k frames): the rolling per-frame hash, rng count
+/// and match outcome must match the JS oracle at every 50-frame checkpoint.
+#[test]
+fn ai_soak_matches_oracle() {
+    let vectors = load_vectors("ai-soak-vectors.jsonl");
+    assert_eq!(vectors.len(), 30, "soak vector count — regenerate probe_ai_soak.mjs if this changed");
+    let mut total = 0usize;
+    for v in &vectors {
+        let vid = as_str(jget(v, "id")).to_string();
+        let mut opts = MatchOpts::new(as_str(jget(v, "p1")), as_str(jget(v, "p2")), as_num(jget(v, "seed")) as u32);
+        opts.difficulty = as_num(jget(v, "difficulty"));
+        opts.cpu1 = true;
+        opts.cpu2 = true;
+        let mut hooks = RecHooks::default();
+        let mut m = Match::new(&mut hooks, opts);
+        hooks.calls.clear();
+        assert_eq!(m.rng.calls as f64, as_num(jget(v, "rngBefore")), "{vid}: rng before");
+        let max = as_num(jget(v, "maxFrames")) as usize;
+        let cps = as_arr(jget(v, "checkpoints"));
+        let mut ci = 0;
+        let mut h = Fnv(0x811c9dc5);
+        let mut input = NoInput;
+        let mut k = 0usize;
+        while k < max && !m.over {
+            m.step(&mut input, &mut hooks);
+            soak_frame_hash(&mut h, &m, &hooks.calls);
+            hooks.calls.clear();
+            if ci < cps.len() && as_num(&as_arr(&cps[ci])[0]) as usize == k {
+                let cp = as_arr(&cps[ci]);
+                assert_eq!(m.rng.calls as f64, as_num(&cp[1]), "{vid}: rngCalls at frame {k}");
+                assert_eq!(h.0 as f64, as_num(&cp[2]), "{vid}: state hash diverged in frames {}..={k}", k.saturating_sub(49));
+                ci += 1;
+            }
+            k += 1;
+        }
+        assert_eq!(k as f64, as_num(jget(v, "frames")), "{vid}: frame count");
+        assert_eq!(ci, cps.len(), "{vid}: every checkpoint visited");
+        assert_eq!(m.over, as_bool(jget(v, "over")), "{vid}: match over");
+        let wins = as_arr(jget(v, "wins"));
+        assert_eq!([m.f[0].wins, m.f[1].wins], [as_num(&wins[0]), as_num(&wins[1])], "{vid}: wins");
+        total += k;
+    }
+    assert!(total > 150_000, "soak covers {total} frames");
 }
