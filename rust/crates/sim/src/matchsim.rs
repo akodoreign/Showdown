@@ -13,18 +13,26 @@
 //!     bumps `drop.t` (game.js:672); those land with the step/render port (P6e).
 //!
 //! Deferred to their own units (fields absent here on purpose — adding an
-//! unused field would trip dead_code): AI (P11/U2), the input readers and
-//! step()'s inline training blocks (:81 call site, :110 clock guard, :119
-//! regen/rage, :150-157 info tracking) and dummyIntent (P6e/b7). Landed
-//! since this note was first written: drops (P9), koStep's winner/quote state
-//! (P10d), the KO-flow state (ko_winner/ko_loser/punch/shake_enabled, P10a),
-//! grasp (P8b2), the projectile list + spawn leaf (P9b), the hit resolution
-//! leaf (P7 hit group), the projectile UPDATE/puff/cancel + pillar leaf
-//! (P9), timeUp (P10c) and the training record + trainInput/trainFrames +
-//! their hit() wiring (P10e).
+//! unused field would trip dead_code): AI (P11/U2) and dummyIntent (b7 —
+//! dead in every recorded app-case: record-sim has no --dummy flag and the
+//! ctor literal keeps the train dummy 'none', :37). Landed since this note
+//! was first written: drops (P9), koStep's winner/quote state (P10d), the
+//! KO-flow state (ko_winner/ko_loser/punch/shake_enabled, P10a), grasp
+//! (P8b2), the projectile list + spawn leaf (P9b), the hit resolution leaf
+//! (P7 hit group), the projectile UPDATE/puff/cancel + pillar leaf (P9),
+//! timeUp (P10c), the training record + trainInput/trainFrames + their
+//! hit() wiring (P10e), and the step/input layer — CommandReader + the
+//! readers field, readHumans, held(), resolveHits, the contact loop, the
+//! SimHooks routing adapter and step()'s inline training blocks
+//! (:81 call site, :110 clock guard, :119 regen/rage, :150-157 info
+//! tracking) (P6e).
 
 use crate::data;
-use crate::fighter::{overlap, Box2, Buff, BuffKind, Fighter, Intent, Move, NoopHooks, State};
+use crate::fighter::{
+    overlap, Box2, Breath, Buff, BuffKind, Contact, Fighter, Intent, Move, NoopHooks, SimHooks,
+    State,
+};
+use crate::input::{CommandReader, InputSource, PressedButtons, ReaderIntent};
 use crate::jsmath;
 use crate::model::{Effect, Proj, Special};
 use crate::rng::Rng;
@@ -191,6 +199,12 @@ pub trait MatchHooks {
     /// floating combat text — a shout floats its 'ROAR'/'SHAKEN' over the victim.
     /// `color` is the 0xRRGGBB tint the caller coalesced (absent source → white).
     fn popup(&mut self, side: i32, text: &str, color: u32);
+    /// `hud.comboEnd?.(side)` (game.js:132) — the combo-break cue. Optional
+    /// chain in JS; record-sim's hud stub defines it as a no-op
+    /// (record-sim.mjs:125), so the app-case baselines never observe it.
+    /// Default no-op: the leaf gates never call step() (:132 lives in step),
+    /// so they cannot fire it — the P6e step gate overrides to record.
+    fn combo_end(&mut self, _side: i32) {}
     /// `hud.announce(text, kind)` (game.js:494 '一本！ Ippon!' / '一閃 ISSEN',
     /// :503 'Time!') — the round-ending banner.
     fn announce(&mut self, text: &str, kind: &str);
@@ -412,6 +426,12 @@ pub struct TrainState {
     /// JS leaves this UNINITIALIZED in the constructor (:37 — undefined ≡
     /// falsy): read at :177, written at :156 (P6e) and :178.
     pub combo_ended: bool,
+    /// `lastMove` (:37 — null until step()'s info tracking first builds
+    /// info at :152-153). JS compares move OBJECT identity; the port compares
+    /// [`Fighter::move_serial`](crate::fighter::Fighter::move_serial) — a
+    /// fresh counter value per activation, so two activations of the same
+    /// move are distinct, exactly like the JS literals. None ≡ null.
+    pub last_move_serial: Option<u64>,
 }
 
 impl TrainState {
@@ -428,6 +448,8 @@ impl TrainState {
             dummy_t: 0.0,
             boxes: false,
             combo_ended: false,
+            // :37 `lastMove: null`
+            last_move_serial: None,
         }
     }
 }
@@ -550,13 +572,21 @@ pub struct Match {
     /// game.js:37). See [`TrainState`].
     pub train: Option<TrainState>,
 
+    // --- P6e: the input readers (game.js:30) ---
+    /// One [`CommandReader`] per side (game.js:30 — constructed in the ctor
+    /// next to the fighters). Grasp break REPLACES the reader rather than
+    /// resetting it (game.js:315 `new CommandReader()`); [`Match::break_grasp`]
+    /// mirrors the identity swap with a fresh [`CommandReader::new`].
+    pub readers: [CommandReader; 2],
+
     pub opts: MatchOpts,
 }
 
 impl Match {
     /// `new Match(opts, ctx)` (game.js:23-39). `ctx`'s output surface is the
-    /// `hooks` parameter; the sprite/reader/AI construction lines (:29-31) are
-    /// render/input/AI concerns that land with their own units.
+    /// `hooks` parameter; the sprite/AI construction lines (:29, :31) are
+    /// render/AI concerns that land with their own units — the reader
+    /// construction (:30) lands with P6e.
     pub fn new(hooks: &mut impl MatchHooks, opts: MatchOpts) -> Match {
         let mut m = Match {
             rng: Rng::new(opts.seed),
@@ -599,6 +629,8 @@ impl Match {
             } else {
                 Some(TrainState::new())
             },
+            // :30 `this.readers = [new CommandReader(), new CommandReader()];`
+            readers: [CommandReader::new(), CommandReader::new()],
             opts,
         };
         m.start_round(hooks);
@@ -836,11 +868,18 @@ impl Match {
     /// record harness pins it true). Both amplitudes take the max with the
     /// current value, so repeated kicks never stack.
     pub fn shake(&mut self, n: f64) {
-        if !self.shake_enabled {
+        Self::shake_fields(self.shake_enabled, &mut self.shake_t, &mut self.shake_mag, n);
+    }
+
+    /// game.js:652-656 — the max-based camera-shake kick. Split out so the
+    /// P6e [`SimMatchHooks`] adapter (which cannot reach `&mut Match` while a
+    /// fighter is mutably borrowed by `update`) routes through the SAME code.
+    fn shake_fields(enabled: bool, shake_t: &mut f64, shake_mag: &mut f64, n: f64) {
+        if !enabled {
             return;
         }
-        self.shake_t = self.shake_t.max(n);
-        self.shake_mag = self.shake_mag.max(n * 0.012);
+        *shake_t = (*shake_t).max(n);
+        *shake_mag = (*shake_mag).max(n * 0.012);
     }
 
     /// `ko(att, def, m)` (game.js:487-498). `att_idx`/`def_idx` index
@@ -1080,8 +1119,21 @@ impl Match {
     /// `superFlash(f, sp)` (game.js:543-549). `f_idx` indexes `self.f`;
     /// `sp_name` is the super's display name (`sp.name`).
     pub fn super_flash(&mut self, f_idx: usize, sp_name: &str, hooks: &mut impl MatchHooks) {
-        self.freeze = 48.0;
-        let f_id = self.f[f_idx].def.id;
+        Self::super_flash_fields(&mut self.freeze, self.f[f_idx].def.id, sp_name, hooks);
+    }
+
+    /// game.js:545-548 — the super-freeze flash. Split out so the P6e
+    /// [`SimMatchHooks`] adapter routes through the SAME code (JS reads
+    /// `f.def.id` after the freeze write; the two touch disjoint state, so
+    /// the port's read-before-write order is observationally identical).
+    fn super_flash_fields(
+        freeze: &mut f64,
+        f_id: &str,
+        sp_name: &str,
+        hooks: &mut impl MatchHooks,
+    ) {
+        // this.freeze = 48;
+        *freeze = 48.0;
         hooks.cut_in(f_id, sp_name);
         hooks.sfx("superFlash");
         hooks.duck(0.35, 1.1);
@@ -1287,6 +1339,19 @@ impl Match {
         // Read the opponent's fields (all Copy) so that borrow ends before f is
         // mutated; opp_idx is always != f_idx, but the locals make it moot.
         let (o_x, o_z, o_facing) = (self.f[opp_idx].x, self.f[opp_idx].z, self.f[opp_idx].facing);
+        Self::teleport_into(&mut self.f[f_idx], o_x, o_z, o_facing, hooks);
+    }
+
+    /// game.js:624-635 — the behind-the-back reposition, split out so the P6e
+    /// [`SimMatchHooks::teleport_behind`] (opponent held by reference) routes
+    /// through the same code.
+    fn teleport_into(
+        f: &mut Fighter,
+        o_x: f64,
+        o_z: f64,
+        o_facing: f64,
+        hooks: &mut impl MatchHooks,
+    ) {
         // let nx = o.x + o.facing * -0.9;   (== o.x - o.facing*0.9, bit-identical)
         let mut nx = o_x - o_facing * 0.9;
         // if (Math.abs(nx) > STAGE_HALF) nx = o.x + o.facing * 0.9;
@@ -1294,7 +1359,6 @@ impl Match {
             nx = o_x + o_facing * 0.9;
         }
         // this.fx.aura(f, ..., 30) x2 — render-only, dropped.
-        let f = &mut self.f[f_idx];
         // f.x = nx; f.z = o.z; f.facing = o.x > f.x ? 1 : -1;
         f.x = nx;
         f.z = o_z;
@@ -1475,15 +1539,23 @@ impl Match {
     /// dropped. Fires the popup/sfx even with no record (JS does too — they
     /// sit outside the `if (d)`). Draws no rng, emits nothing.
     pub fn on_pickup(&mut self, f_idx: usize, hooks: &mut impl MatchHooks) {
+        Self::on_pickup_into(&mut self.drops, &mut self.f[f_idx], hooks);
+    }
+
+    /// game.js:482-485 — the weapon-recovery payoff. Split out so the P6e
+    /// [`SimMatchHooks::weapon_pickup`] (fired from inside `Fighter::update`,
+    /// which holds the fighter borrow) routes through the SAME code.
+    fn on_pickup_into(drops: &mut Vec<Drop>, f: &mut Fighter, hooks: &mut impl MatchHooks) {
         // const d = f.weaponDrop; if (d) { this.scene.remove(d.mesh);
         //                                 this.drops = this.drops.filter(x => x !== d); }
-        let wd = self.f[f_idx].weapon_drop;
+        // (scene.remove is render-only; dropped.)
+        let wd = f.weapon_drop;
         if let Some(id) = wd {
-            self.drops.retain(|d| d.id != id);
+            drops.retain(|d| d.id != id);
         }
         // f.weaponDrop = null;
-        self.f[f_idx].weapon_drop = None;
-        let side = self.f[f_idx].side;
+        f.weapon_drop = None;
+        let side = f.side;
         // this.popup(f, 'Weapon recovered');  — popup()'s default color 0xffffff
         hooks.popup(side, "Weapon recovered", 0xffffff);
         // this.audio.sfx('pickup');
@@ -1498,13 +1570,13 @@ impl Match {
     // the hit group: updateGrasp's release path calls hit() (:306) and
     // tryGrab calls ko()/hit(); both are blocked on Match::hit.
     //
-    // Two JS lines are dropped as render/input plumbing per the port skill's
+    // One JS line remains dropped as render plumbing per the port skill's
     // classify-every-call rule (documented, not silent):
     //   - `f.frame = f.pickFrame()` (:271, :318) — `frame` is the render-only
     //     sprite name (fighter.rs header); never recorded, never sim-read.
-    //   - `this.readers[f.side - 1] = new CommandReader()` (:315) — the input
-    //     layer's raw-input reader; its sim-observable effect is the
-    //     buffer/frozenEvade clear on the next line, which IS ported.
+    // The reader swap `this.readers[f.side - 1] = new CommandReader()` (:315)
+    // LANDED with P6e — see [`Match::break_grasp`]; the buffer/frozenEvade
+    // clear below was already ported.
 
     /// `catchGrasp(att, def)` (game.js:264-274). The guard order mirrors JS:
     /// phase must be 'fight', the defender must be grounded, not invulnerable
@@ -1594,7 +1666,10 @@ impl Match {
         };
         // for (const f of [this.grasp.att, this.grasp.def]) { ... }
         for i in [g.att, g.def] {
-            // this.readers[f.side - 1] = new CommandReader(); — dropped.
+            // this.readers[f.side - 1] = new CommandReader();  (game.js:315 —
+            // P6e: the FRESH reader replaces the old one; direction history,
+            // dash taps and the reader frame counter all reset with it.)
+            self.readers[(self.f[i].side - 1) as usize] = CommandReader::new();
             // f.buffer = f.frozenEvade = null;
             self.f[i].buffer = None;
             self.f[i].frozen_evade = None;
@@ -1874,6 +1949,36 @@ impl Match {
         return_weapon: bool,
         hooks: &mut impl MatchHooks,
     ) {
+        // Disjoint field borrows (projectiles list + owner fighter) so the
+        // P6e SimMatchHooks adapter — which runs WHILE `update` holds the
+        // fighter borrow — routes through the same construction code.
+        let Self { projectiles, f, .. } = self;
+        Self::spawn_projectile_into(
+            hooks,
+            projectiles,
+            &mut f[owner_idx],
+            owner_idx,
+            p,
+            strength,
+            is_super,
+            return_weapon,
+        );
+    }
+
+    /// game.js:550-567 — the projectile construction loop, split out of
+    /// [`Match::spawn_projectile`] (single source of truth; the P6e
+    /// [`SimMatchHooks::spawn_projectile`] calls it with the adapter's field
+    /// references and the owner fighter `update` passed to the hook).
+    fn spawn_projectile_into(
+        hooks: &mut impl MatchHooks,
+        projectiles: &mut Vec<Projectile>,
+        owner: &mut Fighter,
+        owner_idx: usize,
+        p: &Proj,
+        strength: f64,
+        is_super: bool,
+        return_weapon: bool,
+    ) {
         // const count = P.count ?? 1;  (game.js:551)
         let count = p.count.unwrap_or(1.0);
         // Owner reads are hoisted: the loop never mutates the owner, so
@@ -1881,11 +1986,11 @@ impl Match {
         // reads (and avoids holding a & borrow across the &mut push).
         // (game.js:556-557: x = owner.x + owner.facing * 0.6; z = owner.z)
         let (ox, oy, oz, ofacing) = {
-            let o = &self.f[owner_idx];
+            let o = &*owner;
             (o.x, o.y, o.z, o.facing)
         };
         // owner.scale — get scale() (fighter.js:54) = combatScale(def.id).
-        let oscale = self.f[owner_idx].scale();
+        let oscale = owner.scale();
         // for (let i = 0; i < count; i++) {  (game.js:552)
         for i in 0..count as usize {
             // const speed = pick(P.speed, s) / 60;  (game.js:553)
@@ -1927,7 +2032,7 @@ impl Match {
             mv.super_move = is_super;
             // this.projectiles.push(p);  (game.js:564 — field order mirrors
             // the JS literal :556-559)
-            self.projectiles.push(Projectile {
+            projectiles.push(Projectile {
                 owner: owner_idx,
                 z: oz,
                 x: ox + ofacing * 0.6,
@@ -1955,7 +2060,7 @@ impl Match {
         // recorded (record-sim.mjs:148); nothing in the sim ever sets it
         // true, so the probe seeds it to make the write observable.)
         if return_weapon {
-            self.f[owner_idx].hidden = false;
+            owner.hidden = false;
         }
         // this.audio.sfx(releaseSound(P.kind));  (game.js:567 — outside the
         // loop; audio.js:5-10 RELEASES table, 'throw' fallback.)
@@ -2119,8 +2224,22 @@ impl Match {
     /// and NaN > 0 filters the pillar out on the first tick).
     pub fn spawn_pillar(&mut self, owner_idx: usize, sp: &'static Special) {
         let target = if self.f[owner_idx].side == 1 { 1 } else { 0 };
+        // The pillar fires at the TARGET's live position (game.js:604-605).
         let (tx, tz) = (self.f[target].x, self.f[target].z);
-        self.pillars.push(Pillar {
+        Self::push_pillar(&mut self.pillars, owner_idx, tx, tz, sp);
+    }
+
+    /// game.js:603-607 — the pillar record push, split out so the P6e
+    /// [`SimMatchHooks::spawn_pillar`] (which holds the opponent by reference,
+    /// not by index) routes through the same code.
+    fn push_pillar(
+        pillars: &mut Vec<Pillar>,
+        owner_idx: usize,
+        tx: f64,
+        tz: f64,
+        sp: &'static Special,
+    ) {
+        pillars.push(Pillar {
             owner: owner_idx,
             x: tx,
             z: tz,
@@ -2580,6 +2699,777 @@ impl Match {
             is_super: Some(m.super_move),
             counter: None,
         });
+    }
+    // ============================================================ P6e: the frame
+    // `step()` (game.js:76-160) and its plumbing — readHumans (:182-193), the
+    // held() latch closure (:82-93), resolveHits (:241-262), the startup-frame
+    // contact loop (:136-137), and the sim-observable slice of render()
+    // (:655-722, ported as [`Match::render_sync`]). Every leaf step() calls
+    // (update/hit/grasp/projectiles/pillars/koStep/timeUp/train) landed and
+    // gated in P4-P10; what lands here is the 60 Hz frame order itself.
+
+    /// `readHumans()` (game.js:182-193) — one [`ReaderIntent`] per side.
+    ///
+    /// The AI branch (:185 `if (this.ai[i]) return null;`) is deferred to
+    /// P11: until the AI slots exist no side is AI-driven, so both slots are
+    /// human and the result is always `Some`. record-sim's input stub
+    /// (record-sim.mjs:130) feeds constant-false presses / empty pads — the
+    /// recorded app-cases drive the AI there, so the Rust u1-gate replay
+    /// wires an AI-backed [`InputSource`] when P11 lands; the P6e gate
+    /// scripts human intents through this same path.
+    fn read_humans(&mut self, input: &mut impl InputSource) -> [Option<ReaderIntent>; 2] {
+        let mut out: [Option<ReaderIntent>; 2] = [None, None];
+        for i in 0..2 {
+            let p = i as i32 + 1; // :186 `const p = i + 1;` (f.side)
+            // :187 — the pressed map; construction order A,B,C,D,evade
+            // mirrors the JS object literal (values are all that read()
+            // consumes — no stub observes call order).
+            let pressed = PressedButtons {
+                a: input.pressed(p, "A"),
+                b: input.pressed(p, "B"),
+                c: input.pressed(p, "C"),
+                d: input.pressed(p, "D"),
+                evade: input.pressed(p, "evade"),
+            };
+            let raw = input.cur(p); // :188 `inp.cur[p]`
+            let facing = self.f[i].facing;
+            let grasped = self.f[i].state == State::Grasped;
+            let mut ri = self.readers[i].read(&raw, &pressed, facing);
+            // :189-190 — while held, the A edge is the ONLY legal button,
+            // even inside a chord (the reader's own pick is replaced).
+            if grasped && pressed.a {
+                ri.intent.btn = Some("A");
+            }
+            out[i] = Some(ri);
+        }
+        out
+    }
+
+    /// The `held()` closure (game.js:82-93) — the latch pass that runs on
+    /// every freeze/hitstop/slow early-return frame, ending in render()
+    /// (:92 → [`Match::render_sync`]).
+    fn held(&mut self, human: &[Option<ReaderIntent>; 2], hooks: &mut impl MatchHooks) {
+        for i in 0..2 {
+            // :84 — `if (this.grasp)` — Grasp is Copy: the snapshot ends
+            // the borrow before the as_mut() writes below.
+            if let Some(g) = self.grasp {
+                // :85 — the attacker's 'C' edge re-latches the press intent.
+                if i == g.att {
+                    if let (Some(h), Some(gr)) = (human[i], self.grasp.as_mut()) {
+                        if h.intent.btn == Some("C") {
+                            gr.press = Some(h.intent);
+                        }
+                    }
+                }
+                // :86 — the defender's 'A' edge sets the break latch.
+                if i == g.def {
+                    if let (Some(h), Some(gr)) = (human[i], self.grasp.as_mut()) {
+                        if h.intent.btn == Some("A") {
+                            gr.break_press = true;
+                        }
+                    }
+                }
+                // :87 — never leak buttons pressed while attached into the
+                // neutral buffer (the forEach `return`).
+                continue;
+            }
+            // :89 — sample the neutral buffer.
+            if let Some(h) = human[i] {
+                self.f[i].sample_buttons(h.intent, true);
+                // :90 — the evade latch freezes the intent for the dodge.
+                if h.intent.evade && self.phase == "fight" {
+                    self.f[i].frozen_evade = Some(h.intent);
+                }
+            }
+        }
+        // :92 — render(); the sim-observable slice is render_sync.
+        self.render_sync(hooks);
+    }
+
+    /// game.js:114-118 — one frame's intent for a side. Outside the fight
+    /// phase every side gets `{ x: 0 }` (:115 — [`Intent::nonfight`], the
+    /// falsy-default projection). The AI branch (:116 `if (this.ai[i])
+    /// return this.ai[i].think();`) lands with P11; until then readHumans
+    /// never yields null, so a fight-phase side always has its human intent.
+    fn frame_intent(fight: bool, h: Option<ReaderIntent>) -> Intent {
+        if !fight {
+            return Intent::nonfight();
+        }
+        match h {
+            Some(ri) => ri.intent,
+            None => unreachable!(
+                "AI intents land with P11 — a fight-phase null human intent is unreachable until then"
+            ),
+        }
+    }
+
+    /// :244-245 — `att.isActive() && dz < (att.move.depthArc ?? MELEE_DEPTH)
+    /// && overlap(att.hitbox(dz), def.hurtbox(att.move))`. `att.move` feeds
+    /// hurtbox as the incoming-move NAME (invuln_against reads only
+    /// `move?.name === 'trackingStrike'`).
+    fn reaches(att: &Fighter, def: &Fighter, dz: f64) -> bool {
+        if !att.is_active() {
+            return false;
+        }
+        let depth_arc = att
+            .move_
+            .as_ref()
+            .map_or(data::MELEE_DEPTH, |m| m.depth_arc.unwrap_or(data::MELEE_DEPTH));
+        if !(dz < depth_arc) {
+            return false;
+        }
+        let Some(hb) = att.hitbox(dz) else {
+            return false;
+        };
+        let hurt = def.hurtbox(att.move_.as_ref().map(|m| m.name));
+        overlap(&hb, hurt.as_ref())
+    }
+
+    /// `resolveHits()` (game.js:241-262) — the per-frame hit resolution.
+    ///
+    /// Both `reaches` verdicts (:246) are computed BEFORE any mutation, the
+    /// grab family short-circuits (:249-254), the sword clash (:255-258)
+    /// pre-empts trades, and b's counter-hit uses the :259 SNAPSHOT move
+    /// with a LIVE state re-check (:261 — a's hit may have put b in
+    /// hitstun/ko, clearing b.move_ but not the snapshot).
+    pub fn resolve_hits(&mut self, hooks: &mut impl MatchHooks) {
+        // :243 dz = Math.abs(a.z - b.z)
+        let dz = (self.f[0].z - self.f[1].z).abs();
+        // :244-246 — reaches(a, b) and reaches(b, a), both up front.
+        let a_act = {
+            let (a, b) = (&self.f[0], &self.f[1]);
+            Self::reaches(a, b, dz)
+        };
+        let b_act = {
+            let (a, b) = (&self.f[0], &self.f[1]);
+            Self::reaches(b, a, dz)
+        };
+        // :248 — aGrab/bGrab: an active 'throw'.
+        let a_grab = a_act && self.f[0].move_.as_ref().is_some_and(|m| m.name == "throw");
+        let b_grab = b_act && self.f[1].move_.as_ref().is_some_and(|m| m.name == "throw");
+        if a_grab || b_grab {
+            // :250 — simultaneous grabs: both hands land, no grasp, no
+            // winner picked by player slot.
+            if a_grab && b_grab {
+                self.f[0].hit_count += 1.0;
+                self.f[1].hit_count += 1.0;
+                return;
+            }
+            // :251 — a reaching grab is interrupted by b's strike.
+            if a_grab && b_act {
+                let m = self.f[1].move_.clone().expect("b_act ⇒ move");
+                self.hit(1, 0, &m, None, hooks);
+                return;
+            }
+            // :252 — mirror.
+            if b_grab && a_act {
+                let m = self.f[0].move_.clone().expect("a_act ⇒ move");
+                self.hit(0, 1, &m, None, hooks);
+                return;
+            }
+            // :253 — the clean catch: grabber/victim by who grabbed.
+            if a_grab {
+                self.catch_grasp(0, 1);
+            } else {
+                self.catch_grasp(1, 0);
+            }
+            return;
+        }
+        // :255-258 — sword clash: both armed attacks meet on the same frame.
+        let clash = a_act
+            && b_act
+            && !self.f[0].disarmed
+            && !self.f[1].disarmed
+            && self.f[0].move_.as_ref().is_some_and(|m| m.normal)
+            && self.f[1].move_.as_ref().is_some_and(|m| m.normal)
+            && !self.f[0].move_.as_ref().is_some_and(|m| m.kick)
+            && !self.f[1].move_.as_ref().is_some_and(|m| m.kick)
+            && self.f[0].def.weapon != "fists"
+            && self.f[1].def.weapon != "fists";
+        if clash {
+            // :257 return this.clash()
+            self.clash(hooks);
+            return;
+        }
+        // :259 — bMove = b.move: the SNAPSHOT (a's hit below may clear it).
+        let b_move = self.f[1].move_.clone();
+        // :260 — if (aAct) this.hit(a, b, a.move)
+        if a_act {
+            let m = self.f[0].move_.clone().expect("a_act ⇒ move");
+            self.hit(0, 1, &m, None, hooks);
+        }
+        // :261 — if (bAct && bMove && b.state === 'attack') this.hit(b, a, bMove)
+        // — bMove is the snapshot; the state re-check is LIVE.
+        if b_act {
+            if let Some(m) = &b_move {
+                if self.f[1].state == State::Attack {
+                    self.hit(1, 0, m, None, hooks);
+                }
+            }
+        }
+    }
+
+    /// The sim-observable slice of `render()` (game.js:655-722), called
+    /// exactly once per step — at :159, and through [`Match::held`] at :92
+    /// (the freeze/hitstop/slow early-return paths). The visual half (sprite
+    /// update, the restore/apply presentation passes, camera position/
+    /// lookAt/setViewOffset, arena dim, hud.update) touches bone matrices
+    /// and GPU state only — those land with the U4 renderer and are dropped
+    /// here per the classify-every-call rule. What STAYS is everything the
+    /// recorded schemas observe:
+    ///   - hitShake-- and the x wobble round-trip (:657-658/:664 — hitShake
+    ///     is recorded by the probe hitSnap; the += / -= pair is NOT
+    ///     bit-neutral in floating point, so x is reproduced exactly);
+    ///   - the drop animation tick (:670-672 — drops.t is recorded by the
+    ///     app cases; super-soak-seed42 shows 0.0333…/0.0666…/…/1.0) and
+    ///     the landing sfx (:676-679);
+    ///   - the camera-target math + cam_x/cam_z/cam_depth lerps (:682-709 —
+    ///     the fields exist on Match; cam_y/cam_aim/lens have no field and
+    ///     are never recorded, so they stay with the U4 renderer);
+    ///   - the shake decay (:705-706 — shakeT/shakeMag are recorded and the
+    ///     TWO rng draws per shake frame feed the rngCalls canary);
+    ///   - the punch decay (:707-708 — recorded by the probe matchSnap).
+    fn render_sync(&mut self, hooks: &mut impl MatchHooks) {
+        // :657 — jit: the decrement IS the observable; the sign flips on
+        // the DECREMENTED value (JS comma operator `(f.hitShake--, ...)`).
+        let mut jit = [0.0f64; 2];
+        for i in 0..2 {
+            if self.f[i].hit_shake > 0.0 {
+                self.f[i].hit_shake -= 1.0;
+                let sign = if self.f[i].hit_shake % 2.0 != 0.0 {
+                    1.0
+                } else {
+                    -1.0
+                };
+                jit[i] = sign * 0.035;
+            }
+        }
+        // :658 — the wobble out…
+        for i in 0..2 {
+            self.f[i].x += jit[i];
+        }
+        // :659-663 — restoreYasurugiChestCap / restoreStandingBack /
+        // restoreEquippedStance / restoreOpponentGaze / sprites.update — the
+        // presentation layer (bone matrices; they READ fighter state and
+        // never write sim fields). Dropped per the classify-every-call rule.
+        // :664 — …and back in. The += / -= pair is NOT always bit-neutral,
+        // so both runs happen in source order.
+        for i in 0..2 {
+            self.f[i].x -= jit[i];
+        }
+        // :665-669 — applyOpponentGaze / applyEquippedStance /
+        // applyStandingBack / applyYasurugiChestCap / finishPortraitHair —
+        // presentation; dropped.
+        // :670-681 — the drop animation.
+        for i in 0..self.drops.len() {
+            // :671 const inAir = d.t < 1;
+            let in_air = self.drops[i].t < 1.0;
+            // :672 d.t = Math.min(1, d.t + 1 / 30);
+            self.drops[i].t = (self.drops[i].t + 1.0 / 30.0).min(1.0);
+            // :673-675 mesh position/rotation — render-only; dropped.
+            // :676-679 — the landing thud, once, on the frame t caps at 1.
+            if in_air && self.drops[i].t == 1.0 {
+                // :677 const weapon = d.f.def.weapon;
+                let weapon = self.f[self.drops[i].owner].def.weapon;
+                // :678-679
+                let name = if weapon == "tetsubo" {
+                    "clubHit"
+                } else if weapon == "bo" || weapon == "yumi" {
+                    "woodHit"
+                } else {
+                    "weaponDrop"
+                };
+                hooks.sfx(name);
+            }
+        }
+        // :682-689 — the camera target. ty/aim (:690-691) feed camY/camAim —
+        // fields the port does not carry (camera-only, never recorded) — so
+        // they stay with the U4 renderer.
+        let (a_x, a_y, a_z, b_x, b_y, b_z) = {
+            let (a, b) = (&self.f[0], &self.f[1]);
+            (a.x, a.y, a.z, b.x, b.y, b.z)
+        };
+        let mid = (a_x + b_x) / 2.0;
+        let dist = (a_x - b_x).abs();
+        // :683 focusZ — fed to the cam_depth lerp at :709. The cutFighter
+        // branch (:698-701) is dead in every harness stub (hud.cutFighter
+        // is never set; record-sim.mjs), so focusZ keeps the midpoint.
+        let focus_z = (a_z + b_z) / 2.0;
+        // :684 airborne = Math.max(a.y, b.y)
+        let airborne = a_y.max(b_y);
+        // :685 tx clamp ±(STAGE_HALF - 3.2)
+        let mut tx = (-data::STAGE_HALF + 3.2).max(mid.min(data::STAGE_HALF - 3.2));
+        // :688 VIEW = 2.0 — user-locked camera (research/renderer-wgpu.md;
+        // the feet-at-~82% composition is user-approved).
+        const VIEW: f64 = 2.0;
+        // :689 tz
+        let mut tz = (6.3 + (dist - 2.2).max(0.0) * 0.7 + airborne * 0.38) * VIEW
+            + (a_z - b_z).abs() * 0.42;
+        // :692-697 — the KO lean-in on the fallen during slow motion. (The
+        // ty/aim halves of :696 have no fields; the cutFighter branch
+        // :698-701 is dead.)
+        if self.phase == "ko" {
+            if let Some(l) = self.ko_loser {
+                if self.pf < 110.0 {
+                    // :694 k = Math.min(1, this.pf / 25)
+                    let k = (self.pf / 25.0).min(1.0);
+                    let l_x = self.f[l].x;
+                    // :695 — clamp (L.x * 2 + mid) / 3 to ±(STAGE_HALF - 2),
+                    // ease tx toward it
+                    let target = (-data::STAGE_HALF + 2.0)
+                        .max(((l_x * 2.0 + mid) / 3.0).min(data::STAGE_HALF - 2.0));
+                    tx += (target - tx) * k;
+                    // :696 tz *= 1 - 0.38 * k
+                    tz *= 1.0 - 0.38 * k;
+                }
+            }
+        }
+        // :702 — the camX/camZ lerps. (:703-704 camY/camAim — no fields.)
+        self.cam_x += (tx - self.cam_x) * 0.12;
+        self.cam_z += (tz - self.cam_z) * 0.08;
+        // :705-706 — the shake decay. sx/sy feed camera.position (:710 —
+        // not recorded); the TWO rng draws ARE recorded (the rngCalls
+        // canary) and must happen in source order.
+        if self.shake_t > 0.0 {
+            self.shake_t -= 1.0;
+            let _sx = (self.rng.next() - 0.5) * self.shake_mag;
+            let _sy = (self.rng.next() - 0.5) * self.shake_mag;
+            // :706 if (!this.shakeT) this.shakeMag = 0;
+            if self.shake_t == 0.0 {
+                self.shake_mag = 0.0;
+            }
+        }
+        // :707-708 — the punch decay. pz (:707) is the visual push-in
+        // (camera position — not recorded); the decay IS recorded (probe
+        // matchSnap).
+        if self.punch > 0.0 {
+            self.punch = (self.punch - 0.05).max(0.0);
+        }
+        // :709 — the camDepth lerp.
+        self.cam_depth += (focus_z - self.cam_depth) * 0.12;
+        // :710-721 — camera.position/lookAt, the lens shift (:715-719),
+        // arena dimTo (:720) and hud.update (:721) — render-only. Dropped.
+    }
+
+    /// `step()` (game.js:76-160) — one 60 Hz frame: the orchestration unit.
+    ///
+    /// Every leaf step() calls landed and gated in P4-P10 (update P4, hit
+    /// P7, grasp P8, projectiles/pillars P9, koStep P10d, timeUp P10c,
+    /// training P10e). What lands here is the frame order itself: the input
+    /// plumbing (readHumans/held), the freeze/hitstop/slow early returns,
+    /// the intro sequence, the round clock, the training regen, the update
+    /// pair (through the [`SimMatchHooks`] adapter), the knockdown/combo
+    /// bookkeeping, the contact loop, resolveHits, the projectile/pillar
+    /// ticks, the taunt exit, the train info tracking, koStep and the
+    /// sim-observable render slice.
+    ///
+    /// The AI branch of the intent map (game.js:116) is deferred to P11:
+    /// the fight-phase intent comes from the human reader, and a null human
+    /// intent in the fight phase is a loud tripwire until the AI slots exist.
+    pub fn step(&mut self, input: &mut impl InputSource, hooks: &mut impl MatchHooks) {
+        // :77 this.time += 1 / 60;
+        self.time += 1.0 / 60.0;
+        // :78-80 — sticks/buttons are read EVERY frame, hitstop included: a
+        // motion or press made during the freeze is kept in the buffer and
+        // comes out on the first frame they can act.
+        let human = self.read_humans(input);
+        // :81 — the training call site. dummyIntent (game.js:196-214) is
+        // b7: the ctor keeps dummy 'none' (:37) and record-sim has no
+        // --dummy flag, so the override branch is a loud tripwire, not a
+        // silent stub.
+        if self.train.is_some() {
+            let ti = human[0].map(|h| TrainIntent {
+                dir: Some(h.dir),
+                taunt: h.intent.taunt,
+                btn: h.intent.btn,
+                evade: h.intent.evade,
+                depth: h.intent.depth.unwrap_or(0.0),
+            });
+            self.train_input(ti.as_ref());
+            if self
+                .train
+                .as_ref()
+                .is_some_and(|t| t.dummy != "none")
+                && human[1].is_some()
+            {
+                unreachable!(
+                    "dummyIntent lands with b7 — train.dummy is 'none' in every recorded case"
+                );
+            }
+        }
+        // :94-96 — the freeze/hitstop/slow early returns run held() (the
+        // latch pass + render) and skip the rest of the frame. The slow
+        // counter still decrements; every third slowed frame (slow % 3 == 0)
+        // falls through to the full body.
+        if self.freeze > 0.0 {
+            self.freeze -= 1.0;
+            self.held(&human, hooks);
+            return;
+        }
+        if self.hitstop > 0.0 {
+            self.hitstop -= 1.0;
+            self.held(&human, hooks);
+            return;
+        }
+        if self.slow > 0.0 {
+            self.slow -= 1.0;
+            if self.slow % 3.0 != 0.0 {
+                self.held(&human, hooks);
+                return;
+            }
+        }
+        // :97
+        self.pf += 1.0;
+        // :98-109 — the intro.
+        if self.phase == "intro" {
+            if self.pf == self.reply_frame {
+                // :100 f[0].emoteCue = null — render cue; dropped.
+                let seconds = self.speak_intro(hooks, 1);
+                // :102 fightFrame = max(100, pf + ceil(seconds * 60) + 35)
+                // — the LIVE pf (the start_round seed uses the constructor
+                // estimate; this recompute is what the frames observe).
+                self.fight_frame = 100.0_f64.max(self.pf + (seconds * 60.0).ceil() + 35.0);
+            }
+            if self.pf == self.fight_frame - 30.0 {
+                hooks.announce("参る！ Fight!", "fight");
+                hooks.sfx("fight");
+            }
+            if self.pf >= self.fight_frame {
+                self.phase = "fight";
+                self.pf = 100.0;
+                for f in self.f.iter_mut() {
+                    // :107 f.emoteCue = null — render cue; dropped.
+                    f.to_neutral();
+                }
+            }
+        }
+        // :110-112 — the round clock. `!this.opts.training` ≡ Training::Off.
+        if self.phase == "fight"
+            && self.pf % 60.0 == 0.0
+            && self.opts.timer > 0.0
+            && self.opts.training == Training::Off
+        {
+            self.clock -= 1.0;
+            if self.clock <= 0.0 {
+                // :111 return this.timeUp() — the timeUp frame returns
+                // WITHOUT render() (the step exits here; timeUp sets no
+                // camera state).
+                self.time_up(hooks);
+                return;
+            }
+        }
+        // :113-118 — the frame intents.
+        let fight = self.phase == "fight";
+        let intents: [Intent; 2] = [
+            Self::frame_intent(fight, human[0]),
+            Self::frame_intent(fight, human[1]),
+        ];
+        // :119 — the training regen / rage burn.
+        if self.opts.training != Training::Off {
+            for i in 0..2 {
+                let f = &mut self.f[i];
+                // :119 — idle regen +8 capped at maxHp.
+                if f.hp < f.max_hp && f.state == State::Idle {
+                    f.hp = f.max_hp.min(f.hp + 8.0);
+                }
+                // :119 — rage burn.
+                if self.opts.training == Training::Rage {
+                    f.rage = 100.0;
+                    if !f.raging() {
+                        f.rage_t = 600.0;
+                    }
+                }
+            }
+        }
+        // :120-121 — a.update(intents[0], b); b.update(intents[1], a);
+        // The fighters are borrowed mutably for the pair, so the SimHooks
+        // the update consumes is the [`SimMatchHooks`] adapter — disjoint
+        // &mut references to the match fields the hooks touch, routed
+        // through the same static field helpers the Match methods use.
+        let [fa, fb] = &mut self.f;
+        {
+            let mut sim = SimMatchHooks {
+                mh: &mut *hooks,
+                projectiles: &mut self.projectiles,
+                pillars: &mut self.pillars,
+                drops: &mut self.drops,
+                freeze: &mut self.freeze,
+                shake_t: &mut self.shake_t,
+                shake_mag: &mut self.shake_mag,
+                shake_enabled: self.shake_enabled,
+                opp: &*fb,
+            };
+            fa.update(&intents[0], fb, &mut sim);
+        }
+        {
+            let mut sim = SimMatchHooks {
+                mh: &mut *hooks,
+                projectiles: &mut self.projectiles,
+                pillars: &mut self.pillars,
+                drops: &mut self.drops,
+                freeze: &mut self.freeze,
+                shake_t: &mut self.shake_t,
+                shake_mag: &mut self.shake_mag,
+                shake_enabled: self.shake_enabled,
+                opp: &*fa,
+            };
+            fb.update(&intents[1], fa, &mut sim);
+        }
+        // :122-131 — the knockdown bookkeeping.
+        for i in 0..2 {
+            // :124 — a body hitting the floor.
+            let floor_hit = {
+                let f = &self.f[i];
+                f.prev_state == Some(State::Knockdown)
+                    && (f.state == State::Down || f.state == State::Ko)
+            };
+            if floor_hit {
+                // :125 — fx.dust ×3 — render-only; dropped.
+                let mag = if self.f[i].hp <= 0.0 { 9.0 } else { 4.0 };
+                // :126 — this.shake(f.hp <= 0 ? 9 : 4)
+                self.shake(mag);
+            }
+            // :128-129 — reversalMove: set here, read ONLY by the HUD
+            // callout (game.js:436) — render-only; dropped (matchsim.rs
+            // documents it).
+            // :130 — f.prevState = f.state;
+            let st = self.f[i].state;
+            self.f[i].prev_state = Some(st);
+        }
+        // :132 — `if (this.combo)` — combo is always the array (ctor :36),
+        // so the guard never skips. forEach runs i = 0 then i = 1; an
+        // opponent state outside the hitstun family (KO included) ends
+        // side i's combo.
+        for i in 0..2 {
+            let opp_state = self.f[1 - i].state;
+            let hurt_family = matches!(
+                opp_state,
+                State::Hitstun | State::Knockdown | State::Stunned | State::Down | State::Ko
+            );
+            if !hurt_family && self.combo[i] != 0.0 {
+                self.combo[i] = 0.0;
+                // :132 — hud.comboEnd?.(i + 1)
+                hooks.combo_end(i as i32 + 1);
+            }
+        }
+        self.face_each_other(); // :133
+        if self.grasp.is_some() {
+            // :134 — if (this.grasp) this.updateGrasp();
+            self.update_grasp(hooks);
+        }
+        self.push_apart(); // :135
+        // :136-137 — grabs and shouts fire their contact on the startup
+        // frame, seeing both fighters' current positions and i-frames
+        // (resolveHits has not run yet).
+        for i in 0..2 {
+            let contact = {
+                let f = &self.f[i];
+                if f.state != State::Attack {
+                    None
+                } else {
+                    f.move_.as_ref().and_then(|m| {
+                        if f.mf == m.startup {
+                            m.contact
+                        } else {
+                            None
+                        }
+                    })
+                }
+            };
+            if let Some(c) = contact {
+                match c {
+                    Contact::TryGrab { sp } => self.try_grasp(i, sp, hooks),
+                    Contact::Shout { sp } => self.shout(i, sp, hooks),
+                }
+            }
+        }
+        self.resolve_hits(hooks); // :138
+        self.update_projectiles(hooks); // :139
+        self.update_pillars(hooks); // :140
+        // :141-145 — entry is tick one (sf 0); keep even the final tick
+        // vulnerable until every contact resolves.
+        for i in 0..2 {
+            let exit = {
+                let f = &self.f[i];
+                f.state == State::Taunt
+                    && (self.phase != "fight" || f.sf + 1.0 >= data::TAUNT_TICKS)
+            };
+            if exit {
+                if self.phase == "fight" {
+                    // :143 — this.gainRage(f, 15)
+                    self.gain_rage(i, 15.0, hooks);
+                }
+                // :144 — f.toNeutral()
+                self.f[i].to_neutral();
+            }
+        }
+        // :146-149 — fx.rageFlame / fx.slash — render-only particle passes;
+        // dropped (they read fighter state and write GPU queues only).
+        // :150-157 — the train info tracking.
+        if let Some(t) = self.train.as_mut() {
+            // :152 — `f.move !== this.train.lastMove` is OBJECT identity;
+            // the port mirrors it with move_serial (fresh per activation,
+            // bumped in Fighter::begin — value equality would wrongly
+            // suppress the rebuild when the same move object re-activates).
+            let rebuild = {
+                let f = &self.f[0];
+                f.state == State::Attack
+                    && f.move_.is_some()
+                    && t.last_move_serial != Some(f.move_serial)
+            };
+            if rebuild {
+                let (name, startup, active, recovery) = {
+                    let m = self.f[0].move_.as_ref().expect("rebuild ⇒ move present");
+                    // :154 — m.special ? (m.def?.name ?? m.name) : m.name
+                    let name = if m.special {
+                        m.def.map(|d| d.name).unwrap_or(m.name)
+                    } else {
+                        m.name
+                    };
+                    (name, m.startup + 1.0, m.active, m.recovery)
+                };
+                // :153 — lastMove = m — the serial snapshot IS the identity.
+                t.last_move_serial = Some(self.f[0].move_serial);
+                t.info = Some(TrainInfo {
+                    name,
+                    startup,
+                    active,
+                    recovery,
+                    on_block: None,
+                    on_hit: None,
+                    dmg: 0.0,
+                });
+            }
+            // :156 — comboEnded when the dummy is out of the hitstun family;
+            // the `state !== 'ko'` clause is redundant with the list (ko is
+            // absent from it) but kept for auditability.
+            let st1 = self.f[1].state;
+            if !matches!(st1, State::Hitstun | State::Knockdown | State::Stunned | State::Down)
+                && st1 != State::Ko
+            {
+                t.combo_ended = true;
+            }
+        }
+        if self.phase == "ko" {
+            // :158 — this.koStep()
+            self.ko_step(hooks);
+        }
+        // :159 — this.render() — the sim-observable slice.
+        self.render_sync(hooks);
+    }
+}
+
+/// The P6e bridge between `Fighter::update`'s [`SimHooks`] and the Match's
+/// live state (game.js:120-121 — `a.update(intents[0], b)` reaches the game
+/// object through `this.game`). [`Fighter::update`] takes the hooks by
+/// `&mut`, and the fighters are borrowed mutably by the update pair, so the
+/// adapter cannot BE the Match — it holds disjoint `&mut` references to the
+/// fields the hooks touch and routes through the same static field helpers
+/// the Match methods use (shake_fields / super_flash_fields / on_pickup_into
+/// / spawn_projectile_into / push_pillar / teleport_into).
+///
+/// The presentation-only hooks (dust / aura / notes / heal_numbers / quake /
+/// breath_fx) are no-ops per the classify-every-call rule: they write GPU
+/// queues and DOM text, never sim state, and the recorded schemas
+/// (record-sim.mjs, probe_train.mjs) do not observe them.
+struct SimMatchHooks<'a, H: MatchHooks> {
+    /// The step-level match hooks (announce/sfx/popup/voice/...).
+    mh: &'a mut H,
+    projectiles: &'a mut Vec<Projectile>,
+    pillars: &'a mut Vec<Pillar>,
+    drops: &'a mut Vec<Drop>,
+    freeze: &'a mut f64,
+    shake_t: &'a mut f64,
+    shake_mag: &'a mut f64,
+    /// settings.shake (record-sim.mjs:112 pins it true).
+    shake_enabled: bool,
+    /// The opponent — `Fighter::update`'s second argument; the teleport and
+    /// pillar hooks read its position/facing (game.js:324/:336).
+    opp: &'a Fighter,
+}
+
+impl<H: MatchHooks> SimHooks for SimMatchHooks<'_, H> {
+    /// fx.dust (fighter.js:217 dash / :129 slam) — render-only.
+    fn dust(&mut self, _x: f64, _y: f64, _dir: f64, _z: f64) {}
+    /// game.audio.sfx(name, delay, vol) — the harness stubs record the NAME
+    /// only (record-sim.mjs audio stub; probe_train.mjs records
+    /// ['sfx', name]), so delay/vol route nowhere.
+    fn sfx(&mut self, name: &str, _delay: f64, _vol: f64) {
+        self.mh.sfx(name);
+    }
+    /// game.onPickup (game.js:482-485) — remove the drop record, clear
+    /// weaponDrop, popup + sfx.
+    fn weapon_pickup(&mut self, f: &mut Fighter) {
+        Match::on_pickup_into(self.drops, f, self.mh);
+    }
+    /// The drop lookup for the pickup path (fighter.js:181) — JS reads the
+    /// drop record's position implicitly; the port resolves the id.
+    fn drop_pos(&self, id: u64) -> Option<(f64, f64)> {
+        self.drops.iter().find(|d| d.id == id).map(|d| (d.x, d.z))
+    }
+    /// game.audio.voice (fighter.js:347, :356) — the fighter-side sites
+    /// never pass a quote index (only speakIntro does, via MatchHooks::voice
+    /// directly), so index routes as None.
+    fn voice(&mut self, id: &str, line: &str, side: i32, chance: f64) {
+        let _ = self.mh.voice(id, line, side, chance, None);
+    }
+    /// fx.aura (fighter.js:320, :370, :424) — render-only.
+    fn aura(&mut self, _f: &Fighter, _color: u32, _frames: f64) {}
+    /// game.popup (game.js:649 — `color = 0xffffff` default) — the absent
+    /// source coalesces to white, exactly as the JS default parameter does.
+    fn popup(&mut self, f: &Fighter, text: &str, color: Option<u32>) {
+        self.mh.popup(f.side, text, color.unwrap_or(0xffffff));
+    }
+    /// fx.notes (fighter.js:295 — song special) — render-only.
+    fn notes(&mut self, _f: &Fighter) {}
+    /// fx.healNumbers (fighter.js:428) — render-only.
+    fn heal_numbers(&mut self, _f: &Fighter, _n: f64) {}
+    /// fx.quake (fighter.js:397 — leap landing) — render-only.
+    fn quake(&mut self, _x: f64, _color: u32, _z: f64) {}
+    /// game.shake (game.js:652; fighter.js:398 leap landing) — routes
+    /// through the static helper.
+    fn shake(&mut self, mag: f64) {
+        Match::shake_fields(self.shake_enabled, self.shake_t, self.shake_mag, mag);
+    }
+    /// breath cone fx (fighter.js:392) — render-only.
+    fn breath_fx(&mut self, _f: &Fighter, _breath: Breath) {}
+    /// game.superFlash (game.js:543-549; fighter.js:283) — freeze + cut-in.
+    fn super_flash(&mut self, f: &Fighter, sp: &Special) {
+        Match::super_flash_fields(self.freeze, f.def.id, sp.name, self.mh);
+    }
+    /// game.spawnProjectile (game.js:555-560; fighter.js:290/:295) — side 1
+    /// → f[0], side 2 → f[1] (Match::f is side-ordered).
+    fn spawn_projectile(
+        &mut self,
+        f: &mut Fighter,
+        proj: &Proj,
+        strength: f64,
+        is_super: bool,
+        return_weapon: bool,
+    ) {
+        let owner_idx = if f.side == 1 { 0 } else { 1 };
+        Match::spawn_projectile_into(
+            self.mh,
+            self.projectiles,
+            f,
+            owner_idx,
+            proj,
+            strength,
+            is_super,
+            return_weapon,
+        );
+    }
+    /// game.spawnPillar (fighter.js:336) — the pillar targets the opponent's
+    /// position (the hook has no explicit target; JS spawnPillar reads the
+    /// opponent off the game).
+    fn spawn_pillar(&mut self, f: &Fighter, sp: &'static Special) {
+        let owner_idx = if f.side == 1 { 0 } else { 1 };
+        Match::push_pillar(self.pillars, owner_idx, self.opp.x, self.opp.z, sp);
+    }
+    /// game.teleportBehind (game.js:324; fighter.js:324) — behind the
+    /// opponent.
+    fn teleport_behind(&mut self, f: &mut Fighter) {
+        Match::teleport_into(f, self.opp.x, self.opp.z, self.opp.facing, self.mh);
     }
 }
 

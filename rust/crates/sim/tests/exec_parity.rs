@@ -308,7 +308,7 @@ impl rokugan_sim::fighter::SimHooks for RecHooks {
             ],
         );
     }
-    fn spawn_pillar(&mut self, f: &Fighter, sp: &Special) {
+    fn spawn_pillar(&mut self, f: &Fighter, sp: &'static Special) {
         self.push("spawnPillar", vec![Arg::Num(f.side as f64), Arg::Str(sp.id.to_string())]);
     }
     fn teleport_behind(&mut self, f: &mut Fighter) {

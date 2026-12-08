@@ -172,7 +172,7 @@ impl SimHooks for StubHooks {
         _return_weapon: bool,
     ) {
     }
-    fn spawn_pillar(&mut self, _f: &Fighter, _sp: &rokugan_sim::model::Special) {}
+    fn spawn_pillar(&mut self, _f: &Fighter, _sp: &'static rokugan_sim::model::Special) {}
     fn teleport_behind(&mut self, _f: &mut Fighter) {}
 }
 

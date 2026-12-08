@@ -12,6 +12,7 @@
 
 pub mod data;
 pub mod fighter;
+pub mod input;
 pub mod jsmath;
 pub mod matchsim;
 pub mod model;

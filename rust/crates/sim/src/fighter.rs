@@ -224,6 +224,29 @@ impl Intent {
             taunt: false,
         }
     }
+
+    /// game.js:115 `{ x: 0 }` — the dead intent handed to `update` outside the
+    /// fight phase. Every other key is JS `undefined`; the sim-side stand-ins
+    /// are the falsy defaults. `strength: 0.0` (not neutral's 1.0) mirrors the
+    /// undefined-is-falsy reads: nothing reads `intent.strength` directly —
+    /// the buffered strength always comes from a reader intent (input.js:215,
+    /// which always sets 0/1/2) or the AI base (P11) — and the recorded
+    /// schema keeps only `{x, up, down}` (record-sim.mjs:148).
+    pub const fn nonfight() -> Intent {
+        Intent {
+            x: 0.0,
+            up: false,
+            down: false,
+            btn: None,
+            motion: None,
+            strength: 0.0,
+            dash: 0.0,
+            super_req: false,
+            evade: false,
+            depth: None,
+            taunt: false,
+        }
+    }
 }
 
 /// `this.buffer` (fighter.js:99) — a copy of the intent plus the countdown and
@@ -485,6 +508,14 @@ pub struct Fighter {
 
     // move (fighter.js:44)
     pub move_: Option<Move>,
+    /// Per-fighter activation counter — the stand-in for the JS move OBJECT
+    /// identity that `train`'s info tracking compares (game.js:152
+    /// `f.move !== this.train.lastMove`). JS builds a fresh move literal per
+    /// activation, so two activations of the SAME move are distinct objects;
+    /// a value comparison in Rust would wrongly suppress the rebuild. Bumped
+    /// in `begin` (the single `move_ = Some(m)` site); never reset (JS's
+    /// `lastMove` also survives round resets — the record is ctor-only, :37).
+    pub move_serial: u64,
     pub mf: f64,
     pub hit_count: f64,
     pub last_hit_f: f64,
@@ -560,6 +591,7 @@ impl Fighter {
             evade_dir: 0.0,
             frozen_evade: None,
             move_: None,
+            move_serial: 0,
             mf: 0.0,
             hit_count: 0.0,
             last_hit_f: -99.0,
@@ -1540,6 +1572,9 @@ impl Fighter {
         let special = m.special;
         let super_move = m.super_move;
         self.move_ = Some(m);
+        // game.js:152 identity stand-in (see the field doc): every activation
+        // is a distinct "object" for the train info tracking.
+        self.move_serial += 1;
         self.mf = 0.0;
         self.state = State::Attack;
         self.sf = 0.0;
@@ -1824,7 +1859,7 @@ impl SimHooks for NoopHooks {
         _return_weapon: bool,
     ) {
     }
-    fn spawn_pillar(&mut self, _f: &Fighter, _sp: &Special) {}
+    fn spawn_pillar(&mut self, _f: &Fighter, _sp: &'static Special) {}
     fn teleport_behind(&mut self, _f: &mut Fighter) {}
 }
 
@@ -1876,7 +1911,7 @@ pub trait SimHooks {
         return_weapon: bool,
     );
     /// `game.spawnPillar(f, sp)` (fighter.js:336).
-    fn spawn_pillar(&mut self, f: &Fighter, sp: &Special);
+    fn spawn_pillar(&mut self, f: &Fighter, sp: &'static Special);
     /// `game.teleportBehind(f)` (fighter.js:324).
     fn teleport_behind(&mut self, f: &mut Fighter);
 }
