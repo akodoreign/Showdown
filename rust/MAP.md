@@ -176,7 +176,8 @@ js/anim 6,089 lines, assets/, art/True3d, desktop/ packaging, ADR-004 feature
 list). Items added by pass 2 are marked (+).
 
 - [x] U0 determinism · [x] U1 sim core · [x] U2 CPU AI
-- [ ] U3 anim — motion bank loader (humanoid-motions.json/.bin + local-motions-pack),
+- [ ] U3 anim — [x] U3b track sampler + native records (accd9ab); [ ] U3c rig foundation
+      (GLB skeleton + three-exact Object3D transforms, shared with U4); motion bank loader (humanoid-motions.json/.bin + local-motions-pack),
       sampler/retarget (fighter-pose.js, pose-math.js), animator.js state→clip,
       humanoid-playback.js, per-character pose modules (js/anim/*: grips, flourishes,
       evasion, impact/ko fits, emotes) — parity gate vs JS-sampled bone transforms
