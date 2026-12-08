@@ -155,3 +155,22 @@ attract tour, decals); the GitHub release ships only at the ADR-004 bar.
 Consequences: Work spans sessions; the checked cutover list lives in MAP.md
 ("Cutover checklist") and progress in HANDOFF.md. v0.91.2 stays the latest
 release until cutover.
+
+## ADR-012: JS frozen; the Rust port is upgrade-first everywhere (supersedes ADR-002 parity bar)
+
+Status: Accepted 2026-12-08 (user: "we have a js release as a zip, its time to
+move on to full upgrades"; "Combat and AI are open for upgrades too; retire the
+sim parity gates when they block an improvement").
+Context: v0.91.2 ships the JS game as a zip. Keeping js/ runnable or bit-exact
+parity for U3-U8 costs effort that buys the player nothing.
+Decision: js/ is frozen as a design reference only and need not keep working.
+U3-U8 drop bit-exact JS gates: build the best Rust-native version (idiomatic
+glam/wgpu math, cleaner data models) and verify with Rust tests, golden
+replays of the Rust build, and screenshots. Assets may be upgraded (e.g. the
+fighter GLBs become 65-bone mixamorig: Mixamo rigs). Combat and AI are open
+for upgrades; the U1/U2 sim/AI parity gates stay as regression tests until an
+improvement needs them retired, which is then done deliberately and noted in
+CHANGELOG-live.md.
+Unchanged: the camera framing (VIEW=2.0, feet ~82%) and fighter sizes (ADR-002
+look lock); determinism (ADR-007); portability (ADR-005); the ADR-004/011
+cutover-release bar.
