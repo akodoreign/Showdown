@@ -44,7 +44,9 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libasound2-dev libudev-dev pkg-config
+          # libdbus-1-dev: libdbus-sys (pulled in by the Linux gamepad/audio
+          # backend stack) panics in its build script without dbus-1.pc.
+          sudo apt-get install -y libasound2-dev libudev-dev libdbus-1-dev pkg-config
 
       - name: Cache cargo
         uses: actions/cache@v4
