@@ -1,0 +1,109 @@
+name: Rust port
+
+on:
+  push:
+    branches: [Qwen-4-test, main]
+    paths:
+      - "rust/**"
+      # story/validate tests read real repo assets (stages.json, bust dirs) and the
+      # motion pack + fighter GLBs live outside rust/, so asset changes matter too.
+      - "art/**"
+      - "assets/**"
+      - "js/anim/local-motions-pack/**"
+      - ".github/workflows/rust-port.yml"
+  pull_request:
+    paths:
+      - "rust/**"
+      - "art/**"
+      - "assets/**"
+      - "js/anim/local-motions-pack/**"
+      - ".github/workflows/rust-port.yml"
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # GitHub's images ship a stable rustc/cargo preinstalled; naming an
+      # unverified third-party toolchain action here would be a guess.
+      - name: rustc version
+        run: rustc --version && cargo --version
+
+      - name: Install Linux audio/input deps
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libudev-dev pkg-config
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('rust/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-cargo-
+
+      # One compile+test pass; --all-targets so tests/examples are all checked.
+      # GPU-dependent tests are #[ignore]d, so adapter-less runners stay green.
+      - name: Build and test (diagnostics captured)
+        working-directory: rust
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo test --workspace --all-targets 2>&1 | tee /tmp/cargo.log
+
+      - name: Zero compiler diagnostics gate
+        shell: bash
+        run: |
+          if grep -qE "^(warning|error)" /tmp/cargo.log; then
+            grep -nE "^(warning|error)" /tmp/cargo.log | head -40 || true
+            echo "::error::compiler diagnostics found — the port gate is 0 warnings"
+            exit 1
+          fi
+          echo "clean: no compiler diagnostics"
+
+  release-windows:
+    name: Windows x64 release artifact
+    needs: test
+    if: github.ref == 'refs/heads/Qwen-4-test'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # crates/app is a lib stub until U8 part 1 lands; skip rather than fail.
+      - name: Check for an app binary target
+        id: gate
+        shell: bash
+        run: |
+          if [ -f rust/crates/app/src/main.rs ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::crates/app has no src/main.rs yet — skipping release build"
+          fi
+
+      - name: Build release
+        if: steps.gate.outputs.ready == 'true'
+        working-directory: rust
+        run: cargo build --release -p rokugan-app
+
+      - name: Upload exe
+        if: steps.gate.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rokugan-showdown-windows-x64
+          path: rust/target/release/*.exe
+          if-no-files-found: error
