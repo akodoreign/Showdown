@@ -152,5 +152,20 @@
    "middleFollow": 0.3,
    "farFollow": 0.12
   }
+ },
+ "tomb_of_iuchiban": {
+  "seed": 555,
+  "fit": [
+   89.27921782102231,
+   0.4322396218776703
+  ],
+  "top": 0.5702,
+  "bot": -0.5298,
+  "layers": {
+   "center": 0.5,
+   "floor": 0.4794,
+   "middleFollow": 0.45,
+   "farFollow": 0.1
+  }
  }
 }

@@ -180,6 +180,31 @@ middle and floor layers.
 Optional `[WAN]` clip for story mode: the 5 s transition where the Ryoko Owari arena's walls peel away like lacquer
 and reveal the tomb, rendered from the picked tomb painting as the start frame (see `C:\AI\wan-batch\README.md`).
 
+## Build status (2026-12-09, Claude Code)
+
+**Built, ready to import** (same pipeline and file set as the other stages):
+
+| Piece | File | Notes |
+|---|---|---|
+| Painting | `assets/stages/tomb_of_iuchiban.webp` | seed 555 of 6 (`art/backdrops/tomb_of_iuchiban_{111..666}.png`, sheet `_tomb_of_iuchiban_sheet.png`). Colonnade with 18 dark pillar gaps, central arch with a red-lit door, broad stone floor |
+| Depth | `assets/stages/tomb_of_iuchiban_depth.png` | horizon row 0.52, foot line 0.69 |
+| Layers | `assets/stages/tomb_of_iuchiban_middle.webp`, `_far.webp` | profile `tomb_of_iuchiban` in `tools/stage_layers.py`: whole painting is the middle layer with the 18 pillar gaps cut as openings (rows 57–97); hall ends and the arch stay solid. Far plate is an inpainted dark blur, on purpose: the gauntlet draws over it |
+| `stages.json` | entry `tomb_of_iuchiban` | seed 555, fit [89.28, 0.432], top 0.5702, bot -0.5298, layers center 0.50 / floor 0.4794 / middleFollow 0.45 / farFollow 0.10 |
+| Trap gauntlet | `assets/stages/tomb_of_iuchiban_gauntlet.wgsl` | `tomb_gauntlet(far_uv, time, wake) -> vec3<f32>`, add to the far layer colour. 36 anchors (2 per gap), 6 trap types, chains + singles, deterministic, brightness capped. **Validated with naga 31.0.1** (the wgpu version in use). Not yet seen running: tune timing and brightness in the game |
+
+**Not done yet (for the implementer):**
+1. A backdrop renderer in the Rust render crate, if it isn't there yet (the JS `js/backdrop.js` is the reference), with a far-layer effect hook; include the WGSL above for this stage, and port `js/kaiu-siege.js` through the same hook.
+2. `ArenaDef` in `render/src/arenas.rs` (array length 10 → 11):
+   `a("tomb_of_iuchiban", "Tomb of Iuchiban", 0.0, [0x0c0608, 0x4a0e14], 0x1e0a10, 0xa8ffd8, true, true),`
+   Note: the painting came out less red than planned (teal-grey stone, red light from the ceiling lantern and the
+   arch). Compare against the picture and consider a slightly cooler sky.
+3. Music: `ARENA_MUSIC` in `crates/audio/src/assets.rs` (also length 10 → 11) needs a `tomb_of_iuchiban` track.
+4. `bloodmist` ambience; `tomb_wake` driven from the boss phases; the `veins` overlay (not generated yet; an
+   emissive mask can also be procedural in the shader).
+5. Stage select entry, locked until a story clear.
+6. The painting has no visible upper trap gallery (SDXL ignored that part of the prompt). If the gauntlet reads too
+   small through the gaps, the upper red band (rows 0–50) is free for more anchors.
+
 ## Checklist
 
 1. Add the prompt, paint 4–8 seeds, pick one (`gen_backdrops.py paint` / `sheet` / `pick`).
