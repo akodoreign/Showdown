@@ -12,7 +12,7 @@
 //!   galley at an offset with a darkened color — a documented approximation of
 //!   the JS glow/shadow effects (research/ui-native.md §fonts).
 
-use egui::{Color32, Context, FontData, FontDefinitions, FontFamily, TextStyle, WidgetText};
+use egui::{Color32, Context, FontData, FontDefinitions, FontFamily, FontId, RichText, WidgetText};
 use std::sync::Arc;
 
 // ---------------------------------------------------------------- palette
@@ -26,7 +26,7 @@ pub const RED: Color32 = Color32::from_rgb(0xc0, 0x27, 0x2d);
 /// `--gold` (#e8b84a) — gold accent (banners, hanko rims, highlights).
 pub const GOLD: Color32 = Color32::from_rgb(0xe8, 0xb8, 0x4a);
 /// Panel lacquer `rgba(14,10,8,.82)`.
-pub const PANEL: Color32 = Color32::from_rgba_unmultiplied(14, 10, 8, 209);
+pub const PANEL: Color32 = Color32::from_rgba_premultiplied(11, 8, 7, 209);
 /// Deeper panel (VS screen halves, cards).
 pub const PANEL_DEEP: Color32 = Color32::from_rgb(0x10, 0x0b, 0x09);
 /// Select highlight for player 1 (`#ff4a3a`).
@@ -51,7 +51,7 @@ pub const FLASH: Color32 = Color32::from_rgb(0xff, 0xf4, 0xe0);
 pub const FRAME_GOOD: Color32 = Color32::from_rgb(0x8f, 0xe0, 0x8a);
 pub const FRAME_BAD: Color32 = Color32::from_rgb(0xff, 0x7a, 0x60);
 /// Outline / hairline color used around panels and cells.
-pub const HAIRLINE: Color32 = Color32::from_rgba_unmultiplied(244, 236, 220, 56);
+pub const HAIRLINE: Color32 = Color32::from_rgba_premultiplied(54, 52, 48, 56);
 
 /// Parse `#rrggbb` (the format every color in js/roster.js + css uses).
 #[must_use]
@@ -100,31 +100,24 @@ pub fn install_fonts(ctx: &Context) {
     // Latin + full CJK), matching the JS `--brush` stack's role.
     defs.families
         .insert(FontFamily::Name(BRUSH.into()), vec![BRUSH.to_owned()]);
-    // Proportional chain: keep egui's built-in Latin first (Segoe-UI-like
-    // sans per `--sans` intent), fall through to Shippori for CJK the default
-    // fonts lack. Per-glyph fallback walks the family list in order.
-    if let Some(prop) = defs.families.get_mut(&FontFamily::Proportional) {
-        if !prop.iter().any(|f| f == BRUSH) {
-            prop.push(BRUSH.to_owned());
-        }
-    }
+    // Keep the binary limited to the bundled OFL font, including headless builds.
+    defs.families
+        .insert(FontFamily::Proportional, vec![BRUSH.to_owned()]);
+    defs.families
+        .insert(FontFamily::Monospace, vec![BRUSH.to_owned()]);
     ctx.set_fonts(defs);
 }
 
-/// A [`TextStyle`] using the brush family at `size` points.
+/// A [`FontId`] using the brush family (Shippori Mincho) at `size` points.
 #[must_use]
-pub fn brush(size: f32) -> TextStyle {
-    TextStyle {
-        family: FontFamily::Name(BRUSH.into()),
-        size,
-        ..Default::default()
-    }
+pub fn brush(size: f32) -> FontId {
+    FontId::new(size, FontFamily::Name(BRUSH.into()))
 }
 
 /// Wrap text so a widget renders it in the brush family.
 #[must_use]
 pub fn brush_text(text: impl Into<String>, size: f32) -> WidgetText {
-    WidgetText::from(text.into()).font_id(egui::FontId::proportional(size).family(FontFamily::Name(BRUSH.into())).size(size))
+    RichText::new(text.into()).font(brush(size)).into()
 }
 
 // ---------------------------------------------------------------- easing
@@ -180,15 +173,32 @@ pub fn shadow_text(
     color: Color32,
 ) {
     let shadow = Color32::from_rgba_unmultiplied(0, 0, 0, (color.a() as u16 * 45 / 100) as u8);
-    painter.text(pos + egui::vec2(1.5, 2.0), anchor, text, font_id.clone(), shadow);
-    painter.text(pos + egui::vec2(-1.5, 2.0), anchor, text, font_id.clone(), shadow);
+    painter.text(
+        pos + egui::vec2(1.5, 2.0),
+        anchor,
+        text,
+        font_id.clone(),
+        shadow,
+    );
+    painter.text(
+        pos + egui::vec2(-1.5, 2.0),
+        anchor,
+        text,
+        font_id.clone(),
+        shadow,
+    );
     painter.text(pos, anchor, text, font_id.clone(), color);
 }
 
 /// Rounded-rect panel fill + hairline, the `.panel` / `--panel` CSS idiom.
 pub fn panel(painter: &egui::Painter, rect: egui::Rect, radius: f32) {
     painter.rect_filled(rect, radius, PANEL);
-    painter.rect_stroke(rect, radius, egui::Stroke::new(1.0, HAIRLINE), egui::StrokeKind::Inside);
+    painter.rect_stroke(
+        rect,
+        radius,
+        egui::Stroke::new(1.0, HAIRLINE),
+        egui::StrokeKind::Inside,
+    );
 }
 
 #[cfg(test)]
@@ -232,6 +242,6 @@ mod tests {
         let ctx = Context::default();
         install_fonts(&ctx);
         ctx.begin_pass(egui::RawInput::default());
-        ctx.end_pass();
+        ctx.end_pass().textures_delta.clear();
     }
 }

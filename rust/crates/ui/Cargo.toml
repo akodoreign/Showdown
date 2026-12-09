@@ -7,11 +7,12 @@ description = "Rokugan Showdown U7: egui screen flow (title/select/stage/HUD/opt
 [dependencies]
 # UI core is pure CPU (egui context + widgets + tessellation): headless-testable
 # without a window or GPU. The wgpu painter below consumes its FullOutput.
-egui = "0.38"
+egui = { version = "0.38", default-features = false, features = ["bytemuck"] }
 # Optional winit event bridge (WindowEvent -> egui::RawInput). Same winit 0.30
 # line as rokugan-input, so the workspace keeps a single winit version.
 egui-winit = { version = "0.38", optional = true }
 
+winit = { version = "0.30", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
@@ -26,7 +27,6 @@ image = { version = "0.25", default-features = false, features = ["png", "webp"]
 
 # Painter + offscreen verification (same wgpu major as rokugan-render: 31).
 wgpu = "31"
-pollster = "0.4"
 bytemuck = { version = "1", features = ["derive"] }
 
 [features]
@@ -34,6 +34,7 @@ default = ["winit-bridge"]
 winit-bridge = ["dep:egui-winit"]
 
 [dev-dependencies]
+pollster = "0.4"
 # Examples/tests composite the UI over real 3D frames rendered by the render
 # crate (headless PNG path) — a dev-dep keeps the library itself decoupled from
 # rokugan-render, whose swapchain stays private (see the integration seam in
