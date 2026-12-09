@@ -47,7 +47,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let heights: Vec<f32> = fighter_ids.iter().map(|id| FighterAsset::load_id(&root, id).map(|f| f.height).unwrap_or(1.8)).collect();
     let n = fighter_ids.len();
     let positions: Vec<Vec3> = (0..n)
-        .map(|i| Vec3::new(if n == 1 { 0.0 } else { -1.5 + 3.0 * i as f32 / (n - 1) as f32 }, 0.0, 0.0))
+        .map(|i| {
+            let x = if n == 1 { 0.0 } else { -1.5 + 3.0 * i as f32 / (n - 1) as f32 };
+            Vec3::new(x, asset.lane_support(x, 0.0).unwrap_or(0.0), 0.0)
+        })
         .collect();
     let frames: Vec<FighterFrame> = positions.iter().zip(&heights).map(|(p, ht)| FighterFrame { position: *p, height: *ht }).collect();
     let half = asset.max.x.min(-asset.min.x).max(4.0);
@@ -98,7 +101,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             let tx = ((uvs.x * img.width as f32) as i32).rem_euclid(img.width as i32) as u32;
             let ty = ((uvs.y * img.height as f32) as i32).rem_euclid(img.height as i32) as u32;
             let o = (ty * img.width + tx) as usize * 4;
-            let cut = wpos.z > LANE_Z && wpos.y > LANE_Y;
+            let face = (p[1] - p[0]).cross(p[2] - p[0]);
+            let riser = arena_id == "kakita_garden" && (wpos.z + 0.49).abs() < 0.10
+                && wpos.y > -0.195 && face.y.abs() < 0.35 * face.length();
+            let cut = std::env::var_os("ROKUGAN_NO_LANE_CUT").is_none()
+                && (riser || (wpos.z > LANE_Z && wpos.y > LANE_Y));
             println!(
                 "  hit#{rank} t={t:.2} w=({:+.2},{:+.2},{:+.2}) submesh {si} texel ({tx},{ty}) rgb {}{} n=({:.2},{:.2},{:.2}) uv=({:.3},{:.3})",
                 wpos.x, wpos.y, wpos.z,

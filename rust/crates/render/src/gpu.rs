@@ -103,7 +103,7 @@ pub struct FrameUniform {
 /// Fighters that get a contact shadow blob.
 pub const MAX_CONTACTS: usize = 4;
 /// Contact shadow radius (metres).
-pub const CONTACT_RADIUS: f32 = 0.55;
+pub const CONTACT_RADIUS: f32 = 0.82;
 
 /// js/arena.js clearLane: geometry nearer than this z and above `LANE_Y`
 /// is cut away so props never hide the fighters.
@@ -180,6 +180,7 @@ struct GpuFighter {
     index_count: u32,
     material: wgpu::BindGroup,
     joints: usize,
+    feet_y: f32,
 }
 
 struct GpuSubmesh {
@@ -192,6 +193,7 @@ struct GpuSubmesh {
 struct GpuArena {
     submeshes: Vec<GpuSubmesh>,
     draw: wgpu::BindGroup,
+    trim_kakita_riser: bool,
 }
 
 struct DrawSlot {
@@ -642,6 +644,7 @@ impl Renderer {
             index_count: asset.indices.len() as u32,
             material: self.upload_texture(&asset.id, &asset.base_color),
             joints: asset.joint_count(),
+            feet_y: asset.feet_y,
         };
         self.fighters.push(f);
         Ok(FighterId(self.fighters.len() - 1))
@@ -662,7 +665,11 @@ impl Renderer {
         let slot = self.draw_slot();
         let bytes = draw_uniform_bytes(Mat4::IDENTITY, Vec3::ONE, 0.0, &[Mat4::IDENTITY], 1).expect("identity palette");
         self.queue.write_buffer(&slot.buffer, 0, &bytes);
-        self.arenas.push(GpuArena { submeshes, draw: slot.bind });
+        self.arenas.push(GpuArena {
+            submeshes,
+            draw: slot.bind,
+            trim_kakita_riser: asset.id == "kakita_garden",
+        });
         ArenaId(self.arenas.len() - 1)
     }
 
@@ -683,10 +690,18 @@ impl Renderer {
             }
         }
         let env = &scene.environment;
-        let feet: Vec<Vec3> = scene.fighters.iter().map(|f| f.transform.w_axis.truncate()).collect();
+        // The draw translation is the model origin (near the hips), not
+        // the soles. Use the same model-space datum as FighterAsset::placement.
+        let feet: Vec<Vec3> = scene.fighters.iter().map(|f| {
+            f.transform.transform_point3(Vec3::Y * self.fighters[f.fighter.0].feet_y)
+        }).collect();
         let light = fit_shadow(env.key_dir, &feet);
         let mut fu = FrameUniform::new(&scene.camera, self.aspect(), env, light, scene.time, self.lane_cut);
         fu.shadow[2] = if self.shadows { 1.0 } else { 0.0 };
+        fu.lane[2] = match scene.arena {
+            Some(a) if self.lane_cut && self.arenas[a.0].trim_kakita_riser => 2.0,
+            _ => fu.lane[2],
+        };
         fu.lane[3] = self.debug_view as f32;
         for (c, p) in fu.contacts.iter_mut().zip(&feet) {
             *c = [p.x, p.y, p.z, CONTACT_RADIUS];

@@ -410,12 +410,28 @@ impl ArenaAsset {
                 (pos, uv, nrm, ind, mat)
             })
             .collect();
-        let floor = lane_floor(placed.iter().map(|(p, _, _, i, _)| (p.as_slice(), i.as_slice())));
+        // These dioramas have stepped or uneven foregrounds. Where the broad
+        // floor vote finds a different terrace, use a surveyed playable slice
+        // (world metres after scaling, before dropping). The camera still
+        // looks down the same z=0 fight line.
+        let (lane_x, lane_z, surveyed_floor) = match id {
+            "kakita_garden" => (0.0, 0.80, Some(-6.62)), // pale forecourt, not the raised terrace
+            "lion_ford" => (0.0, 0.28, None), // clear the near platform edge
+            "squid_shrine" => (0.0, 0.0, Some(-4.06)), // central basin, not outer shelves
+            "scorpion_rooftops" => (0.0, 0.12, Some(-4.29)),
+            "phoenix_temple" => (0.0, 0.35, Some(-5.23)),
+            "plains_of_thunder" => (0.0, 0.95, None),
+            "unicorn_steppe" => (0.65, 0.0, None), // move off the elevated step on the left
+            _ => (0.0, 0.0, None),
+        };
+        let floor = surveyed_floor.or_else(|| {
+            lane_floor_at(placed.iter().map(|(p, _, _, i, _)| (p.as_slice(), i.as_slice())), lane_z)
+        });
         let drop = floor.unwrap_or(0.0);
         let (mut wmin, mut wmax) = (Vec3::splat(f32::INFINITY), Vec3::splat(f32::NEG_INFINITY));
         for (pos, ..) in &mut placed {
             for p in pos.iter_mut() {
-                p.y -= drop;
+                *p -= Vec3::new(lane_x, drop, lane_z);
                 wmin = wmin.min(*p);
                 wmax = wmax.max(*p);
             }
@@ -430,16 +446,33 @@ impl ArenaAsset {
         Ok(ArenaAsset { id: id.to_string(), submeshes, min: wmin, max: wmax, floor })
     }
 
+    /// Visible floor under a point on the cut-away fight lane. Ignore the
+    /// undersides of the diorama, steep walls and clipped scenery above it.
+    pub fn lane_support(&self, x: f32, z: f32) -> Option<f32> {
+        self.submeshes.iter().flat_map(|s| {
+            s.indices.chunks_exact(3).filter_map(move |i| {
+                let t = [i[0], i[1], i[2]].map(|i| Vec3::from_array(s.vertices[i as usize].position));
+                let n = (t[1] - t[0]).cross(t[2] - t[0]).normalize_or_zero();
+                if n.y < 0.42 {
+                    return None;
+                }
+                vertical_hit(&t, x, z).filter(|y| (-0.45..=crate::gpu::LANE_Y).contains(y))
+            })
+        }).max_by(f32::total_cmp)
+    }
+
     pub fn triangle_count(&self) -> usize {
         self.submeshes.iter().map(|s| s.indices.len() / 3).sum()
     }
 }
 
-/// js/arena.js floor probe: cast rays straight down over the fight lane
-/// (x in [-5.5, 5.5] step 0.5, z in [-0.6, 0.6] step 0.3), keep the first
-/// hit when its face normal points up (n.y > 0.92), round to 0.1 m and take
-/// the mode (ties go to the lower surface).
+/// Vote across all upward-facing crossings, not just the topmost hit:
+/// roofs and overhangs can otherwise hide the playable ground from the probe.
 pub fn lane_floor<'a>(meshes: impl Iterator<Item = (&'a [Vec3], &'a [u32])>) -> Option<f32> {
+    lane_floor_at(meshes, 0.0)
+}
+
+fn lane_floor_at<'a>(meshes: impl Iterator<Item = (&'a [Vec3], &'a [u32])>, lane_z: f32) -> Option<f32> {
     // Only triangles whose xz box touches the lane can be hit.
     let mut tris: Vec<[Vec3; 3]> = Vec::new();
     for (pos, ind) in meshes {
@@ -447,7 +480,9 @@ pub fn lane_floor<'a>(meshes: impl Iterator<Item = (&'a [Vec3], &'a [u32])>) -> 
             let (a, b, c) = (pos[t[0] as usize], pos[t[1] as usize], pos[t[2] as usize]);
             let (x0, x1) = (a.x.min(b.x).min(c.x), a.x.max(b.x).max(c.x));
             let (z0, z1) = (a.z.min(b.z).min(c.z), a.z.max(b.z).max(c.z));
-            if x1 >= -5.6 && x0 <= 5.6 && z1 >= -0.7 && z0 <= 0.7 {
+            if x1 >= -5.6 && x0 <= 5.6 && z1 >= lane_z - 0.7 && z0 <= lane_z + 0.7
+                && (b - a).cross(c - a).normalize_or_zero().y > 0.92
+            {
                 tris.push([a, b, c]);
             }
         }
@@ -456,20 +491,9 @@ pub fn lane_floor<'a>(meshes: impl Iterator<Item = (&'a [Vec3], &'a [u32])>) -> 
     for ix in 0..=22 {
         let x = -5.5 + ix as f32 * 0.5;
         for iz in 0..=4 {
-            let z = -0.6 + iz as f32 * 0.3;
-            // Highest surface under (x, z).
-            let mut best: Option<(f32, Vec3)> = None;
+            let z = lane_z - 0.6 + iz as f32 * 0.3;
             for t in &tris {
                 if let Some(y) = vertical_hit(t, x, z) {
-                    if best.is_none_or(|(by, _)| y > by) {
-                        best = Some((y, (t[1] - t[0]).cross(t[2] - t[0])));
-                    }
-                }
-            }
-            if let Some((y, n)) = best {
-                // Face normal, either winding (a down ray hits the face it sees).
-                let n = n.normalize_or_zero();
-                if n.y.abs() > 0.92 {
                     *votes.entry((y * 10.0).round() as i32).or_default() += 1;
                 }
             }
@@ -533,6 +557,29 @@ mod tests {
         // No up-facing geometry: no floor.
         let wall = vec![Vec3::new(-8.0, 0.0, 0.0), Vec3::new(8.0, 0.0, 0.0), Vec3::new(0.0, 3.0, 0.0)];
         assert_eq!(lane_floor([(wall.as_slice(), [0u32, 1, 2].as_slice())].into_iter()), None);
+    }
+
+    #[test]
+    fn floor_probe_sees_under_a_downward_facing_ceiling() {
+        let quad = |y| [Vec3::new(-8.0, y, -1.0), Vec3::new(8.0, y, -1.0),
+                         Vec3::new(8.0, y, 1.0), Vec3::new(-8.0, y, 1.0)];
+        let floor = quad(0.3);
+        let ceiling = quad(2.0);
+        let up = [0, 2, 1, 0, 3, 2];
+        let down = [0, 1, 2, 0, 2, 3];
+        assert_eq!(lane_floor([(&floor[..], &up[..]), (&ceiling[..], &down[..])].into_iter()), Some(0.3));
+    }
+
+    #[test]
+    fn surveyed_lanes_support_the_showcase_pair() {
+        let Some(root) = repo_root() else { return };
+        for id in ["kakita_garden", "lion_ford", "squid_shrine", "unicorn_steppe"] {
+            let asset = ArenaAsset::load_id(&root, crate::arenas::arena_def(id).unwrap()).unwrap();
+            for x in [-1.5, 1.5] {
+                let y = asset.lane_support(x, 0.0).unwrap_or_else(|| panic!("no support: {id} at {x}"));
+                assert!(y.abs() < 0.22, "{id} support at {x}: {y}");
+            }
+        }
     }
 
     #[test]

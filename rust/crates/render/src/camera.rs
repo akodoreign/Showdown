@@ -123,7 +123,7 @@ impl Default for Framing {
     fn default() -> Self {
         Framing {
             fov_y_deg: 28.0,
-            eye_height: 1.3,
+            eye_height: 2.05,
             feet_screen_y: 0.83,
             air_drop_per_m: 0.04,
             max_air_drop: 0.08,

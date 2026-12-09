@@ -38,12 +38,16 @@ struct Draw {
 
 fn sky_color(dir: vec3<f32>) -> vec3<f32> {
     let y = dir.y;
-    let up = pow(clamp(y, 0.0, 1.0), 0.55);
-    var c = mix(frame.sky_horizon.rgb, frame.sky_zenith.rgb, up);
-    // Sun glow toward the key light, and a soft horizon haze band.
-    let sun = max(dot(dir, frame.key_dir.xyz), 0.0);
-    c += frame.key_color.rgb * (pow(sun, 48.0) * 0.18 + pow(sun, 6.0) * 0.05);
-    c = mix(c, frame.fog.rgb, exp(-abs(y) * 9.0) * 0.45);
+    // Fit the gradient to the part of the dome visible in the wide fight shot.
+    let up = 1.0 - exp(-max(y, 0.0) * 5.2);
+    var c = mix(frame.sky_horizon.rgb * 0.57, frame.sky_zenith.rgb * 0.64, up);
+    // Broad, off-axis atmospheric glow (not a drawn sun disk). Its bearing
+    // follows the key side, with the warm scattering closer to the horizon.
+    let glow_dir = normalize(vec3<f32>(frame.key_dir.x * 0.67, 0.19, -1.0));
+    let sun = max(dot(dir, glow_dir), 0.0);
+    let daylight = smoothstep(0.06, 0.28, dot(frame.sky_horizon.rgb, vec3<f32>(0.2126, 0.7152, 0.0722)));
+    c += frame.key_color.rgb * (pow(sun, 65.0) * 0.15 + pow(sun, 13.0) * 0.055) * mix(0.16, 1.0, daylight);
+    c = mix(c, frame.fog.rgb * 0.62, exp(-abs(y) * 18.0) * 0.35);
     // Below the horizon: the distant ground, fading through the haze.
     let below = clamp(-y * 5.0, 0.0, 1.0);
     return mix(c, frame.ground.rgb, below);
@@ -53,7 +57,7 @@ fn apply_fog(c: vec3<f32>, world: vec3<f32>) -> vec3<f32> {
     let d = world - frame.camera_pos.xyz;
     let dist = length(d);
     let f = 1.0 - exp(-max(dist - frame.fog.w, 0.0) * frame.key_dir.w);
-    let haze = mix(frame.fog.rgb, sky_color(d / max(dist, 1e-4)), 0.5);
+    let haze = mix(frame.fog.rgb * 0.66, sky_color(d / max(dist, 1e-4)), 0.35);
     return mix(c, haze, clamp(f, 0.0, 1.0));
 }
 
@@ -91,9 +95,10 @@ fn contact_shadow(world: vec3<f32>) -> f32 {
             continue;
         }
         let d = world - c.xyz;
-        let r = length(vec2<f32>(d.x, d.z * 1.3)) / c.w;
-        let h = clamp(1.0 - abs(d.y) / 0.6, 0.0, 1.0);
-        occ *= 1.0 - 0.6 * h * (1.0 - smoothstep(0.15, 1.0, r));
+        let r = length(vec2<f32>(d.x, d.z * 1.12)) / c.w;
+        let h = 1.0 - smoothstep(0.03, 0.41, abs(d.y));
+        let soft = 1.0 - smoothstep(0.0, 1.0, r);
+        occ *= 1.0 - 0.76 * h * soft;
     }
     return occ;
 }
@@ -172,7 +177,13 @@ fn vs_arena(v: StaticIn) -> SurfOut {
 fn fs_arena(in: SurfOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
     // js/arena.js clearLane: cut away everything between the camera and the
     // back of the stage that rises above the floor.
-    if (frame.lane.z > 0.5 && in.world.z > frame.lane.x && in.world.y > frame.lane.y) {
+    // Kakita's terrace riser crosses the cut: trim its remaining vertical
+    // strip above the forecourt without cutting the adjacent walkable tops.
+    let face = cross(dpdx(in.world), dpdy(in.world));
+    let steep = abs(face.y) < 0.35 * length(face);
+    let riser = frame.lane.z > 1.5 && abs(in.world.z + 0.49) < 0.10
+        && in.world.y > -0.195 && steep;
+    if (riser || (frame.lane.z > 0.5 && in.world.z > frame.lane.x && in.world.y > frame.lane.y)) {
         discard;
     }
     let albedo = textureSample(base_color, base_sampler, in.uv).rgb;
@@ -239,9 +250,9 @@ fn fs_fighter(in: SurfOut) -> @location(0) vec4<f32> {
     // Stylised key: wrapped Lambert with a soft terminator band (anime-ish
     // two-tone that still reads the sculpt), shadowed.
     let ndl = dot(n, frame.key_dir.xyz);
-    let wrap = clamp((ndl + 0.35) / 1.35, 0.0, 1.0);
-    let band = smoothstep(0.30, 0.52, wrap);
-    let key = frame.key_color.rgb * mix(wrap * 0.55, band * 0.75 + wrap * 0.25, 0.6) * mix(0.25, 1.0, sh);
+    let lambert = max(ndl, 0.0);
+    let band = smoothstep(-0.04, 0.23, ndl);
+    let key = frame.key_color.rgb * band * (0.26 + 0.74 * lambert) * mix(0.20, 1.0, sh);
     let fill = frame.fill_color.rgb * clamp(dot(n, frame.fill_dir.xyz) * 0.5 + 0.5, 0.0, 1.0);
     let hemi = mix(frame.ambient_ground.rgb, frame.ambient_sky.rgb, n.y * 0.5 + 0.5);
     // Fresnel rim from behind: separates the silhouette from any backdrop.
@@ -253,7 +264,7 @@ fn fs_fighter(in: SurfOut) -> @location(0) vec4<f32> {
     let spec = frame.key_color.rgb * pow(max(dot(n, h), 0.0), 18.0) * 0.05 * sh;
 
     let fl = frame.key_color.w;
-    var c = albedo * (key * 0.42 + fill * 0.32 + hemi * 0.85) * fl + (rim + spec) * fl;
+    var c = albedo * (key * 0.63 + fill * 0.27 + hemi * 0.65) * fl + (rim + spec) * fl;
     c = mix(c, vec3<f32>(1.0, 0.95, 0.85), draw.params.w);
     return vec4<f32>(apply_fog(c, in.world), 1.0);
 }

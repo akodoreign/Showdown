@@ -45,17 +45,21 @@ impl Showcase {
             ids.push(renderer.add_fighter(&f)?);
             fighters.push(f);
         }
-        let (arena, environment, half) = match arena {
+        let (arena, environment, half, asset) = match arena {
             Some(a) => {
                 let def = arena_def(a).ok_or_else(|| format!("unknown arena {a:?}"))?;
                 let asset = ArenaAsset::load_id(root, def).map_err(|e| format!("arena {a}: {e}"))?;
                 let half = asset.max.x.min(-asset.min.x).max(4.0);
-                (Some(renderer.add_arena(&asset)), Environment::for_arena(def), half)
+                (Some(renderer.add_arena(&asset)), Environment::for_arena(def), half, Some(asset))
             }
-            None => (None, Environment::neutral(), 8.0),
+            None => (None, Environment::neutral(), 8.0, None),
         };
         let n = fighters.len();
-        let positions = (0..n).map(|i| Vec3::new(if n == 1 { 0.0 } else { -1.5 + 3.0 * i as f32 / (n - 1) as f32 }, 0.0, 0.0)).collect();
+        let positions = (0..n).map(|i| {
+            let x = if n == 1 { 0.0 } else { -1.5 + 3.0 * i as f32 / (n - 1) as f32 };
+            let y = asset.as_ref().and_then(|a| a.lane_support(x, 0.0)).unwrap_or(0.0);
+            Vec3::new(x, y, 0.0)
+        }).collect();
         let framing = Framing { scenery_half_width: half, ..Framing::default() };
         let mut s = Showcase { fighters, ids, arena, environment, positions, camera: FightCamera::new(framing, &[], renderer.aspect()), pose_time: None };
         s.camera = FightCamera::new(framing, &s.frames(), renderer.aspect());

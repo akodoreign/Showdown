@@ -28,15 +28,15 @@ const fn a(id: &'static str, name: &'static str, yaw_deg: f32, sky: [u32; 2], fo
 
 pub const ARENAS: [ArenaDef; 10] = [
     a("kaiu_wall", "The Kaiu Wall", 90.0, [0x2a1f3a, 0xc4643a], 0x5a3a3a, 0xffc89a, true, false),
-    a("kakita_garden", "Kakita Dueling Garden", 0.0, [0x7ab0e0, 0xffe3ec], 0xf0d8e4, 0xfff4ee, false, false),
+    a("kakita_garden", "Kakita Dueling Garden", 0.0, [0x35699c, 0xe2a6ae], 0xbc9da8, 0xfff4ee, false, false),
     a("dragon_monastery", "Mountain Monastery", 0.0, [0x3a6a9a, 0xd8e8f0], 0xc8d8e0, 0xffffff, false, false),
     a("lion_ford", "The Ford Camp", 0.0, [0x5a8ac8, 0xf8d890], 0xe8d8a8, 0xfff0cc, false, false),
     a("phoenix_temple", "Temple of the Sacred Flame", 0.0, [0x3a1020, 0xff7a30], 0x6a2a20, 0xffb070, true, false),
-    a("scorpion_rooftops", "Rooftops of Ryoko Owari", 90.0, [0x0a0a1e, 0x3a1a3a], 0x1a1028, 0xff9a7a, false, true),
+    a("scorpion_rooftops", "Rooftops of Ryoko Owari", 90.0, [0x101b3a, 0x593652], 0x402c4b, 0xff9a7a, false, true),
     a("unicorn_steppe", "Steppe Camp", 0.0, [0x4a8ad0, 0xf0e8c0], 0xd8d0a8, 0xfff8e0, false, false),
     a("river_bridge", "Herb-Village Bridge", 0.0, [0x2a4a3a, 0xa8d0a0], 0x90b090, 0xf0ffe0, false, false),
     a("squid_shrine", "The White Squid Shrine", 0.0, [0x1a3a5a, 0x8ac0d8], 0x6a90a8, 0xe0f0ff, false, false),
-    a("plains_of_thunder", "Plains of Thunder", 0.0, [0x120a1a, 0x4a2a5a], 0x2a1a30, 0xc8a0ff, false, true),
+    a("plains_of_thunder", "Plains of Thunder", 0.0, [0x182544, 0x5c4777], 0x433b59, 0xc8a0ff, false, true),
 ];
 
 pub fn arena_def(id: &str) -> Option<&'static ArenaDef> {
@@ -97,7 +97,7 @@ impl Environment {
         // Normalise a tint to unit luminance so intensity is set separately.
         let tint = |c: Vec3| c / lum(c).max(1e-4);
         let (key_i, amb_i, rim_i) = if night {
-            (1.6, 0.35, 2.2)
+            (2.15, 0.45, 2.0)
         } else if dark {
             (2.4, 0.45, 2.0)
         } else {
@@ -105,17 +105,15 @@ impl Environment {
         };
         let key_tint = tint(light).lerp(Vec3::ONE, 0.35);
         let sky_tint = tint(zenith.lerp(horizon, 0.5)).lerp(Vec3::ONE, 0.5);
-        // Key from camera-left and above, only slightly in front (js/arena.js
-        // put the sun at (-6, 14, 10), which throws the fighters' shadows
-        // behind them where the low side camera cannot see them; this one
-        // lays them along the lane). Fill low from camera-right; rim from
-        // behind-right.
+        // Raking left key, slightly upstage so cast shadows extend toward
+        // the camera onto visible floor. Right-side fill and rim separate
+        // the unlit forms without flattening the terminator.
         Environment {
             sky_zenith: zenith,
             sky_horizon: horizon,
             ground: fog * 0.55,
             fog,
-            key_dir: Vec3::new(-0.62, 0.74, 0.16).normalize(),
+            key_dir: Vec3::new(-0.65, 0.69, -0.30).normalize(),
             key_color: key_tint * key_i,
             fill_dir: Vec3::new(0.7, 0.25, 0.65).normalize(),
             fill_color: sky_tint * (key_i * 0.22),
@@ -123,11 +121,11 @@ impl Environment {
             rim_color: tint(light.lerp(horizon, 0.5)).lerp(Vec3::ONE, 0.3) * rim_i,
             ambient_sky: sky_tint * amb_i,
             ambient_ground: tint(fog).lerp(Vec3::ONE, 0.4) * (amb_i * 0.45),
-            fog_start: 14.0,
-            fog_density: if night { 0.035 } else { 0.022 },
+            fog_start: 9.5,
+            fog_density: if night { 0.065 } else { 0.075 },
             exposure: if night { 1.25 } else if dark { 1.1 } else { 1.0 },
             fighter_light: if night { 1.35 } else if dark { 1.15 } else { 1.0 },
-            arena_lit: 0.55,
+            arena_lit: 0.65,
         }
     }
 }
