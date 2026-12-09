@@ -2,6 +2,19 @@
 name = "rokugan-app"
 version = "0.1.0"
 edition = "2024"
-description = "Rokugan Showdown U8 game loop + modes"
+description = "Rokugan Showdown U8: game loop, mode machine, windowed play (winit + wgpu composite + egui UI)"
 
 [dependencies]
+rokugan-sim = { path = "../sim" }
+rokugan-anim = { path = "../anim" }
+rokugan-render = { path = "../render" }
+rokugan-audio = { path = "../audio" }
+rokugan-input = { path = "../input" }
+rokugan-ui = { path = "../ui" }
+winit = "0.30"
+wgpu = "31"
+pollster = "1"
+glam = "0.34"
+kira = "0.12.6"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

@@ -2446,6 +2446,21 @@ dependencies = [
 [[package]]
 name = "rokugan-app"
 version = "0.1.0"
+dependencies = [
+ "glam",
+ "kira",
+ "pollster 1.0.3",
+ "rokugan-anim",
+ "rokugan-audio",
+ "rokugan-input",
+ "rokugan-render",
+ "rokugan-sim",
+ "rokugan-ui",
+ "serde",
+ "serde_json",
+ "wgpu",
+ "winit",
+]
 
 [[package]]
 name = "rokugan-audio"

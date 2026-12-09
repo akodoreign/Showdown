@@ -291,6 +291,21 @@ impl FighterAsset {
             * Mat4::from_rotation_y(model_yaw)
             * Mat4::from_translation(Vec3::new(0.0, -self.feet_y, 0.0))
     }
+    /// World-from-model transform for an animation root
+    /// (rokugan-anim `PoseFrame::root.position`). Unlike [`Self::placement`],
+    /// this applies **no** `-feet_y` correction. The anim controller already
+    /// folds the rig's feet offset into its grounding math
+    /// (`crates/anim/src/controller.rs`: seated clips use
+    /// `root_y = fy - lowest_skinned_y`, everything else `fy - floor`), so
+    /// subtracting `feet_y` again lifts the fighter by `-feet_y`. That is
+    /// invisible for rigs whose bind origin sits at the feet (akuro,
+    /// `feet_y = 0.0`) and about a metre for rigs whose origin sits at the
+    /// hips (natsuko, `feet_y = -0.9644`) — the "floating fighters" bug.
+    /// Mirroring and yaw match [`Self::placement_with_yaw`].
+    pub fn placement_from_anim_root(&self, root: Vec3, facing: f32, model_yaw: f32) -> Mat4 {
+        let mirror = if facing < 0.0 { -1.0 } else { 1.0 };
+        Mat4::from_translation(root) * Mat4::from_scale(Vec3::new(mirror, 1.0, 1.0)) * Mat4::from_rotation_y(model_yaw)
+    }
 }
 
 /// js/live-fighter.js standing model yaw (`lerp(1.02, PI/2, lie)` at lie 0).

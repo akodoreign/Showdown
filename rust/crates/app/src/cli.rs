@@ -1,0 +1,179 @@
+//! Command-line surface for `rokugan-app`.
+//!
+//! Default windowed run: `cargo run -p rokugan-app --release`.
+//! Headless smoke: `--smoke-frames 600 --png smoke.png` runs fixed sim ticks
+//! with no window and writes one PNG of the final frame.
+//!
+//! Parsing is hand-rolled (no clap dep) and pure over an iterator of args so
+//! tests never touch `std::env`.
+
+use std::path::PathBuf;
+
+/// Everything the executable accepts. Defaults are playable: two roster
+/// fighters on a neutral stage at 1280x720, difficulty 2 (the sim default).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Cli {
+    /// Run N fixed sim ticks headlessly (no window) and exit.
+    pub smoke_frames: Option<u64>,
+    /// PNG output for the final smoke frame (skipped when absent or no GPU).
+    pub png: Option<PathBuf>,
+    /// Deterministic match seed.
+    pub seed: u32,
+    /// Fighter ids for the smoke/demo match (sim roster ids).
+    pub fighters: [String; 2],
+    /// Arena id override (render `arenas` ids); None = neutral stage.
+    pub arena: Option<String>,
+    /// CPU difficulty handed to `MatchOpts::difficulty`.
+    pub difficulty: f64,
+    /// Headless render size (windowed mode uses the saved video resolution).
+    pub width: u32,
+    pub height: u32,
+    /// Windowed: auto-close after this many real seconds and print fps.
+    pub window_secs: Option<f64>,
+    /// Use the silent headless audio engine instead of opening a device.
+    pub no_audio: bool,
+}
+
+impl Default for Cli {
+    fn default() -> Self {
+        Self {
+            smoke_frames: None,
+            png: None,
+            seed: 7,
+            fighters: ["natsuko".to_string(), "haruki".to_string()],
+            arena: None,
+            difficulty: 2.0,
+            width: 1280,
+            height: 720,
+            window_secs: None,
+            no_audio: false,
+        }
+    }
+}
+
+impl Cli {
+    /// Parse argv (without the program name). Unknown flags and malformed
+    /// values are `Err` with a message naming the offending argument.
+    pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Cli, String> {
+        let mut c = Cli::default();
+        let mut it = args.into_iter();
+        while let Some(a) = it.next() {
+            // One value-taking helper per flag so errors name the flag.
+            macro_rules! val {
+                () => {
+                    it.next().ok_or_else(|| format!("{a} needs a value"))?
+                };
+            }
+            match a.as_str() {
+                "--smoke-frames" => {
+                    c.smoke_frames = Some(val!().parse().map_err(|e| format!("--smoke-frames: {e}"))?)
+                }
+                "--png" => c.png = Some(PathBuf::from(val!())),
+                "--seed" => c.seed = val!().parse().map_err(|e| format!("--seed: {e}"))?,
+                "--fighters" => {
+                    let v = val!();
+                    let (p1, p2) = v.split_once(',').ok_or_else(|| "--fighters wants A,B".to_string())?;
+                    if p1.trim().is_empty() || p2.trim().is_empty() {
+                        return Err("--fighters wants two non-empty ids A,B".to_string());
+                    }
+                    c.fighters = [p1.trim().to_string(), p2.trim().to_string()];
+                }
+                "--arena" => c.arena = Some(val!()),
+                "--difficulty" => c.difficulty = val!().parse().map_err(|e| format!("--difficulty: {e}"))?,
+                "--size" => {
+                    let v = val!();
+                    let (w, h) = v.split_once('x').ok_or_else(|| "--size wants WxH".to_string())?;
+                    c.width = w.parse().map_err(|e| format!("--size width: {e}"))?;
+                    c.height = h.parse().map_err(|e| format!("--size height: {e}"))?;
+                }
+                "--window-secs" => {
+                    c.window_secs = Some(val!().parse().map_err(|e| format!("--window-secs: {e}"))?)
+                }
+                "--no-audio" => c.no_audio = true,
+                other => return Err(format!("unknown argument {other:?} (see --help)")),
+            }
+        }
+        Ok(c)
+    }
+}
+
+/// `--help` text: flags plus the default keyboard map (input bindings.rs).
+pub const HELP: &str = "\
+Rokugan Showdown (native port, U8)
+
+Usage: rokugan-app [flags]
+
+Flags:
+  --smoke-frames N   run N fixed 60 Hz sim ticks headlessly (no window), then exit
+  --png PATH         write the final smoke frame to PATH as PNG
+  --seed N           deterministic match seed (default 7)
+  --fighters A,B     fighter ids for the smoke/demo match (default natsuko,haruki)
+  --arena ID         arena id for the smoke/demo match (default: neutral stage)
+  --difficulty F     CPU difficulty (default 2.0, the sim default)
+  --size WxH         headless render size (default 1280x720)
+  --window-secs F    windowed mode: auto-close after F seconds, print fps
+  --no-audio         silent headless audio engine (no device open)
+  -h, --help         this text
+
+Default keys (rebindable in Options; see rust/crates/input/src/bindings.rs):
+  P1  move W A S D   depth R/F   evade I   heavy kick H
+      light J  medium K  heavy L  kick ; or U   start/pause Escape or Enter
+  P2  move arrows (or numpad 8/4/5/6 for depth-aware pads)  depth O/P
+      evade numpad4 (or Numpad4)  heavy kick numpad6
+      light , or numpad1   medium . or numpad2   heavy / or numpad3
+      kick RShift or numpad0   start/pause NumpadEnter or Backspace
+
+Gamepad: first pad drives P1, second P2 (gilrs; keyboard-only when absent).";
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn args(list: &[&str]) -> Vec<String> {
+        list.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn defaults_are_playable() {
+        let c = Cli::parse(args(&[])).unwrap();
+        assert_eq!(c, Cli::default());
+        assert_eq!(c.fighters, ["natsuko".to_string(), "haruki".to_string()]);
+        assert_eq!((c.width, c.height), (1280, 720));
+        assert!((c.difficulty - 2.0).abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn smoke_flags_parse() {
+        let c = Cli::parse(args(&["--smoke-frames", "600", "--png", "out.png", "--seed", "42"])).unwrap();
+        assert_eq!(c.smoke_frames, Some(600));
+        assert_eq!(c.png, Some(PathBuf::from("out.png")));
+        assert_eq!(c.seed, 42);
+    }
+
+    #[test]
+    fn fighters_and_size_parse() {
+        let c = Cli::parse(args(&["--fighters", " gendo , shizue ", "--size", "800x600"])).unwrap();
+        assert_eq!(c.fighters, ["gendo".to_string(), "shizue".to_string()]);
+        assert_eq!((c.width, c.height), (800, 600));
+    }
+
+    #[test]
+    fn unknown_flag_is_an_error() {
+        let e = Cli::parse(args(&["--nope"])).unwrap_err();
+        assert!(e.contains("--nope"), "{e}");
+    }
+
+    #[test]
+    fn missing_value_is_an_error() {
+        assert!(Cli::parse(args(&["--smoke-frames"])).is_err());
+        assert!(Cli::parse(args(&["--fighters", "onlyone"])).is_err());
+        assert!(Cli::parse(args(&["--size", "800"])).is_err());
+    }
+
+    #[test]
+    fn window_and_audio_flags() {
+        let c = Cli::parse(args(&["--window-secs", "3.5", "--no-audio"])).unwrap();
+        assert!((c.window_secs.unwrap() - 3.5).abs() < f64::EPSILON);
+        assert!(c.no_audio);
+    }
+}

@@ -62,7 +62,25 @@ Landed since the last entry:
   `crates/app/src/main.rs` existing. First run queued; adapter-less runners stay green
   because GPU tests are `#[ignore]`d.
 
-In flight (one agent): **crates/app** = game loop + modes -> playable exe (ADR-004 bar).
+Landed: **crates/app** (`rokugan-app`) — the port is now a playable executable.
+
+- 21 app tests; suite **335 passed / 0 failed / 2 ignored / 0 warnings** (verified by the
+  parent: test log, release build, smoke PNG, windowed run at 59.8 fps / 300 ticks in
+  5.04 s). `cargo run -p rokugan-app --release` opens a window; `--smoke-frames N
+  --png out.png` runs headless; `--window-secs N` for timed runs.
+- **Floating-fighters bug found and fixed.** The first smoke PNG showed both fighters
+  ~1 m above the mat. Cause: `AnimationController` already folds the rig's feet offset
+  into `PoseFrame::root.position` (`fy - lowest_skinned_y`, else `fy - floor`), and the
+  app then passed that root through `FighterAsset::placement_with_yaw`, which subtracts
+  `feet_y` a *second* time. Foot-origin rigs hid it (akuro `feet_y = 0.0`); hip-origin
+  rigs floated (natsuko `feet_y = -0.9644`). Fix: new
+  `FighterAsset::placement_from_anim_root` (no re-compensation), used by
+  `MatchRuntime::instances`. Gated by `crates/app/tests/grounding.rs`, which prints the
+  old error next to the new one: hip-origin rigs went from 0.83-0.99 m off the ground
+  plane to <= 4.7 cm; foot-origin rigs unchanged. Vision-checked the re-rendered PNG:
+  both fighters now stand on the mat.
+
+In flight (one agent, earlier attempt): **crates/app** = game loop + modes -> playable exe (ADR-004 bar).
 The first attempt spent its whole iteration budget on API reconnaissance and wrote no
 code; it left verified dumps in
 `%LOCALAPPDATA%\hermes\cache\scratch\u8-app\cheatsheet.txt`, and the re-dispatch reads
@@ -82,6 +100,17 @@ Story-side open items for the app unit:
   `image_todo` and need batch approval.
 
 Known open items:
+- **Contact shadows are wrong in the app render**: a stretched horizontal smear lies
+  across the mat instead of a shadow seated under each fighter. Present in the pre-fix
+  PNG too, so it is not a regression from the grounding fix — needs its own pass on
+  `fit_shadow`/contact placement in `crates/render/src/gpu.rs`.
+- **Sim ground plane vs arena floor**: fighters are seated on the sim's abstract plane
+  (y=0), not each arena's visible floor. `lane_support` varies by up to ~0.19 m
+  (kakita_garden -0.19, dragon_monastery +0.07/-0.05, scorpion_rooftops +0.06..+0.08).
+  Closing this means threading the loaded `ArenaAsset` through `MatchRuntime`. The
+  report-only test `print_sim_plane_vs_arena_floor` prints the current table.
+- Linux CI needs `libdbus-1-dev` (added to the workflow): `libdbus-sys` panics in its
+  build script without `dbus-1.pc`. Windows and macOS passed on the first run.
 - Audio has had no ears pass (structural checks only) — needs listening on the dev box.
 - Renderer: grounding verified at showcase positions only; lane probes still find gaps
   away from spawns on some dioramas; shrine interior reads as a blank plane in one shot.

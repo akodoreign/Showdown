@@ -1,0 +1,604 @@
+//! Windowed game: winit loop + fixed 60 Hz sim + composite presentation +
+//! the host half of the mode machine.
+//!
+//! Loop shape (per redraw): drain wall-clock into fixed ticks (input poll →
+//! sim step → anim update, audio hooks firing inside the step), then present
+//! once: ui render from an [`AppFlow`] snapshot → headless 3D render →
+//! readback blit + egui paint → swap.
+
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::Instant;
+
+use rokugan_audio::hooks::AudioMatchHooks;
+use rokugan_audio::{AudioEngine, MenuSound};
+use rokugan_input::{InputHub, MenuNav};
+use rokugan_render::Renderer;
+use rokugan_sim::data::ROSTER;
+use rokugan_sim::matchsim::Training;
+use rokugan_ui::{AppFlow, MatchSetup, Mode, Screen, Settings, TrainingAction, Ui, egui, egui_winit};
+use winit::application::ApplicationHandler;
+use winit::dpi::LogicalSize;
+use winit::event::{ElementState, WindowEvent};
+use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
+use winit::keyboard::{KeyCode, PhysicalKey};
+use winit::window::{Window, WindowId};
+
+use crate::cli::Cli;
+use crate::composite::Composite;
+use crate::flow::{Flow, FlowEffect};
+use crate::hooks::{Counts, HudState, TickHooks};
+use crate::runtime::{MatchRuntime, StartParams};
+use crate::save::{SaveFile, save_path};
+use crate::{app_root, motion_root};
+
+/// One fixed sim tick (seconds). The sim is deterministic per tick; wall-clock
+/// only decides how many ticks run per presented frame.
+const TICK: f64 = 1.0 / 60.0;
+/// Max ticks per frame before the backlog is dropped (spiral-of-death guard).
+const MAX_TICKS_PER_FRAME: usize = 8;
+
+/// What a windowed session did — printed by `main`, used by `--window-secs`.
+#[derive(Clone, Debug)]
+pub struct Report {
+    pub frames: u64,
+    pub ticks: u64,
+    pub secs: f64,
+}
+
+impl Report {
+    pub fn summary(&self) -> String {
+        format!(
+            "window: {} frames in {:.2}s ({:.1} fps), {} sim ticks",
+            self.frames,
+            self.secs,
+            self.frames as f64 / self.secs.max(1e-9),
+            self.ticks
+        )
+    }
+}
+
+/// Open the window and run until closed (or `--window-secs` elapses).
+pub fn run_windowed(cli: &Cli) -> Result<Report, String> {
+    let mut app = GameApp::new(cli)?;
+    let el = EventLoop::new().map_err(|e| format!("event loop: {e}"))?;
+    el.set_control_flow(ControlFlow::Poll);
+    el.run_app(&mut app).map_err(|e| format!("event loop run: {e}"))?;
+    // Shutdown guard: any delta retained by a final skipped paint must not trip
+    // epaint's unapplied-delta Drop assertion when `app` goes out of scope.
+    app.pending_delta.clear();
+    match app.error {
+        Some(e) => Err(e),
+        None => Ok(app.report()),
+    }
+}
+
+struct GameApp {
+    cli: Cli,
+    root: PathBuf,
+    save: SaveFile,
+    save_file: Option<PathBuf>,
+    flow: Flow,
+    hub: InputHub,
+    engine: AudioEngine<kira::DefaultBackend>,
+    ui: Ui,
+    window: Option<Arc<Window>>,
+    composite: Option<Composite>,
+    /// Headless 3D target; the [`Composite`] reads it back each frame.
+    renderer: Option<Renderer>,
+    bridge: Option<egui_winit::State>,
+    runtime: Option<MatchRuntime>,
+    hud: HudState,
+    counts: Counts,
+    /// Menu pulses OR-accumulated between draws (README: consume once).
+    pending_nav: MenuNav,
+    key_edge: Option<KeyCode>,
+    /// UI texture deltas that outlive a skipped paint. epaint debug-asserts when
+    /// a non-empty `TexturesDelta` is dropped, so retained deltas must be merged
+    /// here and their (never-consumed) `free` entries cleared by the composite.
+    pending_delta: egui::epaint::textures::TexturesDelta,
+    tick_count: u64,
+    acc: f64,
+    last: Instant,
+    start: Instant,
+    frames: u64,
+    tour_seg: usize,
+    tour_live: bool,
+    current_seed: u32,
+    step_request: bool,
+    render_warned: bool,
+    error: Option<String>,
+}
+
+impl GameApp {
+    fn new(cli: &Cli) -> Result<Self, String> {
+        let root = app_root().ok_or_else(|| "repo root not found (set ROKUGAN_ROOT)".to_string())?;
+        let save_file = save_path();
+        // ADR-006 fresh saves: with no file yet, seed the defaults from the CLI.
+        let save = match save_file.as_deref() {
+            Some(p) if p.exists() => SaveFile::load(p),
+            _ => {
+                let mut s = SaveFile::default();
+                s.difficulty = cli.difficulty;
+                s.seed = cli.seed;
+                s.last_p1 = cli.fighters[0].clone();
+                s.last_p2 = cli.fighters[1].clone();
+                s
+            }
+        };
+        let hub = InputHub::new(save.settings.input.clone());
+        let asset_root = rokugan_audio::AssetRoot::discover();
+        let engine = if cli.no_audio {
+            AudioEngine::headless(save.settings.audio.clone(), asset_root)
+        } else {
+            AudioEngine::new(save.settings.audio.clone(), asset_root)
+        };
+        if let Some(d) = engine.degraded() {
+            eprintln!("app: audio degraded to silent: {d}");
+        }
+        let ui = Ui::init(&root).map_err(|e| format!("ui init: {}", e.0))?;
+        let current_seed = save.seed;
+        Ok(Self {
+            cli: cli.clone(),
+            root,
+            save,
+            save_file,
+            flow: Flow::new(),
+            hub,
+            engine,
+            ui,
+            window: None,
+            composite: None,
+            renderer: None,
+            bridge: None,
+            runtime: None,
+            hud: HudState::default(),
+            counts: Counts::default(),
+            pending_nav: MenuNav::default(),
+            key_edge: None,
+            pending_delta: Default::default(),
+            tick_count: 0,
+            acc: 0.0,
+            last: Instant::now(),
+            start: Instant::now(),
+            frames: 0,
+            tour_seg: 0,
+            tour_live: false,
+            current_seed,
+            step_request: false,
+            render_warned: false,
+            error: None,
+        })
+    }
+
+    fn report(&self) -> Report {
+        Report { frames: self.frames, ticks: self.tick_count, secs: self.start.elapsed().as_secs_f64() }
+    }
+
+    // ---- window bootstrap ----
+
+    fn init_window(&mut self, el: &ActiveEventLoop) {
+        let attrs = Window::default_attributes()
+            .with_title("Rokugan Showdown")
+            .with_inner_size(LogicalSize::new(
+                self.save.settings.video.resolution[0] as f64,
+                self.save.settings.video.resolution[1] as f64,
+            ));
+        let window = match el.create_window(attrs) {
+            Ok(w) => Arc::new(w),
+            Err(e) => {
+                self.error = Some(format!("window: {e}"));
+                el.exit();
+                return;
+            }
+        };
+        let size = window.inner_size();
+        let (w, h) = (size.width.max(16), size.height.max(16));
+        let mut renderer = match Renderer::headless(w, h) {
+            Ok(r) => r,
+            Err(e) => {
+                self.error = Some(format!("renderer: {e}"));
+                el.exit();
+                return;
+            }
+        };
+        // Same env overrides the render showcase honours.
+        renderer.shadows = std::env::var_os("ROKUGAN_NO_SHADOWS").is_none() && self.save.settings.video.shadows;
+        renderer.lane_cut = std::env::var_os("ROKUGAN_NO_LANE_CUT").is_none();
+        renderer.debug_view = std::env::var("ROKUGAN_DEBUG_VIEW").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+        let composite = match Composite::new(&window, self.save.settings.video.vsync) {
+            Ok(c) => c,
+            Err(e) => {
+                self.error = Some(format!("composite: {e}"));
+                el.exit();
+                return;
+            }
+        };
+        let bridge = egui_winit::State::new(
+            self.ui.context().clone(),
+            egui::ViewportId::ROOT,
+            &*window,
+            Some(window.scale_factor() as f32),
+            window.theme(),
+            None,
+        );
+        eprintln!("app: window {w}x{h}; 3D via headless renderer + readback composite");
+        self.ui.resize([w, h], window.scale_factor() as f32);
+        self.window = Some(window);
+        self.renderer = Some(renderer);
+        self.composite = Some(composite);
+        self.bridge = Some(bridge);
+        self.start = Instant::now();
+        self.last = self.start;
+        if let Some(win) = &self.window {
+            win.request_redraw();
+        }
+    }
+
+    fn resize_chain(&mut self, w: u32, h: u32) {
+        let (w, h) = (w.max(1), h.max(1));
+        if let Some(r) = self.renderer.as_mut() {
+            r.resize(w, h);
+        }
+        if let Some(c) = self.composite.as_mut() {
+            c.resize(w, h);
+        }
+        let scale = self.window.as_ref().map(|w| w.scale_factor() as f32).unwrap_or(1.0);
+        self.ui.resize([w, h], scale);
+    }
+
+    // ---- match lifecycle ----
+
+    fn start_match(&mut self, setup: &MatchSetup, seed_bump: u32) {
+        let seed = self.current_seed.wrapping_add(seed_bump);
+        self.current_seed = seed;
+        self.save.seed = seed;
+        // Mode → sim knobs. Arcade opponent routing belongs to the story crate
+        // (not wired in U8 part 1): it fights like VersusCpu for now.
+        let cpu = [false, matches!(setup.mode, Mode::VersusCpu | Mode::Arcade)];
+        let training = if matches!(setup.mode, Mode::Training) { Training::Basic } else { Training::Off };
+        let arena = (!setup.arena.is_empty()).then_some(setup.arena.as_str());
+        self.launch(&setup.fighters, arena, seed, cpu, training);
+        self.engine.load_voices(&setup.fighters[0]);
+        self.engine.load_voices(&setup.fighters[1]);
+        self.engine.reseed(seed);
+    }
+
+    /// Attract-tour demo segment: rotating CPU-vs-CPU bout behind the overlay.
+    fn start_tour_demo(&mut self) {
+        let n = ROSTER.len().max(1);
+        let seg = self.tour_seg;
+        let a = (seg * 3) % n;
+        let mut b = (seg * 7 + 5) % n;
+        if b == a {
+            b = (b + 1) % n;
+        }
+        let fighters = [ROSTER[a].id.to_string(), ROSTER[b].id.to_string()];
+        let arena = rokugan_render::ARENAS.get(seg % rokugan_render::ARENAS.len()).map(|d| d.id);
+        self.tour_live = true;
+        self.launch(&fighters, arena, 5000 + seg as u32, [true, true], Training::Off);
+    }
+
+    /// Build a fresh [`MatchRuntime`]; asset failures degrade inside (warn).
+    fn launch(&mut self, fighters: &[String; 2], arena: Option<&str>, seed: u32, cpu: [bool; 2], training: Training) {
+        let motion = motion_root(&self.root);
+        let aspect = self.renderer.as_ref().map(|r| r.aspect()).unwrap_or(16.0 / 9.0);
+        let params = StartParams {
+            root: &self.root,
+            motion_root: &motion,
+            fighters: fighters.clone(),
+            arena,
+            seed,
+            difficulty: self.save.difficulty,
+            cpu,
+            training,
+            renderer: self.renderer.as_mut(),
+            aspect,
+        };
+        let res = {
+            let ah = AudioMatchHooks::new(&mut self.engine);
+            let mut th = TickHooks::new(Some(ah), &mut self.hud, &mut self.counts, self.tick_count);
+            MatchRuntime::start(params, &mut th)
+        };
+        match res {
+            Ok(rt) => {
+                self.hud = HudState::default();
+                self.runtime = Some(rt);
+            }
+            Err(e) => self.error = Some(format!("match start: {e}")),
+        }
+    }
+
+    fn handle_effect(&mut self, eff: FlowEffect) {
+        match eff {
+            FlowEffect::None => {}
+            FlowEffect::StartMatch(setup) => self.start_match(&setup, 0),
+            FlowEffect::RestartMatch { fresh } => {
+                if let Some(s) = self.flow.setup.clone() {
+                    // fresh = new seed (Rematch/ArcadeNext); same seed replays.
+                    self.start_match(&s, u32::from(fresh));
+                }
+            }
+            FlowEffect::StopMatch => {
+                self.runtime = None;
+                self.tour_live = false;
+            }
+            FlowEffect::ApplySettings(s) => self.apply_settings(*s),
+            FlowEffect::TourNext => {
+                self.tour_seg += 1;
+                self.tour_live = false;
+            }
+            FlowEffect::Training(t) => match t {
+                TrainingAction::CycleDummy => {
+                    if let Some(rt) = self.runtime.as_mut() {
+                        rt.cycle_dummy();
+                    }
+                }
+                TrainingAction::ToggleHitboxes => {
+                    if let Some(rt) = self.runtime.as_mut() {
+                        rt.toggle_boxes();
+                    }
+                }
+                // "Advance exactly one fixed tick and return to hold".
+                TrainingAction::Step => self.step_request = true,
+            },
+        }
+    }
+
+    fn apply_settings(&mut self, s: Settings) {
+        self.engine.apply_settings(s.audio.clone());
+        self.hub.set_config(s.input.clone());
+        if let Some(r) = self.renderer.as_mut() {
+            r.shadows = s.video.shadows;
+        }
+        if let Some(c) = self.composite.as_mut() {
+            c.set_vsync(s.video.vsync);
+        }
+        if let Some(w) = self.window.as_ref() {
+            // GAP (documented): winit 0.30 removed runtime Window::set_inner_size;
+            // the resolution setting applies at window creation (next launch).
+            // Fullscreen applies live below.
+            let _ = w.set_fullscreen(if s.video.fullscreen {
+                Some(winit::window::Fullscreen::Borderless(None))
+            } else {
+                None
+            });
+        }
+        self.save.settings = s;
+        if let Some(p) = self.save_file.as_ref() {
+            if let Err(e) = self.save.save(p) {
+                eprintln!("app: save failed: {e}");
+            }
+        }
+    }
+
+    // ---- fixed tick ----
+
+    fn sim_tick(&mut self) {
+        self.hub.poll();
+        let nav = self.hub.menu_nav();
+        self.pending_nav.up |= nav.up;
+        self.pending_nav.down |= nav.down;
+        self.pending_nav.left |= nav.left;
+        self.pending_nav.right |= nav.right;
+        self.pending_nav.confirm |= nav.confirm;
+        self.pending_nav.back |= nav.back;
+        self.pending_nav.pause |= nav.pause;
+
+        // Pause pulse during live combat (FrameAction has no Pause variant, so
+        // the host owns this transition — README item 4).
+        if nav.pause && self.flow.note_pause_pulse() {
+            self.engine.menu(MenuSound::Pause);
+        }
+
+        let over = self.runtime.as_ref().is_some_and(|r| r.over());
+        let forced = std::mem::replace(&mut self.step_request, false);
+        let active = (self.flow.sim_active() && !over) || forced;
+        if active && self.runtime.is_some() {
+            {
+                let ah = AudioMatchHooks::new(&mut self.engine);
+                let mut th = TickHooks::new(Some(ah), &mut self.hud, &mut self.counts, self.tick_count + 1);
+                if let Some(rt) = self.runtime.as_mut() {
+                    rt.tick(&mut self.hub, &mut th);
+                }
+            }
+            if let Some(rt) = self.runtime.as_ref() {
+                // Stereo pan follows the fighters (real audio seam).
+                self.engine.set_fighter_positions(rt.m.f[0].x as f32, rt.m.f[1].x as f32);
+            }
+        }
+        self.tick_count += 1;
+    }
+
+    // ---- presentation ----
+
+    fn draw(&mut self, el: &ActiveEventLoop) {
+        let Some(window) = self.window.clone() else { return };
+        let now = Instant::now();
+        let dt = (now - self.last).as_secs_f64().clamp(0.0, 0.25);
+        self.last = now;
+
+        // Fixed-step accumulator: the sim is deterministic per tick; the
+        // display rate only decides how many ticks run per frame.
+        self.acc += dt;
+        let mut steps = 0;
+        while self.acc >= TICK && steps < MAX_TICKS_PER_FRAME {
+            self.sim_tick();
+            self.acc -= TICK;
+            steps += 1;
+        }
+        if steps == MAX_TICKS_PER_FRAME {
+            self.acc = 0.0;
+        }
+
+        // Results as soon as the bout is over (README item 4).
+        if self.runtime.as_ref().is_some_and(|r| r.over()) {
+            self.flow.note_match_over();
+        }
+        // Attract tour: keep a CPU-vs-CPU demo alive behind the overlay.
+        if self.flow.screen == Screen::Tour
+            && (!self.tour_live || self.runtime.as_ref().is_some_and(|r| r.over()))
+        {
+            self.start_tour_demo();
+        }
+
+        // Menu pulses outside combat get host-side sounds (the ui is silent).
+        let nav = std::mem::take(&mut self.pending_nav);
+        if !matches!(self.flow.screen, Screen::Match) {
+            if nav.confirm {
+                self.engine.menu(MenuSound::Confirm);
+            } else if nav.back {
+                self.engine.menu(MenuSound::Back);
+            } else if nav.up || nav.down || nav.left || nav.right {
+                self.engine.menu(MenuSound::Move);
+            }
+        }
+        let key = self.key_edge.take();
+
+        // Feed egui, then render the ui from a snapshot of host state.
+        if let (Some(b), Some(w)) = (self.bridge.as_mut(), self.window.as_ref()) {
+            let raw = b.take_egui_input(w);
+            self.ui.set_raw_input(raw);
+        }
+        let (id0, id1) = match &self.runtime {
+            Some(rt) => (rt.fighters[0].as_str(), rt.fighters[1].as_str()),
+            None => ("", ""),
+        };
+        let feedback = self.hud.feedback(self.tick_count, [id0, id1]);
+        let flow = AppFlow {
+            screen: self.flow.screen,
+            nav,
+            bout: self.runtime.as_ref().map(|r| &r.m),
+            feedback,
+            tour_segment: self.tour_seg,
+            arcade_next: false, // story-crate routing; documented gap
+            mode: self.flow.mode,
+            key_pressed: key,
+            settings: Some(&self.save.settings),
+        };
+        let action = self.ui.render(&flow);
+        let out = self.ui.take_output();
+
+        let eff = self.flow.apply(action);
+        self.handle_effect(eff);
+        // Leaving tour/combat screens tears a demo bout down.
+        if self.tour_live
+            && !matches!(self.flow.screen, Screen::Tour | Screen::Match | Screen::Pause | Screen::Results)
+        {
+            self.runtime = None;
+            self.tour_live = false;
+        }
+
+        // 3D pass: headless render → readback (the composite blits it).
+        let dt32 = dt.min(0.1) as f32;
+        let img = if let (Some(rt), Some(r)) = (self.runtime.as_mut(), self.renderer.as_mut()) {
+            let camera = rt.update_camera(r.aspect(), dt32);
+            let instances = rt.instances();
+            let scene = rt.scene(camera, &instances, self.tick_count as f32 / 60.0);
+            match r.render(&scene).and_then(|()| r.read_pixels()) {
+                Ok(i) => Some(i),
+                Err(e) => {
+                    if !self.render_warned {
+                        self.render_warned = true;
+                        eprintln!("app: 3D render failed ({e}); showing backdrop");
+                    }
+                    None
+                }
+            }
+        } else {
+            None
+        };
+
+        // UI pass + present (one encoder: blit under egui, then swap).
+        match out {
+            Some(mut o) => {
+                if let (Some(b), Some(w)) = (self.bridge.as_mut(), self.window.as_ref()) {
+                    b.handle_platform_output(w, o.platform_output);
+                }
+                let prims = self.ui.context().tessellate(o.shapes, o.pixels_per_point);
+                let ppp = o.pixels_per_point;
+                merge_delta(&mut self.pending_delta, &mut o.textures_delta);
+                // `from` is drained; clear the (now-empty) original so its Drop
+                // assertion never sees leftovers if a paint was skipped above.
+                o.textures_delta.clear();
+                if let Some(c) = self.composite.as_mut() {
+                    if let Err(e) = c.frame(img.as_ref(), Some((&prims, ppp)), &mut self.pending_delta) {
+                        self.warn_composite(e);
+                    }
+                }
+            }
+            None => {
+                if let Some(c) = self.composite.as_mut() {
+                    if let Err(e) = c.frame(img.as_ref(), None, &mut self.pending_delta) {
+                        self.warn_composite(e);
+                    }
+                }
+            }
+        }
+
+        self.frames += 1;
+        if let Some(q) = self.cli.window_secs {
+            if now.duration_since(self.start).as_secs_f64() >= q {
+                // main() prints the final summary from the returned Report.
+                el.exit();
+                return;
+            }
+        }
+        window.request_redraw();
+    }
+
+    fn warn_composite(&mut self, e: String) {
+        if !self.render_warned {
+            self.render_warned = true;
+            eprintln!("app: composite failed ({e}); dropping frames until fixed");
+        }
+    }
+}
+
+impl ApplicationHandler for GameApp {
+    fn resumed(&mut self, el: &ActiveEventLoop) {
+        if self.window.is_none() && self.error.is_none() {
+            self.init_window(el);
+        }
+    }
+
+    fn window_event(&mut self, el: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
+        // Everything goes to the egui bridge first (cursor/text/copy).
+        if let (Some(b), Some(w)) = (self.bridge.as_mut(), self.window.as_ref()) {
+            let _ = b.on_window_event(w, &event);
+        }
+        match event {
+            WindowEvent::CloseRequested | WindowEvent::Destroyed => el.exit(),
+            WindowEvent::KeyboardInput { event, .. } => {
+                if let PhysicalKey::Code(code) = event.physical_key {
+                    let pressed = event.state == ElementState::Pressed;
+                    self.hub.on_key_code(code, pressed, event.repeat);
+                    if pressed && !event.repeat {
+                        self.key_edge = Some(code);
+                    }
+                }
+            }
+            WindowEvent::Resized(size) => self.resize_chain(size.width, size.height),
+            WindowEvent::ScaleFactorChanged { .. } => {
+                let sz = self.window.as_ref().map(|w| w.inner_size());
+                if let Some(s) = sz {
+                    self.resize_chain(s.width, s.height);
+                }
+            }
+            WindowEvent::RedrawRequested => self.draw(el),
+            _ => {}
+        }
+    }
+}
+
+/// Merge a fresh `TexturesDelta` into the retained one (uploads first, in
+/// arrival order; frees unioned). Used so deltas from skipped paints survive
+/// to the next successful frame instead of tripping epaint's Drop assertion.
+fn merge_delta(into: &mut egui::epaint::textures::TexturesDelta, from: &mut egui::epaint::textures::TexturesDelta) {
+    // `drain()` mutably borrows each field (moving a whole field out of a Drop
+    // type is not allowed), so the uploads transfer without cloning.
+    for (id, uploads) in from.set.drain() {
+        into.set.entry(id).or_default().extend(uploads);
+    }
+    into.free.extend(from.free.drain());
+}
