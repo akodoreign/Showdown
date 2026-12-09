@@ -1,6 +1,7 @@
 # Rust port — handoff
 
-Updated 2026-12-08 04:35, branch `Qwen-4-test`, HEAD `accd9ab` (U3b).
+Updated 2026-12-09 20:00, branch `Qwen-4-test`, HEAD `0d1b5fd`. Current state is the
+**"State (2026-12-09 20:00)"** section below; earlier sections are history.
 
 **Release plan (ADR-011):** no interim release. The next GitHub release is the
 ADR-004 cutover. The checked list is in MAP.md ("Cutover checklist").
@@ -42,6 +43,43 @@ crates/story = story mode per rust/docs/story-mode/ + rust/MAP-u8-story.md
 Remaining after U8: cutover prep (settings/saves polish, Windows x64 packaging,
 CI matrix Win/macOS/Linux, QA tools per ADR-003), then the GitHub release with a
 binary asset. JS v0.91.2 stays as-is; js/ is reference only (ADR-012).
+
+## State (2026-12-09 20:00)
+
+`cargo test --workspace`: **312 passed / 0 failed / 2 ignored (GPU-only) / 0 warnings**
+(verified by the parent, not taken on report). Branch `Qwen-4-test`, HEAD `0d1b5fd`.
+
+Landed since the last entry:
+- **U8 story crate** (`e5793fd`, 26 files / ~4.6k lines): ten traveler chapters, all 20
+  match talks verbatim, 10 fixed brackets, Iuchiban the Heartless as data + a
+  deterministic zero-RNG `PhaseMachine` (shared 1600 HP pool, reverse-defeat face cycle,
+  mirror phase at <=60%, true form at <=30%, 30-frame telegraph with clean-state gating
+  so a def swap can never land mid-combo), Wan 2.2 shot lists as DATA (unrendered),
+  ADR-006 fresh-save progress, and a one-call `validate_all()` against real repo assets.
+  Mitsue carries the true ending and the last word; Yosai the bad ending.
+- **CI matrix** (`0d1b5fd`): `.github/workflows/rust-port.yml` — test on Win/macOS/Linux
+  with a zero-compiler-diagnostics gate, plus a Windows x64 release artifact job gated on
+  `crates/app/src/main.rs` existing. First run queued; adapter-less runners stay green
+  because GPU tests are `#[ignore]`d.
+
+In flight (one agent): **crates/app** = game loop + modes -> playable exe (ADR-004 bar).
+The first attempt spent its whole iteration budget on API reconnaissance and wrote no
+code; it left verified dumps in
+`%LOCALAPPDATA%\hermes\cache\scratch\u8-app\cheatsheet.txt`, and the re-dispatch reads
+that first and writes code within ~8 calls. Lesson recorded: give app-scale tasks a
+write-first brief, not a recon brief.
+
+Remaining after U8: cutover prep (Windows x64 packaging, QA tools per ADR-003; the CI
+matrix is now in place), then the GitHub release with a binary asset. JS v0.91.2 stays
+as-is; js/ is reference only (ADR-012).
+
+Story-side open items for the app unit:
+- Talk gestures (bow/shrug/laugh/facepalm/drink/nod/idle_talk) are not in the anim crate;
+  stage them as neutral until then.
+- Iuchiban is boss-only data, not a sim fighter: the actual per-frame def/moveset/model
+  swap at `MorphComplete` is app+sim integration work (the machine emits the events).
+- Wan clips are unrendered by instruction (GPU is shared); start frames are candidates in
+  `image_todo` and need batch approval.
 
 Known open items:
 - Audio has had no ears pass (structural checks only) — needs listening on the dev box.
