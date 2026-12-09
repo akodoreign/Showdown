@@ -1,0 +1,7 @@
+[package]
+name = "rokugan-story"
+version = "0.1.0"
+edition = "2024"
+description = "Rokugan Showdown U8 story mode content"
+
+[dependencies]

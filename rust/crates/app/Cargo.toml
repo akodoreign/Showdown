@@ -1,0 +1,7 @@
+[package]
+name = "rokugan-app"
+version = "0.1.0"
+edition = "2024"
+description = "Rokugan Showdown U8 game loop + modes"
+
+[dependencies]
