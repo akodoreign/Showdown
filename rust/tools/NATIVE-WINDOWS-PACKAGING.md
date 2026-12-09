@@ -1,0 +1,41 @@
+# Native Windows x64 offline candidate
+
+This packages the `rust/crates/app` native build. It does not use the legacy `desktop/` launcher or `tools/build_windows.py`. It creates local review files only; do not distribute the U8 candidate before the remaining app/release gates are checked.
+
+## Build and verify
+
+From the repository root on Windows, use Git, Python 3.11+, and Rust with the `x86_64-pc-windows-msvc` target and a working MSVC linker. Populate the Cargo cache for the pinned lockfile if needed (`cargo fetch --locked --target x86_64-pc-windows-msvc` from a source export of that commit). The build itself runs Cargo with `--offline --locked` and needs no network. Example in Git Bash:
+
+```bash
+commit=a2acbc1e2a917e375ec064a339f71f79d5491960
+scratch=C:/Users/akodo/AppData/Local/hermes/cache/scratch/showdown-native-a2acbc1
+zip="$scratch/Rokugan-Showdown.a2acbc1-Native-Windows-x64-Offline.zip"
+python -B rust/tools/package_native_windows.py "$zip" --commit "$commit" --scratch "$scratch"
+python -B rust/tools/package_native_windows.py "$zip" --commit "$commit" --verify
+python -B -m unittest discover -s rust/tools -p test_package_native_windows.py -v
+python -B rust/tools/smoke_native_windows.py "$zip" --commit "$commit" --evidence "$scratch/smoke" --window
+```
+
+The packager refuses to overwrite the ZIP or its `.zip.sha256` sidecar. It has no prebuilt EXE input: it exports the named commit with `git archive` into temporary scratch, builds `rokugan-app.exe` from that export, validates both PE32+ x64 executables, and automatically checks member hashes and the sidecar. Use the default fresh target directory or pass `--target-cache` pointing only to a trusted external build cache. `manifest.json` records the exact app/asset commit, Cargo lock SHA-256, build method/toolchain/target, credited motion tree, tool-source hashes, and each other ZIP member's SHA-256 and size. This records provenance, not a signature or a guarantee of bit-for-bit rebuilds: the pinned app embeds its Cargo manifest directory. The native launcher is built separately from the local `rust/tools/native_windows_launcher.rs`, not claimed as part of the pinned app commit.
+
+Extract all files and run **Rokugan Showdown.exe**. The pinned internal `rokugan-app.exe` otherwise falls back to a compile-time source path. The launcher resolves its own directory, supplies `ROKUGAN_ROOT` only to the child, preserves the caller's working directory and CLI args, and propagates the child exit code. The game finds audio next to the app, with the launcher checking for the bundled audio sentinel first. Playing requires a compatible Windows graphics driver, but no Git checkout, Rust, Python, browser, WebView2, local server, or separately installed VC redistributable (both EXEs link the MSVC CRT statically). Settings and story progress still use `%LOCALAPPDATA%\RokuganShowdown`; the ZIP is relocatable, not a portable-save build.
+
+Smoke verification opens the supported launcher from a fresh extraction (path with spaces), starting in a separate empty directory with inherited `ROKUGAN_*` and motion overrides removed and saves isolated. It requires an AI match to finish with hits and a real 800×450 PNG. It reruns identical short bouts with a packaged fighter GLB, arena GLB, or motion manifest temporarily removed, requiring both the expected load warning and a different rendered image for each. It also checks the audio-root guard and launcher's exit-code forwarding. `--window` adds a timed native-window boot with actual rendered frames; this does not prove interactive story or audio behavior. Logs and PNGs are in the evidence directory (which must not yet exist).
+
+## Pinned runtime asset inventory
+
+| Runtime consumer | Files shipped |
+| --- | --- |
+| Native fighter rendering / roster UI | `art/True3d/<id>/<id>_base.glb`, `art/True3d/roster-receipt.json` |
+| Native wardrobe browser | `art/True3d/wardrobe/catalog.json` only; this app does not load outfit meshes |
+| Arena renderer and stage/story UI | `assets/arenas/<id>.glb`, `assets/stages/stages.json`, stage thumbnails/backdrops in `assets/stages/<id>.webp` / `.png`; includes `tomb_of_iuchiban.webp` for the procedural boss stage |
+| Story portraits | `assets/busts/<fighter>/<mood>.png` |
+| Audio | `assets/sfx/sfx.json` and Ogg takes, `assets/music/*.ogg`, `assets/voice/{en,ja}/<fighter>/{voice.json,*.ogg}` |
+| Animation | `js/anim/local-motions-pack/manifest.json` and exact reviewed game-format clip JSON tree |
+| Notices | Pinned `CREDITS.md`, `LICENSE-Traveler.txt`, `tools/foley/SOURCES.md`, embedded font's OFL notice |
+
+Shaders, story data and the UI font needed by the executable are compiled in. The allowlist intentionally excludes the web game and launcher stack, weapons/wardrobe meshes not loaded by this app, artwork references, stage parallax layers and legacy WGSL not loaded at runtime, raw FBX, untracked/private art, and WebView2. `CREDITS.md` is preserved unchanged, including its historical WebView2 paragraph, which does not describe this native candidate.
+
+### Motion provenance and limits
+
+The pinned commit's motion directory is Git tree `c45c445d688e5fb0c7c71f9420978f8118e705d0`, **identical** to `v0.91.2` (`d4edea08888bc81f9860ade2a6d206be7573fa1d`). That tag's `desktop/README.md` describes the 68 bundled clip sets, and its `tools/build_windows.py` includes `js` in the packaged paths. Pinned `CREDITS.md` explicitly identifies 66 Mixamo sets and two Kevin Iglesias Talk01 sets as retargeted game-format data authorized for this game, with no raw redistribution. The packager accepts only that exact tree, checks the 68 sets and 1,005 records, and verifies the packaged model bytes against their current roster receipt. The clips still name the pre-upgrade models. Following the native `TargetCheck` current/previous policy, the packager accepts a previous hash only when it also matches the v0.91.2 receipt for that fighter. No clips or hashes are rewritten. Manifest `previewActors` describes previews, not the entire set of baked files. This is repository licensing/packaging evidence, not a new license determination or inspection of the remote legacy ZIP. Earlier references to a private pack do not clear any other pack, raw source or later clip. A changed tree requires a separate review before expanding the gate.
