@@ -386,6 +386,10 @@ pub struct Move {
     pub depth_arc: Option<f64>,
     /// rush/leap/rising/breath multi-hit gate; read `?? 99` (fighter.js:407).
     pub hit_interval: Option<f64>,
+    /// A stolen special keeps the donor weapon’s reach and material.
+    pub borrowed_weapon: Option<&'static str>,
+    /// Weapon materials for the three separately timed Box of Faces strikes.
+    pub mask_weapons: Option<[&'static str; 3]>,
     pub strength: f64,
     /// JS `invulnTo` — specials only; undefined ≡ 0 for the truthiness read (:382).
     pub invuln_to: f64,
@@ -413,6 +417,11 @@ pub struct Move {
 }
 
 impl Move {
+    pub(crate) fn mask_index(&self, frame: f64) -> Option<usize> {
+        self.mask_weapons?;
+        crate::iuchiban::MASK_FRAMES.iter().position(|offset| frame == self.startup + offset)
+    }
+
     /// An inert move — used by tests and by states that only need a placeholder.
     /// P5 builds real moves via start_normal/start_special.
     pub fn blank(name: &'static str) -> Move {
@@ -450,6 +459,8 @@ impl Move {
             unblockable: false,
             depth_arc: None,
             hit_interval: None,
+            borrowed_weapon: None,
+            mask_weapons: None,
             strength: 0.0,
             invuln_to: 0.0,
             effect: None,
@@ -1406,8 +1417,20 @@ impl Fighter {
         is_super: bool,
         hooks: &mut impl SimHooks,
     ) {
-        let w = self.weapon();
-        let scale = self.scale();
+        self.start_special_from(sp, strength, is_super, None, None, hooks);
+    }
+
+    pub(crate) fn start_special_from(
+        &mut self,
+        sp: &'static Special,
+        strength: f64,
+        is_super: bool,
+        source: Option<&'static crate::model::FighterDef>,
+        mask_weapons: Option<[&'static str; 3]>,
+        hooks: &mut impl SimHooks,
+    ) {
+        let w = source.map_or_else(|| self.weapon(), |d| data::weapon(d.weapon));
+        let scale = source.map_or_else(|| self.scale(), |d| data::combat_scale(d.id));
         // :272-279 the base move literal. startup/recovery/type are
         // generator-asserted present on every roster special; `active` keeps
         // the JS `?? 2` default at the read site (Option in the model).
@@ -1437,6 +1460,8 @@ impl Fighter {
             strength,
             effect: sp.effect,
             chip: true,
+            borrowed_weapon: source.map(|d| d.weapon),
+            mask_weapons,
             ..Move::blank(sp.id)
         };
         // :280-284 super: frames are render-only; rage resets; superFlash is a sink.
@@ -1540,6 +1565,13 @@ impl Fighter {
                     m.hooks.push((st as i32, Hook::BreathSelfDmg { raw: sp.self_dmg.unwrap() }));
                 }
             }
+            "mask_sequence" => {
+                m.reach = [0.1, crate::iuchiban::BOX_RANGE];
+                m.knock = false;
+                m.push = Some(0.15);
+                m.bs = Some(6.0); // Defender can change guard or evade between pulses.
+                m.stop = 5.0;
+            }
             other => panic!("unknown special type: {other}"),
         }
         m.hooks.sort_by_key(|(f, _)| *f);
@@ -1550,15 +1582,15 @@ impl Fighter {
         self.begin(m, hooks); // :345
         // :346-347 voice. indexOf is specials-only; the super is -1 but takes
         // the 'super' branch, so max(0, ·) only ever guards that case.
-        let si = self
-            .def
+        let voice = source.unwrap_or(self.def);
+        let si = voice
             .specials
             .iter()
             .position(|s| std::ptr::eq(s, sp))
             .map_or(0, |i| i as i32)
             .max(0);
         let line = if is_super { "super".to_string() } else { format!("special{si}") };
-        hooks.voice(self.def.id, &line, self.side, 1.0);
+        hooks.voice(voice.id, &line, self.side, 1.0);
         // :348
         self.afterimage = if is_super { 60.0 } else { 20.0 };
     }
@@ -1807,6 +1839,9 @@ impl Fighter {
             return false;
         }
         let f = self.mf;
+        if m.mask_weapons.is_some() {
+            return m.mask_index(f).is_some();
+        }
         if m.leap.is_some() {
             return f > m.startup
                 && self.vy < 0.02

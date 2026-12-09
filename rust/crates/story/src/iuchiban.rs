@@ -129,8 +129,8 @@ pub struct StolenSpecial {
 }
 
 /// Curated "signature special" per playable fighter — the one move Iuchiban steals from them.
-/// DECISION: spec says "signature specials ... (one special each, rotating)" without naming
-/// them; these picks are each fighter's most recognizable offensive special. `validate` checks
+/// The spec leaves the choices open; these picks include utility and defensive signatures.
+/// `validate` checks
 /// every id exists on that fighter in sim data.
 pub const SIGNATURE_SPECIALS: [(&str, &str); 10] = [
     ("natsuko", "spearthrow"),   // Hiruma Spear Throw — the Wall scout's signature
@@ -166,9 +166,8 @@ pub fn stolen_pool(eliminated: &[FighterId]) -> Vec<StolenSpecial> {
         .collect()
 }
 
-/// Iuchiban's own three true-form moves. DECISION: the sim roster does not (and must not) carry
-/// him, so these are story-side move DESCRIPTIONS for the app/future sim work to wire; kinds map
-/// onto the sim's vocabulary (command grab / projectile / super).
+/// Story-facing descriptions of the three true-form moves implemented in
+/// `rokugan_sim::iuchiban`. The combat definition is not a selectable roster entry.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct BossMove {
     pub id: &'static str,

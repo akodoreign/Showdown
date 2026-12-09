@@ -31,9 +31,8 @@ use crate::hooks::{Counts, HudState, TickHooks};
 use crate::runtime::{MatchRuntime, RenderCache, StartParams};
 use crate::save::{SaveFile, save_path};
 use crate::{app_root, motion_root};
-use crate::boss::{BossBout, PlayerOnly};
-use rokugan_sim::matchsim::MatchHooks;
-use rokugan_story::{EndingKind, iuchiban::{ActiveForm, BossEvent, BossSetup}};
+use crate::boss::BossBout;
+use rokugan_story::{EndingKind, iuchiban::{ActiveForm, BossSetup}};
 mod menu;
 use menu::Menus;
 
@@ -445,29 +444,7 @@ impl GameApp {
                 let mut th = TickHooks::new(Some(ah), &mut self.hud, &mut self.counts, self.tick_count + 1);
                 if let Some(rt) = self.runtime.as_mut() {
                     if let Some(boss) = self.boss.as_mut() {
-                        for event in boss.begin_tick(&rt.m) {
-                            match event {
-                                BossEvent::TelegraphStart { .. } => th.sfx("gong"),
-                                BossEvent::MorphComplete { to, .. } => {
-                                    match to {
-                                        ActiveForm::Stolen { fighter } => rt.swap_boss_body(fighter),
-                                        ActiveForm::Mirror => { let id = rt.m.f[0].def.id; rt.swap_boss_body(id); }
-                                        ActiveForm::TrueForm => {} // No robes rig or true-form combat definition yet.
-                                    }
-                                    th.sfx("taiko");
-                                }
-                                _ => {}
-                            }
-                        }
-                        if boss.telegraphing() {
-                            rt.m.f[1].set_invuln(rt.m.f[1].general_invuln.max(2.0));
-                        }
-                        let ai = if boss.lock_action() {
-                            rt.m.f[1].buffer = None;
-                            rt.m.ai[1].take()
-                        } else { None };
-                        rt.tick(&mut PlayerOnly(&mut self.hub), &mut th);
-                        if ai.is_some() { rt.m.ai[1] = ai; }
+                        boss.tick(rt, &mut self.hub, &mut th);
                     } else {
                         rt.tick(&mut self.hub, &mut th);
                     }

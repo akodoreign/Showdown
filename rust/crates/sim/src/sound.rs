@@ -25,10 +25,14 @@ pub fn attack_material(f: &Fighter, m: &Move) -> &'static str {
         return "element";
     }
     let name_has_kick = m.name.to_ascii_lowercase().contains("kick");
-    if m.kick || m.guard == "throw" || name_has_kick || f.disarmed || f.def.weapon == "fists" {
-        return "body";
-    }
-    match f.def.weapon {
+    let weapon = m.borrowed_weapon.unwrap_or(if f.disarmed { "fists" } else { f.def.weapon });
+    if m.kick || m.guard == "throw" || name_has_kick { return "body"; }
+    weapon_material(weapon)
+}
+
+pub(crate) fn weapon_material(weapon: &str) -> &'static str {
+    match weapon {
+        "fists" => "body",
         "yari" => "spear",
         "tetsubo" => "club",
         "bo" | "yumi" => "wood",
@@ -84,7 +88,7 @@ fn releases(kind: &str) -> Option<&'static str> {
         "void" => Some("voidRush"),
         "wave" => Some("waterRush"),
         "tide" => Some("waterRush"),
-        "blood" => Some("waterRush"),
+        "blood" | "blood_script" => Some("waterRush"),
         "raven" => Some("wingRush"),
         "coin" => Some("coinFlip"),
         "notes" => Some("songCast"),

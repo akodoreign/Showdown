@@ -14,6 +14,7 @@ pub mod ai;
 pub mod data;
 pub mod fighter;
 pub mod input;
+pub mod iuchiban;
 pub mod jsmath;
 pub mod matchsim;
 pub mod model;

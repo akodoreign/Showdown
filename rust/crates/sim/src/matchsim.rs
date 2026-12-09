@@ -37,7 +37,8 @@ use crate::input::{CommandReader, InputSource, PressedButtons, RawPad, ReaderInt
 use crate::jsmath;
 use crate::model::{Effect, Proj, Special};
 use crate::rng::Rng;
-use crate::sound::{attack_material, attack_material_projectile, guard_sound, impact_sound, release_sound};
+use crate::iuchiban::{self, Cast};
+use crate::sound::{attack_material, attack_material_projectile, guard_sound, impact_sound, release_sound, weapon_material};
 
 /// Round numerals for the round stamp (game.js:61). Beyond the seventh round
 /// the stamp falls back to the arabic numeral (game.js:62 `?? this.round`).
@@ -1882,6 +1883,13 @@ impl Match {
             o.hp = (o.hp - dmg).max(0.0);
             o.flash = 6.0;
         }
+        if sp.id == iuchiban::HEARTLESS_GRASP.id {
+            let stolen = std::mem::take(&mut self.f[o_idx].rage);
+            self.f[o_idx].rage_t = 0.0;
+            if stolen > 0.0 {
+                self.gain_rage(f_idx, stolen, hooks);
+            }
+        }
         // if (sp.drain) f.heal(dmg * sp.drain); — JS truthiness: undefined/0/NaN skip.
         if let Some(drain) = sp.drain {
             if drain != 0.0 && !drain.is_nan() {
@@ -2581,7 +2589,10 @@ impl Match {
         // hits) is audio-internal and never recorded. impact_sound maps every
         // material the two branches produce, so the None arm is unreachable
         // (sound.rs:118-120); JS would call sfx(undefined) (silence) there.
-        if let Some(name) = impact_sound(material, heavy, armored) {
+        let mask = m.mask_index(self.f[att].mf);
+        let mask_weapon = mask.zip(m.mask_weapons).map(|(index, weapons)| weapons[index]);
+        let impact_material = mask_weapon.map_or(material, weapon_material);
+        if let Some(name) = impact_sound(impact_material, heavy, armored && mask.is_none()) {
             hooks.sfx(name);
         }
         // :393 hurt voice — hp is POST-damage; a lethal hit stays silent.
@@ -2677,7 +2688,9 @@ impl Match {
             self.f[def].state = State::Stunned;
             self.f[def].stun = stun_ticks;
             self.f[def].sf = 0.0;
-        } else if m.knock || m.launch || !self.f[def].grounded() || (heavy && m.special) {
+        } else if m.knock || m.launch || !self.f[def].grounded()
+            || mask.map_or(heavy && m.special, |index| index + 1 == iuchiban::MASK_FRAMES.len())
+        {
             self.f[def].state = State::Knockdown;
             self.f[def].sf = 0.0;
             let vy = if m.launch { 7.0 } else { 4.5 };
@@ -3145,6 +3158,17 @@ impl Match {
     /// the fight-phase intent comes from the human reader, and a null human
     /// intent in the fight phase is a loud tripwire until the AI slots exist.
     pub fn step(&mut self, input: &mut impl InputSource, hooks: &mut impl MatchHooks) {
+        self.step_with_iuchiban(input, hooks, None);
+    }
+
+    /// Submit one unbuffered P2 true-form command. Returns true only when it
+    /// actually starts; freeze, hitstop, timeout and recovery cannot spend it.
+    pub fn step_with_iuchiban(
+        &mut self,
+        input: &mut impl InputSource,
+        hooks: &mut impl MatchHooks,
+        cast: Option<Cast>,
+    ) -> bool {
         // :77 this.time += 1 / 60;
         self.time += 1.0 / 60.0;
         // :78-80 — sticks/buttons are read EVERY frame, hitstop included: a
@@ -3180,18 +3204,18 @@ impl Match {
         if self.freeze > 0.0 {
             self.freeze -= 1.0;
             self.held(&human, hooks);
-            return;
+            return false;
         }
         if self.hitstop > 0.0 {
             self.hitstop -= 1.0;
             self.held(&human, hooks);
-            return;
+            return false;
         }
         if self.slow > 0.0 {
             self.slow -= 1.0;
             if self.slow % 3.0 != 0.0 {
                 self.held(&human, hooks);
-                return;
+                return false;
             }
         }
         // :97
@@ -3231,16 +3255,26 @@ impl Match {
                 // WITHOUT render() (the step exits here; timeUp sets no
                 // camera state).
                 self.time_up(hooks);
-                return;
+                return false;
             }
         }
         // :113-118 — the frame intents.
         let fight = self.phase == "fight";
+        let true_form = self.f[1].def.id == iuchiban::TRUE_FORM.id;
+        let cast = cast.filter(|c| {
+            let f = &self.f[1];
+            fight && !self.over && true_form && f.grounded()
+                && matches!(f.state, State::Idle | State::Walk | State::Crouch)
+                && (!matches!(c, Cast::BoxOfFaces(_)) || (f.rage >= 100.0 && f.rage_t > 1.0))
+        });
         // The map runs side 1 then side 2, so side 2's AI sees side 1's
         // fresh flankZ (ai.js:190 reads the sibling live).
         let mut intents: [Intent; 2] = [Intent::nonfight(), Intent::nonfight()];
         for i in 0..2 {
-            intents[i] = if fight && self.ai[i].is_some() {
+            intents[i] = if i == 1 && cast.is_some() {
+                self.f[1].buffer = None;
+                Intent::neutral()
+            } else if fight && self.ai[i].is_some() {
                 // :116 `if (this.ai[i]) return this.ai[i].think();`
                 let opp_flank_z = self.ai[1 - i].as_ref().and_then(|a| a.flank_z());
                 let ai = self.ai[i].as_mut().expect("checked is_some");
@@ -3248,6 +3282,12 @@ impl Match {
             } else {
                 Self::frame_intent(fight, human[i])
             };
+        }
+        // The story director supplies the mask order; the ordinary AI/human
+        // input cannot start a second, unscripted super with no masks.
+        if true_form && intents[1].super_req {
+            intents[1].btn = None;
+            intents[1].super_req = false;
         }
         // :119 — the training regen / rage burn.
         if self.opts.training != Training::Off {
@@ -3299,6 +3339,15 @@ impl Match {
                 opp: &*fa,
             };
             fb.update(&intents[1], fa, &mut sim);
+            if let Some(cast) = cast {
+                let (sp, source, masks) = match cast {
+                    Cast::Stolen { source, special } => (special, Some(source), None),
+                    Cast::HeartlessGrasp => (&iuchiban::HEARTLESS_GRASP, None, None),
+                    Cast::BloodScript => (&iuchiban::BLOOD_SCRIPT, None, None),
+                    Cast::BoxOfFaces(ids) => (&iuchiban::TRUE_FORM.super_move, None, Some(ids.map(|id| data::fighter_def(id).weapon))),
+                };
+                fb.start_special_from(sp, 1.0, masks.is_some(), source, masks, &mut sim);
+            }
         }
         // :122-131 — the knockdown bookkeeping.
         for i in 0..2 {
@@ -3441,6 +3490,7 @@ impl Match {
         }
         // :159 — this.render() — the sim-observable slice.
         self.render_sync(hooks);
+        cast.is_some()
     }
 }
 

@@ -1,4 +1,5 @@
 //! Fixed-tick adapter for the story phase machine. The sim still owns combat.
+use crate::runtime::MatchRuntime;
 use glam::Vec3;
 use rokugan_render::{
     ArenaAsset, TextureImage,
@@ -8,7 +9,8 @@ use rokugan_render::{
 use rokugan_sim::{
     fighter::State,
     input::{InputSource, RawPad},
-    matchsim::Match,
+    iuchiban::{self, Cast},
+    matchsim::{Match, MatchHooks},
 };
 use rokugan_story::{
     Line,
@@ -26,18 +28,30 @@ pub(crate) struct BossBout {
     player_down: bool,
     taunt: Vec<Line>,
     taunt_start: u64,
+    stolen_calls: u64,
+    named_next: bool,
+    grasp_next: bool,
+    next_cast_at: f64,
+    box_masks: [&'static str; 3],
 }
 
 impl BossBout {
     pub(crate) fn new(run: &BracketRun) -> Self {
+        let setup = BossSetup::for_run(run);
+        let box_masks = iuchiban::box_mask_sources(&setup.eliminated);
         Self {
-            machine: PhaseMachine::new(BossSetup::for_run(run)),
+            machine: PhaseMachine::new(setup),
             frame: 0,
             tell_start: None,
             knockdowns: 0,
             player_down: false,
             taunt: Vec::new(),
             taunt_start: 0,
+            stolen_calls: 0,
+            named_next: false,
+            grasp_next: true,
+            next_cast_at: 0.0,
+            box_masks,
         }
     }
 
@@ -81,6 +95,106 @@ impl BossBout {
         events
     }
 
+    pub(crate) fn tick(
+        &mut self,
+        rt: &mut MatchRuntime,
+        input: &mut impl InputSource,
+        hooks: &mut impl MatchHooks,
+    ) {
+        for event in self.begin_tick(&rt.m) {
+            match event {
+                BossEvent::TelegraphStart { .. } => hooks.sfx("gong"),
+                BossEvent::MorphComplete { to, .. } => {
+                    match to {
+                        ActiveForm::Stolen { fighter } => rt.swap_boss_body(fighter),
+                        ActiveForm::Mirror => rt.swap_boss_body(rt.m.f[0].def.id),
+                        // Combat switches now; the last loaded body is still a visual fallback.
+                        ActiveForm::TrueForm => enter_true_form(&mut rt.m),
+                    }
+                    hooks.sfx("taiko");
+                }
+                _ => {}
+            }
+        }
+        self.step_combat(&mut rt.m, input, hooks);
+        rt.update_anim();
+    }
+
+    fn step_combat(
+        &mut self,
+        m: &mut Match,
+        input: &mut impl InputSource,
+        hooks: &mut impl MatchHooks,
+    ) {
+        if self.telegraphing() {
+            m.f[1].set_invuln(m.f[1].general_invuln.max(2.0));
+        }
+        let ai = if self.lock_action() {
+            m.f[1].buffer = None;
+            m.ai[1].take()
+        } else {
+            None
+        };
+        let cast = self.next_cast(m);
+        let started = m.step_with_iuchiban(&mut PlayerOnly(input), hooks, cast);
+        if let Some(ai) = ai {
+            m.ai[1] = Some(ai);
+        }
+        if started {
+            // Count starts, not requests or hits, and never use the shared RNG
+            // to pick a mask. Ordinary CPU inputs still use the match seed.
+            self.next_cast_at = m.pf + 85.0;
+            match cast.expect("started cast implies request") {
+                Cast::Stolen { .. } => {
+                    self.stolen_calls += 1;
+                    self.named_next = true;
+                }
+                Cast::HeartlessGrasp => {
+                    self.named_next = false;
+                    self.grasp_next = false;
+                }
+                Cast::BloodScript => {
+                    self.named_next = false;
+                    self.grasp_next = true;
+                }
+                Cast::BoxOfFaces(_) => {} // Spending rage does not skip a donor.
+            }
+        }
+    }
+
+    fn next_cast(&self, m: &Match) -> Option<Cast> {
+        if self.form() != ActiveForm::TrueForm || self.lock_action() {
+            return None;
+        }
+        let [player, boss] = &m.f;
+        let dx = (player.x - boss.x).abs();
+        let dz = (player.z - boss.z).abs();
+        if boss.rage >= 100.0
+            && boss.rage_t > 1.0
+            && dx < iuchiban::BOX_RANGE
+            && dz < rokugan_sim::data::MELEE_DEPTH
+        {
+            return Some(Cast::BoxOfFaces(self.box_masks));
+        }
+        if m.pf < self.next_cast_at || dx > 4.5 || dz > 0.65 {
+            return None;
+        }
+        if !self.named_next {
+            let stolen = self.machine.next_stolen_special(self.stolen_calls)?;
+            let source = rokugan_sim::data::fighter_def(stolen.source);
+            let special = source.specials.iter().find(|s| s.id == stolen.id)?;
+            Some(Cast::Stolen { source, special })
+        } else if self.grasp_next
+            && player.grounded()
+            && dx <= iuchiban::GRASP_RANGE
+            && dz < rokugan_sim::data::MELEE_DEPTH
+        {
+            Some(Cast::HeartlessGrasp)
+        } else {
+            Some(Cast::BloodScript)
+        }
+    }
+
     pub(crate) fn lock_action(&self) -> bool {
         !self.machine.can_act(self.frame)
     }
@@ -110,6 +224,13 @@ impl BossBout {
     }
 }
 
+fn enter_true_form(m: &mut Match) {
+    let boss = &mut m.f[1];
+    boss.def = &iuchiban::TRUE_FORM;
+    boss.move_ = None;
+    boss.buffer = None;
+}
+
 /// Suppress local P2 controls when the boss AI is temporarily detached.
 pub(crate) struct PlayerOnly<'a, T>(pub &'a mut T);
 impl<T: InputSource> InputSource for PlayerOnly<'_, T> {
@@ -132,10 +253,111 @@ mod tests {
         app_root,
         hooks::{Counts, HudState, TickHooks},
         motion_root,
-        runtime::{MatchRuntime, StartParams},
+        runtime::StartParams,
     };
     use rokugan_sim::matchsim::Training;
     use rokugan_story::iuchiban::{POST_MORPH_LOCKOUT_FRAMES, SHARED_HP_POOL, TELEGRAPH_FRAMES};
+
+    struct Neutral;
+    impl InputSource for Neutral {
+        fn pressed(&mut self, _: i32, _: &str) -> bool {
+            false
+        }
+        fn cur(&mut self, _: i32) -> RawPad {
+            RawPad::default()
+        }
+    }
+
+    #[test]
+    fn true_form_executes_a_seeded_full_bracket_rotation() {
+        let run = rokugan_story::bracket::run_for("natsuko").unwrap();
+        let pool = rokugan_story::iuchiban::stolen_pool(&run.eliminated());
+        let replay = || {
+            let mut hud = HudState::default();
+            let mut counts = Counts::default();
+            let mut hooks = TickHooks::<kira::DefaultBackend>::new(None, &mut hud, &mut counts, 0);
+            let mut opts =
+                rokugan_sim::matchsim::MatchOpts::new(run.player, run.final_opponent(), 7);
+            opts.cpu2 = true;
+            opts.timer = 0.0;
+            let mut m = Match::new(&mut hooks, opts);
+            let mut bout = BossBout::new(run);
+            m.phase = "fight";
+            m.f[0].to_neutral();
+            m.f[1].to_neutral();
+            m.f[1].max_hp = SHARED_HP_POOL;
+            m.f[1].hp = 480.0;
+            m.f[1].rage = 36.0;
+            let mut moves = Vec::new();
+            let mut stolen_count = 0;
+            for step in 0..2400 {
+                // Keep the probe alive and in the arena contact band, but run
+                // real AI, movement, casts and hit resolution on every tick.
+                m.f[0].hp = 2000.0;
+                if m.f[1].state == State::Idle && m.f[0].state == State::Idle {
+                    m.f[0].x = 0.0;
+                    m.f[1].x = 0.95;
+                    m.f[0].z = 0.0;
+                    m.f[1].z = 0.0;
+                }
+                for event in bout.begin_tick(&m) {
+                    if matches!(
+                        event,
+                        BossEvent::MorphComplete {
+                            to: ActiveForm::TrueForm,
+                            ..
+                        }
+                    ) {
+                        let f = &m.f[1];
+                        let before = (f.hp, f.max_hp, f.rage, f.x, f.z);
+                        enter_true_form(&mut m);
+                        let f = &m.f[1];
+                        assert_eq!(before, (f.hp, f.max_hp, f.rage, f.x, f.z));
+                        assert_eq!(f.def.id, "iuchiban");
+                    }
+                }
+                let before = m.f[1].move_serial;
+                bout.step_combat(&mut m, &mut Neutral, &mut hooks);
+                if m.f[1].move_serial != before {
+                    assert!(!bout.lock_action());
+                    let name = m.f[1].move_.as_ref().unwrap().name;
+                    moves.push((step, name, m.f[0].hp));
+                    if pool.iter().any(|s| s.id == name) {
+                        stolen_count += 1;
+                        if stolen_count > pool.len() {
+                            break;
+                        }
+                    }
+                }
+            }
+            moves
+        };
+        let trace = replay();
+        assert_eq!(trace, replay());
+        assert_eq!(
+            trace
+                .iter()
+                .map(|&(_, id, _)| id)
+                .filter(|&id| pool.iter().any(|s| s.id == id))
+                .collect::<Vec<_>>(),
+            pool.iter()
+                .cycle()
+                .take(pool.len() + 1)
+                .map(|s| s.id)
+                .collect::<Vec<_>>()
+        );
+        assert!(trace.iter().any(|&(_, id, _)| id == "heartless_grasp"));
+        assert!(trace.iter().any(|&(_, id, _)| id == "blood_script"));
+        assert!(rokugan_sim::data::ROSTER.iter().all(|f| f.id != "iuchiban"));
+        for run in &rokugan_story::bracket::BRACKETS {
+            let pool = run.eliminated();
+            assert!(
+                iuchiban::box_mask_sources(&pool)
+                    .iter()
+                    .all(|id| pool.contains(id))
+            );
+        }
+    }
 
     #[test]
     fn boss_morph_waits_for_a_clean_boundary_and_keeps_shared_vitals() {
@@ -214,6 +436,30 @@ mod tests {
         }
         bout.begin_tick(&rt.m);
         assert!(!bout.lock_action());
+
+        rt.m.f[1].hp = 480.0;
+        rt.m.f[1].rage_t = 527.0;
+        rt.m.f[1].rage = 100.0;
+        rt.m.f[0].x = 0.0;
+        rt.m.f[0].to_neutral();
+        let serial = rt.m.f[1].move_serial;
+        for _ in 0..TELEGRAPH_FRAMES + POST_MORPH_LOCKOUT_FRAMES {
+            bout.tick(&mut rt, &mut Neutral, &mut hooks);
+            assert_eq!(rt.m.f[1].move_serial, serial);
+        }
+        assert_eq!(bout.form(), ActiveForm::TrueForm);
+        assert_eq!(
+            rt.fighters[1], run.player,
+            "previous body is the visual fallback"
+        );
+        assert_eq!(
+            (rt.m.f[1].hp, rt.m.f[1].max_hp, rt.m.f[1].rage, rt.m.f[1].x),
+            (480.0, SHARED_HP_POOL, 100.0, 1.2)
+        );
+        bout.tick(&mut rt, &mut Neutral, &mut hooks);
+        assert_eq!(rt.m.f[1].move_serial, serial + 1);
+        assert_eq!(rt.m.f[1].move_.as_ref().unwrap().name, "box_of_faces");
+        assert_eq!(rt.m.f[1].rage, 0.0);
     }
 }
 
