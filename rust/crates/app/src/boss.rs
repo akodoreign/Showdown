@@ -108,8 +108,10 @@ impl BossBout {
                     match to {
                         ActiveForm::Stolen { fighter } => rt.swap_boss_body(fighter),
                         ActiveForm::Mirror => rt.swap_boss_body(rt.m.f[0].def.id),
-                        // Combat switches now; the last loaded body is still a visual fallback.
-                        ActiveForm::TrueForm => enter_true_form(&mut rt.m),
+                        ActiveForm::TrueForm => {
+                            enter_true_form(&mut rt.m);
+                            rt.show_true_form();
+                        }
                     }
                     hooks.sfx("taiko");
                 }
@@ -437,6 +439,7 @@ mod tests {
         bout.begin_tick(&rt.m);
         assert!(!bout.lock_action());
 
+        let mirror_height = rt.fighter_frames()[1].height;
         rt.m.f[1].hp = 480.0;
         rt.m.f[1].rage_t = 527.0;
         rt.m.f[1].rage = 100.0;
@@ -448,6 +451,7 @@ mod tests {
             assert_eq!(rt.m.f[1].move_serial, serial);
         }
         assert_eq!(bout.form(), ActiveForm::TrueForm);
+        assert!(rt.fighter_frames()[1].height > mirror_height + 0.15, "true form uses a dedicated tall body");
         assert_eq!(
             rt.fighters[1], run.player,
             "previous body is the visual fallback"

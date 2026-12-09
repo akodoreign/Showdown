@@ -554,21 +554,26 @@ impl GameApp {
         let img = if let (Some(rt), Some(r)) = (self.runtime.as_mut(), self.renderer.as_mut()) {
             let mut camera = rt.update_camera(r.aspect(), dt32);
             let mut instances = rt.instances();
+            let mut blood_mist = None;
             if let Some(boss) = &self.boss {
                 let kick = boss.kick();
                 camera.eye += glam::Vec3::new(kick * 0.15, kick * 0.09, 0.0);
                 camera.target += (rt.fighter_frames()[1].position - camera.target) * (0.12 * kick);
-                if rt.rid[1].is_some() && let Some(body) = instances.last_mut() {
+                if boss.form() == ActiveForm::TrueForm && rt.shows_true_form() {
+                    blood_mist = Some(rt.fighter_frames()[1].position);
+                }
+                if (rt.shows_true_form() || rt.rid[1].is_some()) && let Some(body) = instances.last_mut() {
                     body.tint = match boss.form() {
                         ActiveForm::Stolen { .. } => glam::Vec3::new(1.15, 0.66, 0.68),
                         ActiveForm::Mirror => glam::Vec3::new(0.70, 0.79, 1.20),
+                        ActiveForm::TrueForm if rt.shows_true_form() => glam::Vec3::ONE,
                         ActiveForm::TrueForm => glam::Vec3::new(1.35, 0.38, 0.46),
                     };
                     body.flash = kick * 0.65;
                 }
             }
             let scene = rt.scene(camera, &instances, self.tick_count as f32 / 60.0);
-            match r.render(&scene).and_then(|()| r.read_pixels()) {
+            match r.render_with_blood_mist(&scene, blood_mist).and_then(|()| r.read_pixels()) {
                 Ok(i) => Some(i),
                 Err(e) => {
                     if !self.render_warned {

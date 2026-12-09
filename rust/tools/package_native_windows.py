@@ -29,7 +29,8 @@ SOURCE_ROOTS = ('rust/Cargo.toml', 'rust/Cargo.lock', 'rust/crates')
 ROSTER = 'art/True3d/roster-receipt.json'
 REQUIRED = (*NOTICES, ROSTER, 'art/True3d/wardrobe/catalog.json',
             'assets/sfx/sfx.json', 'assets/stages/stages.json',
-            'assets/stages/tomb_of_iuchiban.webp', f'{MOTION}/manifest.json')
+            'assets/stages/tomb_of_iuchiban.webp', 'art/True3d/bosses/iuchiban/true-form.glb',
+            f'{MOTION}/manifest.json')
 PATTERNS = tuple(re.compile(p) for p in (
     r'art/True3d/([a-z0-9_]+)/\1_base\.glb',
     r'assets/arenas/[a-z0-9_]+\.glb',

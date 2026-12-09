@@ -22,6 +22,11 @@ use rokugan_sim::data::{STAGE_DEPTH, STAGE_HALF};
 use rokugan_sim::input::{InputSource, RawPad};
 use rokugan_sim::matchsim::{Match, MatchHooks, MatchOpts, Training};
 
+use crate::boss_visual::TrueFormBody;
+
+#[cfg(test)]
+mod tests;
+
 /// Input source for AI-only matches (attract tour, CPU demos): nothing held.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct NullInput;
@@ -78,6 +83,8 @@ pub struct MatchRuntime {
     scenery_half: f32,
     floor: Option<LaneSupport>,
     morph_bodies: Vec<Body>,
+    true_form: Option<TrueFormBody>,
+    show_true_form: bool,
 }
 
 /// GPU handles belong to one renderer; reuse them across bouts in that window.
@@ -194,6 +201,15 @@ impl MatchRuntime {
                 morph_bodies.push(Body { id, asset, handle, controller });
             }
         }
+        let true_form = boss.and_then(|_| {
+            let loaded = FighterAsset::load_iuchiban_true_form(p.root)
+                .map_err(|e| e.to_string()).and_then(|asset| {
+                    let handle = p.renderer.as_mut()
+                        .map(|r| upload_fighter(r, &asset, cache.as_deref_mut())).transpose()?;
+                    Ok(TrueFormBody::new(asset, handle))
+                });
+            loaded.map_err(|e| eprintln!("app: Iuchiban true-form visual unavailable ({e}); keeping mirror body")).ok()
+        });
         // Retain only a CPU support index after uploading the arena mesh.
         let (arena_id, environment, scenery_half, floor) = match p.arena.and_then(arena_def) {
             Some(def) => match ArenaAsset::load_id(p.root, def) {
@@ -241,6 +257,8 @@ impl MatchRuntime {
             scenery_half,
             floor,
             morph_bodies,
+            true_form,
+            show_true_form: false,
         })
     }
 
@@ -260,6 +278,14 @@ impl MatchRuntime {
         std::mem::swap(&mut self.ctrls[1], &mut body.controller);
         self.poses[1] = None;
         self.stills[1] = None;
+    }
+
+    pub(crate) fn show_true_form(&mut self) {
+        self.show_true_form = self.true_form.is_some();
+    }
+
+    pub(crate) fn shows_true_form(&self) -> bool {
+        self.show_true_form
     }
 
     fn frames_of(m: &Match, assets: &[Option<FighterAsset>; 2]) -> [FighterFrame; 2] {
@@ -307,11 +333,20 @@ impl MatchRuntime {
                 }
             }
         }
+        if self.show_true_form && let Some(body) = &mut self.true_form {
+            let donor = self.assets[1].as_ref().zip(self.poses[1].as_ref());
+            let gap = self.ctrls[1].as_ref().is_none_or(|c| c.selection().gap);
+            body.pose(&self.m.f[1], donor, gap, self.anim_t);
+        }
     }
 
     /// Camera framing targets from live sim positions.
     pub fn fighter_frames(&self) -> [FighterFrame; 2] {
-        Self::frames_of(&self.m, &self.assets)
+        let mut frames = Self::frames_of(&self.m, &self.assets);
+        if self.show_true_form && let Some(body) = &self.true_form {
+            frames[1].height = body.asset.height;
+        }
+        frames
     }
 
     /// Advance the fight camera and return the frame's [`Camera`].
@@ -324,6 +359,13 @@ impl MatchRuntime {
     pub fn instances(&self) -> Vec<FighterInstance<'_>> {
         let mut out = Vec::with_capacity(2);
         for i in 0..2 {
+            if i == 1 && self.show_true_form && let Some(body) = &self.true_form {
+                if let Some(fighter) = body.handle && !body.skinning.is_empty() {
+                    out.push(FighterInstance { fighter, transform: body.transform,
+                        palette: &body.skinning, tint: Vec3::ONE, flash: 0.0 });
+                }
+                continue;
+            }
             let (Some(a), Some(rid)) = (&self.assets[i], self.rid[i]) else { continue };
             let (mut transform, palette) = match &self.poses[i] {
                 // The anim root already carries the rig's feet compensation

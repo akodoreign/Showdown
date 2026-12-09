@@ -21,6 +21,7 @@ struct Frame {
     shadow: vec4<f32>,          // x: texel size, y: strength, z: enabled
     lane: vec4<f32>,            // x: lane z, y: lane y, z: enabled, w: debug view (1 = shadow term)
     contacts: array<vec4<f32>, 4>, // fighter feet xyz, w: radius (0 = unused)
+    blood_mist: vec4<f32>,      // story boss feet xyz, w: enabled
 };
 
 struct Draw {
@@ -53,12 +54,44 @@ fn sky_color(dir: vec3<f32>) -> vec3<f32> {
     return mix(c, frame.ground.rgb, below);
 }
 
+// Integrate only along the visible ray segment. Foreground geometry occludes
+// the mist; there is no overlay, sorting dependency, or shadow caster.
+fn apply_blood_mist(c: vec3<f32>, world: vec3<f32>) -> vec3<f32> {
+    if (frame.blood_mist.w < 0.5) { return c; }
+    let scale = vec3<f32>(0.87, 1.13, 0.57);
+    let center = frame.blood_mist.xyz + vec3<f32>(0.0, 0.91, 0.0);
+    let eye = (frame.camera_pos.xyz - center) / scale;
+    let ray = (world - frame.camera_pos.xyz) / scale;
+    let len = max(length(ray), 1e-4);
+    let dir = ray / len;
+    let b = dot(eye, dir);
+    let h = b * b - dot(eye, eye) + 1.0;
+    if (h <= 0.0) { return c; }
+    let r = sqrt(h);
+    let lo = max(0.0, -b - r);
+    let hi = min(len, -b + r);
+    if (hi <= lo) { return c; }
+    let time = frame.camera_pos.w;
+    var density = 0.0;
+    for (var i = 0u; i < 6u; i++) {
+        let p = eye + mix(lo, hi, (f32(i) + 0.5) / 6.0) * dir;
+        let wave = sin(p.x * 7.8 + p.y * 11.1 - p.z * 9.2 - time * 2.25
+            + sin(p.z * 9.1 + p.y * 4.6 + time * 0.81) * 1.45);
+        let envelope = max(0.0, 1.0 - dot(p, p));
+        let floor = smoothstep(-0.80, -0.70, p.y);
+        let veil = 1.0 - smoothstep(0.32, 0.92, p.y) * 0.83;
+        density += envelope * floor * veil * (0.22 + 0.78 * smoothstep(-0.09, 0.95, wave));
+    }
+    let amount = 1.0 - exp(-density * (hi - lo) * 0.28);
+    return mix(c, vec3<f32>(0.53, 0.021, 0.055), amount);
+}
+
 fn apply_fog(c: vec3<f32>, world: vec3<f32>) -> vec3<f32> {
     let d = world - frame.camera_pos.xyz;
     let dist = length(d);
     let f = 1.0 - exp(-max(dist - frame.fog.w, 0.0) * frame.key_dir.w);
     let haze = mix(frame.fog.rgb * 0.66, sky_color(d / max(dist, 1e-4)), 0.35);
-    return mix(c, haze, clamp(f, 0.0, 1.0));
+    return apply_blood_mist(mix(c, haze, clamp(f, 0.0, 1.0)), world);
 }
 
 fn shadow_at(world: vec3<f32>, n: vec3<f32>) -> f32 {

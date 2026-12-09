@@ -21,6 +21,7 @@ class NativePackageTests(unittest.TestCase):
         included = [
             'art/True3d/natsuko/natsuko_base.glb', 'art/True3d/roster-receipt.json',
             'art/True3d/wardrobe/catalog.json', 'assets/arenas/kakita_garden.glb',
+            'art/True3d/bosses/iuchiban/true-form.glb',
             'assets/stages/tomb_of_iuchiban.webp', 'assets/stages/stages.json',
             'assets/busts/natsuko/neutral.png', 'assets/sfx/sfx.json',
             'assets/sfx/swing_0.ogg', 'assets/music/title.ogg',
@@ -32,6 +33,7 @@ class NativePackageTests(unittest.TestCase):
             'art/backdrops/tomb_of_iuchiban_111.png', 'art/True3d/natsuko/reference-front.png',
             'art/True3d/natsuko/weapons/katana.glb', 'art/True3d/wardrobe/leather.glb',
             'art/True3d/a/b_base.glb', 'assets/stages/kakita_garden_far.webp',
+            'art/True3d/bosses/iuchiban/author_true_form.py', 'art/True3d/bosses/iuchiban/reference.png',
             'assets/stages/tomb_of_iuchiban_gauntlet.wgsl', 'assets/private/portrait.png',
             'js/anim/local-motions-pack/idle/source.fbx', 'js/anim/legacy.js', 'WebView2Loader.dll',
             'desktop/README.md', 'index.html', 'assets/arenas/../private.glb',

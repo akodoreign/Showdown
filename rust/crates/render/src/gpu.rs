@@ -98,6 +98,8 @@ pub struct FrameUniform {
     /// Up to [`MAX_CONTACTS`] fighter feet positions (xyz) with a contact
     /// shadow radius (w; 0 = unused).
     pub contacts: [[f32; 4]; MAX_CONTACTS],
+    /// Story mist origin in world space; w = 0 when no effect is requested.
+    pub blood_mist: [f32; 4],
 }
 
 /// Fighters that get a contact shadow blob.
@@ -137,6 +139,7 @@ impl FrameUniform {
             shadow: [1.0 / SHADOW_SIZE as f32, 0.85, 1.0, 0.0],
             lane: [LANE_Z, LANE_Y, if lane_cut { 1.0 } else { 0.0 }, 0.0],
             contacts: [[0.0; 4]; MAX_CONTACTS],
+            blood_mist: [0.0; 4],
         }
     }
 }
@@ -673,7 +676,7 @@ impl Renderer {
         ArenaId(self.arenas.len() - 1)
     }
 
-    fn encode(&mut self, scene: &FrameScene, output: &wgpu::TextureView, manual_srgb: bool) -> Result<wgpu::CommandEncoder, RenderError> {
+    fn encode(&mut self, scene: &FrameScene, output: &wgpu::TextureView, manual_srgb: bool, blood_mist: Option<Vec3>) -> Result<wgpu::CommandEncoder, RenderError> {
         // Validate and upload per-fighter uniforms.
         while self.slots.len() < scene.fighters.len() {
             let s = self.draw_slot();
@@ -703,6 +706,9 @@ impl Renderer {
             _ => fu.lane[2],
         };
         fu.lane[3] = self.debug_view as f32;
+        if let Some(origin) = blood_mist {
+            fu.blood_mist = origin.extend(1.0).to_array();
+        }
         for (c, p) in fu.contacts.iter_mut().zip(&feet) {
             *c = [p.x, p.y, p.z, CONTACT_RADIUS];
         }
@@ -810,9 +816,14 @@ impl Renderer {
     /// surface cannot provide right now is skipped). Headless: draw into the
     /// offscreen target (read it back with [`Renderer::read_pixels`]).
     pub fn render(&mut self, scene: &FrameScene) -> Result<(), RenderError> {
+        self.render_with_blood_mist(scene, None)
+    }
+
+    /// Render an optional localized story effect, not a persistent renderer setting.
+    pub fn render_with_blood_mist(&mut self, scene: &FrameScene, origin: Option<Vec3>) -> Result<(), RenderError> {
         if let Some(out) = &self.targets.output {
             let view = out.create_view(&Default::default());
-            let enc = self.encode(scene, &view, false)?;
+            let enc = self.encode(scene, &view, false, origin)?;
             self.queue.submit([enc.finish()]);
             return Ok(());
         }
@@ -833,7 +844,7 @@ impl Renderer {
         };
         let manual = s.config.format.remove_srgb_suffix() == s.config.format;
         let view = frame.texture.create_view(&Default::default());
-        let enc = self.encode(scene, &view, manual)?;
+        let enc = self.encode(scene, &view, manual, origin)?;
         self.queue.submit([enc.finish()]);
         self.queue.present(frame);
         Ok(())
@@ -922,7 +933,7 @@ mod tests {
     #[test]
     fn frame_uniform_matches_wgsl_layout() {
         // 3 mat4 + 15 vec4 + 4 contacts, no padding (matches `Frame` in scene.wgsl).
-        assert_eq!(std::mem::size_of::<FrameUniform>(), 3 * 64 + 15 * 16 + 4 * 16);
+        assert_eq!(std::mem::size_of::<FrameUniform>(), 3 * 64 + 15 * 16 + 4 * 16 + 16);
         assert_eq!(DRAW_UNIFORM_BYTES, 8272);
     }
 

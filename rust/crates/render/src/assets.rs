@@ -247,10 +247,31 @@ impl FighterAsset {
     }
 
     pub fn load(path: &Path, id: &str) -> Result<FighterAsset, AssetError> {
+        Self::load_body(path, id, Some(default_standing_height(id).unwrap_or(FALLBACK_STANDING_HEIGHT)))
+    }
+
+    /// Dedicated story-only model. Keep its authored scale, separate from roster paths and IDs.
+    pub fn load_iuchiban_true_form(root: &Path) -> Result<FighterAsset, AssetError> {
+        let path = root.join("art/True3d/bosses/iuchiban/true-form.glb");
+        let a = Self::load_body(&path, "boss:iuchiban:true-form", None)?;
+        if a.rig.mesh_name != "Body_Base" || !a.rig.mixamo_report().is_ok()
+            || !a.height.is_finite() || !(2.0..=2.3).contains(&a.height)
+            || a.feet_y.abs() > 0.001 || a.base_color.width < 16
+        {
+            return aerr("Iuchiban true-form GLB fails the boss body contract");
+        }
+        Ok(a)
+    }
+
+    fn load_body(path: &Path, id: &str, roster_height: Option<f32>) -> Result<FighterAsset, AssetError> {
         let glb = Glb::load(path)?;
         let mut rig = Rig::from_glb(&glb)?;
-        let height = default_standing_height(id).unwrap_or(FALLBACK_STANDING_HEIGHT);
-        rig.size_to_height(height);
+        let height = if let Some(height) = roster_height {
+            rig.size_to_height(height);
+            height
+        } else {
+            rig.bounds().height()
+        };
         let g = &rig.geometry;
         let normals = g.normals.clone().unwrap_or_else(|| smooth_normals(&g.positions, &g.indices));
         let vertices = (0..g.positions.len())

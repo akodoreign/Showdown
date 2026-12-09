@@ -27,6 +27,7 @@ Smoke verification opens the supported launcher from a fresh extraction (path wi
 | Runtime consumer | Files shipped |
 | --- | --- |
 | Native fighter rendering / roster UI | `art/True3d/<id>/<id>_base.glb`, `art/True3d/roster-receipt.json` |
+| Native story boss only | `art/True3d/bosses/iuchiban/true-form.glb` (no authoring source or references) |
 | Native wardrobe browser | `art/True3d/wardrobe/catalog.json` only; this app does not load outfit meshes |
 | Arena renderer and stage/story UI | `assets/arenas/<id>.glb`, `assets/stages/stages.json`, stage thumbnails/backdrops in `assets/stages/<id>.webp` / `.png`; includes `tomb_of_iuchiban.webp` for the procedural boss stage |
 | Story portraits | `assets/busts/<fighter>/<mood>.png` |

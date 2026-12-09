@@ -38,6 +38,7 @@ pub mod save;
 pub mod story;
 mod story_ui;
 mod boss;
+mod boss_visual;
 
 pub use cli::Cli;
 pub use flow::{Flow, FlowEffect};
