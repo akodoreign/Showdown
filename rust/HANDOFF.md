@@ -23,35 +23,40 @@ from constructor to match end, bit-exact against the JS game.
 4. Append a `CHANGELOG-live.md` entry. The file must stay pure CRLF, so append in Python with byte asserts.
 5. Commit with explicit paths. Never stage `rust/target/`, because there is no .gitignore.
 
-## U3 progress
 
-- U3b DONE (`accd9ab`): `crates/anim` — three-exact keyframe tracks +
-  native-motion.v1 loader + bindNativeMotion math. `motion_parity.rs` is
-  bit-exact on 816 samples (34 pack records).
-- **Next is U3c, re-scoped to the rig foundation.** js/anim writes into three's
-  scene graph: bone position/quaternion, `updateMatrixWorld`, and skin-weight
-  foot probes (local-motions.js:84-118). Steps:
-  1. Load the fighter GLB skeleton (art/True3d/<id>/<id>_base.glb) with the
-     `gltf` crate, matching three's GLTFLoader node naming.
-  2. Apply live-fighter.js's roster-height rescale (bind vertices + bone
-     translations).
-  3. Port three's Object3D compose / updateMatrixWorld in f64, exactly.
-  4. Gate against a Node probe that loads the same GLB with GLTFLoader.
-  The probe needs GLTFLoader running in Node; check the probe_*.mjs stubs.
-- Then U3d: rig_scale on the real model, plus nativePose grounding.
-- U3e: animator.js + pose-math + stances, fighter-pose.js samplePose/retarget,
-  humanoid-playback combatPlayback, the legacy 59-byte direction bank, and
-  the per-character pose modules.
+## State (2026-12-09 ~06:30)
 
-## Next: presentation stack (ADR-001: winit + custom wgpu)
+`cargo test --workspace`: 265 passed / 0 failed / 2 ignored (GPU-only) / 0 warnings.
+All pushed on `Qwen-4-test`; HEAD `57d5ded`.
 
-U3 anim → U4 wgpu renderer → U5 audio (ADR-010) → U6 winit input (implements
-`input::InputSource`) → U7 UI → U8 modes → Windows x64 build + GitHub release.
-The sim calls output through `MatchHooks` (sfx/voice/announce/...), and the
-presentation layer implements that trait.
+Landed this session: U2 AI (`6021482`), U3b tracks (`accd9ab`), Mixamo 65-bone rigs
+(`6ead15e`), U3c scene crate (`369c9d1`), ADR-012 + addendum (`a9dc5b1`, `b905259`),
+U3 anim runtime + U4 renderer + U5 audio + U6 input (`8c2b3e7`, `a4ab74e`),
+Tomb of Iuchiban stage (`497855b`), U4 polish wave (`7ec69d8`), U7 UI (`850e8a1`),
+U8 stubs (`57d5ded`).
 
-## Open items
+In flight (two agents): crates/app = game loop + modes (playable exe, ADR-004 bar);
+crates/story = story mode per rust/docs/story-mode/ + rust/MAP-u8-story.md
+(Traveler crossover, Iuchiban the Heartless boss).
 
-- record0 gap: poison never triggers in any baseline case. Scripted U1 cases must force pouch usage.
-- `rust/MAP.md` session log is stale since 2026-12-05.
-- A `rust/.gitignore` for `target/` was offered but the user hasn't answered.
+Remaining after U8: cutover prep (settings/saves polish, Windows x64 packaging,
+CI matrix Win/macOS/Linux, QA tools per ADR-003), then the GitHub release with a
+binary asset. JS v0.91.2 stays as-is; js/ is reference only (ADR-012).
+
+Known open items:
+- Audio has had no ears pass (structural checks only) — needs listening on the dev box.
+- Renderer: grounding verified at showcase positions only; lane probes still find gaps
+  away from spawns on some dioramas; shrine interior reads as a blank plane in one shot.
+- Wardrobe picks emit outfit IDs but do not equip/preview meshes (U8/app owns equipping).
+- 23 orphan .ogg files in assets/sfx unreferenced by sfx.json — content question.
+- Motion-pack clips still name old body sha256; roster-receipt keeps previous_glb_sha256
+  for compatibility.
+
+## Workflow (unchanged)
+
+Per unit: implement -> `cargo test --workspace` from rust/ (log to file, check EXIT +
+warning count) -> append CHANGELOG-live.md through Python with CRLF-purity asserts
+(currently 70 CRLF lines) -> commit explicit paths (never `git add -A`; rust/target is
+gitignored now) -> push with GIT_TERMINAL_PROMPT=0. Subagents never commit; the parent
+reviews and commits. Do not pin subagents to Opus (`option: deep`) — the user is out of
+Anthropic tokens; default route only.
