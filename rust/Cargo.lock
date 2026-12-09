@@ -2444,6 +2444,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "rokugan-app"
+version = "0.1.0"
+
+[[package]]
 name = "rokugan-audio"
 version = "0.1.0"
 dependencies = [
@@ -2489,6 +2493,15 @@ dependencies = [
 [[package]]
 name = "rokugan-sim"
 version = "0.1.0"
+
+[[package]]
+name = "rokugan-story"
+version = "0.1.0"
+dependencies = [
+ "rokugan-sim",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "rokugan-ui"

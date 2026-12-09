@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "note": "Wan 2.2 TI2V-5B lore/flashback clips for Rokugan Showdown story mode (U8). Render LATER on the shared GPU with C:\\AI\\wan-batch\\batch_while_asleep.py — no rendering happens in this crate. Every clip is OPTIONAL: when the file is absent the app falls back to a still + caption and never blocks. Start frames (`image`) are TBD — fill them from the `image_todo` suggestions before batching; 1280x704 landscape recommended (see C:\\AI\\wan-batch\\README.md).",
+  "style_anchor": "painterly feudal Japan, stylized PG-13 horror: masks and red mist only, never gore",
+  "shots": [
+    {
+      "name": "masks_swirl",
+      "scene_ref": "reveal scene step 6 (docs/story-mode/02-iuchiban.md): masks pour from the patron's box and circle Lord Kamen like birds; spec marks this clip [WAN] optional, 5 s, rendered from a still of the box.",
+      "optional": true,
+      "prompt": "Painterly feudal Japanese dark fantasy, stylized: dozens of white lacquer tournament masks pour out of an open black lacquered box and circle a tall robed figure like birds at dusk; slow orbiting camera; trailing red mist; paper-lantern rim light; PG-13 stylized horror, no gore.",
+      "negative": "text, watermark, signature, modern objects, photorealistic gore, blood, extra limbs, distorted faces, low quality",
+      "seed": 81209001,
+      "length_frames": 121,
+      "image": null,
+      "image_todo": "Still of the patron's overfull lacquered box (art pass needed). Candidate source refs: Traveler repo _art/preview/scorp_one_mask.png, scorp_two_masks.png, scorp_after_masks_scene.png.",
+      "fallback": "Hold the suggested still with the caption 'Masks pour out of the box and circle him like birds.'"
+    },
+    {
+      "name": "hall_of_mirrors",
+      "scene_ref": "Mitsue TRUE ending step 3 (docs/story-mode/fighters/mitsue.md): the inner hall of mirrors as a painted 5 s clip (masks turning to face the camera) before cutting in-engine; spec marks it [WAN] optional.",
+      "optional": true,
+      "prompt": "Painterly feudal Japan, stylized psychological horror: an endless hall of mirrors at night; rows of identical women in different disguise costumes — geisha, merchant, magistrate robes — turn their painted faces toward the camera one by one; red mist drifts between the glass; slow dolly forward; candlelight; PG-13, no gore.",
+      "negative": "text, watermark, signature, modern objects, photorealistic gore, blood, extra limbs, distorted faces, low quality",
+      "seed": 81209002,
+      "length_frames": 121,
+      "image": null,
+      "image_todo": "Still of a mirror hall / mask row (art pass needed). Candidate source refs: Traveler repo _art/preview/bot/maskcave renders.",
+      "fallback": "Cut straight to the in-engine hall-of-mirrors sequence (it is staged anyway; the clip only precedes it)."
+    },
+    {
+      "name": "iuchiban_history",
+      "scene_ref": "Flashback lore panel (docs/story-mode/00-overview.md: Wan clips for flashbacks — Iuchiban's history). Suggested slot: reveal or Mitsue prologue, app discretion.",
+      "optional": true,
+      "prompt": "Painterly feudal Japanese dark fantasy: a pale-haired young prince in fine robes kneels in a desert temple ritual; a glowing red heart is lifted from his chest into a black iron box by a hooded figure; the box slams shut; candlelight, red and gold palette; slow push-in; PG-13 stylized, no gore.",
+      "negative": "text, watermark, signature, modern objects, photorealistic gore, blood, extra limbs, distorted faces, low quality",
+      "seed": 81209003,
+      "length_frames": 121,
+      "image": null,
+      "image_todo": "Still of the khadi ritual / heart-into-box moment (art pass needed; nothing in Showdown assets yet).",
+      "fallback": "Show a lore card: 'Born Hantei Jama. He stole his own heart from his body and hid it in iron. (03-lore-reference.md)'"
+    },
+    {
+      "name": "iron_box",
+      "scene_ref": "Flashback lore panel (docs/story-mode/00-overview.md: the Iron Box). Suggested slot: Mitsue prologue or beat 1 heartbeat moment, app discretion.",
+      "optional": true,
+      "prompt": "Painterly feudal Japan, quiet horror: close-up of a plain black iron box on a cedar stand in a dim teahouse; a faint red pulse beats from under the lid like a heartbeat; dust motes in lantern light; slow push-in; PG-13 stylized, no gore.",
+      "negative": "text, watermark, signature, modern objects, photorealistic gore, blood, extra limbs, distorted faces, low quality",
+      "seed": 81209004,
+      "length_frames": 121,
+      "image": null,
+      "image_todo": "Still of the Iron Box (art pass needed). Mitsue's bust (assets/busts/mitsue/neutral.png) works as a fallback framing reference.",
+      "fallback": "Beat::Sfx('iron_box_heartbeat') + red screen-edge pulse already stage this moment in-engine."
+    },
+    {
+      "name": "faceless_entrants",
+      "scene_ref": "Flashback lore panel (docs/story-mode/00-overview.md: the faceless entrants' story). Suggested slot: Sayo beat 1/2 or Sachiko beat 1 shadow-noticing moment, app discretion.",
+      "optional": true,
+      "prompt": "Painterly feudal Japan, stylized: hooded tournament attendants in identical white masks walk a night market in perfect sync; as they pass under lanterns their faces blur into blank lacquer; one mask slips and reveals a sleeping young man's face beneath; cold blue lantern light with red accents; slow tracking shot; PG-13, no gore.",
+      "negative": "text, watermark, signature, modern objects, photorealistic gore, blood, extra limbs, distorted faces, low quality",
+      "seed": 81209005,
+      "length_frames": 121,
+      "image": null,
+      "image_todo": "Still of masked attendants in a night market (art pass needed; scorpion_rooftops.webp stage art is the closest existing backdrop).",
+      "fallback": "In-engine attendant staging from sayo.beat1 / sachiko.beat1 already covers the reveal."
+    }
+  ]
+}

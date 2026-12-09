@@ -48,9 +48,29 @@ Status: notes for when U8 starts. Not yet implemented. User has the final word o
   (or Claude Code) renders the clips in one batch while the agent session is idle, then wire them in.
   Claude Code is preparing the Wan setup.
 
-## Open questions to ask the user before building
+## Cutscene clip pipeline (Claude Code, 2026-12-09)
 
-- Story-mode length/pacing: how many chapters, matches per chapter, beat length?
+- Read `C:\AI\wan-batch\README.md` first; Wan 2.2 5B installed and checked (StabilityMatrix
+  ComfyUI on :8188).
+- Only `[WAN]`-marked flashbacks/lore panels get clips (Iuchiban history, Iron Box, masks swirling,
+  Tomb transition); in-engine staged scenes carry the rest per `rust/docs/story-mode/00-overview.md`.
+- Shot list JSON per `shots.example.json`; start frames from existing Showdown/Traveler art
+  (fighter renders, `assets/stages/tomb_of_iuchiban.webp`), cropped to 1280x704.
+- Shakedown with 1-2 shots first (scripts untested end to end); report breakage to Claude Code.
+- Then launch the batch DETACHED and end the turn:
+  `Start-Process -WindowStyle Hidden -FilePath python -ArgumentList @('C:\AI\wan-batch\batch_while_asleep.py','<shots.json>','--out','<clips dir>','--resume-session','local-49ad9bcd315fb364eb6cb268e13e7fdee897e2a8372caefc387ee915e8b8dad9')`
+  It waits for turn end, unloads the agent, waits for 9 GB free VRAM, renders one shot at a time,
+  writes batch-report.json, reloads and messages the session. No subagents may be mid-request.
+- ComfyUI can take minutes to start its first job after long idle (Windows paging) — normal, not a hang.
+
+## Story pacing — SETTLED by the user in rust/docs/story-mode/00-overview.md
+
+One run per fighter (10 runs; bosses not playable): prologue (20-40 s) -> 3 matches in an 8-fighter
+halving bracket (QF, SF, Final; each opens with a match talk) with "meanwhile" cutaways (6-8 s) ->
+2 between-round beats (10-20 s) -> reveal (~30 s) -> Iuchiban fight -> unique ending (~45-90 s).
+Paths and talks: rust/docs/story-mode/01-bracket-and-match-talks.md. No user sign-off needed.
+
+## Open questions to ask the user before building
 - Save format for story progress (ADR-006 said fresh saves; now that it's a full mode, needs a decision).
 - Arcade ladder = one 8-fighter ladder per traveler? Does the story replace or wrap the arcade road?
 - Voice work: assets/voice exists from the JS game — reuse, re-record, or leave silent with subtitles?
