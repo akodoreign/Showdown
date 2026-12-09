@@ -26,6 +26,9 @@ pub enum FlowEffect {
     TourNext,
     /// Dojo control from the training screen.
     Training(TrainingAction),
+    StorySfx(&'static str),
+    StoryTransition { next: Box<FlowEffect>, watched: Option<&'static str> },
+    StoryClear { fighter: &'static str, ending: rokugan_story::EndingKind, watched: Option<&'static str> },
 }
 
 /// Screen + mode mirror holding the retained [`MatchSetup`] (ui README item 4:
@@ -36,9 +39,81 @@ pub struct Flow {
     pub mode: Option<Mode>,
     /// Last `Start` payload; None until the first match is requested.
     pub setup: Option<MatchSetup>,
+    pub story: Option<crate::story::StoryRun>,
 }
 
 impl Flow {
+    pub fn start_story(&mut self, fighter: &'static str) -> FlowEffect {
+        let Some(run) = crate::story::StoryRun::new(fighter) else { return FlowEffect::None; };
+        self.story = Some(run);
+        self.mode = Some(Mode::Arcade);
+        self.setup = None;
+        self.screen = Screen::Title; // Story cards are an app overlay, not a ui::Screen.
+        FlowEffect::StopMatch
+    }
+
+    pub fn story_match_over(&mut self, winner: Option<usize>) {
+        if let Some(run) = self.story.as_mut() && self.screen == Screen::Match {
+            run.retry = winner != Some(0);
+            run.won_bout = !run.retry;
+            self.screen = Screen::Results;
+        }
+    }
+
+    pub fn tick_story(&mut self) -> FlowEffect {
+        if self.screen == Screen::Title && self.story.as_mut().is_some_and(|run| run.tick()) {
+            return self.advance_story();
+        }
+        FlowEffect::None
+    }
+
+    /// Skip the current scripted scene or talk, never a fight or bracket.
+    pub fn skip_story_scene(&mut self) -> FlowEffect {
+        let Some(run) = self.story.as_mut().filter(|_| self.screen == Screen::Title) else { return FlowEffect::None; };
+        if let Some(crate::story::Page::Scene { group, .. }) = run.page() {
+            let group = *group;
+            while run.next_in_group(group) { run.advance(); }
+            return self.advance_story();
+        }
+        FlowEffect::None
+    }
+
+    pub fn advance_story(&mut self) -> FlowEffect {
+        let Some(run) = self.story.as_mut() else { return FlowEffect::None; };
+        let watched = match self.screen {
+            Screen::Results if run.retry => {
+                run.rewind_talk();
+                None
+            }
+            Screen::Results if run.won_bout => run.advance(),
+            Screen::Title => run.advance(),
+            _ => return FlowEffect::None,
+        };
+        self.screen = Screen::Title;
+        let Some(page) = run.page() else {
+            let (fighter, ending) = (run.chapter.fighter, run.chapter.ending_kind);
+            self.story = None;
+            return FlowEffect::StoryClear { fighter, ending, watched };
+        };
+        let next = if let Some(setup) = run.setup() {
+            self.screen = Screen::Match;
+            self.setup = Some(setup.clone());
+            FlowEffect::StartMatch(setup)
+        } else if let crate::story::Page::Scene { beat: rokugan_story::Beat::Sfx(cue), .. } = page {
+            FlowEffect::StorySfx(cue)
+        } else {
+            FlowEffect::StopMatch
+        };
+        FlowEffect::StoryTransition { next: Box::new(next), watched }
+    }
+
+    pub fn quit_story(&mut self) -> FlowEffect {
+        self.story = None;
+        self.mode = None;
+        self.setup = None;
+        self.screen = Screen::Title;
+        FlowEffect::StopMatch
+    }
     pub fn new() -> Self {
         Self::default()
     }
@@ -60,10 +135,7 @@ impl Flow {
                 self.screen = Screen::Match;
                 FlowEffect::StartMatch(setup)
             }
-            FrameAction::Quit => {
-                self.screen = Screen::Title;
-                FlowEffect::StopMatch
-            }
+            FrameAction::Quit => self.quit_story(),
             FrameAction::Resume => {
                 if self.screen == Screen::Pause {
                     self.screen = Screen::Match;

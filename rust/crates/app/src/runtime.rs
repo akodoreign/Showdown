@@ -6,7 +6,7 @@
 //! sim step (audio hooks fire through the caller's `MatchHooks`) first, then
 //! animation updates from the fresh fighter state.
 
-use std::path::Path;
+use std::{collections::HashMap, path::Path};
 
 use glam::{Mat4, Vec3};
 
@@ -75,19 +75,66 @@ pub struct MatchRuntime {
     /// Seconds of animation time (drives the fallback pose).
     anim_t: f32,
     scenery_half: f32,
+    morph_bodies: Vec<Body>,
+}
+
+/// GPU handles belong to one renderer; reuse them across bouts in that window.
+#[derive(Default)]
+pub(crate) struct RenderCache {
+    fighters: HashMap<String, FighterId>,
+    arenas: HashMap<String, ArenaId>,
+}
+
+fn upload_fighter(renderer: &mut Renderer, asset: &FighterAsset, cache: Option<&mut RenderCache>) -> Result<FighterId, String> {
+    if let Some(cache) = cache {
+        if let Some(id) = cache.fighters.get(&asset.id) { return Ok(*id); }
+        let id = renderer.add_fighter(asset).map_err(|e| e.to_string())?;
+        cache.fighters.insert(asset.id.clone(), id);
+        Ok(id)
+    } else {
+        renderer.add_fighter(asset).map_err(|e| e.to_string())
+    }
+}
+
+fn upload_arena(renderer: &mut Renderer, asset: &ArenaAsset, cache: Option<&mut RenderCache>) -> ArenaId {
+    match cache {
+        Some(c) => *c.arenas.entry(asset.id.clone()).or_insert_with(|| renderer.add_arena(asset)),
+        None => renderer.add_arena(asset),
+    }
+}
+
+struct Body {
+    id: &'static str,
+    asset: Option<FighterAsset>,
+    handle: Option<FighterId>,
+    controller: Option<AnimationController>,
 }
 
 impl MatchRuntime {
     /// Build opts, create the `Match`, load assets/controllers/arena and seed
     /// the camera. Asset failures degrade (warn on stderr) — the sim always
     /// runs; a missing mesh just draws nothing for that side.
-    pub fn start(mut p: StartParams, hooks: &mut impl MatchHooks) -> Result<MatchRuntime, String> {
+    pub fn start(p: StartParams, hooks: &mut impl MatchHooks) -> Result<MatchRuntime, String> {
+        Self::start_inner(p, hooks, None, None)
+    }
+
+    pub(crate) fn start_inner(
+        mut p: StartParams,
+        hooks: &mut impl MatchHooks,
+        boss: Option<&rokugan_story::iuchiban::BossSetup>,
+        mut cache: Option<&mut RenderCache>,
+    ) -> Result<MatchRuntime, String> {
         let mut opts = MatchOpts::new(&p.fighters[0], &p.fighters[1], p.seed);
         opts.difficulty = p.difficulty;
         opts.cpu1 = p.cpu[0];
         opts.cpu2 = p.cpu[1];
         opts.training = p.training;
-        let m = Match::new(hooks, opts);
+        if boss.is_some() { opts.rounds = 1.0; }
+        let mut m = Match::new(hooks, opts);
+        if boss.is_some() {
+            m.f[1].max_hp = rokugan_story::iuchiban::SHARED_HP_POOL;
+            m.f[1].hp = m.f[1].max_hp;
+        }
 
         let mut assets: [Option<FighterAsset>; 2] = [None, None];
         let mut rid: [Option<FighterId>; 2] = [None, None];
@@ -95,7 +142,7 @@ impl MatchRuntime {
             match FighterAsset::load_id(p.root, &p.fighters[i]) {
                 Ok(a) => {
                     if let Some(r) = p.renderer.as_mut() {
-                        match r.add_fighter(&a) {
+                        match upload_fighter(r, &a, cache.as_deref_mut()) {
                             Ok(id) => rid[i] = Some(id),
                             Err(e) => eprintln!("app: add_fighter {}: {e}", p.fighters[i]),
                         }
@@ -130,11 +177,26 @@ impl MatchRuntime {
 
         // Arena + environment. Bounds feed the camera framing; the asset stays
         // inside the renderer once added.
+        let mut morph_bodies = Vec::new();
+        if let Some(setup) = boss {
+            for id in setup.mask_forms().into_iter().skip(1).chain([setup.player]) {
+                let asset = if id == setup.player { assets[0].clone() } else { FighterAsset::load_id(p.root, id).ok() };
+                let handle = if id == setup.player { rid[0] } else {
+                    asset.as_ref().and_then(|a| upload_fighter(p.renderer.as_mut()?, a, cache.as_deref_mut()).ok())
+                };
+                let controller = asset.as_ref().and_then(|a| {
+                    let mut c = AnimationController::new(id, MotionLibrary::open(p.motion_root.to_path_buf()).ok()?).ok()?;
+                    c.bind(&a.rig).ok()?;
+                    Some(c)
+                });
+                morph_bodies.push(Body { id, asset, handle, controller });
+            }
+        }
         let (arena_id, environment, scenery_half) = match p.arena.and_then(arena_def) {
             Some(def) => match ArenaAsset::load_id(p.root, def) {
                 Ok(a) => {
                     let half = a.max.x.min(-a.min.x).max(4.0);
-                    let id = p.renderer.as_mut().map(|r| r.add_arena(&a));
+                    let id = p.renderer.as_mut().map(|r| upload_arena(r, &a, cache.as_deref_mut()));
                     (id, Environment::for_arena(def), half)
                 }
                 Err(e) => {
@@ -142,6 +204,13 @@ impl MatchRuntime {
                     (None, Environment::neutral(), 8.0)
                 }
             },
+            None if p.arena == Some(rokugan_story::content::BOSS_STAGE) => {
+                let id = p.renderer.as_mut().map(|r| {
+                    if let Some(id) = cache.as_ref().and_then(|c| c.arenas.get(crate::boss::TOMB.id)) { return *id; }
+                    upload_arena(r, &crate::boss::tomb_still(p.root), cache)
+                });
+                (id, Environment::for_arena(&crate::boss::TOMB), 14.0)
+            }
             None => (None, Environment::neutral(), 8.0),
         };
 
@@ -166,7 +235,26 @@ impl MatchRuntime {
             camera,
             anim_t: 0.0,
             scenery_half,
+            morph_bodies,
         })
+    }
+
+    /// Called at a clean morph boundary. Swap the roster definition and its
+    /// bound render body without resetting HP, position, rage, or the match.
+    pub(crate) fn swap_boss_body(&mut self, id: &'static str) {
+        let f = &mut self.m.f[1];
+        if f.def.id == id { return; }
+        let Some(body) = self.morph_bodies.iter_mut().find(|b| b.id == id) else { return; };
+        body.id = f.def.id;
+        f.def = rokugan_sim::data::fighter_def(id);
+        f.move_ = None;
+        f.buffer = None;
+        self.fighters[1] = id.into();
+        std::mem::swap(&mut self.assets[1], &mut body.asset);
+        std::mem::swap(&mut self.rid[1], &mut body.handle);
+        std::mem::swap(&mut self.ctrls[1], &mut body.controller);
+        self.poses[1] = None;
+        self.stills[1] = None;
     }
 
     fn frames_of(m: &Match, assets: &[Option<FighterAsset>; 2]) -> [FighterFrame; 2] {

@@ -26,6 +26,18 @@ pub struct SaveFile {
     pub difficulty: f64,
     /// Seed of the most recent match (Rematch bumps it deterministically).
     pub seed: u32,
+    /// Versioned independently of settings; incompatible progress starts fresh.
+    #[serde(default = "rokugan_story::progress::StorySave::fresh", deserialize_with = "read_story")]
+    pub story: rokugan_story::progress::StorySave,
+}
+
+fn read_story<'de, D: serde::Deserializer<'de>>(d: D) -> Result<rokugan_story::progress::StorySave, D::Error> {
+    use rokugan_story::progress::StorySave;
+    let value = serde_json::Value::deserialize(d)?;
+    Ok(StorySave::from_json(&value.to_string()).unwrap_or_else(|error| {
+        eprintln!("save: discarding incompatible story progress: {error:?}");
+        StorySave::fresh()
+    }))
 }
 
 impl Default for SaveFile {
@@ -37,6 +49,7 @@ impl Default for SaveFile {
             last_arena: String::new(),
             difficulty: 2.0,
             seed: 7,
+            story: rokugan_story::progress::StorySave::fresh(),
         }
     }
 }

@@ -28,9 +28,14 @@ use crate::cli::Cli;
 use crate::composite::Composite;
 use crate::flow::{Flow, FlowEffect};
 use crate::hooks::{Counts, HudState, TickHooks};
-use crate::runtime::{MatchRuntime, StartParams};
+use crate::runtime::{MatchRuntime, RenderCache, StartParams};
 use crate::save::{SaveFile, save_path};
 use crate::{app_root, motion_root};
+use crate::boss::{BossBout, PlayerOnly};
+use rokugan_sim::matchsim::MatchHooks;
+use rokugan_story::{EndingKind, iuchiban::{ActiveForm, BossEvent, BossSetup}};
+mod menu;
+use menu::Menus;
 
 /// One fixed sim tick (seconds). The sim is deterministic per tick; wall-clock
 /// only decides how many ticks run per presented frame.
@@ -79,6 +84,8 @@ struct GameApp {
     save: SaveFile,
     save_file: Option<PathBuf>,
     flow: Flow,
+    menus: Menus,
+    boss: Option<BossBout>,
     hub: InputHub,
     engine: AudioEngine<kira::DefaultBackend>,
     ui: Ui,
@@ -86,6 +93,7 @@ struct GameApp {
     composite: Option<Composite>,
     /// Headless 3D target; the [`Composite`] reads it back each frame.
     renderer: Option<Renderer>,
+    render_cache: RenderCache,
     bridge: Option<egui_winit::State>,
     runtime: Option<MatchRuntime>,
     hud: HudState,
@@ -93,6 +101,7 @@ struct GameApp {
     /// Menu pulses OR-accumulated between draws (README: consume once).
     pending_nav: MenuNav,
     key_edge: Option<KeyCode>,
+    discard_ui_edges: bool,
     /// UI texture deltas that outlive a skipped paint. epaint debug-asserts when
     /// a non-empty `TexturesDelta` is dropped, so retained deltas must be merged
     /// here and their (never-consumed) `free` entries cleared by the composite.
@@ -107,6 +116,7 @@ struct GameApp {
     current_seed: u32,
     step_request: bool,
     render_warned: bool,
+    quit_requested: bool,
     error: Option<String>,
 }
 
@@ -144,18 +154,22 @@ impl GameApp {
             save,
             save_file,
             flow: Flow::new(),
+            menus: Menus::default(),
+            boss: None,
             hub,
             engine,
             ui,
             window: None,
             composite: None,
             renderer: None,
+            render_cache: RenderCache::default(),
             bridge: None,
             runtime: None,
             hud: HudState::default(),
             counts: Counts::default(),
             pending_nav: MenuNav::default(),
             key_edge: None,
+            discard_ui_edges: false,
             pending_delta: Default::default(),
             tick_count: 0,
             acc: 0.0,
@@ -167,6 +181,7 @@ impl GameApp {
             current_seed,
             step_request: false,
             render_warned: false,
+            quit_requested: false,
             error: None,
         })
     }
@@ -253,15 +268,14 @@ impl GameApp {
         let seed = self.current_seed.wrapping_add(seed_bump);
         self.current_seed = seed;
         self.save.seed = seed;
-        // Mode → sim knobs. Arcade opponent routing belongs to the story crate
-        // (not wired in U8 part 1): it fights like VersusCpu for now.
+        // Arcade is the UI/sim-facing tag for a human vs CPU story bout.
         let cpu = [false, matches!(setup.mode, Mode::VersusCpu | Mode::Arcade)];
         let training = if matches!(setup.mode, Mode::Training) { Training::Basic } else { Training::Off };
         let arena = (!setup.arena.is_empty()).then_some(setup.arena.as_str());
-        self.launch(&setup.fighters, arena, seed, cpu, training);
         self.engine.load_voices(&setup.fighters[0]);
         self.engine.load_voices(&setup.fighters[1]);
         self.engine.reseed(seed);
+        self.launch(&setup.fighters, arena, seed, cpu, training);
     }
 
     /// Attract-tour demo segment: rotating CPU-vs-CPU bout behind the overlay.
@@ -295,14 +309,20 @@ impl GameApp {
             renderer: self.renderer.as_mut(),
             aspect,
         };
+        let run = self.flow.story.as_ref().filter(|run| matches!(run.page(), Some(crate::story::Page::Fight { slot: None, .. })));
+        self.boss = run.map(|run| BossBout::new(run.bracket));
+        let boss_setup = run.map(|run| BossSetup::for_run(run.bracket));
+        if let Some(setup) = &boss_setup {
+            for id in setup.mask_forms() { self.engine.load_voices(id); }
+        }
+        self.hud = HudState::default();
         let res = {
             let ah = AudioMatchHooks::new(&mut self.engine);
             let mut th = TickHooks::new(Some(ah), &mut self.hud, &mut self.counts, self.tick_count);
-            MatchRuntime::start(params, &mut th)
+            MatchRuntime::start_inner(params, &mut th, boss_setup.as_ref(), Some(&mut self.render_cache))
         };
         match res {
             Ok(rt) => {
-                self.hud = HudState::default();
                 self.runtime = Some(rt);
             }
             Err(e) => self.error = Some(format!("match start: {e}")),
@@ -312,6 +332,20 @@ impl GameApp {
     fn handle_effect(&mut self, eff: FlowEffect) {
         match eff {
             FlowEffect::None => {}
+            FlowEffect::StorySfx(cue) => self.engine.on_sim_sfx(cue),
+            FlowEffect::StoryTransition { next, watched } => {
+                if let Some(id) = watched {
+                    self.save.story.mark_dialogue_seen(id);
+                    self.persist();
+                }
+                self.handle_effect(*next);
+            }
+            FlowEffect::StoryClear { fighter, ending, watched } => {
+                if let Some(id) = watched { self.save.story.mark_dialogue_seen(id); }
+                self.save.story.mark_run_completed(fighter, ending);
+                self.persist();
+                self.menus.finish_story(ending == EndingKind::True);
+            }
             FlowEffect::StartMatch(setup) => self.start_match(&setup, 0),
             FlowEffect::RestartMatch { fresh } => {
                 if let Some(s) = self.flow.setup.clone() {
@@ -321,6 +355,7 @@ impl GameApp {
             }
             FlowEffect::StopMatch => {
                 self.runtime = None;
+                self.boss = None;
                 self.tour_live = false;
             }
             FlowEffect::ApplySettings(s) => self.apply_settings(*s),
@@ -365,6 +400,10 @@ impl GameApp {
             });
         }
         self.save.settings = s;
+        self.persist();
+    }
+
+    fn persist(&self) {
         if let Some(p) = self.save_file.as_ref() {
             if let Err(e) = self.save.save(p) {
                 eprintln!("app: save failed: {e}");
@@ -388,7 +427,13 @@ impl GameApp {
         // Pause pulse during live combat (FrameAction has no Pause variant, so
         // the host owns this transition — README item 4).
         if nav.pause && self.flow.note_pause_pulse() {
+            self.pending_nav = MenuNav::default();
+            self.discard_ui_edges = true;
             self.engine.menu(MenuSound::Pause);
+        }
+        if !self.pending_nav.confirm && !self.pending_nav.back {
+            let effect = self.flow.tick_story();
+            self.handle_effect(effect);
         }
 
         let over = self.runtime.as_ref().is_some_and(|r| r.over());
@@ -399,7 +444,33 @@ impl GameApp {
                 let ah = AudioMatchHooks::new(&mut self.engine);
                 let mut th = TickHooks::new(Some(ah), &mut self.hud, &mut self.counts, self.tick_count + 1);
                 if let Some(rt) = self.runtime.as_mut() {
-                    rt.tick(&mut self.hub, &mut th);
+                    if let Some(boss) = self.boss.as_mut() {
+                        for event in boss.begin_tick(&rt.m) {
+                            match event {
+                                BossEvent::TelegraphStart { .. } => th.sfx("gong"),
+                                BossEvent::MorphComplete { to, .. } => {
+                                    match to {
+                                        ActiveForm::Stolen { fighter } => rt.swap_boss_body(fighter),
+                                        ActiveForm::Mirror => { let id = rt.m.f[0].def.id; rt.swap_boss_body(id); }
+                                        ActiveForm::TrueForm => {} // No robes rig or true-form combat definition yet.
+                                    }
+                                    th.sfx("taiko");
+                                }
+                                _ => {}
+                            }
+                        }
+                        if boss.telegraphing() {
+                            rt.m.f[1].set_invuln(rt.m.f[1].general_invuln.max(2.0));
+                        }
+                        let ai = if boss.lock_action() {
+                            rt.m.f[1].buffer = None;
+                            rt.m.ai[1].take()
+                        } else { None };
+                        rt.tick(&mut PlayerOnly(&mut self.hub), &mut th);
+                        if ai.is_some() { rt.m.ai[1] = ai; }
+                    } else {
+                        rt.tick(&mut self.hub, &mut th);
+                    }
                 }
             }
             if let Some(rt) = self.runtime.as_ref() {
@@ -432,8 +503,16 @@ impl GameApp {
         }
 
         // Results as soon as the bout is over (README item 4).
-        if self.runtime.as_ref().is_some_and(|r| r.over()) {
-            self.flow.note_match_over();
+        if let Some(rt) = self.runtime.as_ref().filter(|r| r.over()) {
+            if self.flow.story.is_some() {
+                if self.flow.screen == Screen::Match {
+                    self.pending_nav = MenuNav::default();
+                    self.discard_ui_edges = true; // Discard combat edges on the first post-bout draw.
+                    self.flow.story_match_over(rt.m.winner);
+                }
+            } else {
+                self.flow.note_match_over();
+            }
         }
         // Attract tour: keep a CPU-vs-CPU demo alive behind the overlay.
         if self.flow.screen == Screen::Tour
@@ -456,10 +535,14 @@ impl GameApp {
         let key = self.key_edge.take();
 
         // Feed egui, then render the ui from a snapshot of host state.
-        if let (Some(b), Some(w)) = (self.bridge.as_mut(), self.window.as_ref()) {
-            let raw = b.take_egui_input(w);
-            self.ui.set_raw_input(raw);
+        let mut raw = self.bridge.as_mut().map(|b| b.take_egui_input(&window)).unwrap_or_default();
+        if std::mem::take(&mut self.discard_ui_edges) {
+            raw.events.retain(|e| !matches!(e, egui::Event::Key { pressed: true, .. }));
         }
+        let out = if self.uses_app_overlay() {
+            Some(self.app_overlay(raw, nav, &window))
+        } else {
+        self.ui.set_raw_input(raw);
         let (id0, id1) = match &self.runtime {
             Some(rt) => (rt.fighters[0].as_str(), rt.fighters[1].as_str()),
             None => ("", ""),
@@ -471,16 +554,16 @@ impl GameApp {
             bout: self.runtime.as_ref().map(|r| &r.m),
             feedback,
             tour_segment: self.tour_seg,
-            arcade_next: false, // story-crate routing; documented gap
+            arcade_next: false,
             mode: self.flow.mode,
             key_pressed: key,
             settings: Some(&self.save.settings),
         };
         let action = self.ui.render(&flow);
         let out = self.ui.take_output();
-
-        let eff = self.flow.apply(action);
-        self.handle_effect(eff);
+        self.apply_ui_action(action);
+        out
+        };
         // Leaving tour/combat screens tears a demo bout down.
         if self.tour_live
             && !matches!(self.flow.screen, Screen::Tour | Screen::Match | Screen::Pause | Screen::Results)
@@ -492,8 +575,21 @@ impl GameApp {
         // 3D pass: headless render → readback (the composite blits it).
         let dt32 = dt.min(0.1) as f32;
         let img = if let (Some(rt), Some(r)) = (self.runtime.as_mut(), self.renderer.as_mut()) {
-            let camera = rt.update_camera(r.aspect(), dt32);
-            let instances = rt.instances();
+            let mut camera = rt.update_camera(r.aspect(), dt32);
+            let mut instances = rt.instances();
+            if let Some(boss) = &self.boss {
+                let kick = boss.kick();
+                camera.eye += glam::Vec3::new(kick * 0.15, kick * 0.09, 0.0);
+                camera.target += (rt.fighter_frames()[1].position - camera.target) * (0.12 * kick);
+                if rt.rid[1].is_some() && let Some(body) = instances.last_mut() {
+                    body.tint = match boss.form() {
+                        ActiveForm::Stolen { .. } => glam::Vec3::new(1.15, 0.66, 0.68),
+                        ActiveForm::Mirror => glam::Vec3::new(0.70, 0.79, 1.20),
+                        ActiveForm::TrueForm => glam::Vec3::new(1.35, 0.38, 0.46),
+                    };
+                    body.flash = kick * 0.65;
+                }
+            }
             let scene = rt.scene(camera, &instances, self.tick_count as f32 / 60.0);
             match r.render(&scene).and_then(|()| r.read_pixels()) {
                 Ok(i) => Some(i),
@@ -537,6 +633,7 @@ impl GameApp {
         }
 
         self.frames += 1;
+        if self.quit_requested { el.exit(); return; }
         if let Some(q) = self.cli.window_secs {
             if now.duration_since(self.start).as_secs_f64() >= q {
                 // main() prints the final summary from the returned Report.

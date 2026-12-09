@@ -2448,6 +2448,7 @@ name = "rokugan-app"
 version = "0.1.0"
 dependencies = [
  "glam",
+ "image",
  "kira",
  "pollster 1.0.3",
  "rokugan-anim",
@@ -2455,6 +2456,7 @@ dependencies = [
  "rokugan-input",
  "rokugan-render",
  "rokugan-sim",
+ "rokugan-story",
  "rokugan-ui",
  "serde",
  "serde_json",

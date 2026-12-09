@@ -11,6 +11,8 @@ rokugan-render = { path = "../render" }
 rokugan-audio = { path = "../audio" }
 rokugan-input = { path = "../input" }
 rokugan-ui = { path = "../ui" }
+rokugan-story = { path = "../story" }
+image = { version = "0.25", default-features = false, features = ["png", "webp"] }
 winit = "0.30"
 wgpu = "31"
 pollster = "1"
