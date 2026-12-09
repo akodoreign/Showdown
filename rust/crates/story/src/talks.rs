@@ -372,6 +372,9 @@ fn build() -> Vec<MatchTalk> {
                 line(f("rensei"), "From whom?"),
                 line(f("sayo"), "A Kakita.").with_anim("shrug"),
                 line(f("rensei"), "I have so many questions, and I'll ask them after I win it back.").with_staging("beat"),
+                line(f("rensei"), "You strike before the duel begins. That isn't iaijutsu.").with_anim("sheathe"),
+                line(f("sayo"), "That's why it works.").with_anim("shrug"),
+                line(f("sayo"), "He didn't need it anymore.").with_staging("masks_down_light"),
             ],
             win_lines: [
                 ("rensei", "The blade comes home. And the owner's name, please. My family is curious."),

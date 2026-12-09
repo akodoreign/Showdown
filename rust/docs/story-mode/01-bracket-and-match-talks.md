@@ -198,6 +198,11 @@ If the talk depends on who the player is, both versions are given. Otherwise the
 - **Rensei**: From whom?
 - **Sayo** [shrug]: A Kakita.
 - **Rensei** (beat): I have so many questions, and I'll ask them after I win it back.
+- **Rensei** [sheathe]: You strike before the duel begins. That isn't iaijutsu.
+- **Sayo** [shrug]: That's why it works.
+- **Sayo** (masks down, light, not looking at him): He didn't need it anymore.
+- Note: Sayo took the sword from her dead father, a Kakita duelist (user canon). Rensei doesn't know that yet; the
+  audience should feel it on the last line. In meanwhile cutaways, use the "A Kakita." line and the winner's line.
 - Win, Rensei: "The blade comes home. And the owner's name, please. My family is curious."
 - Win, Sayo: "I borrowed this sword. I'll borrow your dignity too." (roster quote)
 

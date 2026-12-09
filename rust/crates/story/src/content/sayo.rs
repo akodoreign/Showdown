@@ -19,7 +19,7 @@ pub fn chapter() -> crate::content::Chapter {
             vec![
                 beat(
                     npc("Old woman"),
-                    "My grandson went to work at that tournament. As an attendant. They gave him a mask.",
+                    "My grandson Kenta went to work at that tournament. As an attendant. They gave him a mask.",
                 ),
                 beat(f("sayo"), "When did he come back?"),
                 beat(npc("Old woman"), "He didn't."),
@@ -52,7 +52,7 @@ pub fn chapter() -> crate::content::Chapter {
                     "She pulls the hood off one attendant: lacquer face, and under it, faintly, \
                      the face of the old woman's grandson, asleep. It slips away from her and keeps walking.",
                 ),
-                beat(f("sayo"), "Hold on, boy. Auntie's coming.").with_staging("quiet_for_once"),
+                beat(f("sayo"), "Hold on, Kenta. Your big sister's coming.").with_staging("quiet_for_once"),
             ],
         ),
         reveal: scene(
@@ -76,7 +76,7 @@ pub fn chapter() -> crate::content::Chapter {
                     "The mist flees. Every attendant drops in place, and then, slowly, the hooded \
                      figures sit up, waking, human again, rubbing their faces. The grandson is among them.",
                 ),
-                beat(npc("Grandson"), "Auntie Sayo? Why are you holding a sword?"),
+                beat(npc("Kenta"), "Sayo-nee? Why are you holding a sword?"),
                 beat(f("sayo"), "I borrowed it."),
                 Beat::Direction(
                     "She claims the boon. The officials hesitate (a ronin, winning?). She takes the prize purse anyway.",

@@ -701,7 +701,7 @@ pub static ROSTER: [FighterDef; 15] = [
     },
             Special {
       id: "wolfsbite",
-      name: "Wolf's Bite",
+      name: "Taking the Measure",
       input: Some("623"),
       btn: Some("S"),
       mv_type: "counter",
@@ -716,7 +716,7 @@ pub static ROSTER: [FighterDef; 15] = [
         ],
         super_move: Special {
       id: "dashed",
-      name: "Dashed upon the Stones",
+      name: "The Final Measure",
       input: None,
       btn: None,
       mv_type: "rush",

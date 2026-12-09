@@ -68,7 +68,7 @@ pub fn chapter() -> crate::content::Chapter {
             Some("The arena at dusk (wrap with iuchiban::reveal_shared_beats)"),
             vec![
                 beat(f("iuchiban"), "Crab Sachiko. You'd make a sturdy body. Short-lived, but sturdy."),
-                beat(f("sachiko"), "I've been short-lived for fifty years! Come and get it!")
+                beat(f("sachiko"), "I've been short-lived for thirty-five years! On the Wall, that's ancient. Come and get it!")
                     .with_anim("roar"),
             ],
         ),

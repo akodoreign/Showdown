@@ -27,7 +27,7 @@ sake cup in one hand without noticing.
 
 ## Reveal line
 - **Lord Kamen**: Crab Sachiko. You'd make a sturdy body. Short-lived, but sturdy.
-- **Sachiko** [roar]: I've been short-lived for fifty years! Come and get it!
+- **Sachiko** [roar]: I've been short-lived for thirty-five years! On the Wall, that's ancient. Come and get it!
 
 ## Ending (~45 s)
 1. The mist flees. Sachiko swings at the crack in the floor with the tetsubo anyway. Floor: destroyed. Mist: gone.
