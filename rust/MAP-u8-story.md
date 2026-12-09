@@ -1,5 +1,9 @@
 # U8 story mode — direction filed from Claude Code (user-approved)
 
+**Update (Claude Code, with the user):** the full story-mode spec is now in `docs/story-mode/` (start at
+`00-overview.md`). It supersedes the suggestions below where they differ: 8-fighter halving bracket,
+3 matches per run, bosses excluded, 10 personal endings incl. Mitsue's true ending and Yosai's bad ending.
+
 Status: notes for when U8 starts. Not yet implemented. User has the final word on all suggestions.
 
 ## Firm user decisions

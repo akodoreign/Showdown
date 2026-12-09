@@ -1,0 +1,41 @@
+[package]
+name = "rokugan-ui"
+version = "0.1.0"
+edition = "2024"
+description = "Rokugan Showdown U7: egui screen flow (title/select/stage/HUD/options/training/tour) for the native Rust port"
+
+[dependencies]
+# UI core is pure CPU (egui context + widgets + tessellation): headless-testable
+# without a window or GPU. The wgpu painter below consumes its FullOutput.
+egui = "0.38"
+# Optional winit event bridge (WindowEvent -> egui::RawInput). Same winit 0.30
+# line as rokugan-input, so the workspace keeps a single winit version.
+egui-winit = { version = "0.38", optional = true }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Real data wiring (no fake rosters): match state for the HUD, keymaps/menu nav,
+# audio bus settings, arena names/sky tints.
+rokugan-sim = { path = "../sim" }
+rokugan-input = { path = "../input" }
+rokugan-audio = { path = "../audio" }
+
+# Asset decoding: bust PNGs, stage WebP thumbnails, wardrobe catalog JSON.
+image = { version = "0.25", default-features = false, features = ["png", "webp"] }
+
+# Painter + offscreen verification (same wgpu major as rokugan-render: 31).
+wgpu = "31"
+pollster = "0.4"
+bytemuck = { version = "1", features = ["derive"] }
+
+[features]
+default = ["winit-bridge"]
+winit-bridge = ["dep:egui-winit"]
+
+[dev-dependencies]
+# Examples/tests composite the UI over real 3D frames rendered by the render
+# crate (headless PNG path) — a dev-dep keeps the library itself decoupled from
+# rokugan-render, whose swapchain stays private (see the integration seam in
+# src/lib.rs docs).
+rokugan-render = { path = "../render" }

@@ -48,6 +48,7 @@ WALL_NEG = NEG.removeprefix("people, person, character, 1girl, 1boy, ") + (
     ", close-up people, foreground soldiers, foreground obstacles, diagonal walkway, wall receding into a vanishing "
     "point, road into the distance, buildings blocking the horizon, oversized foreground sentries, lettering"
 )
+TOMB_NEG = NEG + ", skulls, gore, blood splatter, corpses, bones on the floor, modern objects, readable writing, sky, clouds"
 STAGES = {
     "kaiu_wall": (
         "perfect side-on east-to-west view from atop an immense feudal Japanese defensive wall facing the Shadowlands; "
@@ -75,6 +76,14 @@ STAGES = {
                       "banners on tall poles, huge sky with towering clouds, golden grass foreground",
     "river_bridge": "quiet herb-growing village by a clear river, red arched wooden bridge, thatched farmhouses, bamboo "
                     "groves, green hills, morning mist, flat packed-earth riverside path foreground",
+    "tomb_of_iuchiban": "wide flat level floor of worn grey-green granite slabs with a grid of thin carved channels "
+        "filling the lower half of the picture, a large inlaid jade seal circle in the floor, a colonnade of massive "
+        "square stone pillars with green jade seal plaques and hanging jade chains, iron lanterns with green flames, "
+        "behind the pillars one very long two-storey stone hallway seen from the side running across the whole picture, "
+        "lined with wall blade slots, hanging pendulum blades, rows of dart holes, fire vents and spike grates, an arch "
+        "in the middle of the hallway opening onto a giant carved stone door with four empty mask-shaped sockets and a "
+        "chained sarcophagus, vaulted cavern ceiling with hanging roots, a thin shaft of pale light from a crack above, "
+        "deep blood red haze, cold jade green and deep blood red palette, ominous ancient underground tomb",
     "squid_shrine": "wide flat wet grey stone shore with tide pools filling the lower half of the picture, a small red torii gate standing in the sea far away, little shrine on a distant rocky islet, sheer cliffs, pirate junk ships at anchor on the horizon, bright blue sky, white clouds",
     "plains_of_thunder": "wide flat cracked dark earth battlefield filling the lower half of the picture, broken torii gate in the distance, dead twisted trees, abandoned broken spears and banners, faint glowing green taint in the earth, purple lightning storm clouds, night",
 }
@@ -138,7 +147,7 @@ def cmd_paint(ids, seeds):
                 continue
             style = STYLE.replace("no humans, ", "") if sid == "kaiu_wall" else STYLE
             gs.queue(graph(gu, f"{style}, {STAGES[sid]}", s, f"showdown_bg/{sid}_{s}",
-                           WALL_NEG if sid == "kaiu_wall" else NEG))
+                           WALL_NEG if sid == "kaiu_wall" else TOMB_NEG if sid == "tomb_of_iuchiban" else NEG))
             n += 1
     print(n, "paintings queued")
 
@@ -169,7 +178,8 @@ DEPTH_SCRIPT = r'''
 import sys, numpy as np
 from PIL import Image
 from transformers import pipeline
-p = pipeline("depth-estimation", model="depth-anything/Depth-Anything-V2-Base-hf", device=0)
+import os  # DEPTH_DEVICE=-1 runs on the CPU (when the GPU is busy, e.g. with the local LLM)
+p = pipeline("depth-estimation", model="depth-anything/Depth-Anything-V2-Base-hf", device=int(os.environ.get("DEPTH_DEVICE", "0")))
 im = Image.open(sys.argv[1]).convert("RGB")
 d = np.asarray(p(im)["predicted_depth"].squeeze().cpu().numpy(), dtype=np.float32)
 np.save(sys.argv[2], d)

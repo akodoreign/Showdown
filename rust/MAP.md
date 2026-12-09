@@ -42,7 +42,8 @@ and `rust-anything map --write` output when crates exist. States: `open`,
   - U6 input (keyboard/pad, facing-relative intent) — open
   - U7 UI/screens (select/HUD/cards/options/dojo) — open
   - U8 modes/flow: arcade road (tournament) + NEW story mode inside the tournament
-    (ADR-012; design TBD with the user, Traveler repo = lore reference, read-only),
+    (ADR-012; story content written with the user: docs/story-mode/ (start at 00-overview.md),
+    Traveler repo = lore reference, read-only),
     versus, training, attract tour — open
   (Sub-unit boundaries are proposals; refine when claimed. One session claims one
   unit at a time; claimed units are not touched by others.)
