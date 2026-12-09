@@ -351,6 +351,33 @@ pub struct ArenaAsset {
     pub floor: Option<f32>,
 }
 
+/// CPU index of walkable surface triangles within the match footprint. Keep
+/// exact triangle hits at runtime rather than interpolating across gaps/steps.
+#[derive(Debug)]
+pub struct LaneSupport {
+    half_width: f32,
+    half_depth: f32,
+    strips: Vec<Vec<[Vec3; 3]>>,
+}
+
+impl LaneSupport {
+    // Metre-wide strips in world X; Z is tested at the actual fighter depth.
+    fn strip(&self, x: f32) -> usize {
+        ((x + self.half_width) as usize).min(self.strips.len() - 1)
+    }
+
+    pub fn at(&self, x: f32, z: f32) -> Option<f32> {
+        if x.abs() <= self.half_width && z.abs() <= self.half_depth {
+            return self.strips[self.strip(x)].iter().filter_map(|t| support_hit(t, x, z)).max_by(f32::total_cmp);
+        }
+        None
+    }
+}
+
+fn support_hit(t: &[Vec3; 3], x: f32, z: f32) -> Option<f32> {
+    vertical_hit(t, x, z).filter(|y| (-0.45..=crate::gpu::LANE_Y).contains(y))
+}
+
 impl ArenaAsset {
     pub fn load_id(root: &Path, def: &ArenaDef) -> Result<ArenaAsset, AssetError> {
         ArenaAsset::load(&arena_path(root, def.id), def.id, def.yaw_deg)
@@ -461,19 +488,46 @@ impl ArenaAsset {
         Ok(ArenaAsset { id: id.to_string(), submeshes, min: wmin, max: wmax, floor })
     }
 
-    /// Visible floor under a point on the cut-away fight lane. Ignore the
-    /// undersides of the diorama, steep walls and clipped scenery above it.
-    pub fn lane_support(&self, x: f32, z: f32) -> Option<f32> {
+    fn support_triangles(&self) -> impl Iterator<Item = [Vec3; 3]> + '_ {
         self.submeshes.iter().flat_map(|s| {
             s.indices.chunks_exact(3).filter_map(move |i| {
                 let t = [i[0], i[1], i[2]].map(|i| Vec3::from_array(s.vertices[i as usize].position));
                 let n = (t[1] - t[0]).cross(t[2] - t[0]).normalize_or_zero();
-                if n.y < 0.42 {
-                    return None;
-                }
-                vertical_hit(&t, x, z).filter(|y| (-0.45..=crate::gpu::LANE_Y).contains(y))
+                (n.y >= 0.42).then_some(t)
             })
-        }).max_by(f32::total_cmp)
+        })
+    }
+
+    /// Visible floor under a point on the cut-away fight lane. Ignore the
+    /// undersides of the diorama, steep walls and clipped scenery above it.
+    pub fn lane_support(&self, x: f32, z: f32) -> Option<f32> {
+        self.support_triangles().filter_map(|t| support_hit(&t, x, z)).max_by(f32::total_cmp)
+    }
+
+    /// Prepare repeated support queries without walking the stage mesh on
+    /// every draw. The footprint is centred at the world origin.
+    pub fn index_lane_support(&self, half_width: f32, half_depth: f32) -> LaneSupport {
+        let mut support = LaneSupport {
+            half_width,
+            half_depth,
+            strips: vec![Vec::new(); (2.0 * half_width).ceil() as usize + 1],
+        };
+        for t in self.support_triangles() {
+            // Match vertical_hit's conservative edge tolerance at strip seams.
+            let lo = t[0].min(t[1]).min(t[2]) - Vec3::splat(1e-4);
+            let hi = t[0].max(t[1]).max(t[2]) + Vec3::splat(1e-4);
+            if lo.x > half_width || hi.x < -half_width || lo.z > half_depth || hi.z < -half_depth
+                || lo.y > crate::gpu::LANE_Y || hi.y < -0.45
+            {
+                continue;
+            }
+            let first = support.strip(lo.x);
+            let last = support.strip(hi.x);
+            for strip in &mut support.strips[first..=last] {
+                strip.push(t);
+            }
+        }
+        support
     }
 
     pub fn triangle_count(&self) -> usize {

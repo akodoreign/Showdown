@@ -105,15 +105,14 @@ impl Environment {
         };
         let key_tint = tint(light).lerp(Vec3::ONE, 0.35);
         let sky_tint = tint(zenith.lerp(horizon, 0.5)).lerp(Vec3::ONE, 0.5);
-        // Raking left key, slightly upstage so cast shadows extend toward
-        // the camera onto visible floor. Right-side fill and rim separate
-        // the unlit forms without flattening the terminator.
+        // Front-left key from the JS arena: cast shadows fall upstage,
+        // leaving the contact shadows to anchor fighters on the near floor.
         Environment {
             sky_zenith: zenith,
             sky_horizon: horizon,
             ground: fog * 0.55,
             fog,
-            key_dir: Vec3::new(-0.65, 0.69, -0.30).normalize(),
+            key_dir: Vec3::new(-6.0, 14.0, 10.0).normalize(),
             key_color: key_tint * key_i,
             fill_dir: Vec3::new(0.7, 0.25, 0.65).normalize(),
             fill_color: sky_tint * (key_i * 0.22),
@@ -150,6 +149,16 @@ mod tests {
         assert!(srgb_hex(0xffffff).abs_diff_eq(Vec3::ONE, 1e-6));
         // sRGB 0.5 is ~0.214 linear.
         assert!((srgb_hex(0x808080).x - 0.2158).abs() < 1e-3);
+    }
+
+    #[test]
+    fn key_projects_cast_shadows_upstage() {
+        for e in ARENAS.iter().map(Environment::for_arena).chain([Environment::neutral()]) {
+            // Ground displacement of a shadow cast by a point one metre above it.
+            let shadow = Vec3::Y - e.key_dir / e.key_dir.y;
+            assert!(shadow.z < 0.0, "cast shadow points toward the camera: {shadow}");
+            assert!(shadow.x > 0.0 && shadow.length() < 1.0, "cast shadow is too raking: {shadow}");
+        }
     }
 
     #[test]

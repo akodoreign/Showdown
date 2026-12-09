@@ -14,10 +14,11 @@ use rokugan_anim::controller::{AnimationController, HitRole, MatchContext};
 use rokugan_anim::library::MotionLibrary;
 use rokugan_anim::pose::PoseFrame;
 use rokugan_render::arenas::{Environment, arena_def};
-use rokugan_render::assets::{ArenaAsset, FighterAsset};
+use rokugan_render::assets::{ArenaAsset, FighterAsset, LaneSupport};
 use rokugan_render::camera::{Camera, FightCamera, FighterFrame, Framing};
 use rokugan_render::gpu::{ArenaId, FighterId, FighterInstance, FrameScene, Renderer};
 use rokugan_render::skin::test_pose;
+use rokugan_sim::data::{STAGE_DEPTH, STAGE_HALF};
 use rokugan_sim::input::{InputSource, RawPad};
 use rokugan_sim::matchsim::{Match, MatchHooks, MatchOpts, Training};
 
@@ -75,6 +76,7 @@ pub struct MatchRuntime {
     /// Seconds of animation time (drives the fallback pose).
     anim_t: f32,
     scenery_half: f32,
+    floor: Option<LaneSupport>,
     morph_bodies: Vec<Body>,
 }
 
@@ -192,16 +194,18 @@ impl MatchRuntime {
                 morph_bodies.push(Body { id, asset, handle, controller });
             }
         }
-        let (arena_id, environment, scenery_half) = match p.arena.and_then(arena_def) {
+        // Retain only a CPU support index after uploading the arena mesh.
+        let (arena_id, environment, scenery_half, floor) = match p.arena.and_then(arena_def) {
             Some(def) => match ArenaAsset::load_id(p.root, def) {
                 Ok(a) => {
                     let half = a.max.x.min(-a.min.x).max(4.0);
                     let id = p.renderer.as_mut().map(|r| upload_arena(r, &a, cache.as_deref_mut()));
-                    (id, Environment::for_arena(def), half)
+                    let floor = a.index_lane_support(STAGE_HALF as f32, STAGE_DEPTH as f32);
+                    (id, Environment::for_arena(def), half, Some(floor))
                 }
                 Err(e) => {
                     eprintln!("app: arena asset {:?}: {e}", def.id);
-                    (None, Environment::neutral(), 8.0)
+                    (None, Environment::neutral(), 8.0, None)
                 }
             },
             None if p.arena == Some(rokugan_story::content::BOSS_STAGE) => {
@@ -209,9 +213,9 @@ impl MatchRuntime {
                     if let Some(id) = cache.as_ref().and_then(|c| c.arenas.get(crate::boss::TOMB.id)) { return *id; }
                     upload_arena(r, &crate::boss::tomb_still(p.root), cache)
                 });
-                (id, Environment::for_arena(&crate::boss::TOMB), 14.0)
+                (id, Environment::for_arena(&crate::boss::TOMB), 14.0, None)
             }
-            None => (None, Environment::neutral(), 8.0),
+            None => (None, Environment::neutral(), 8.0, None),
         };
 
         let frames0 = Self::frames_of(&m, &assets);
@@ -235,6 +239,7 @@ impl MatchRuntime {
             camera,
             anim_t: 0.0,
             scenery_half,
+            floor,
             morph_bodies,
         })
     }
@@ -320,7 +325,7 @@ impl MatchRuntime {
         let mut out = Vec::with_capacity(2);
         for i in 0..2 {
             let (Some(a), Some(rid)) = (&self.assets[i], self.rid[i]) else { continue };
-            let (transform, palette) = match &self.poses[i] {
+            let (mut transform, palette) = match &self.poses[i] {
                 // The anim root already carries the rig's feet compensation
                 // (`fy - lowest_skinned_y`), so it must NOT go through
                 // `placement_with_yaw`, which subtracts `feet_y` again and
@@ -341,6 +346,12 @@ impl MatchRuntime {
                     None => continue,
                 },
             };
+            // Apply the visual floor in world space after either placement
+            // path. Never reseat the animation root or move the sim plane.
+            let sole = transform.transform_point3(Vec3::Y * a.feet_y);
+            if let Some(y) = self.floor.as_ref().and_then(|floor| floor.at(sole.x, sole.z)) {
+                transform.w_axis.y += y;
+            }
             out.push(FighterInstance { fighter: rid, transform, palette, tint: Vec3::ONE, flash: 0.0 });
         }
         out

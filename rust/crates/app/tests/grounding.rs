@@ -42,7 +42,7 @@ const PAIRS: [(&str, &str); 4] = [
     ("shizue", "yosai"),
 ];
 
-fn start(root: &std::path::Path, motion: &std::path::Path, a: &str, b: &str) -> MatchRuntime {
+fn start(root: &std::path::Path, motion: &std::path::Path, a: &str, b: &str, arena: Option<&str>) -> MatchRuntime {
     let mut hud = HudState::default();
     let mut counts = Default::default();
     MatchRuntime::start(
@@ -50,7 +50,7 @@ fn start(root: &std::path::Path, motion: &std::path::Path, a: &str, b: &str) -> 
             root,
             motion_root: motion,
             fighters: [a.to_string(), b.to_string()],
-            arena: rokugan_render::ARENAS.first().map(|d| d.id),
+            arena,
             seed: 7,
             difficulty: 2.0,
             // No AI and no input: both fighters hold their idle stance, which is
@@ -68,7 +68,8 @@ fn start(root: &std::path::Path, motion: &std::path::Path, a: &str, b: &str) -> 
 /// Per-side worst |sole Y - sim ground Y| for the fixed transform, the same
 /// figure for the old double-compensating one, and the sample count.
 fn sole_offsets(root: &std::path::Path, motion: &std::path::Path, a: &str, b: &str) -> ([f64; 2], [f64; 2], usize) {
-    let mut rt = start(root, motion, a, b);
+    let mut rt = start(root, motion, a, b, None);
+    rt.rid = [0, 1].map(|i| Some(rokugan_render::gpu::FighterId(i)));
     let mut hud = HudState::default();
     let mut counts = Default::default();
     let mut fixed = [0.0f64; 2];
@@ -83,7 +84,8 @@ fn sole_offsets(root: &std::path::Path, motion: &std::path::Path, a: &str, b: &s
         if !SAMPLE_TICKS.contains(&t) {
             continue;
         }
-        for i in 0..2 {
+        for instance in rt.instances() {
+            let i = instance.fighter.0;
             let (Some(asset), Some(pose)) = (rt.assets[i].as_ref(), rt.poses[i].as_ref()) else {
                 continue;
             };
@@ -94,7 +96,7 @@ fn sole_offsets(root: &std::path::Path, motion: &std::path::Path, a: &str, b: &s
             // The renderer's own sole datum: model-space (0, feet_y, 0) pushed
             // through the instance transform (crates/render/src/gpu.rs).
             let ground = rt.m.f[i].y as f64;
-            let new_t = asset.placement_from_anim_root(pose.root.position, pose.root.facing, pose.root.yaw);
+            let new_t = instance.transform;
             let old_t = asset.placement_with_yaw(pose.root.position, pose.root.facing, pose.root.yaw);
             fixed[i] = fixed[i].max((new_t.transform_point3(Vec3::Y * asset.feet_y).y as f64 - ground).abs());
             old[i] = old[i].max((old_t.transform_point3(Vec3::Y * asset.feet_y).y as f64 - ground).abs());
@@ -134,19 +136,76 @@ fn grounded_soles_match_the_ground_plane() {
     assert!(failures.is_empty(), "grounding regressions:\n{}", failures.join("\n"));
 }
 
-/// Report-only: how far each arena's visual floor (`lane_support`) sits from the
-/// sim's ground plane. Not asserted — closing that gap means threading the
-/// loaded `ArenaAsset` through `MatchRuntime` so fighters can be seated on the
-/// visible floor instead of the abstract plane. Tracked in HANDOFF.
 #[test]
-fn print_sim_plane_vs_arena_floor() {
+fn instances_add_visible_support_without_changing_sim_or_anim_root() {
+    if !rokugan_app::headless::smoke_ready() { return; }
     let Some(root) = rokugan_app::app_root() else { return };
-    for def in rokugan_render::ARENAS.iter() {
-        let Ok(asset) = ArenaAsset::load_id(&root, def) else { continue };
-        let ys: Vec<String> = [-2.0f32, 0.0, 2.0]
-            .iter()
-            .map(|x| asset.lane_support(*x, 0.0).map_or("none".to_string(), |y| format!("{y:+.3}")))
-            .collect();
-        println!("arena {:<22} lane_support at x=-2/0/+2: {}", def.id, ys.join(" "));
+    let motion = rokugan_app::motion_root(&root);
+    let mut failures = Vec::new();
+    let mut supported = [[0; 2]; 2]; // [procedural/animated][far/near]
+    let mut arena_gaps = 0;
+    let mut fallback_samples = 0;
+    let mut worst_error = 0.0f32;
+    let mut max_lift = 0.0f32;
+    for (arena, animated) in [
+        ("kaiu_wall", true),
+        ("kakita_garden", true),
+        ("phoenix_temple", false),
+        ("tomb_of_iuchiban", false),
+    ] {
+        let asset = rokugan_render::arenas::arena_def(arena)
+            .map(|d| ArenaAsset::load_id(&root, d).expect("arena asset"));
+        let missing_motion = root.join("__missing_motion_pack__");
+        let mut rt = start(&root, if animated { &motion } else { &missing_motion }, "natsuko", "akuro", Some(arena));
+        // IDs only route the instances; no GPU or duplicate placement code in the draw path.
+        rt.rid = [0, 1].map(|i| Some(rokugan_render::gpu::FighterId(i)));
+        let mut hud = HudState::default();
+        let mut counts = Default::default();
+        for t in 1..=150 {
+            rt.tick(&mut NullInput, &mut TickHooks::<kira::DefaultBackend>::new(None, &mut hud, &mut counts, t));
+        }
+        for (band, z) in [-1.25, 1.25].into_iter().enumerate() {
+            for x in [-2.13, 0.17, 2.29] {
+                for f in &mut rt.m.f {
+                    f.x = x;
+                    f.z = z;
+                }
+                // The controller deliberately reuses its last pose for the same tick.
+                rt.m.pf += 1.0;
+                rt.update_anim();
+                let instances = rt.instances();
+                assert_eq!(instances.len(), 2);
+                for instance in instances {
+                    let i = instance.fighter.0;
+                    let fighter = rt.assets[i].as_ref().unwrap();
+                    assert!(if i == 0 { fighter.feet_y < -0.5 } else { fighter.feet_y.abs() < 0.05 });
+                    assert_eq!(rt.poses[i].is_some(), animated);
+                    assert_eq!(rt.m.f[i].y, 0.0);
+                    let sole = instance.transform.transform_point3(Vec3::Y * fighter.feet_y);
+                    assert!((sole.x - x as f32).abs() < 1e-4 && (sole.z - z as f32).abs() < 1e-4);
+                    let support = asset.as_ref().and_then(|a| a.lane_support(sole.x, sole.z));
+                    if support.is_some() {
+                        supported[usize::from(animated)][band] += 1;
+                    } else if asset.is_some() {
+                        arena_gaps += 1;
+                    } else {
+                        fallback_samples += 1;
+                    }
+                    let unlifted_sole = rt.poses[i].as_ref().map_or(0.0, |p| p.root.position.y + fighter.feet_y);
+                    let want = support.unwrap_or(0.0);
+                    let actual = sole.y - unlifted_sole;
+                    let error = (actual - want).abs();
+                    max_lift = max_lift.max(want.abs());
+                    worst_error = worst_error.max(error);
+                    if error > 0.002 {
+                        failures.push(format!("{arena} {} x={:.2} z={:.2}: lift={actual:.3}, support={support:?}", rt.fighters[i], sole.x, sole.z));
+                    }
+                }
+            }
+        }
     }
+    println!("support samples [procedural/animated][far/near]: {supported:?}; mesh gaps: {arena_gaps}; fallback: {fallback_samples}; max floor offset: {max_lift:.4} m; worst lift error: {worst_error:.6} m");
+    assert!(supported.into_iter().flatten().all(|n| n > 0));
+    assert!(arena_gaps > 0 && fallback_samples == 12);
+    assert!(failures.is_empty(), "grounding regressions:\n{}", failures.join("\n"));
 }

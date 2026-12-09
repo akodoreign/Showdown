@@ -90,6 +90,10 @@ pub fn run_smoke(cli: &Cli) -> Result<SmokeReport, String> {
         None => None,
     };
 
+    if let Some(r) = renderer.as_mut() {
+        r.shadows = std::env::var_os("ROKUGAN_NO_SHADOWS").is_none();
+    }
+
     let mut hud = HudState::default();
     let mut counts = Counts::default();
     let params = StartParams {
