@@ -275,10 +275,18 @@ impl GameApp {
     // ---- match lifecycle ----
 
     fn start_match(&mut self, setup: &MatchSetup, seed_bump: u32) {
-        let seed = self.current_seed.wrapping_add(seed_bump);
-        self.current_seed = seed;
-        self.save.seed = seed;
-        // Arcade is the UI/sim-facing tag for a human vs CPU story bout.
+        let seed = if let Some(run) = &self.flow.road {
+            // A new/continued road bout consumes a session seed; pause/restart replays it.
+            self.engine.reset_bout_voices();
+            self.current_seed = rokugan_sim::rng::next_seed(run.seed);
+            run.seed
+        } else {
+            let seed = self.current_seed.wrapping_add(seed_bump);
+            self.current_seed = seed;
+            self.save.seed = seed;
+            seed
+        };
+        // Story and the Road both tag ordinary human vs CPU combat as Arcade.
         let cpu = [false, matches!(setup.mode, Mode::VersusCpu | Mode::Arcade)];
         let training = if matches!(setup.mode, Mode::Training) { Training::Basic } else { Training::Off };
         let arena = (!setup.arena.is_empty()).then_some(setup.arena.as_str());
@@ -318,7 +326,9 @@ impl GameApp {
             // The CLI flag overrides the saved preference for this launch only.
             stage_mode: self.cli.stage_mode.unwrap_or(self.save.stage_mode),
             seed,
-            difficulty: if self.flow.screen == Screen::Tour { 4.0 } else { self.save.difficulty },
+            difficulty: if self.flow.screen == Screen::Tour { 4.0 } else {
+                self.flow.road.as_ref().map_or(self.save.difficulty, |r| r.difficulty(self.save.difficulty))
+            },
             cpu,
             training,
             renderer: self.renderer.as_mut(),
@@ -428,7 +438,7 @@ impl GameApp {
         let nav = self.hub.menu_nav();
         let window_activity = std::mem::take(&mut self.window_activity);
         let main_menu = self.flow.screen == Screen::Title
-            && self.flow.story.is_none()
+            && self.flow.story.is_none() && self.flow.road.is_none()
             && self.menus.on_main_menu();
         let activity = window_activity
             || self.hub.pad_activity()
@@ -490,6 +500,11 @@ impl GameApp {
             if let Some(rt) = self.runtime.as_ref() {
                 // Stereo pan follows the fighters (real audio seam).
                 self.engine.set_fighter_positions(rt.m.f[0].x as f32, rt.m.f[1].x as f32);
+                if rt.over() && self.flow.road.is_some() && self.flow.screen == Screen::Match {
+                    self.pending_nav = MenuNav::default();
+                    self.discard_ui_edges = true;
+                    self.flow.road_match_over(rt.m.winner);
+                }
             }
         }
         self.tick_count += 1;
@@ -604,7 +619,11 @@ impl GameApp {
                 }
             }
             let scene = rt.scene(camera, &instances, self.tick_count as f32 / 60.0);
-            match r.render_with_presentation(&scene, blood_mist, rt.steppe_frame().as_ref()).and_then(|()| r.read_pixels()) {
+            let boxes = rt.training_boxes();
+            match r
+                .render_with_wire_overlay(&scene, blood_mist, rt.steppe_frame().as_ref(), &boxes)
+                .and_then(|()| r.read_pixels())
+            {
                 Ok(i) => Some(i),
                 Err(e) => {
                     if !self.render_warned {

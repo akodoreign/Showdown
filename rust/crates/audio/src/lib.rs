@@ -739,6 +739,16 @@ impl<B: Backend> AudioEngine<B> {
         }
     }
 
+    /// End the previous bout's voice sequence without discarding decoded takes.
+    /// A wall-clock overlap guard from that bout must not suppress the new
+    /// bout's intro: its returned duration sets the simulation's fight frame.
+    pub fn reset_bout_voices(&mut self) {
+        for (_, mut handle) in std::mem::take(&mut self.voice_handles) {
+            handle.stop(Tween { duration: VOICE_OVERLAP_TOL, ..Default::default() });
+        }
+        self.last_voice_end.clear();
+    }
+
     /// Cosmetic RNG seed (take/pitch/voice draws) — for reproducible tests.
     pub fn reseed(&mut self, seed: u32) {
         self.rng = Rng::new(seed);
@@ -927,6 +937,16 @@ mod tests {
         assert!(dko.is_some(), "ko must not be throttled");
         // chance 0 → never plays (js Math.random() > 0 almost surely).
         assert_eq!(eng.voice(id, "hurt", 1, 0.0, None), None);
+    }
+
+    #[test]
+    fn road_bout_reset_rearms_the_same_intro_duration() {
+        let mut eng = AudioEngine::<kira::DefaultBackend>::headless(AudioSettings::default(), AssetRoot::discover());
+        let first = eng.voice("natsuko", "intro", 1, 1.0, Some(0.0)).unwrap();
+        eng.last_voice_end.insert("natsuko".into(), Instant::now() + Duration::from_secs(60));
+        assert_eq!(eng.voice("natsuko", "intro", 1, 1.0, Some(0.0)), None);
+        eng.reset_bout_voices();
+        assert_eq!(eng.voice("natsuko", "intro", 1, 1.0, Some(0.0)), Some(first));
     }
 
     #[test]

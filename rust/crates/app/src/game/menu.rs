@@ -25,6 +25,7 @@ pub(super) struct Menus {
     fighters: [String; 2],
     wardrobe_outfit: usize,
     story_ui: StoryUi,
+    road_unavailable: bool,
 }
 
 impl Menus {
@@ -56,6 +57,10 @@ pub(super) fn selectable_stages(
     )
 }
 
+mod road_ui;
+#[cfg(test)]
+mod road_tests;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -80,6 +85,7 @@ impl GameApp {
             Screen::Title | Screen::Characters(_) | Screen::Stages(_) | Screen::Wardrobe
         ) || self.flow.story.is_some()
             && matches!(self.flow.screen, Screen::Results | Screen::Pause)
+            || self.flow.road.is_some() && self.flow.screen == Screen::Results
             || self.boss.is_some() && self.flow.screen == Screen::Match
     }
 
@@ -263,6 +269,10 @@ impl GameApp {
                 self.menus.side = 0;
             }
         }
+        if self.flow.road.is_some() && matches!(self.flow.screen, Screen::Title | Screen::Results) {
+            self.road_card(ui, nav);
+            return;
+        }
         if let Some(run) = &self.flow.story {
             if self.flow.screen == Screen::Results {
                 heading(ui, if run.retry { "Try again?" } else { "Victory" });
@@ -324,8 +334,10 @@ impl GameApp {
         match self.menus.menu {
             Menu::Title => {
                 heading(ui, "Rokugan Showdown");
+                if self.menus.road_unavailable { ui.label("Arcade opponents unavailable"); }
                 let mut entries = vec![
                     "Story Mode",
+                    "Arcade · Road of Blades",
                     "Versus · Two players",
                     "Versus CPU",
                     "Training Dojo",
@@ -339,18 +351,20 @@ impl GameApp {
                 }
                 entries.push("Quit");
                 if let Some(index) = buttons(ui, nav, &mut self.menus.cursor, &entries) {
+                    self.menus.road_unavailable = false;
                     let screen = match index {
                         0 => {
                             self.menus.open(Menu::Chapters);
                             return;
                         }
-                        1 => Screen::Characters(Mode::Versus),
-                        2 => Screen::Characters(Mode::VersusCpu),
-                        3 => Screen::Characters(Mode::Training),
-                        4 => Screen::Wardrobe,
-                        5 => Screen::Tour,
-                        6 => Screen::Controls,
-                        7 => Screen::Options,
+                        1 => Screen::Characters(Mode::Arcade),
+                        2 => Screen::Characters(Mode::Versus),
+                        3 => Screen::Characters(Mode::VersusCpu),
+                        4 => Screen::Characters(Mode::Training),
+                        5 => Screen::Wardrobe,
+                        6 => Screen::Tour,
+                        7 => Screen::Controls,
+                        8 => Screen::Options,
                         i if entries[i] == "Story credits" => {
                             self.menus.open(Menu::Credits);
                             return;
@@ -415,7 +429,9 @@ impl GameApp {
         let side = self.menus.side;
         heading(
             ui,
-            if side == 0 {
+            if mode == Mode::Arcade {
+                "Road of Blades · Choose your traveler"
+            } else if side == 0 {
                 "Choose Player 1"
             } else if mode == Mode::VersusCpu {
                 "Choose a CPU opponent"
@@ -443,6 +459,10 @@ impl GameApp {
             .story_ui
             .portrait(ui, &self.root, ids[self.menus.cursor], "neutral");
         if let Some(i) = select {
+            if mode == Mode::Arcade {
+                self.choose_road(ids[i]);
+                return;
+            }
             self.menus.fighters[side] = ids[i].into();
             if side == 0 {
                 self.menus.side = 1;

@@ -7,6 +7,7 @@
 //! mode machine unit-testable headlessly (see `tests` below).
 
 use rokugan_ui::{FrameAction, MatchSetup, Mode, Screen, Settings, TrainingAction};
+pub(crate) mod road;
 
 /// What the game loop must do after a [`Flow::apply`] transition.
 #[derive(Debug)]
@@ -38,6 +39,7 @@ pub struct Flow {
     /// Last `Start` payload; None until the first match is requested.
     pub setup: Option<MatchSetup>,
     pub story: Option<crate::story::StoryRun>,
+    pub(crate) road: Option<road::Road>,
 }
 
 impl Flow {
@@ -106,6 +108,7 @@ impl Flow {
     }
 
     pub fn quit_story(&mut self) -> FlowEffect {
+        self.road = None;
         self.story = None;
         self.mode = None;
         self.setup = None;
@@ -144,8 +147,8 @@ impl Flow {
                 self.screen = Screen::Match;
                 FlowEffect::RestartMatch { fresh: false }
             }
-            // ArcadeNext is the story-crate ladder route (not wired in U8 part
-            // 1); until then it behaves as a rematch with a fresh seed.
+            FrameAction::ArcadeNext if self.road.is_some() => self.advance_road(),
+            // Keep the generic UI's legacy rematch action outside a Road session.
             FrameAction::Rematch | FrameAction::ArcadeNext => {
                 self.screen = Screen::Match;
                 FlowEffect::RestartMatch { fresh: true }
