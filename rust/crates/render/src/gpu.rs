@@ -18,6 +18,10 @@ use crate::skin::{MAX_JOINTS, PALETTE_SLOT_BYTES, pack_palette};
 pub mod blood_script;
 use blood_script::{BloodScriptFrame, BloodScriptPass};
 
+use crate::steppe::SteppeFrame;
+
+mod steppe;
+
 /// Renderer error (adapter/device/surface creation, palette validation, readback).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RenderError(pub String);
@@ -205,6 +209,7 @@ struct GpuArena {
     draw: wgpu::BindGroup,
     trim_kakita_riser: bool,
     painted: Option<GpuBackdrop>,
+    steppe: Option<steppe::GpuSteppe>,
 }
 
 struct GpuBackdrop {
@@ -262,6 +267,7 @@ pub struct Renderer {
     sky_pipeline: wgpu::RenderPipeline,
     painted_pipeline: wgpu::RenderPipeline,
     layered_pipeline: wgpu::RenderPipeline,
+    steppe_pipelines: steppe::Pipelines,
     arena_pipeline: wgpu::RenderPipeline,
     blood_script: BloodScriptPass,
     fighter_pipeline: wgpu::RenderPipeline,
@@ -489,7 +495,7 @@ impl Renderer {
             entries: &[wgpu::BindGroupEntry { binding: 0, resource: shadow_frame_buf.as_entire_binding() }],
         });
 
-        let scene_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("scene.wgsl"), source: wgpu::ShaderSource::Wgsl(crate::backdrop::SCENE_SHADER.into()) });
+        let scene_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("scene.wgsl"), source: wgpu::ShaderSource::Wgsl(steppe::shader_source().into()) });
         let shadow_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("shadow.wgsl"), source: wgpu::ShaderSource::Wgsl(include_str!("shaders/shadow.wgsl").into()) });
         let post_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("post.wgsl"), source: wgpu::ShaderSource::Wgsl(include_str!("shaders/post.wgsl").into()) });
 
@@ -547,6 +553,7 @@ impl Renderer {
         let layered_pipeline = make("layered backdrop", &painted_pipe_layout, "vs_sky", "fs_layered", &[], None, wgpu::FrontFace::Ccw, depth(true, wgpu::CompareFunction::Always));
         let painted_pipeline = make("painted backdrop", &painted_pipe_layout, "vs_sky", "fs_painted", &[], None, wgpu::FrontFace::Ccw, depth(true, wgpu::CompareFunction::Always));
         let arena_pipeline = make("arena", &main_layout, "vs_arena", "fs_arena", &[Some(static_layout)], None, wgpu::FrontFace::Ccw, depth(true, wgpu::CompareFunction::GreaterEqual));
+        let steppe_pipelines = steppe::Pipelines::new(&device, &main_layout, &scene_shader, skin_layout.clone(), ms);
         let fighter_pipeline = make("fighter", &main_layout, "vs_fighter", "fs_fighter", &[Some(skin_layout.clone())], Some(wgpu::Face::Back), wgpu::FrontFace::Ccw, depth(true, wgpu::CompareFunction::GreaterEqual));
         // Facing is a mirror (scale.x = -1, as in js/live-fighter.js), which
         // flips the winding: draw mirrored fighters with clockwise fronts.
@@ -610,6 +617,7 @@ impl Renderer {
             sky_pipeline,
             painted_pipeline,
             layered_pipeline,
+            steppe_pipelines,
             arena_pipeline,
             blood_script,
             fighter_pipeline,
@@ -734,6 +742,7 @@ impl Renderer {
             draw: slot.bind,
             trim_kakita_riser: asset.id == "kakita_garden",
             painted: None,
+            steppe: None,
         });
         ArenaId(self.arenas.len() - 1)
     }
@@ -806,7 +815,23 @@ impl Renderer {
         })
     }
 
-    fn encode(&mut self, scene: &FrameScene, output: &wgpu::TextureView, manual_srgb: bool, blood_mist: Option<Vec3>) -> Result<wgpu::CommandEncoder, RenderError> {
+    /// Attach the Steppe pilot to the cached layered arena, not to the fighter
+    /// list. It never contributes to contacts or the shadow-map pass.
+    pub fn install_steppe_pilot(&mut self, id: ArenaId, root: &std::path::Path, art: &LayeredBackdrop) -> Result<(), RenderError> {
+        let Some(arena) = self.arenas.get(id.0) else {
+            return Err(RenderError(format!("unknown arena {id:?}")));
+        };
+        if arena.painted.as_ref().is_none_or(|a| a.layered_view.is_none()) {
+            return Err(RenderError("Steppe pilot requires a layered arena".into()));
+        }
+        if arena.steppe.is_none() {
+            let assets = crate::steppe::SteppeAssets::load(root).map_err(rerr)?;
+            self.arenas[id.0].steppe = Some(steppe::GpuSteppe::new(self, &assets, art.center));
+        }
+        Ok(())
+    }
+
+    fn encode(&mut self, scene: &FrameScene, output: &wgpu::TextureView, manual_srgb: bool, blood_mist: Option<Vec3>, steppe: Option<&SteppeFrame>) -> Result<wgpu::CommandEncoder, RenderError> {
         // Validate and upload per-fighter uniforms.
         while self.slots.len() < scene.fighters.len() {
             let s = self.draw_slot();
@@ -904,9 +929,11 @@ impl Renderer {
             let arena = scene.arena.map(|a| &self.arenas[a.0]);
             let painted = arena.and_then(|a| a.painted.as_ref()).filter(|_| self.debug_view == 0);
             pass.set_bind_group(0, &self.frame_bind, &[]);
+            let mut steppe_crop = None;
             if let Some(painted) = painted {
                 if let Some((view, far_slot, uniform)) = &painted.layered_view {
                     let crop = view.for_camera(self.aspect(), scene.camera.eye.x);
+                    steppe_crop = Some(crop);
                     self.queue.write_buffer(uniform, 0, bytemuck::bytes_of(&crop));
                     if *far_slot != FarSlot::Plain {
                         let effect = far_slot.uniform(scene.far_effects);
@@ -921,6 +948,9 @@ impl Renderer {
             } else {
                 pass.set_pipeline(&self.sky_pipeline);
                 pass.draw(0..3, 0..1);
+            }
+            if let (Some(gpu), Some(frame), Some(crop)) = (arena.and_then(|a| a.steppe.as_ref()), steppe, steppe_crop) {
+                gpu.draw(&self.queue, &self.steppe_pipelines, &mut pass, frame, crop)?;
             }
             if let Some(a) = arena.filter(|_| painted.is_none()) {
                 pass.set_pipeline(&self.arena_pipeline);
@@ -977,9 +1007,14 @@ impl Renderer {
 
     /// Render an optional localized story effect, not a persistent renderer setting.
     pub fn render_with_blood_mist(&mut self, scene: &FrameScene, origin: Option<Vec3>) -> Result<(), RenderError> {
+        self.render_with_presentation(scene, origin, None)
+    }
+
+    /// Draw optional match-local presentation; none of it persists across frames.
+    pub fn render_with_presentation(&mut self, scene: &FrameScene, origin: Option<Vec3>, steppe: Option<&SteppeFrame>) -> Result<(), RenderError> {
         if let Some(out) = &self.targets.output {
             let view = out.create_view(&Default::default());
-            let enc = self.encode(scene, &view, false, origin)?;
+            let enc = self.encode(scene, &view, false, origin, steppe)?;
             self.queue.submit([enc.finish()]);
             return Ok(());
         }
@@ -1000,7 +1035,7 @@ impl Renderer {
         };
         let manual = s.config.format.remove_srgb_suffix() == s.config.format;
         let view = frame.texture.create_view(&Default::default());
-        let enc = self.encode(scene, &view, manual, origin)?;
+        let enc = self.encode(scene, &view, manual, origin, steppe)?;
         self.queue.submit([enc.finish()]);
         self.queue.present(frame);
         Ok(())
@@ -1044,7 +1079,11 @@ impl Renderer {
 
     /// Headless convenience: render `scene` and write a PNG.
     pub fn render_to_png(&mut self, scene: &FrameScene, path: &std::path::Path) -> Result<TextureImage, RenderError> {
-        self.render(scene)?;
+        self.render_to_png_with_steppe(scene, path, None)
+    }
+
+    pub fn render_to_png_with_steppe(&mut self, scene: &FrameScene, path: &std::path::Path, steppe: Option<&SteppeFrame>) -> Result<TextureImage, RenderError> {
+        self.render_with_presentation(scene, None, steppe)?;
         let img = self.read_pixels()?;
         image::save_buffer_with_format(path, &img.rgba, img.width, img.height, image::ColorType::Rgba8, image::ImageFormat::Png).map_err(rerr)?;
         Ok(img)

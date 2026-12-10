@@ -57,6 +57,20 @@ class NativePackageTests(unittest.TestCase):
         self.assertTrue((REPO / shader).is_file())
         self.assertFalse(payload_path(shader))
 
+    def test_steppe_pilot_ships_only_its_mesh_and_card_atlases(self):
+        from package_native_windows import ASSET_ROOTS, REPO, REQUIRED, SOURCE_ROOTS, STEPPE_PIECES
+        self.assertEqual(len(STEPPE_PIECES), 4)
+        for path in STEPPE_PIECES:
+            with self.subTest(path=path):
+                self.assertTrue((REPO / path).is_file())
+                self.assertIn(path, ASSET_ROOTS)
+                self.assertIn(path, SOURCE_ROOTS)
+                self.assertIn(path, REQUIRED)
+                self.assertTrue(payload_path(path))
+        for spare in ('prepared/steppe_hawk_loop.mp4', 'prepared/bake_steppe_cards.py',
+                      'meshes/setpiece_oni_hand_climb_00001_.glb', 'prepared/manifest.json'):
+            self.assertFalse(payload_path(f'art/setpieces/{spare}'))
+
     def test_all_stage_art_is_pinned_and_required(self):
         from package_native_windows import REPO, REQUIRED, STAGE_ART
         stages = REPO / 'assets/stages'

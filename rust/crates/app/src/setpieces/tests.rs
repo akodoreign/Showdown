@@ -50,6 +50,40 @@ fn first_round_is_published_at_match_creation() {
     );
 }
 
+#[test]
+fn steppe_round_light_reaches_the_scene_after_the_blend() {
+    let root = crate::app_root().unwrap();
+    let missing_motion = root.join("no-test-motion-pack");
+    let mut hud = HudState::default();
+    let mut counts = Counts::default();
+    let mut hooks = TickHooks::<kira::DefaultBackend>::new(None, &mut hud, &mut counts, 0);
+    let mut rt = MatchRuntime::start(StartParams {
+        root: &root,
+        motion_root: &missing_motion,
+        fighters: ["natsuko".into(), "sayo".into()],
+        arena: Some("unicorn_steppe"),
+        stage_mode: StageMode::default(),
+        seed: 7,
+        difficulty: 2.0,
+        cpu: [false; 2],
+        training: Training::Off,
+        renderer: None,
+        aspect: 16.0 / 9.0,
+    }, &mut hooks).unwrap();
+    let env = |rt: &MatchRuntime| rt.scene(Default::default(), &[], 0.0).environment;
+    let afternoon = env(&rt);
+    for (i, target) in [Daylight::LateAfternoon, Daylight::Dusk].into_iter().enumerate() {
+        let before = env(&rt);
+        rt.step_sim(&mut hooks, |_, h| h.emit(EmitPayload::RoundStart { round: (i + 2) as f64 }));
+        assert_eq!(env(&rt).key_color, before.key_color);
+        for _ in 0..LIGHT_BLEND_TICKS {
+            rt.step_sim(&mut hooks, |_, _| {});
+        }
+        assert_eq!(env(&rt).key_color, afternoon.key_color * target.lighting().key_rgb);
+        assert_eq!(env(&rt).fog, afternoon.fog * target.lighting().fog_rgb);
+    }
+}
+
 fn hit(dmg: f64) -> EmitPayload {
     EmitPayload::Hit {
         attacker: "natsuko".into(),

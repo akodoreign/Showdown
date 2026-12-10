@@ -141,7 +141,7 @@ pub fn run_smoke(cli: &Cli) -> Result<SmokeReport, String> {
         let camera = rt.update_camera(r.aspect(), 1.0 / 60.0);
         let instances = rt.instances();
         let scene = rt.scene(camera, &instances, ticks as f32 / 60.0);
-        match r.render_to_png(&scene, path) {
+        match r.render_to_png_with_steppe(&scene, path, rt.steppe_frame().as_ref()) {
             Ok(img) => {
                 png = Some(path.clone());
                 notes.push(format!("png {}x{}", img.width, img.height));

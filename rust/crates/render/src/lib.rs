@@ -19,6 +19,7 @@ pub mod backdrop;
 pub mod camera;
 pub mod gpu;
 pub mod skin;
+pub mod steppe;
 
 pub use arenas::{ARENAS, ArenaDef, Environment, arena_def};
 pub use assets::{ArenaAsset, FighterAsset, TextureImage, repo_root};

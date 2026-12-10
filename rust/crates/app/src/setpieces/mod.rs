@@ -3,6 +3,9 @@
 
 mod bridge;
 mod lighting;
+pub(crate) mod steppe;
+#[cfg(test)]
+mod steppe_tests;
 #[cfg(test)]
 mod tests;
 

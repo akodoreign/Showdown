@@ -25,7 +25,8 @@ use rokugan_sim::matchsim::{Match, MatchHooks, MatchOpts, Training};
 use serde::{Deserialize, Serialize};
 
 use crate::boss_visual::TrueFormBody;
-use crate::setpieces::{ObserveHooks, SetPieces};
+use crate::setpieces::{ObserveHooks, SetPieces, steppe::Steppe};
+use rokugan_render::steppe::{ID as STEPPE_ID, SteppeFrame};
 
 mod blood_script;
 #[cfg(test)]
@@ -100,6 +101,7 @@ pub struct StartParams<'a> {
 pub struct MatchRuntime {
     pub m: Match,
     setpieces: SetPieces,
+    steppe: Option<Steppe>,
     pub fighters: [String; 2],
     pub arena_name: Option<String>,
     pub assets: [Option<FighterAsset>; 2],
@@ -281,7 +283,7 @@ pub(crate) fn boss_stage(root: &Path, mode: StageMode) -> StageResolution {
     }
 }
 
-fn upload_stage(renderer: &mut Renderer, res: &StageResolution, cache: Option<&mut RenderCache>) -> ArenaId {
+fn upload_stage(renderer: &mut Renderer, root: &Path, res: &StageResolution, cache: Option<&mut RenderCache>) -> ArenaId {
     let asset = &res.asset;
     let art = res.art.as_ref();
     let tier = match art {
@@ -290,7 +292,15 @@ fn upload_stage(renderer: &mut Renderer, res: &StageResolution, cache: Option<&m
         None => PaintTier::Diorama,
     };
     let mut add = || match art {
-        Some(StageBackdrop::Layered(a)) => renderer.add_layered_arena(asset, a),
+        Some(StageBackdrop::Layered(a)) => {
+            let id = renderer.add_layered_arena(asset, a);
+            if asset.id == STEPPE_ID
+                && let Err(e) = renderer.install_steppe_pilot(id, root, a)
+            {
+                eprintln!("app: Steppe set pieces unavailable ({e}); keeping the authored backdrop");
+            }
+            id
+        }
         Some(StageBackdrop::Depth { art, .. }) => renderer.add_painted_arena(asset, art),
         None => renderer.add_arena(asset),
     };
@@ -421,11 +431,15 @@ impl MatchRuntime {
         // Resolve the stage for this bout: painted 2.5D is the default
         // presentation and the diorama both an opt-in switch and the automatic
         // fallback. Retain only a CPU support index after uploading the mesh.
+        let mut steppe = None;
         let (arena_id, environment, scenery_half, floor) = match p.arena.and_then(arena_def) {
             Some(def) => {
                 let res = catalog_stage(p.root, def, p.stage_mode);
                 for warning in &res.warnings { eprintln!("{warning}"); }
-                let id = p.renderer.as_mut().map(|r| upload_stage(r, &res, cache.as_deref_mut()));
+                if def.id == STEPPE_ID && matches!(res.art, Some(StageBackdrop::Layered(_))) {
+                    steppe = Some(Steppe::new(&setpieces));
+                }
+                let id = p.renderer.as_mut().map(|r| upload_stage(r, p.root, &res, cache.as_deref_mut()));
                 let floor = res.lift.then(|| res.asset.index_lane_support(STAGE_HALF as f32, STAGE_DEPTH as f32));
                 (id, Environment::for_arena(def), res.scenery_half, floor)
             }
@@ -439,7 +453,7 @@ impl MatchRuntime {
                     (Some(r), None) => {
                         let res = boss_stage(p.root, p.stage_mode);
                         for warning in &res.warnings { eprintln!("{warning}"); }
-                        let id = upload_stage(r, &res, cache.as_deref_mut());
+                        let id = upload_stage(r, p.root, &res, cache.as_deref_mut());
                         (Some(id), Environment::for_arena(&crate::boss::TOMB), res.scenery_half, None)
                     }
                     (None, None) => (None, Environment::for_arena(&crate::boss::TOMB), 14.0, None),
@@ -458,6 +472,7 @@ impl MatchRuntime {
         Ok(MatchRuntime {
             m,
             setpieces,
+            steppe,
             fighters: [p.fighters[0].clone(), p.fighters[1].clone()],
             arena_name: p.arena.map(str::to_string),
             assets,
@@ -519,6 +534,10 @@ impl MatchRuntime {
         &self.setpieces
     }
 
+    pub(crate) fn steppe_frame(&self) -> Option<SteppeFrame> {
+        self.steppe.as_ref().map(|steppe| steppe.sample(&self.setpieces))
+    }
+
     /// One fixed tick: sim step (hooks fire inside), then animation updates.
     pub fn tick(&mut self, input: &mut impl InputSource, hooks: &mut impl MatchHooks) {
         self.tick_far_effects(0.0);
@@ -551,6 +570,9 @@ impl MatchRuntime {
         step(&mut self.m, &mut hooks);
         if !hold_blood_script {
             self.blood_script.advance(&self.m, self.floor.as_ref());
+        }
+        if let Some(steppe) = self.steppe.as_mut() {
+            steppe.observe(&self.setpieces);
         }
     }
 
@@ -671,11 +693,17 @@ impl MatchRuntime {
 
     /// Assemble a renderable scene from an advanced camera + built instances.
     pub fn scene<'a>(&'a self, camera: Camera, instances: &'a [FighterInstance<'a>], time: f32) -> FrameScene<'a> {
+        let mut environment = self.environment;
+        if self.steppe.is_some() {
+            let light = self.setpieces.time_of_day().lighting();
+            environment.key_color *= light.key_rgb;
+            environment.fog *= light.fog_rgb;
+        }
         FrameScene {
             camera,
             fighters: instances,
             arena: self.arena_id,
-            environment: self.environment,
+            environment,
             time,
             blood_script: self.blood_script.frame(),
             far_effects: FarEffectFrame { seconds: self.far_effect_ticks as f32 / 60.0, tomb_wake: self.tomb_wake },

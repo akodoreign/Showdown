@@ -604,7 +604,7 @@ impl GameApp {
                 }
             }
             let scene = rt.scene(camera, &instances, self.tick_count as f32 / 60.0);
-            match r.render_with_blood_mist(&scene, blood_mist).and_then(|()| r.read_pixels()) {
+            match r.render_with_presentation(&scene, blood_mist, rt.steppe_frame().as_ref()).and_then(|()| r.read_pixels()) {
                 Ok(i) => Some(i),
                 Err(e) => {
                     if !self.render_warned {

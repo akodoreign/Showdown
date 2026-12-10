@@ -86,6 +86,18 @@ the Shrine) are background only, never selectable, and can be story-mode-only wh
 4. Wire the shared fight-hook bus and the round-based time of day.
 5. Capture before/after renders and a short clip for the user's sign-off.
 
+## Native pilot scope at `unicorn_steppe`
+
+The native pilot uses only the layered art tier. Persimmon is a background-only skinned draw (procedural grazing,
+ear flick and a leftward canter after the KO slow-motion hold); the baked persimmon remains at the grazing spot.
+Three small alpha cards follow the authored middle/far plate scroll: grass, a masked hawk, and clouds cropped
+from the cloud/camp loop. The card pass is behind the fighters and writes no depth. No shader herd or banners
+are added in this pilot. The authored backdrop and arena light blend gently across the rounds.
+
+The packaged card atlases are lossless WebP derivatives. Rebuild from the checked-in prepared MP4s with
+`python art/setpieces/prepared/bake_steppe_cards.py` (Pillow with WebP support, plus ffmpeg). No video decoder
+or sidecar process is required at runtime. The tools use the exact prepared-source hashes in `manifest.json`.
+
 ## Generated assets (2026-12-10, Claude Code, GPU window while Basalt was down)
 
 All in `art/setpieces/` (concepts are the SDXL sources; meshes are Hunyuan3D GLBs, ~20k faces, ~2 m: rescale on placement).
