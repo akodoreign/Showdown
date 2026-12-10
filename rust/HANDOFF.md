@@ -224,7 +224,7 @@ Open (release gates):
 - Older open items: wardrobe equipping/preview, 23 orphan .ogg files, motion-pack stale
   body shas, shrine interior reads as a blank plane in one shot.
 
-## State (latest — HEAD `f8c9dec`)
+## State (2026-12-10 ~08:05 — HEAD `f8c9dec`)
 
 Suite **386 passed / 0 failed / 6 ignored (GPU-only) / 0 warnings** (parent-verified at
 `f8c9dec`). Packaging unittests green. Everything pushed on `Qwen-4-test`. Nothing published.
@@ -288,11 +288,65 @@ Open (release gates):
 - Older open items: wardrobe equipping/preview, 23 orphan .ogg files, motion-pack stale
   body shas, shrine interior reads as a blank plane in one shot.
 
+## State (latest — HEAD `58a69b2`)
+
+Suite **405 passed / 0 failed / 6 ignored (GPU-only) / 0 warnings** (parent-verified at each
+merge: 391 -> 397 -> 405). Packaging unittests 8/8. Everything pushed on `Qwen-4-test`
+(origin verified via ls-remote at `58a69b2`). Nothing published.
+
+Landed since `f8c9dec` — three delegated lanes from external archives, applied with --reject +
+hand-porting where seams conflicted:
+- **Native attract tour** (`5e629fb`): idle-entered (900 quiet main-menu ticks) or via the
+  explicit Attract menu item; seeded CPU-vs-CPU demo loop over ten frozen-JS pairs / fifteen
+  fighters and ten stock arenas, seed 5000+counter, first-to-two Master CPUs, 60 s timer,
+  12,000-tick cap; any input returns to title and re-arms the idle clock. A windowless test
+  runs a real bout to completion (rollover, dismissal, manual re-entry). The live-window check
+  is deferred to the human-gate session. The shipped mode audit: versus / CPU / Training /
+  story playable at `f8c9dec`; the Road of Blades ladder was the last gap (lane dispatched).
+- **Blood Script draw path** (`8de0605`): low red projectile with pulsing halo, kanji streak and
+  fading motes; the sim projectile snapshot advances only on non-held ticks, so it holds through
+  super freeze, hitstop and KO slow-motion; presentation jitter is deterministic. GPU witness:
+  Tomb fixture rerun — 9/10 frames pixel-identical to `f8c9dec`, only `05_blood_script` changed
+  (30,851 px, max delta 151, bbox inside the projectile region); vision confirms the crimson
+  core/halo/streak/glyphs composite behind fighter legs with no occluder artifacts. Trace: cast
+  at tick 763, done at 884, markers all.
+- **Unicorn Steppe pilot** (`58a69b2`): phase-1 bus on `unicorn_steppe` only when the stage
+  resolves Layered. Persimmon (no horn) grazes outside the lane cut (CPU mesh sweep: 0.318 m
+  clearance), 23-tick ear flick on big hits, head lift + canter-out after KO slow leaving the
+  baked fruit; three Wan cards animate on the pause-aware clock with manifest-verified SHAs;
+  round time-of-day tints key/fog and the painted plate. Draw corridor ordered layered -> steppe
+  -> arena (non-painted) -> blood script -> fighters. GPU witness: Persimmon graze/reset/canter-off
+  and cards verified in captures; Kaiu/Kakita controls pixel-identical to `f8c9dec` at tick 240;
+  the round-3 tint is subtle numerically (sky mean delta ~ -3 RGB vs tick 60). **User sign-off
+  pending before rollout to other stages.**
+
+Witness note — late-tick smoke PNGs can show missing fighters, and that is a pre-existing harness
+artifact, not a regression: `run_smoke` builds its PNG after exactly one `update_camera(aspect,
+1/60)` call, but `FightCamera` smooths exponentially from the intro framing, so long CPU-vs-CPU
+bouts wander fighters out of frame (natsuko,sayo @ kakita seed 7: both visible at tick 240, one
+clipped ~400-500, zero from ~970; round-intro resets re-show; identical in `--stage-mode 3d`,
+ruling out backdrop depth). Neutrality proof: a pre-merge `8de0605` export reproduces the merged
+captures byte-for-byte — sha256 prefix `78173315` at tick 240 and `239a4e9f` at ticks 980/984,
+zero changed pixels. The camera warm-up fix is a dispatched wave-2 lane.
+
+In flight (wave-2 delegated lanes on `58a69b2`, external archives, patch+HANDOFF deliverables;
+the lead merges after review): smoke-camera warm-up (sol); Training hitbox debug draw mirroring
+js/train-viz.js (sol); Road of Blades arcade ladder (astra).
+
+Open (release gates):
+- Human gates: Steppe pilot sign-off; hands-on play at tier 1 through the ending/credits/unlocks;
+  the audio ears pass; far-effects motion playback review; attract-tour live-window check.
+  Optional: hand knuckle clamp decision (`hand-clamp-optional`).
+- Final ZIP rebuild at the final SHA + extended extracted verification, then release per ADR-011.
+- unicorn_steppe's weak CPU-depth percentiles still await art review (the pilot exercises it).
+- Older open items: wardrobe equipping/preview, 23 orphan .ogg files, motion-pack stale body shas,
+  shrine interior reads as a blank plane in one shot.
+
 ## Workflow (unchanged)
 
 Per unit: implement -> `cargo test --workspace` from rust/ (log to file, check EXIT +
 warning count) -> append CHANGELOG-live.md through Python with CRLF-purity asserts
-(currently 78 CRLF lines) -> commit explicit paths (never `git add -A`; rust/target is
+(currently 79 CRLF lines) -> commit explicit paths (never `git add -A`; rust/target is
 gitignored now) -> push with GIT_TERMINAL_PROMPT=0. Subagents never commit; the parent
 reviews and commits. Do not pin subagents to Opus (`option: deep`) — the user is out of
 Anthropic tokens; default route only.
