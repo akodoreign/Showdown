@@ -35,6 +35,7 @@ pub mod headless;
 pub mod hooks;
 pub mod runtime;
 pub mod save;
+pub mod setpieces;
 pub mod story;
 mod story_ui;
 mod boss;

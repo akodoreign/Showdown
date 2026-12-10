@@ -25,6 +25,7 @@ use rokugan_sim::matchsim::{Match, MatchHooks, MatchOpts, Training};
 use serde::{Deserialize, Serialize};
 
 use crate::boss_visual::TrueFormBody;
+use crate::setpieces::{ObserveHooks, SetPieces};
 
 #[cfg(test)]
 mod tests;
@@ -97,6 +98,7 @@ pub struct StartParams<'a> {
 /// the fight camera. Built once per match; stepped every fixed tick.
 pub struct MatchRuntime {
     pub m: Match,
+    setpieces: SetPieces,
     pub fighters: [String; 2],
     pub arena_name: Option<String>,
     pub assets: [Option<FighterAsset>; 2],
@@ -340,7 +342,8 @@ impl MatchRuntime {
         opts.cpu2 = p.cpu[1];
         opts.training = p.training;
         if boss.is_some() { opts.rounds = 1.0; }
-        let mut m = Match::new(hooks, opts);
+        let mut setpieces = SetPieces::new(p.seed);
+        let mut m = Match::new(&mut ObserveHooks::new(hooks, Some(&mut setpieces)), opts);
         if boss.is_some() {
             m.f[1].max_hp = rokugan_story::iuchiban::SHARED_HP_POOL;
             m.f[1].hp = m.f[1].max_hp;
@@ -450,6 +453,7 @@ impl MatchRuntime {
 
         Ok(MatchRuntime {
             m,
+            setpieces,
             fighters: [p.fighters[0].clone(), p.fighters[1].clone()],
             arena_name: p.arena.map(str::to_string),
             assets,
@@ -502,10 +506,30 @@ impl MatchRuntime {
         })
     }
 
+    /// Set-piece events for match creation or the latest sim tick, and the
+    /// pause-aware presentation clock and lighting state.
+    pub fn setpieces(&self) -> &SetPieces {
+        &self.setpieces
+    }
+
     /// One fixed tick: sim step (hooks fire inside), then animation updates.
     pub fn tick(&mut self, input: &mut impl InputSource, hooks: &mut impl MatchHooks) {
-        self.m.step(input, hooks);
+        self.step_sim(hooks, |m, hooks| m.step(input, hooks));
         self.update_anim();
+    }
+
+    pub(crate) fn step_sim<H: MatchHooks>(
+        &mut self,
+        hooks: &mut H,
+        step: impl FnOnce(&mut Match, &mut ObserveHooks<'_, H>),
+    ) {
+        // Test the entry state: the initiating Super/KO tick still publishes
+        // its cue, while even the final countdown tick (and KO's 1-in-3
+        // full sim ticks) cannot advance the background.
+        let paused = self.m.freeze > 0.0 || self.m.slow > 0.0;
+        self.setpieces.begin_step(paused);
+        let mut hooks = ObserveHooks::new(hooks, (!paused).then_some(&mut self.setpieces));
+        step(&mut self.m, &mut hooks);
     }
 
     /// Drive every bound controller from the fresh fighter state. Pose errors

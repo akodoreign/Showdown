@@ -118,7 +118,7 @@ impl BossBout {
                 _ => {}
             }
         }
-        self.step_combat(&mut rt.m, input, hooks);
+        rt.step_sim(hooks, |m, hooks| self.step_combat(m, input, hooks));
         rt.update_anim();
     }
 
