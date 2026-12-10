@@ -11,5 +11,5 @@ wgpu = "31"
 winit = "0.30"
 bytemuck = { version = "1", features = ["derive"] }
 pollster = "1"
-image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
 serde_json = "1"

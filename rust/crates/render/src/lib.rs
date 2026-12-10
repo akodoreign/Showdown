@@ -15,6 +15,7 @@
 pub mod app;
 pub mod arenas;
 pub mod assets;
+pub mod backdrop;
 pub mod camera;
 pub mod gpu;
 pub mod skin;

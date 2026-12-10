@@ -10,6 +10,7 @@ use wgpu::util::DeviceExt;
 
 use crate::arenas::Environment;
 use crate::assets::{ArenaAsset, FighterAsset, SkinVertex, StaticVertex, TextureImage};
+use crate::backdrop::PaintedBackdrop;
 use crate::camera::Camera;
 use crate::skin::{MAX_JOINTS, PALETTE_SLOT_BYTES, pack_palette};
 
@@ -197,6 +198,7 @@ struct GpuArena {
     submeshes: Vec<GpuSubmesh>,
     draw: wgpu::BindGroup,
     trim_kakita_riser: bool,
+    painted: Option<wgpu::BindGroup>,
 }
 
 struct DrawSlot {
@@ -242,8 +244,11 @@ pub struct Renderer {
     draw_layout: wgpu::BindGroupLayout,
     post_layout: wgpu::BindGroupLayout,
     material_sampler: wgpu::Sampler,
+    painted_layout: wgpu::BindGroupLayout,
+    painted_sampler: wgpu::Sampler,
 
     sky_pipeline: wgpu::RenderPipeline,
+    painted_pipeline: wgpu::RenderPipeline,
     arena_pipeline: wgpu::RenderPipeline,
     fighter_pipeline: wgpu::RenderPipeline,
     mirrored_pipeline: wgpu::RenderPipeline,
@@ -371,6 +376,25 @@ impl Renderer {
                 wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::FRAGMENT, ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering), count: None },
             ],
         });
+        let painted_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("painted backdrop"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry {
+                    binding: 0,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Texture { sample_type: wgpu::TextureSampleType::Float { filterable: true }, view_dimension: wgpu::TextureViewDimension::D2, multisampled: false },
+                    count: None,
+                },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::FRAGMENT, ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering), count: None },
+                wgpu::BindGroupLayoutEntry {
+                    binding: 2,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Texture { sample_type: wgpu::TextureSampleType::Float { filterable: true }, view_dimension: wgpu::TextureViewDimension::D2, multisampled: false },
+                    count: None,
+                },
+                uniform(3, wgpu::ShaderStages::FRAGMENT),
+            ],
+        });
         let draw_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("draw"), entries: &[uniform(0, vf)] });
         let shadow_frame_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("shadow-frame"), entries: &[uniform(0, wgpu::ShaderStages::VERTEX)] });
         let post_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -416,6 +440,12 @@ impl Renderer {
             anisotropy_clamp: 1,
             border_color: None,
         });
+        let painted_sampler = device.create_sampler(&wgpu::SamplerDescriptor {
+            label: Some("painted backdrop"),
+            mag_filter: wgpu::FilterMode::Linear,
+            min_filter: wgpu::FilterMode::Linear,
+            ..Default::default()
+        });
         let material_sampler = device.create_sampler(&wgpu::SamplerDescriptor {
             label: Some("material"),
             address_mode_u: wgpu::AddressMode::Repeat,
@@ -445,13 +475,18 @@ impl Renderer {
             entries: &[wgpu::BindGroupEntry { binding: 0, resource: shadow_frame_buf.as_entire_binding() }],
         });
 
-        let scene_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("scene.wgsl"), source: wgpu::ShaderSource::Wgsl(include_str!("shaders/scene.wgsl").into()) });
+        let scene_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("scene.wgsl"), source: wgpu::ShaderSource::Wgsl(concat!(include_str!("shaders/scene.wgsl"), "\n", include_str!("shaders/backdrop.wgsl")).into()) });
         let shadow_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("shadow.wgsl"), source: wgpu::ShaderSource::Wgsl(include_str!("shaders/shadow.wgsl").into()) });
         let post_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("post.wgsl"), source: wgpu::ShaderSource::Wgsl(include_str!("shaders/post.wgsl").into()) });
 
         let main_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("main"),
             bind_group_layouts: &[Some(&frame_layout), Some(&material_layout), Some(&draw_layout)],
+            immediate_size: 0,
+        });
+        let painted_pipe_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("painted backdrop"),
+            bind_group_layouts: &[Some(&frame_layout), Some(&painted_layout)],
             immediate_size: 0,
         });
         let sky_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: Some("sky"), bind_group_layouts: &[Some(&frame_layout)], immediate_size: 0 });
@@ -495,6 +530,7 @@ impl Renderer {
         };
         // Reverse-Z: nearer is greater.
         let sky_pipeline = make("sky", &sky_layout, "vs_sky", "fs_sky", &[], None, wgpu::FrontFace::Ccw, depth(false, wgpu::CompareFunction::Always));
+        let painted_pipeline = make("painted backdrop", &painted_pipe_layout, "vs_sky", "fs_painted", &[], None, wgpu::FrontFace::Ccw, depth(true, wgpu::CompareFunction::Always));
         let arena_pipeline = make("arena", &main_layout, "vs_arena", "fs_arena", &[Some(static_layout)], None, wgpu::FrontFace::Ccw, depth(true, wgpu::CompareFunction::GreaterEqual));
         let fighter_pipeline = make("fighter", &main_layout, "vs_fighter", "fs_fighter", &[Some(skin_layout.clone())], Some(wgpu::Face::Back), wgpu::FrontFace::Ccw, depth(true, wgpu::CompareFunction::GreaterEqual));
         // Facing is a mirror (scale.x = -1, as in js/live-fighter.js), which
@@ -553,7 +589,10 @@ impl Renderer {
             draw_layout,
             post_layout,
             material_sampler,
+            painted_layout,
+            painted_sampler,
             sky_pipeline,
+            painted_pipeline,
             arena_pipeline,
             fighter_pipeline,
             mirrored_pipeline,
@@ -584,7 +623,7 @@ impl Renderer {
         self.targets = make_targets(&self.device, &self.post_layout, &self.post_buf, self.samples, w, h, headless);
     }
 
-    fn upload_texture(&self, label: &str, img: &TextureImage) -> wgpu::BindGroup {
+    fn color_view(&self, label: &str, img: &TextureImage) -> wgpu::TextureView {
         let chain = img.mip_chain();
         let tex = self.device.create_texture(&wgpu::TextureDescriptor {
             label: Some(label),
@@ -605,7 +644,11 @@ impl Renderer {
                 wgpu::Extent3d { width: m.width, height: m.height, depth_or_array_layers: 1 },
             );
         }
-        let view = tex.create_view(&Default::default());
+        tex.create_view(&Default::default())
+    }
+
+    fn upload_texture(&self, label: &str, img: &TextureImage) -> wgpu::BindGroup {
+        let view = self.color_view(label, img);
         self.device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some(label),
             layout: &self.material_layout,
@@ -672,8 +715,48 @@ impl Renderer {
             submeshes,
             draw: slot.bind,
             trim_kakita_riser: asset.id == "kakita_garden",
+            painted: None,
         });
         ArenaId(self.arenas.len() - 1)
+    }
+
+    /// Use painted scenery on an uploaded diorama; the diorama remains the
+    /// fallback and the geometry shown by the existing shadow debug modes.
+    pub fn add_painted_arena(&mut self, diorama: &ArenaAsset, art: &PaintedBackdrop) -> ArenaId {
+        let id = self.add_arena(diorama);
+        let label = "painted backdrop";
+        let color = self.color_view(label, &art.paint);
+        let size = wgpu::Extent3d { width: art.depth.width(), height: art.depth.height(), depth_or_array_layers: 1 };
+        let depth = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some(label), size, mip_level_count: 1, sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::R8Unorm, // linear encoded inverse depth, never sRGB
+            texture_binding_view_dimension: None,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+            view_formats: &[],
+        });
+        self.queue.write_texture(
+            wgpu::TexelCopyTextureInfo { texture: &depth, mip_level: 0, origin: wgpu::Origin3d::ZERO, aspect: wgpu::TextureAspect::All },
+            art.depth.as_raw(),
+            wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(size.width), rows_per_image: Some(size.height) },
+            size,
+        );
+        let depth = depth.create_view(&Default::default());
+        let bounds = [
+            [art.slopes[0], art.slopes[1], 1.32, 0.0],
+            [diorama.min.x, diorama.max.x, diorama.min.z, diorama.max.z],
+        ];
+        let uniform = self.buffer(label, bytemuck::cast_slice(&bounds), wgpu::BufferUsages::UNIFORM);
+        self.arenas[id.0].painted = Some(self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some(label), layout: &self.painted_layout,
+            entries: &[
+                wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&color) },
+                wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::Sampler(&self.painted_sampler) },
+                wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::TextureView(&depth) },
+                wgpu::BindGroupEntry { binding: 3, resource: uniform.as_entire_binding() },
+            ],
+        }));
+        id
     }
 
     fn encode(&mut self, scene: &FrameScene, output: &wgpu::TextureView, manual_srgb: bool, blood_mist: Option<Vec3>) -> Result<wgpu::CommandEncoder, RenderError> {
@@ -767,11 +850,18 @@ impl Renderer {
                 occlusion_query_set: None,
                 multiview_mask: None,
             });
-            pass.set_pipeline(&self.sky_pipeline);
+            let arena = scene.arena.map(|a| &self.arenas[a.0]);
+            let painted = arena.and_then(|a| a.painted.as_ref()).filter(|_| self.debug_view == 0);
             pass.set_bind_group(0, &self.frame_bind, &[]);
-            pass.draw(0..3, 0..1);
-            if let Some(a) = scene.arena {
-                let a = &self.arenas[a.0];
+            if let Some(painted) = painted {
+                pass.set_pipeline(&self.painted_pipeline);
+                pass.set_bind_group(1, painted, &[]);
+                pass.draw(0..3, 0..1);
+            } else {
+                pass.set_pipeline(&self.sky_pipeline);
+                pass.draw(0..3, 0..1);
+            }
+            if let Some(a) = arena.filter(|_| painted.is_none()) {
                 pass.set_pipeline(&self.arena_pipeline);
                 pass.set_bind_group(2, &a.draw, &[]);
                 for s in &a.submeshes {

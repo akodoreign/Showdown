@@ -227,7 +227,18 @@ impl MatchRuntime {
             None if p.arena == Some(rokugan_story::content::BOSS_STAGE) => {
                 let id = p.renderer.as_mut().map(|r| {
                     if let Some(id) = cache.as_ref().and_then(|c| c.arenas.get(crate::boss::TOMB.id)) { return *id; }
-                    upload_arena(r, &crate::boss::tomb_still(p.root), cache)
+                    let (diorama, paint) = crate::boss::tomb_stage(p.root);
+                    let id = match paint {
+                        Ok(paint) => r.add_painted_arena(&diorama, &paint),
+                        Err(e) => {
+                            eprintln!("app: {e}; using Tomb diorama");
+                            r.add_arena(&diorama)
+                        }
+                    };
+                    if let Some(c) = cache {
+                        c.arenas.insert(diorama.id, id);
+                    }
+                    id
                 });
                 (id, Environment::for_arena(&crate::boss::TOMB), 14.0, None)
             }

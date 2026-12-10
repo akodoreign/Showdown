@@ -271,6 +271,45 @@ mod tests {
     }
 
     #[test]
+    fn missing_tomb_paint_data_keeps_the_grounded_diorama() {
+        let missing = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/no-stage-assets");
+        let (diorama, paint) = tomb_stage(&missing);
+        assert!(paint.is_err());
+        assert_eq!(diorama.id, BOSS_STAGE);
+        assert_eq!(diorama.floor, Some(0.0));
+        assert_eq!(diorama.submeshes.len(), 2);
+        assert!(diorama.submeshes[1].vertices.iter().all(|v| v.position[1] == 0.0));
+        assert_eq!(diorama.submeshes[0].base_color.rgba, [49, 28, 44, 255]);
+    }
+
+    #[test]
+    fn missing_or_corrupt_tomb_depth_keeps_the_authored_still_and_floor() {
+        let temp = std::env::temp_dir().join(format!("showdown-tomb-fallback-{}", std::process::id()));
+        struct Cleanup(std::path::PathBuf);
+        impl Drop for Cleanup {
+            fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.0); }
+        }
+        std::fs::create_dir(&temp).unwrap();
+        let _cleanup = Cleanup(temp.clone());
+        let dst = temp.join("assets/stages");
+        let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../assets/stages");
+        std::fs::create_dir_all(&dst).unwrap();
+        for file in ["stages.json", "tomb_of_iuchiban.webp"] {
+            std::fs::copy(src.join(file), dst.join(file)).unwrap();
+        }
+        for corrupt in [false, true] {
+            if corrupt {
+                std::fs::write(dst.join("tomb_of_iuchiban_depth.png"), b"not a PNG").unwrap();
+            }
+            let (diorama, paint) = tomb_stage(&temp);
+            assert!(paint.err().unwrap().0.contains("tomb_of_iuchiban_depth.png"));
+            assert_eq!(diorama.floor, Some(0.0));
+            let still = &diorama.submeshes[0].base_color;
+            assert_eq!([still.width, still.height], [2688, 1088]);
+        }
+    }
+
+    #[test]
     fn true_form_executes_a_seeded_full_bracket_rotation() {
         let run = rokugan_story::bracket::run_for("natsuko").unwrap();
         let pool = rokugan_story::iuchiban::stolen_pool(&run.eliminated());
@@ -478,10 +517,27 @@ pub(crate) const TOMB: ArenaDef = ArenaDef {
     night: true,
 };
 
-/// No Tomb GLB is shipped. Stage the authored still behind a grounded fight lane.
-pub(crate) fn tomb_still(root: &Path) -> ArenaAsset {
-    let image = image::open(root.join("assets/stages/tomb_of_iuchiban.webp"))
+/// Load painting and its fallback as one stage choice. No Tomb GLB is shipped.
+pub(crate) fn tomb_stage(root: &Path) -> (ArenaAsset, Result<rokugan_render::backdrop::PaintedBackdrop, rokugan_render::RenderError>) {
+    (
+        tomb_still(root),
+        rokugan_render::backdrop::PaintedBackdrop::load(&root.join("assets/stages"), BOSS_STAGE),
+    )
+}
+
+/// Stage the authored still behind a grounded fight lane when depth is unavailable.
+fn tomb_still(root: &Path) -> ArenaAsset {
+    let path = root.join("assets/stages/tomb_of_iuchiban.webp");
+    let image = image::ImageReader::open(path)
         .ok()
+        .and_then(|mut reader| {
+            reader.set_format(image::ImageFormat::WebP);
+            let mut limits = image::Limits::default();
+            limits.max_image_width = Some(4096);
+            limits.max_image_height = Some(4096);
+            reader.limits(limits);
+            reader.decode().ok()
+        })
         .map(|img| {
             let img = img.into_rgba8();
             TextureImage {
