@@ -10,7 +10,7 @@ use std::{collections::HashMap, path::Path};
 
 use glam::{Mat4, Vec3};
 
-use rokugan_anim::controller::{AnimationController, HitRole, MatchContext};
+use rokugan_anim::controller::{AnimationController, MatchContext};
 use rokugan_anim::library::MotionLibrary;
 use rokugan_anim::pose::PoseFrame;
 use rokugan_render::arenas::{ArenaDef, Environment, arena_def};
@@ -603,15 +603,15 @@ impl MatchRuntime {
     pub fn update_anim(&mut self) {
         self.anim_t += 1.0 / 60.0;
         for i in 0..2 {
+            let f = &self.m.f[i];
             let ctx = MatchContext {
                 phase: self.m.phase,
                 pf: self.m.pf,
                 fight_frame: self.m.fight_frame,
                 ko_winner: self.m.ko_winner,
                 ko_loser: self.m.ko_loser,
-                hit_role: HitRole::Standing,
+                hit_role: f.visual_hit_role,
             };
-            let f = &self.m.f[i];
             if let Some(c) = self.ctrls[i].as_mut() {
                 match c.update(f, &ctx) {
                     Ok(p) => self.poses[i] = Some(p),

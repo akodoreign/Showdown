@@ -30,8 +30,8 @@
 use crate::ai::AI;
 use crate::data;
 use crate::fighter::{
-    overlap, Box2, Breath, Buff, BuffKind, Contact, Fighter, Intent, Move, NoopHooks, SimHooks,
-    State,
+    overlap, Box2, Breath, Buff, BuffKind, Contact, Fighter, HitRole, Intent, Move, NoopHooks,
+    SimHooks, State,
 };
 use crate::input::{CommandReader, InputSource, PressedButtons, RawPad, ReaderIntent};
 use crate::jsmath;
@@ -2697,7 +2697,8 @@ impl Match {
             self.f[def].vy = vy / 60.0;
             self.f[def].vx = dir * 3.2 / 60.0;
         } else {
-            // :426 visualHitRole + :429 visualHeadHit — render-only.
+            // :426 Store the presentation role when the defender enters hitstun.
+            self.f[def].visual_hit_role = HitRole::derive(m.guard, heavy, proj.is_some());
             self.f[def].state = State::Hitstun;
             self.f[def].sf = 0.0;
             self.f[def].stun = m.hs.unwrap_or(16.0);

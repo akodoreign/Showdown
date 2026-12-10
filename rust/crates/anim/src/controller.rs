@@ -141,48 +141,14 @@ fn lerp(a: f64, b: f64, t: f64) -> f64 {
     a + (b - a) * t
 }
 
-/// Hit-reaction role — `game.js:426` with `heavy` from `game.js:383`
-/// (`m.heavy || m.super || dmg > 120`). The app layer derives it from the hit
-/// event and passes it through [`MatchContext::hit_role`]; JS stores it on the
-/// fighter (`visualHitRole`) at hit time and reads it during hitstun.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
-pub enum HitRole {
-    /// Not low, not heavy-non-projectile — `standing-reaction`.
-    #[default]
-    Standing,
-    /// Low-guard hit — `low-reaction`.
-    Low,
-    /// Heavy non-projectile hit — `side-reaction`.
-    Side,
-}
+pub use rokugan_sim::fighter::HitRole;
 
-impl HitRole {
-    pub fn derive(guard: &str, heavy: bool, projectile: bool) -> HitRole {
-        if guard == "low" {
-            HitRole::Low
-        } else if heavy && !projectile {
-            HitRole::Side
-        } else {
-            HitRole::Standing
-        }
-    }
-
-    /// The manifest role name for this hit kind.
-    pub fn role_name(self) -> &'static str {
-        match self {
-            HitRole::Standing => "standing-reaction",
-            HitRole::Low => "low-reaction",
-            HitRole::Side => "side-reaction",
-        }
-    }
-
-    /// Reaction peak seconds (humanoid-playback.js:973).
-    fn peak(self) -> f64 {
-        match self {
-            HitRole::Low => 0.8,
-            HitRole::Side => 0.533,
-            HitRole::Standing => 0.4,
-        }
+/// Manifest role and reaction peak seconds (humanoid-playback.js:970-976).
+fn hit_reaction(role: HitRole) -> (&'static str, f64) {
+    match role {
+        HitRole::Standing => ("standing-reaction", 0.4),
+        HitRole::Low => ("low-reaction", 0.8),
+        HitRole::Side => ("side-reaction", 0.533),
     }
 }
 
@@ -203,9 +169,9 @@ pub struct MatchContext<'a> {
     pub ko_winner: Option<usize>,
     /// `game.koLoser` index into `Match::f`, if any.
     pub ko_loser: Option<usize>,
-    /// Hit-reaction role for the current hitstun (app sets it from the hit
-    /// event; JS reads `f.visualHitRole`). Defaults to [`HitRole::Standing`],
-    /// an upgrade over JS's skip-when-unset so every hitstun maps to a clip.
+    /// Presentation role for the current hitstun, recorded on the defender at
+    /// contact (`visualHitRole` in JS). Defaults to [`HitRole::Standing`] for
+    /// callers without a hit event.
     pub hit_role: HitRole,
 }
 
@@ -852,19 +818,18 @@ impl AnimationController {
 
         // --- hitstun (humanoid-playback.js:970-976) ----------------------------------
         if f.state == State::Hitstun && f.grounded() {
-            let role = ctx.hit_role;
-            let folder = self.library.manifest().by_role(role.role_name()).map(|e| e.folder.clone());
+            let (role, peak) = hit_reaction(ctx.hit_role);
+            let folder = self.library.manifest().by_role(role).map(|e| e.folder.clone());
             if let Some(folder) = folder {
                 if let Some(clip) = self.load(&folder) {
                     let phase = f.sf / (f.stun + f.sf).max(1.0);
-                    let peak = role.peak();
                     let t = if phase < 0.45 {
                         lerp(0.0, peak, phase / 0.45)
                     } else {
                         lerp(peak, peak + 0.5, (phase - 0.45) / 0.55)
                     } as f32;
                     let env = smoothstep(f.sf, 0.0, 2.0) * smoothstep(f.stun, 0.0, 4.0);
-                    return self.mk_pick(format!("hitstun:{}", role.role_name()), clip, t, Some(env), false);
+                    return self.mk_pick(format!("hitstun:{role}"), clip, t, Some(env), false);
                 }
             }
         }

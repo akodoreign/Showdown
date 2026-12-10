@@ -250,3 +250,116 @@ fn actual_draw_root_mirrors_yaw_without_double_turn_and_replays() {
         }
     }
 }
+
+#[test]
+fn hit_and_block_aliases_match_the_frozen_js_donor_catalog() {
+    // Frozen parity NAMING.md (roles/IDs/folders), joined to JS replay.js
+    // contacts and game.js::hit. Blocks pin the existing native shared donor,
+    // not JS guard-height or procedural-pose parity. hit-air has no JS hitstun
+    // donor: it goes through the airborne knockdown / ImpactRecovery path.
+    let oracle = [
+        ("hit-heavy", 10_024, "big-side-hit"),
+        ("hit-low", 10_021, "kick-to-the-groin"),
+        ("hit-light", 10_005, "reaction"),
+        (
+            "block-high",
+            3_051_171_176,
+            "great-sword--great-sword-blocking",
+        ),
+        (
+            "block-low",
+            3_051_171_176,
+            "great-sword--great-sword-blocking",
+        ),
+    ];
+    let lib = lib();
+    let manifest = lib.manifest();
+    let root = crate::app_root().unwrap();
+    let mut errors = Vec::new();
+    for d in &ROSTER {
+        let mut rt = stage(&root, d, None).unwrap();
+        let catalog = Catalog::new(d, manifest);
+        for (alias, id, folder) in oracle {
+            let (key, cue) = catalog.resolve(alias).unwrap();
+            assert_eq!(key, alias);
+            assert!(matches!(cue, Cue::State(state) if *state == alias));
+            for face in [Facing::Left, Facing::Right] {
+                let mut samples = 0;
+                let mut mismatch = None;
+                strip(&mut rt, d, face, cue, 6, |rt, _, _, _| {
+                    let pose = rt.poses[0].as_ref().unwrap();
+                    let selection = rt.ctrls[0].as_ref().unwrap().selection();
+                    let got_id = manifest.entry(&pose.clip).map(|entry| entry.id);
+                    if selection.gap || pose.clip != folder || got_id != Some(id) {
+                        mismatch.get_or_insert_with(|| {
+                            format!(
+                                "{}/{}/{alias}: expected {folder} #{id}, got {} {got_id:?}, gap={}",
+                                d.id,
+                                face.label(),
+                                pose.clip,
+                                selection.gap
+                            )
+                        });
+                    }
+                    samples += 1;
+                    Ok(())
+                })
+                .unwrap();
+                assert_eq!(samples, 6);
+                errors.extend(mismatch);
+            }
+        }
+    }
+    assert!(errors.is_empty(), "{}", errors.join("\n"));
+}
+
+#[test]
+fn live_tick_uses_latest_hitstun_role_in_both_fighter_slots() {
+    use rokugan_sim::{fighter::Move, matchsim::ProjArg};
+
+    let mut rt = stage(&crate::app_root().unwrap(), fighter_def("natsuko"), None).unwrap();
+    rt.m.phase = "fight";
+    let mut hud = HudState::default();
+    let mut counts = Counts::default();
+    let mut hooks = TickHooks::<kira::DefaultBackend>::new(None, &mut hud, &mut counts, 0);
+    for def in 0..2 {
+        let att = 1 - def;
+        for f in &mut rt.m.f {
+            f.to_neutral();
+        }
+        for (dmg, heavy_flag, guard, projectile, want) in [
+            (200., false, "mid", false, "big-side-hit"), // damage >120 alone
+            (20., false, "mid", false, "reaction"),      // replaces side during hitstun
+            (20., true, "low", false, "kick-to-the-groin"), // low takes precedence
+            (20., true, "mid", true, "reaction"),        // heavy projectile is not side
+        ] {
+            let mut mv = Move::blank("light");
+            mv.dmg = dmg;
+            mv.heavy = heavy_flag;
+            mv.guard = guard;
+            mv.stop = 8.;
+            rt.m.f[att].mf += 1.; // next contact, not same-frame duplicate
+            rt.m.f[def].hp = rt.m.f[def].max_hp;
+            let proj = projectile.then(|| ProjArg::Bare {
+                x: rt.m.f[att].x,
+                vx: 0.,
+            });
+            rt.m.hit(att, def, &mv, proj, &mut hooks);
+            assert!(rt.m.hitstop > 1.);
+            let frozen_ticks = rt.m.hitstop as usize;
+            for tick in 0..=frozen_ticks {
+                rt.tick(&mut NullInput, &mut hooks);
+                let expected_sf = if tick == frozen_ticks { 1. } else { 0. };
+                assert_eq!(
+                    (rt.m.f[def].state, rt.m.f[def].sf),
+                    (State::Hitstun, expected_sf)
+                );
+                let pose = rt.poses[def].as_ref().unwrap();
+                assert_eq!(
+                    pose.clip, want,
+                    "defender slot {def}, dmg {dmg}, guard {guard}, projectile {projectile}"
+                );
+            }
+        }
+    }
+}

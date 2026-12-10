@@ -113,6 +113,28 @@ impl State {
     }
 }
 
+/// JS `visualHitRole`, determined at contact and read only by presentation.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum HitRole {
+    #[default]
+    Standing,
+    Low,
+    Side,
+}
+
+impl HitRole {
+    /// game.js:426 — low wins; a heavy projectile does not use the side take.
+    pub fn derive(guard: &str, heavy: bool, projectile: bool) -> Self {
+        if guard == "low" {
+            Self::Low
+        } else if heavy && !projectile {
+            Self::Side
+        } else {
+            Self::Standing
+        }
+    }
+}
+
 // ---------------------------------------------------------------- buffs
 
 /// The ten buff keys the sim can hold: six from roster data (`sp.buff.kind`),
@@ -536,6 +558,8 @@ pub struct Fighter {
 
     // stun / invuln (fighter.js:45)
     pub stun: f64,
+    /// Presentation-only role of the last hit to put this fighter in hitstun.
+    pub visual_hit_role: HitRole,
     /// Backing field of the `invuln` setter (fighter.js:71).
     pub general_invuln: f64,
     pub armor_t: f64,
@@ -609,6 +633,7 @@ impl Fighter {
             hit_done: false,
             hit_done_frame: -1.0,
             stun: 0.0,
+            visual_hit_role: HitRole::Standing,
             general_invuln: 0.0,
             armor_t: 0.0,
             buffs: Vec::new(),
@@ -660,6 +685,7 @@ impl Fighter {
         // them), prev_state, crouch_guard, hit_shake, visual_ground_ko, hidden
         // or wins — the gaps are faithful and the probe vectors pin them.
         self.stun = 0.0;
+        self.visual_hit_role = HitRole::Standing;
         // JS `this.invuln = 0` goes through the setter -> generalInvuln = 0.
         self.general_invuln = 0.0;
         self.armor_t = 0.0;
