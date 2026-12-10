@@ -163,10 +163,17 @@ Landed this session, each verified by the parent before commit:
 Open (release gates):
 - Story victory, later bracket bouts, Tomb morph through normal input, and ending/unlock
   screens are unverified; audio needs an ears pass (human gate).
-- Fixture QA visual notes to triage at `7872af6`: hard backdrop/foreground seam in the
-  native window (headless smoke shows none), tell camera pushing the mirror's head to the
-  top edge, Natsuko's lower body floor-clipped during Grasp, Blood Script projectile not
-  visibly confirmed, thin protrusion above the outstretched hand at morph completion.
+- Fixture QA visual notes triaged (`1591f35`; evidence
+  `C:/Users/akodo/Showdown-QA/tomb-triage-9ed1754/{before,after}`): the backdrop seam
+  was already fixed at HEAD by `7872af6` (pixel diff of the reproduced rows); the tell
+  camera push is now a rigid eye+target truck so both heads stay in frame (after-capture
+  vision-confirmed); the Grasp floor-sink is fixed by clamping `instances()` against the
+  full posed-mesh extent gated at 2 cm (min_y -0.985 -> -0.0000; grounding's 2 mm probe
+  contract preserved). Reusable harness: `rust/crates/app/src/tomb_qa.rs` (ignored GPU
+  test, drives the six QA frames through production code into `TOMB_QA_DIR`). Still open:
+  Blood Script's projectile is sim-confirmed at the capture tick but not identifiable as a
+  distinct object in the after PNG — render visibility needs one more GPU pass; the
+  morph-completion protrusion verdict lives in the harness trace, re-check next GPU run.
 - Final ZIP rebuild at the final SHA + extended extracted verification, then release per
   ADR-011; interactive story and audio sign-off remain hold gates.
 - Backdrop is Tomb-only; the other nine stages still render dioramas/solid color.
