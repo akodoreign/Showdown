@@ -22,20 +22,26 @@ Extract all files and run **Rokugan Showdown.exe**. The pinned internal `rokugan
 
 Smoke verification opens the supported launcher from a fresh extraction (path with spaces), starting in a separate empty directory with inherited `ROKUGAN_*` and motion overrides removed and saves isolated. It requires an AI match to finish with hits and a real 800×450 PNG. It reruns identical short bouts with a packaged fighter GLB, arena GLB, or motion manifest temporarily removed, requiring both the expected load warning and a different rendered image for each. It also checks the audio-root guard and launcher's exit-code forwarding. `--window` adds a timed native-window boot with actual rendered frames; this does not prove interactive story or audio behavior. Logs and PNGs are in the evidence directory (which must not yet exist).
 
+### Optional native wardrobe payload
+
+`--outfits off` (also the behavior when the flag is omitted) ships the wardrobe catalog but no outfit GLBs. In app builds with wardrobe equipping, unavailable outfit meshes resolve to Stock; do not advertise wearable outfits in an `off` package. `--outfits default` ships the first listed outfit for each fighter in the pinned version 1 catalog (not an automatic equip), and `--outfits all` ships every registered outfit GLB. All modes ship the full catalog unchanged, so unbundled looks in a partial package can still be listed and fall back to Stock. The meshes only affect app commits that support equipping them.
+
+Append `--outfits default` or `--outfits all` to the build command above to opt in. Unregistered assets are not included. Verification reads the mode recorded in the ZIP manifest (`source.outfits` for opt-in builds), so the `--verify` command is unchanged.
+
 ## Pinned runtime asset inventory
 
 | Runtime consumer | Files shipped |
 | --- | --- |
 | Native fighter rendering / roster UI | `art/True3d/<id>/<id>_base.glb`, `art/True3d/roster-receipt.json` |
 | Native story boss only | `art/True3d/bosses/iuchiban/true-form.glb` (no authoring source or references) |
-| Native wardrobe browser | `art/True3d/wardrobe/catalog.json` only; this app does not load outfit meshes |
+| Native wardrobe | `art/True3d/wardrobe/catalog.json` in all modes; registered outfit GLBs only with `--outfits default` or `--outfits all` |
 | Arena renderer and stage/story UI | `assets/arenas/<id>.glb`, `assets/stages/stages.json`, and each stage's four painted runtime inputs: `<id>_middle.webp` + `<id>_far.webp` for the layered default, `<id>.webp` + `<id>_depth.png` for calibrated depth fallback. The audit requires all four. Source paintings and stage-effect experiments do not ship |
 | Story portraits | `assets/busts/<fighter>/<mood>.png` |
 | Audio | `assets/sfx/sfx.json` and Ogg takes, `assets/music/*.ogg`, `assets/voice/{en,ja}/<fighter>/{voice.json,*.ogg}` |
 | Animation | `js/anim/local-motions-pack/manifest.json` and exact reviewed game-format clip JSON tree |
 | Notices | Pinned `CREDITS.md`, `LICENSE-Traveler.txt`, `tools/foley/SOURCES.md`, embedded font's OFL notice |
 
-Shaders, story data and the UI font needed by the executable are compiled in. The allowlist intentionally excludes the web game and launcher stack, weapons/wardrobe meshes not loaded by this app, artwork references, stage parallax layers and legacy WGSL not loaded at runtime, raw FBX, untracked/private art, and WebView2. `CREDITS.md` is preserved unchanged, including its historical WebView2 paragraph, which does not describe this native candidate.
+Shaders, story data and the UI font needed by the executable are compiled in. The allowlist intentionally excludes the web game and launcher stack, extra weapons and unregistered wardrobe meshes, artwork references, stage parallax layers and legacy WGSL not loaded at runtime, raw FBX, untracked/private art, and WebView2. `CREDITS.md` is preserved unchanged, including its historical WebView2 paragraph, which does not describe this native candidate.
 
 ### Motion provenance and limits
 

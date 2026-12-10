@@ -102,6 +102,86 @@ class NativePackageTests(unittest.TestCase):
         self.assertEqual({p.relative_to(dest).as_posix(): p.read_bytes()
                           for p in dest.rglob('*') if p.is_file()}, {'assets/music/title.ogg': b'pinned\n'})
 
+    def wardrobe_fixture(self, omit=None):
+        catalog_path = 'art/True3d/wardrobe/catalog.json'
+        looks = {
+            'gendo': ('02-first-listed', '01-second-listed'),
+            'natsuko': ('01-lamellar', '02-travel'),
+        }
+        fighters = {fighter: [{'file': f'art/True3d/wardrobe/{fighter}/{look}.glb'}
+                              for look in rows] for fighter, rows in looks.items()}
+        catalog = json.dumps({'version': 1, 'fighters': fighters}).encode()
+        expected = {row['file'] for rows in fighters.values() for row in rows}
+        defaults = {rows[0]['file'] for rows in fighters.values()}
+        files = {name: name.encode() for name in expected if name != omit}
+        files.update({catalog_path: catalog,
+                      'art/True3d/wardrobe/gendo/unregistered.glb': b'experiment',
+                      'art/True3d/wardrobe/gendo/reference.png': b'authoring',
+                      'assets/music/title.ogg': b'existing runtime file'})
+        repo = self.root / 'wardrobe-repo'
+        repo.mkdir()
+        git(repo, 'init', '-q')
+        for name, data in files.items():
+            path = repo / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        git(repo, '-c', 'core.autocrlf=false', 'add', '.')
+        git(repo, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+            '-c', 'commit.gpgsign=false', 'commit', '-qm', 'wardrobe fixture')
+        commit = git(repo, 'rev-parse', 'HEAD').decode().strip()
+        (repo / catalog_path).write_bytes(b'{}')  # Must read pinned bytes, not the worktree.
+        return repo, commit, catalog_path, catalog, expected, defaults
+
+    def test_wardrobe_all_snapshots_only_registered_glbs_and_the_catalog(self):
+        from package_native_windows import snapshot_payload
+        repo, commit, catalog_path, catalog, expected, _ = self.wardrobe_fixture()
+        dest = self.root / 'all'
+        snapshot_payload(repo, commit, dest, 'all', roots=('art/True3d', 'assets'))
+        self.assertEqual({p.relative_to(dest).as_posix() for p in dest.rglob('*') if p.is_file()},
+                         expected | {catalog_path, 'assets/music/title.ogg'})
+        self.assertEqual((dest / catalog_path).read_bytes(), catalog)
+
+    def test_wardrobe_modes_round_trip_exact_members_and_keep_the_catalog(self):
+        from package_native_windows import snapshot_payload
+        repo, commit, catalog_path, catalog, all_looks, defaults = self.wardrobe_fixture()
+        for mode, selected in ((None, set()), ('off', set()), ('default', defaults), ('all', all_looks)):
+            with self.subTest(mode=mode):
+                dest = self.root / f'{mode}-payload'
+                options = {} if mode is None else {'outfits': mode}
+                snapshot_payload(repo, commit, dest, roots=('art/True3d', 'assets'), **options)
+                output = self.root / f'{mode}.zip'
+                source = {'commit': commit}
+                if mode in ('all', 'default'):
+                    source['outfits'] = mode
+                manifest = write_package(dest, output, source)
+                self.assertEqual(verify_zip(output, commit), manifest)
+                with zipfile.ZipFile(output) as archive:
+                    self.assertEqual(set(archive.namelist()), selected | {
+                        'manifest.json', catalog_path, 'assets/music/title.ogg'})
+                    self.assertEqual(archive.read(catalog_path), catalog)
+        self.assertEqual((self.root / 'None.zip').read_bytes(), (self.root / 'off.zip').read_bytes())
+
+    def test_wardrobe_snapshot_rejects_missing_selected_glb(self):
+        from package_native_windows import snapshot_payload
+        missing = 'art/True3d/wardrobe/gendo/01-second-listed.glb'
+        repo, commit, *_ = self.wardrobe_fixture(omit=missing)
+        snapshot_payload(repo, commit, self.root / 'default', 'default', roots=('art/True3d', 'assets'))
+        with self.assertRaisesRegex(ValueError, 'missing.*01-second-listed'):
+            snapshot_payload(repo, commit, self.root / 'all', 'all', roots=('art/True3d', 'assets'))
+
+    def test_wardrobe_verifier_rejects_extra_or_missing_outfits(self):
+        from package_native_windows import snapshot_payload
+        repo, commit, *_ = self.wardrobe_fixture()
+        dest = self.root / 'default'
+        snapshot_payload(repo, commit, dest, 'default', roots=('art/True3d', 'assets'))
+        output = self.root / 'candidate.zip'
+        with self.assertRaisesRegex(ValueError, 'missing.*01-second-listed'):
+            write_package(dest, output, {'commit': commit, 'outfits': 'all'})
+        unregistered = 'art/True3d/wardrobe/gendo/unregistered.glb'
+        (dest / unregistered).write_bytes(b'experiment')
+        with self.assertRaisesRegex(ValueError, 'unexpected package path.*unregistered'):
+            write_package(dest, output, {'commit': commit, 'outfits': 'default'})
+
     def test_motion_gate_rejects_changed_tree(self):
         motion_policy(CANONICAL_MOTION_TREE)
         with self.assertRaisesRegex(ValueError, 'review'):

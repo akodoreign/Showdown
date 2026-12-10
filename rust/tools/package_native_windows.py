@@ -40,7 +40,10 @@ STAGE_IDS = ('dragon_monastery', 'kaiu_wall', 'kakita_garden', 'lion_ford', 'pho
              'tomb_of_iuchiban', 'unicorn_steppe')
 STAGE_ART = tuple(f'assets/stages/{stage}{suffix}' for stage in STAGE_IDS
                   for suffix in ('.webp', '_depth.png', '_middle.webp', '_far.webp'))
-REQUIRED = (*NOTICES, *STAGE_ART, *STEPPE_PIECES, ROSTER, 'art/True3d/wardrobe/catalog.json',
+WARDROBE = 'art/True3d/wardrobe'
+WARDROBE_CATALOG = f'{WARDROBE}/catalog.json'
+OUTFIT_MODES = ('off', 'default', 'all')
+REQUIRED = (*NOTICES, *STAGE_ART, *STEPPE_PIECES, ROSTER, WARDROBE_CATALOG,
             'assets/sfx/sfx.json', 'assets/stages/stages.json',
             'art/True3d/bosses/iuchiban/true-form.glb',
             f'{MOTION}/manifest.json')
@@ -59,8 +62,33 @@ def git(repo, *args):
     return subprocess.check_output(['git', '-C', str(repo), *args])
 
 
-def payload_path(name):
-    return name in REQUIRED or any(pattern.fullmatch(name) for pattern in PATTERNS)
+def payload_path(name, outfits=frozenset()):
+    return name in outfits or name in REQUIRED or any(pattern.fullmatch(name) for pattern in PATTERNS)
+
+
+def wardrobe_paths(catalog, mode):
+    """Select exact v1 registry paths, never a blanket wardrobe glob."""
+    if mode not in OUTFIT_MODES:
+        raise ValueError(f'unknown outfit mode: {mode!r}')
+    if mode == 'off':
+        return set()
+    if (not isinstance(catalog, dict) or catalog.get('version') != 1
+            or not isinstance(catalog.get('fighters'), dict)):
+        raise ValueError('expected a version 1 wardrobe catalog with fighter lists')
+    all_paths, defaults = set(), set()
+    for fighter, rows in catalog['fighters'].items():
+        if not re.fullmatch('[a-z0-9_]+', fighter) or not isinstance(rows, list):
+            raise ValueError(f'invalid wardrobe fighter list: {fighter!r}')
+        for i, row in enumerate(rows):
+            name = row.get('file') if isinstance(row, dict) else None
+            if not isinstance(name, str) or not re.fullmatch(rf'{WARDROBE}/{fighter}/[a-z0-9_-]+\.glb', name):
+                raise ValueError(f'invalid wardrobe GLB path for {fighter}: {name!r}')
+            if name in all_paths:
+                raise ValueError(f'duplicate wardrobe GLB path: {name}')
+            all_paths.add(name)
+            if i == 0:
+                defaults.add(name)
+    return all_paths if mode == 'all' else defaults
 
 
 def motion_policy(tree):
@@ -97,6 +125,15 @@ def snapshot(repo, commit, roots, dest, include=lambda _: True):
             raise
         if process.wait():
             raise ValueError(f'git archive failed for {commit}: {roots}')
+
+
+def snapshot_payload(repo, commit, dest, outfits='off', *, roots=ASSET_ROOTS):
+    catalog = json.loads(git(repo, 'show', f'{commit}:{WARDROBE_CATALOG}')) if outfits != 'off' else None
+    selected = wardrobe_paths(catalog, outfits)
+    snapshot(repo, commit, roots, dest, lambda name: payload_path(name, selected))
+    missing = sorted(name for name in selected if not (dest / name).is_file())
+    if missing:
+        raise ValueError(f'missing pinned wardrobe GLBs: {missing}')
 
 
 def sha_file(path):
@@ -225,8 +262,18 @@ def verify_zip(output, commit):
         if (len(expected) != len(manifest['files']) or len({n.casefold() for n in names}) != len(names)
                 or set(names) != {*expected, 'manifest.json'}):
             raise ValueError('ZIP members differ from unique manifest paths')
+        outfits = manifest['source'].get('outfits', 'off')
+        catalog = None
+        if outfits in OUTFIT_MODES[1:]:
+            if WARDROBE_CATALOG not in expected:
+                raise ValueError(f'missing wardrobe catalog: {WARDROBE_CATALOG}')
+            catalog = json.loads(z.read(WARDROBE_CATALOG))
+        selected = wardrobe_paths(catalog, outfits)
+        missing = selected - expected.keys()
+        if missing:
+            raise ValueError(f'missing packaged wardrobe GLBs: {sorted(missing)}')
         for name, row in expected.items():
-            if not (payload_path(name) or name in (APP, LAUNCHER, 'README.txt')):
+            if not (payload_path(name, selected) or name in (APP, LAUNCHER, 'README.txt')):
                 raise ValueError(f'unexpected package path: {name}')
             with z.open(name) as member:
                 digest = hashlib.sha256()
@@ -237,7 +284,7 @@ def verify_zip(output, commit):
     return manifest
 
 
-def build(output, commit, scratch, target_cache):
+def build(output, commit, scratch, target_cache, outfits='off'):
     if os.name != 'nt':
         raise ValueError('this packager builds on Windows with the x64 MSVC Rust target')
     if output.exists() or sidecar(output).exists():
@@ -256,7 +303,7 @@ def build(output, commit, scratch, target_cache):
         work = Path(temp)
         source, payload = work / 'source', work / 'payload'
         snapshot(REPO, commit, SOURCE_ROOTS, source)
-        snapshot(REPO, commit, ASSET_ROOTS, payload, payload_path)
+        snapshot_payload(REPO, commit, payload, outfits)
         released_receipt = json.loads(git(REPO, 'show', f'{MOTION_RELEASE_COMMIT}:{ROSTER}'))
         motion_audit = audit_runtime(payload, released_receipt)
         env = os.environ.copy()
@@ -303,6 +350,7 @@ def build(output, commit, scratch, target_cache):
             'motion_prior_release_commit': MOTION_RELEASE_COMMIT, 'motion_audit': motion_audit,
             'launcher_source_sha256': sha_file(launcher_source),
             'packager_source_sha256': sha_file(Path(__file__)),
+            **({'outfits': outfits} if outfits != 'off' else {}),
         })
     print(f'{output} ({len(manifest["files"])} payload files; source {commit})')
     return manifest
@@ -315,6 +363,9 @@ def main():
     parser.add_argument('--verify', action='store_true', help='only verify ZIP and sidecar')
     parser.add_argument('--scratch', type=Path, help='required outside-checkout scratch directory for a build')
     parser.add_argument('--target-cache', type=Path, help='optional trusted external Cargo target dir')
+    parser.add_argument('--outfits', choices=OUTFIT_MODES, default='off',
+                        help='build with no outfit GLBs (off; default), the first catalog look per fighter '
+                             '(default), or every registered look (all)')
     args = parser.parse_args()
     if not re.fullmatch('[0-9a-f]{40}', args.commit) or args.zip.suffix.lower() != '.zip':
         parser.error('a full lowercase commit SHA and a .zip output are required')
@@ -326,7 +377,7 @@ def main():
             print(f'OK: {len(result["files"])} payload files; source {args.commit}')
         else:
             build(args.zip.resolve(), args.commit, args.scratch.resolve(),
-                  args.target_cache and args.target_cache.resolve())
+                  args.target_cache and args.target_cache.resolve(), outfits=args.outfits)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError, zipfile.BadZipFile) as exc:
         sys.exit(f'native package: {exc}')
 
