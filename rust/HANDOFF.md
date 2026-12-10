@@ -1,6 +1,6 @@
 # Rust port — handoff
 
-Updated at HEAD `597a6fe`, branch `Qwen-4-test`. Current state is the
+Updated at HEAD `f6a986c`, branch `Qwen-4-test`. Current state is the
 **"State (latest)"** section below; earlier sections are history.
 
 **Release plan (ADR-011):** no interim release. The next GitHub release is the
@@ -119,10 +119,10 @@ Known open items:
 - Motion-pack clips still name old body sha256; roster-receipt keeps previous_glb_sha256
   for compatibility.
 
-## State (latest — HEAD `597a6fe`)
+## State (latest — HEAD `f6a986c`)
 
-Suite **356 passed / 0 failed / 4 ignored (GPU-only) / 0 warnings** (parent-verified on
-the triage tree). CI green on Windows/macOS/Linux. Nothing published.
+Suite **363 passed / 0 failed / 5 ignored (GPU-only) / 0 warnings** (parent-verified at
+`f6a986c`). CI green on Windows/macOS/Linux. Nothing published.
 
 Landed this session, each verified by the parent before commit:
 - **Story wired into the app** (`a2acbc1`): traveler tournament runs with match talks,
@@ -182,6 +182,16 @@ Landed this session, each verified by the parent before commit:
   1,221 s with a clean exit. Parent vision-checked the victory screen itself. Evidence:
   `scratch/showdown-native-story-victory-9ed1754/REPORT-v5.md`. Harness caveat: tracker KO
   labels misfired twice; all claims rest on vision-verified screens.
+- **Painted backdrops for every stage** (`f6a986c`): the depth-parallax path now backs all
+  eleven native stages by default, with a `--stage-mode 3d` opt-in persisted in saves and
+  automatic per-stage diorama fallback when either half of a painted set fails to load
+  (missing/corrupt verified e2e with logged demotion). Reprojection constants match the
+  frozen JS depth-map mode exactly; a new test holds the 2 mm grounding contract on
+  painted paths; the allowlist admits `_depth.png` and `audit_runtime` requires both
+  halves. Evidence `scratch/showdown_painted/` (11 painted + 11 diorama smoke PNGs,
+  CPU/GPU witnesses); parent re-ran suite, GPU depth witnesses, packaging tests 5/5 and
+  vision spot-checks (unicorn_steppe weakest art, squid_shrine). Doc:
+  `rust/docs/stages/painted_backdrops.md`.
 
 Open (release gates):
 - Late bracket bouts, Tomb morph through normal input, and ending/credits/unlock screens
@@ -205,9 +215,10 @@ Open (release gates):
   blind-patch `boss_visual.rs`.
 - Final ZIP rebuild at the final SHA + extended extracted verification, then release per
   ADR-011; interactive story and audio sign-off remain hold gates.
-- Painted backdrop port to the remaining nine stages IN FLIGHT (`deleg_097ac8ae`): all ten
-  stages already carry `_depth.png` + `_far.webp`/`_middle.webp` in `assets/stages/`, so it
-  is wiring per the section-5 decision; verify per-stage fallbacks and grounding on review.
+- Painted-stage residual gaps are parked in `rust/docs/stages/painted_backdrops.md`: JS
+  layered far/middle parallax mode and load-time depth smoothing (JS-side features), the
+  dragon_monastery apron-table mismatch, and unicorn_steppe's weak CPU-depth percentiles
+  (strong GPU pan response) flagged for art review.
 - Older open items: wardrobe equipping/preview, 23 orphan .ogg files, motion-pack stale
   body shas, shrine interior reads as a blank plane in one shot.
 
