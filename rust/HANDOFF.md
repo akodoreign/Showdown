@@ -288,7 +288,7 @@ Open (release gates):
 - Older open items: wardrobe equipping/preview, 23 orphan .ogg files, motion-pack stale
   body shas, shrine interior reads as a blank plane in one shot.
 
-## State (latest — HEAD `58a69b2`)
+## State (2026-12-10 ~09:20 — HEAD `58a69b2`)
 
 Suite **405 passed / 0 failed / 6 ignored (GPU-only) / 0 warnings** (parent-verified at each
 merge: 391 -> 397 -> 405). Packaging unittests 8/8. Everything pushed on `Qwen-4-test`
@@ -342,11 +342,55 @@ Open (release gates):
 - Older open items: wardrobe equipping/preview, 23 orphan .ogg files, motion-pack stale body shas,
   shrine interior reads as a blank plane in one shot.
 
+## State (latest — HEAD `a85e1e0`)
+
+Suite **417 passed / 0 failed / 6 ignored (GPU-only) / 0 warnings** (trajectory across the
+wave: 405 -> 406 -> 413 -> 417, parent-verified at each merge). Packaging unittests green.
+Everything pushed on `Qwen-4-test`. Nothing published. **The mode-parity audit is fully
+closed**: versus, versus CPU, Training (+ hitbox overlay), attract tour, Tournament of Masks
+story and the Road of Blades ladder are all native now.
+
+Landed since `58a69b2` — wave-2 delegated lanes (external archives of `58a69b2`), merged in order:
+- **Smoke-capture camera convergence** (`b76ee2f`): `run_smoke` built its PNG after exactly one
+  `update_camera` call while FightCamera smooths exponentially, so long CPU-vs-CPU bouts left
+  fighters wandering out of an un-converged intro framing. `MatchRuntime::smoke_camera` now
+  solves the existing arena-clamped framing directly at the final `fighter_frames()` and renderer
+  aspect — the fixed point of smoothing — with no extra sim/anim ticks or RNG. GPU witness:
+  kakita@980 (natsuko,sayo seed 7 — previously ZERO fighters visible) composes both head-to-toe;
+  @240 is a normal centered two-shot; steppe@5985 stays byte-identical, proving the render path
+  itself is untouched. The full-frame pixel deltas at the kakita ticks (93-96%) are the intended
+  re-framing, not renderer drift.
+- **Training hitbox overlay** (`21147a2` + `83dc0e6`): G / the Hitboxes button now draw the sim's
+  boxes per js/train-viz.js parity — closed cyan hurtboxes (#39d7ff), red active-hitbox outlines
+  (#ff3355), opacity 0.95, no depth or tone mapping, sampled after fixed ticks; additive
+  `render_with_wire_overlay` + CPU clip-space line-list builder (lazy pipeline, zero work on empty
+  input) and a read-only `MatchRuntime::training_boxes`. Commit-order note: the first commit
+  accidentally staged only `lib.rs` (hidden pathspec failure), briefly leaving origin
+  non-compiling; repaired forward with the module-complete `83dc0e6` instead of force-pushing.
+- **Road of Blades arcade ladder** (`a85e1e0`): title -> one traveler, six distinct installed
+  regulars drawn without replacement on a dedicated Mulberry32 session stream (seeded replays),
+  Akuro final on Plains of Thunder (Katsuo fallback when P1 is Akuro), home stages for bouts 1-6,
+  difficulty base+1 capped at 4 for stages 6-7, win-only progression, unlimited continues against
+  the same opponent, boss-intro and traveler-ending cards with explicit acknowledgment, and no
+  persistence or story-unlock writes. Also fixes a real determinism defect: the audio engine's
+  Instant-based prior-voice deadline survived `reseed`, so a previous bout's voice cooldown changed
+  the next intro's duration (same seed: 1113 vs 1038 ticks); `reset_bout_voices` clears that state
+  at Road launches only, leaving sim and other modes unchanged.
+
+Open (release gates):
+- Human gates: hands-on play at tier 1 through the ending/credits/unlocks; the audio ears pass;
+  far-effects motion playback review; live-window checks for the attract tour, Road ladder cards
+  and Training overlay visuals; Steppe pilot motion verification (rollout is gated on it).
+- Final ZIP rebuild at the final SHA + extended extracted verification, then release per ADR-011.
+- Older open items: wardrobe equipping/preview (lane being dispatched), orphan .ogg inventory +
+  motion-pack stale body shas (audit lane), the shrine interior blank-plane shot, and
+  unicorn_steppe's weak CPU-depth percentiles awaiting art review.
+
 ## Workflow (unchanged)
 
 Per unit: implement -> `cargo test --workspace` from rust/ (log to file, check EXIT +
 warning count) -> append CHANGELOG-live.md through Python with CRLF-purity asserts
-(currently 79 CRLF lines) -> commit explicit paths (never `git add -A`; rust/target is
+(currently 80 CRLF lines) -> commit explicit paths (never `git add -A`; rust/target is
 gitignored now) -> push with GIT_TERMINAL_PROMPT=0. Subagents never commit; the parent
 reviews and commits. Do not pin subagents to Opus (`option: deep`) — the user is out of
 Anthropic tokens; default route only.
