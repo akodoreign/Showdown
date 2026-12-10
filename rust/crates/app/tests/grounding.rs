@@ -22,7 +22,7 @@
 use glam::Vec3;
 
 use rokugan_app::hooks::{HudState, TickHooks};
-use rokugan_app::runtime::{MatchRuntime, NullInput, StartParams};
+use rokugan_app::runtime::{MatchRuntime, NullInput, StageMode, StartParams};
 use rokugan_render::assets::ArenaAsset;
 use rokugan_sim::matchsim::Training;
 
@@ -42,7 +42,7 @@ const PAIRS: [(&str, &str); 4] = [
     ("shizue", "yosai"),
 ];
 
-fn start(root: &std::path::Path, motion: &std::path::Path, a: &str, b: &str, arena: Option<&str>) -> MatchRuntime {
+fn start(root: &std::path::Path, motion: &std::path::Path, a: &str, b: &str, arena: Option<&str>, mode: StageMode) -> MatchRuntime {
     let mut hud = HudState::default();
     let mut counts = Default::default();
     MatchRuntime::start(
@@ -51,6 +51,7 @@ fn start(root: &std::path::Path, motion: &std::path::Path, a: &str, b: &str, are
             motion_root: motion,
             fighters: [a.to_string(), b.to_string()],
             arena,
+            stage_mode: mode,
             seed: 7,
             difficulty: 2.0,
             // No AI and no input: both fighters hold their idle stance, which is
@@ -68,7 +69,7 @@ fn start(root: &std::path::Path, motion: &std::path::Path, a: &str, b: &str, are
 /// Per-side worst |sole Y - sim ground Y| for the fixed transform, the same
 /// figure for the old double-compensating one, and the sample count.
 fn sole_offsets(root: &std::path::Path, motion: &std::path::Path, a: &str, b: &str) -> ([f64; 2], [f64; 2], usize) {
-    let mut rt = start(root, motion, a, b, None);
+    let mut rt = start(root, motion, a, b, None, StageMode::Painted);
     rt.rid = [0, 1].map(|i| Some(rokugan_render::gpu::FighterId(i)));
     let mut hud = HudState::default();
     let mut counts = Default::default();
@@ -156,7 +157,10 @@ fn instances_add_visible_support_without_changing_sim_or_anim_root() {
         let asset = rokugan_render::arenas::arena_def(arena)
             .map(|d| ArenaAsset::load_id(&root, d).expect("arena asset"));
         let missing_motion = root.join("__missing_motion_pack__");
-        let mut rt = start(&root, if animated { &motion } else { &missing_motion }, "natsuko", "akuro", Some(arena));
+        // Explicit diorama mode: this gate pins the mesh-terrain lift contract.
+        // The painted default seats on the analytic Y=0 plane instead and is
+        // gated by `painted_stages_seat_fighters_on_the_ground_plane` below.
+        let mut rt = start(&root, if animated { &motion } else { &missing_motion }, "natsuko", "akuro", Some(arena), StageMode::Diorama);
         // IDs only route the instances; no GPU or duplicate placement code in the draw path.
         rt.rid = [0, 1].map(|i| Some(rokugan_render::gpu::FighterId(i)));
         let mut hud = HudState::default();
@@ -208,4 +212,72 @@ fn instances_add_visible_support_without_changing_sim_or_anim_root() {
     assert!(supported.into_iter().flatten().all(|n| n > 0));
     assert!(arena_gaps > 0 && fallback_samples == 12);
     assert!(failures.is_empty(), "grounding regressions:\n{}", failures.join("\n"));
+}
+
+/// Painted stages are the default presentation: their visible floor is the
+/// backdrop shader's analytic Y=0 plane, not diorama terrain, so fighters must
+/// seat exactly on that plane — no lane-support lift (js/arena.js painted mode
+/// likewise holds `floorY = 0`). The posed_min_y clamp stays armed; idle and
+/// test stances sit below its 2 cm gate. Same differenced metric as the diorama
+/// gate above, so pose breathing and foot shift cancel out.
+#[test]
+fn painted_stages_seat_fighters_on_the_ground_plane() {
+    if !rokugan_app::headless::smoke_ready() { return; }
+    let Some(root) = rokugan_app::app_root() else { return };
+    let motion = rokugan_app::motion_root(&root);
+    let mut failures = Vec::new();
+    let mut checked = 0usize;
+    let mut arenas = 0usize;
+    for (arena, animated) in [
+        ("kaiu_wall", true),
+        ("kakita_garden", true),
+        ("phoenix_temple", false),
+        ("tomb_of_iuchiban", false),
+    ] {
+        // The painted set is tracked; a partial checkout degrades like the other gates.
+        let has_paint = root.join(format!("assets/stages/{arena}.webp")).is_file()
+            && root.join(format!("assets/stages/{arena}_depth.png")).is_file();
+        if !has_paint {
+            eprintln!("SKIP {arena}: painted set absent");
+            continue;
+        }
+        arenas += 1;
+        let missing_motion = root.join("__missing_motion_pack__");
+        let mut rt = start(&root, if animated { &motion } else { &missing_motion }, "natsuko", "akuro", Some(arena), StageMode::Painted);
+        rt.rid = [0, 1].map(|i| Some(rokugan_render::gpu::FighterId(i)));
+        let mut hud = HudState::default();
+        let mut counts = Default::default();
+        for t in 1..=150 {
+            rt.tick(&mut NullInput, &mut TickHooks::<kira::DefaultBackend>::new(None, &mut hud, &mut counts, t));
+        }
+        for z in [-1.25, 1.25] {
+            for x in [-2.13, 0.17, 2.29] {
+                for f in &mut rt.m.f {
+                    f.x = x;
+                    f.z = z;
+                }
+                // The controller deliberately reuses its last pose for the same tick.
+                rt.m.pf += 1.0;
+                rt.update_anim();
+                let instances = rt.instances();
+                assert_eq!(instances.len(), 2);
+                for instance in instances {
+                    let i = instance.fighter.0;
+                    let fighter = rt.assets[i].as_ref().unwrap();
+                    let sole = instance.transform.transform_point3(Vec3::Y * fighter.feet_y);
+                    let unlifted = rt.poses[i].as_ref().map_or(0.0, |p| p.root.position.y + fighter.feet_y);
+                    let lift = sole.y as f64 - unlifted as f64;
+                    checked += 1;
+                    if lift.abs() > 0.002 {
+                        failures.push(format!(
+                            "{arena} x={x:.2} z={z:.2}: painted lift {lift:+.4} m (must seat on the Y=0 plane)"
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    println!("painted seating: {checked} samples over {arenas} arenas, 2 mm gate");
+    assert_eq!(checked, arenas * 12);
+    assert!(failures.is_empty(), "painted seating regressions:\n{}", failures.join("\n"));
 }

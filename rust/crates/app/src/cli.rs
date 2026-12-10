@@ -23,6 +23,10 @@ pub struct Cli {
     pub fighters: [String; 2],
     /// Arena id override (render `arenas` ids); None = neutral stage.
     pub arena: Option<String>,
+    /// Backdrop style override: painted 2.5D stages (default) or the Hunyuan3D
+    /// dioramas — the CLI equivalent of the JS game's `?stage=` switch. None =
+    /// use the saved setting.
+    pub stage_mode: Option<crate::runtime::StageMode>,
     /// CPU difficulty handed to `MatchOpts::difficulty`.
     pub difficulty: f64,
     /// Headless render size (windowed mode uses the saved video resolution).
@@ -42,6 +46,7 @@ impl Default for Cli {
             seed: 7,
             fighters: ["natsuko".to_string(), "haruki".to_string()],
             arena: None,
+            stage_mode: None,
             difficulty: 2.0,
             width: 1280,
             height: 720,
@@ -79,6 +84,10 @@ impl Cli {
                     c.fighters = [p1.trim().to_string(), p2.trim().to_string()];
                 }
                 "--arena" => c.arena = Some(val!()),
+                "--stage-mode" => {
+                    let v = val!();
+                    c.stage_mode = Some(crate::runtime::StageMode::parse(&v).map_err(|e| format!("--stage-mode: {e}"))?)
+                }
                 "--difficulty" => c.difficulty = val!().parse().map_err(|e| format!("--difficulty: {e}"))?,
                 "--size" => {
                     let v = val!();
@@ -109,6 +118,9 @@ Flags:
   --seed N           deterministic match seed (default 7)
   --fighters A,B     fighter ids for the smoke/demo match (default natsuko,haruki)
   --arena ID         arena id for the smoke/demo match (default: neutral stage)
+  --stage-mode MODE  stage backdrop style: paint(ed) 2.5D stages (default) or
+                     3d Hunyuan3D dioramas; a painted stage whose art fails to
+                     load always falls back to its diorama (?stage= equivalent)
   --difficulty F     CPU difficulty (default 2.0, the sim default)
   --size WxH         headless render size (default 1280x720)
   --window-secs F    windowed mode: auto-close after F seconds, print fps
@@ -175,5 +187,17 @@ mod tests {
         let c = Cli::parse(args(&["--window-secs", "3.5", "--no-audio"])).unwrap();
         assert!((c.window_secs.unwrap() - 3.5).abs() < f64::EPSILON);
         assert!(c.no_audio);
+    }
+
+    #[test]
+    fn stage_mode_flag_parses_paint_and_3d() {
+        use crate::runtime::StageMode;
+        let c = Cli::parse(args(&["--stage-mode", "3d"])).unwrap();
+        assert_eq!(c.stage_mode, Some(StageMode::Diorama));
+        let c = Cli::parse(args(&["--stage-mode", "paint"])).unwrap();
+        assert_eq!(c.stage_mode, Some(StageMode::Painted));
+        let c = Cli::parse(args(&["--stage-mode", "PAINTED"])).unwrap();
+        assert_eq!(c.stage_mode, Some(StageMode::Painted));
+        assert!(Cli::parse(args(&["--stage-mode", "hd"])).unwrap_err().contains("--stage-mode"));
     }
 }

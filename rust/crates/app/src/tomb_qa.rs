@@ -37,7 +37,7 @@ use rokugan_story::{content::BOSS_STAGE, iuchiban::{ActiveForm, BossSetup}};
 
 use crate::boss::BossBout;
 use crate::hooks::{Counts, HudState, TickHooks};
-use crate::runtime::{MatchRuntime, StartParams};
+use crate::runtime::{MatchRuntime, StageMode, StartParams};
 use crate::{app_root, motion_root};
 
 const W: u32 = 1920;
@@ -306,6 +306,7 @@ fn tomb_fixture_gpu_qa_markers() {
             motion_root: &motion,
             fighters: [run.player.into(), run.final_opponent().into()],
             arena: Some(BOSS_STAGE),
+            stage_mode: StageMode::default(),
             seed: 7,
             difficulty: 2.0,
             cpu: [false, true],

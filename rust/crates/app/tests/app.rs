@@ -3,7 +3,7 @@
 
 use rokugan_app::headless::{run_smoke, smoke_ready};
 use rokugan_app::hooks::{Counts, HudState, TickHooks};
-use rokugan_app::runtime::{MatchRuntime, NullInput, StartParams};
+use rokugan_app::runtime::{MatchRuntime, NullInput, StageMode, StartParams};
 use rokugan_app::{Cli, app_root, motion_root};
 use rokugan_input::{InputConfig, InputHub};
 use rokugan_sim::matchsim::Training;
@@ -26,6 +26,7 @@ fn cpu_vs_cpu_runs_to_conclusion_with_events_and_finite_poses() {
         motion_root: &motion,
         fighters: ["natsuko".into(), "haruki".into()],
         arena: rokugan_render::ARENAS.first().map(|d| d.id),
+        stage_mode: StageMode::default(),
         seed: 7,
         difficulty: 2.0,
         cpu: [true, true],

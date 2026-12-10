@@ -35,7 +35,10 @@ REQUIRED = (*NOTICES, ROSTER, 'art/True3d/wardrobe/catalog.json',
 PATTERNS = tuple(re.compile(p) for p in (
     r'art/True3d/([a-z0-9_]+)/\1_base\.glb',
     r'assets/arenas/[a-z0-9_]+\.glb',
-    r'assets/stages/(?![^/]*_(?:depth|far|middle)\.)[a-z0-9_]+\.(?:png|webp)',
+    # Painted stages are the native default: main painting plus its depth map
+    # ship together (the loader rejects a set missing either). The far/middle
+    # layer webps are JS-only parallax inputs and stay out of the package.
+    r'assets/stages/(?![^/]*_(?:far|middle)\.)[a-z0-9_]+\.(?:png|webp)',
     r'assets/busts/[a-z0-9_]+/[a-z0-9_-]+\.png',
     r'assets/sfx/[a-zA-Z0-9_-]+\.ogg',
     r'assets/music/[a-z0-9_]+\.ogg',
@@ -147,8 +150,10 @@ def audit_runtime(root, released_receipt):
     for arena in read_json(root / 'assets/stages/stages.json'):
         if arena != 'tomb_of_iuchiban':
             require(f'assets/arenas/{arena}.glb')
-        if not any((root / f'assets/stages/{arena}.{ext}').is_file() for ext in ('webp', 'png')):
-            raise ValueError(f'no packaged stage backdrop for {arena}')
+        # The painted default loads an atomic set; a stage missing either half
+        # would silently demote to its diorama at runtime, so packaging fails.
+        require(f'assets/stages/{arena}.webp')
+        require(f'assets/stages/{arena}_depth.png')
     return {'sets': len(rows), 'clips': len(actual), 'current_targets': statuses['current'],
             'previous_targets': statuses['previous']}
 

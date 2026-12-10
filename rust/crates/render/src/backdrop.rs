@@ -92,29 +92,79 @@ mod tests {
         PaintedBackdrop::load(&stages, "tomb_of_iuchiban").unwrap()
     }
 
-    #[test]
-    fn tomb_depth_has_distinct_pan_response_in_the_scenery() {
-        let art = tomb();
+    /// Every installed painted stage: the ten catalog arenas plus the Tomb pilot.
+    fn all_stages() -> Vec<&'static str> {
+        let mut ids: Vec<&'static str> = crate::arenas::ARENAS.iter().map(|d| d.id).collect();
+        ids.push("tomb_of_iuchiban");
+        ids
+    }
+
+    /// CPU witness shared by the per-stage tests: over the depth map's upper
+    /// half (scenery only — stone under the fighters is analytically projected),
+    /// a 2 m camera translation maps to delta U = 2 / (2 * ref_half_x * folded
+    /// depth); near and far scenery must differ or the stage has no usable
+    /// parallax range.
+    fn pan_response(art: &PaintedBackdrop) -> (u8, u8, f32, f32) {
         let (w, h) = art.depth.dimensions();
-        // Compare the 10th/90th percentile over the upper half only. Stone
-        // under the fighters is analytically projected, not scenery parallax.
         let mut scenery = art.depth.as_raw()[..(w * h / 2) as usize].to_vec();
         scenery.sort_unstable();
         let far = scenery[scenery.len() / 10];
         let near = scenery[scenery.len() * 9 / 10];
-        // CPU witness for horizontal rays: a 2 m camera translation maps to
-        // delta U = 2 / (2 * ref_half_x * ref_depth) on the sampled surface.
         let pan = |sample: u8| {
             let d = 2.0 / (sample as f32 / 255.0).max(0.005);
             let d = d.min(15.0) + (d - 15.0).max(0.0) * 0.12;
             2.0 / (2.0 * 1.32 * d)
         };
+        (near, far, pan(near), pan(far))
+    }
+
+    #[test]
+    fn tomb_depth_has_distinct_pan_response_in_the_scenery() {
+        let art = tomb();
+        let (near, far, near_u, far_u) = pan_response(&art);
         eprintln!(
-            "Tomb scenery 2 m pan: near={near} ({:.4} U), far={far} ({:.4} U)",
-            pan(near),
-            pan(far)
+            "Tomb scenery 2 m pan: near={near} ({near_u:.4} U), far={far} ({far_u:.4} U)"
         );
-        assert!(pan(near) - pan(far) > 0.01);
+        assert!(near_u - far_u > 0.01);
+    }
+
+    #[test]
+    fn every_installed_stage_depth_has_distinct_pan_response() {
+        let stages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../assets/stages");
+        let mut failures = Vec::new();
+        for id in all_stages() {
+            let art = PaintedBackdrop::load(&stages, id).unwrap_or_else(|e| panic!("{id}: {e}"));
+            let (near, far, near_u, far_u) = pan_response(&art);
+            eprintln!(
+                "{id} scenery 2 m pan: near={near} ({near_u:.4} U), far={far} ({far_u:.4} U)"
+            );
+            // Monotone order is the portability gate. The rich-range gate
+            // (0.01 U) is Tomb's pilot contract; a stage whose authored depth
+            // art is nearly uniform degrades to near-static parallax and gets
+            // documented rather than fabricated — see rust/docs/stages/.
+            if near_u - far_u <= 0.0 {
+                failures.push(format!("{id}: no monotone pan response (near {near_u:.4} vs far {far_u:.4} U)"));
+            } else if near_u - far_u <= 0.01 {
+                eprintln!("{id}: WEAK depth range ({:.4} U over 2 m); painted but near-static parallax", near_u - far_u);
+            }
+        }
+        assert!(failures.is_empty(), "depth parallax regressions:\n{}", failures.join("\n"));
+    }
+
+    #[test]
+    fn every_installed_stage_loads_an_atomic_painted_set() {
+        let stages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../assets/stages");
+        for id in all_stages() {
+            let art = PaintedBackdrop::load(&stages, id).unwrap_or_else(|e| panic!("{id}: {e}"));
+            let (paint, depth) = art.dimensions();
+            assert!(paint[0] >= 1024 && paint[1] >= 512, "{id}: painting too small {paint:?}");
+            assert_eq!(
+                (paint[0] as u64) * (depth[1] as u64),
+                (paint[1] as u64) * (depth[0] as u64),
+                "{id}: paint/depth aspect mismatch"
+            );
+            eprintln!("{id}: paint {paint:?}, depth {depth:?}");
+        }
     }
 
     #[test]
@@ -167,5 +217,66 @@ mod tests {
         let translated = delta(2.0);
         assert!(reference < 320 * 60 * 2, "reference difference={reference}");
         assert!(translated > 320 * 60 * 4, "panned difference={translated}");
+    }
+
+    /// Per-stage GPU witness for the catalog arenas: each painted set must move
+    /// scenery when the camera pans AND respond to its depth map more after a
+    /// pan than at rest (the Tomb pilot's inverted-depth trick, generalized).
+    /// Uses each stage's real diorama bounds — the same pairing the app builds.
+    #[test]
+    #[ignore = "needs exclusive GPU adapter slot"]
+    fn painted_catalog_stages_respond_to_depth_and_pan() {
+        let Some(root) = crate::assets::repo_root() else {
+            panic!("repo root not found (set ROKUGAN_ROOT)");
+        };
+        let stages = root.join("assets/stages");
+        let mut renderer = Renderer::headless(320, 180).unwrap();
+        let camera = |x| Camera {
+            eye: Vec3::new(x, 1.7, 9.0),
+            target: Vec3::new(x, 1.7, 8.0),
+            ..Camera::default()
+        };
+        let render = |renderer: &mut Renderer, x, arena| {
+            renderer
+                .render(&FrameScene {
+                    camera: camera(x),
+                    fighters: &[],
+                    arena: Some(arena),
+                    environment: Environment::neutral(),
+                    time: 0.0,
+                })
+                .unwrap();
+            renderer.read_pixels().unwrap().rgba
+        };
+        let delta = |a: &[u8], b: &[u8]| a[..320 * 60 * 4]
+            .iter()
+            .zip(b)
+            .map(|(a, b)| a.abs_diff(*b) as u64)
+            .sum::<u64>();
+        for def in crate::arenas::ARENAS.iter() {
+            let diorama = ArenaAsset::load_id(&root, def).unwrap_or_else(|e| panic!("{}: {e}", def.id));
+            let mut art = PaintedBackdrop::load(&stages, def.id).unwrap_or_else(|e| panic!("{}: {e}", def.id));
+            let original = renderer.add_painted_arena(&diorama, &art);
+            for sample in art.depth.as_mut() {
+                *sample = 255 - *sample;
+            }
+            let altered = renderer.add_painted_arena(&diorama, &art);
+            let reference = delta(&render(&mut renderer, 0.0, original), &render(&mut renderer, 0.0, altered));
+            let translated = delta(&render(&mut renderer, 2.0, original), &render(&mut renderer, 2.0, altered));
+            eprintln!(
+                "{}: depth-inversion delta rest={reference} pan={translated} (bytes over top third)",
+                def.id
+            );
+            assert!(
+                translated > reference,
+                "{}: panning must amplify the depth response (rest={reference}, pan={translated})",
+                def.id
+            );
+            assert!(
+                translated > 320 * 60,
+                "{}: painted pass does not visibly respond to depth when panned ({translated})",
+                def.id
+            );
+        }
     }
 }

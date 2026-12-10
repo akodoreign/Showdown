@@ -132,6 +132,7 @@ impl GameApp {
                 s.seed = cli.seed;
                 s.last_p1 = cli.fighters[0].clone();
                 s.last_p2 = cli.fighters[1].clone();
+                if let Some(mode) = cli.stage_mode { s.stage_mode = mode; }
                 s
             }
         };
@@ -301,6 +302,8 @@ impl GameApp {
             motion_root: &motion,
             fighters: fighters.clone(),
             arena,
+            // The CLI flag overrides the saved preference for this launch only.
+            stage_mode: self.cli.stage_mode.unwrap_or(self.save.stage_mode),
             seed,
             difficulty: self.save.difficulty,
             cpu,

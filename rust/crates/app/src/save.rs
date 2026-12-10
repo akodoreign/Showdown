@@ -10,6 +10,8 @@ use std::path::{Path, PathBuf};
 use rokugan_ui::Settings;
 use serde::{Deserialize, Serialize};
 
+use crate::runtime::StageMode;
+
 /// One JSON document: the ui `Settings` (video/audio/input) plus host-side
 /// memory of the last bout and match knobs the Options screen does not carry.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -24,6 +26,9 @@ pub struct SaveFile {
     pub last_arena: String,
     /// CPU difficulty for AI matches (MatchSetup carries none — host knob).
     pub difficulty: f64,
+    /// Backdrop style preference (host knob; painted is the JS game's default,
+    /// `3d` opts into the Hunyuan3D dioramas). Old saves deserialize to Painted.
+    pub stage_mode: StageMode,
     /// Seed of the most recent match (Rematch bumps it deterministically).
     pub seed: u32,
     /// Versioned independently of settings; incompatible progress starts fresh.
@@ -48,6 +53,7 @@ impl Default for SaveFile {
             last_p2: "haruki".to_string(),
             last_arena: String::new(),
             difficulty: 2.0,
+            stage_mode: StageMode::default(),
             seed: 7,
             story: rokugan_story::progress::StorySave::fresh(),
         }
@@ -114,6 +120,7 @@ mod tests {
         s.last_p2 = "shizue".into();
         s.last_arena = "some_stage".into();
         s.difficulty = 3.0;
+        s.stage_mode = StageMode::Diorama;
         s.seed = 99;
         s.save(&path).unwrap();
 

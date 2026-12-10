@@ -101,6 +101,7 @@ pub fn run_smoke(cli: &Cli) -> Result<SmokeReport, String> {
         motion_root: &motion,
         fighters: cli.fighters.clone(),
         arena,
+        stage_mode: cli.stage_mode.unwrap_or_default(),
         seed: cli.seed,
         difficulty: cli.difficulty,
         cpu: [true, true],

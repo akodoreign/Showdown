@@ -1,9 +1,33 @@
+use std::fs::File;
 use std::path::{Path, PathBuf};
 
 use rokugan_render::backdrop::PaintedBackdrop;
 
 fn stage_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../assets/stages")
+}
+
+/// Scratch stage directory holding a copy of the smallest tracked painted set
+/// under a probe id. Every fallback case below mutates only its own copy in
+/// the system temp dir, so tracked art is never touched. The `image` crate's
+/// webp support is decode-only, hence real WebP bytes instead of synthesis.
+fn scratch_set(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("rokugan_painted_{name}_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    for suffix in [".webp", "_depth.png"] {
+        std::fs::copy(
+            stage_dir().join(format!("tomb_of_iuchiban{suffix}")),
+            dir.join(format!("probe_stage{suffix}")),
+        )
+        .unwrap();
+    }
+    std::fs::write(
+        dir.join("stages.json"),
+        r#"{"probe_stage": {"top": 0.6, "bot": -0.5}}"#,
+    )
+    .unwrap();
+    dir
 }
 
 #[test]
@@ -18,6 +42,50 @@ fn tomb_has_a_calibrated_native_painting_and_depth_map() {
 fn an_unconfigured_stage_does_not_load_a_painted_backdrop() {
     let unavailable = PaintedBackdrop::load(&stage_dir(), "not_an_installed_stage");
     assert!(unavailable.err().unwrap().0.contains("missing calibrated"));
+}
+
+/// Fallback tier 1 gate: a painted stage whose depth art is absent must fail
+/// loudly at load so the app can draw its diorama instead — never half-load.
+#[test]
+fn missing_depth_art_fails_load_so_the_diorama_takes_over() {
+    let dir = scratch_set("missing_depth");
+    std::fs::remove_file(dir.join("probe_stage_depth.png")).unwrap();
+    let err = PaintedBackdrop::load(&dir, "probe_stage")
+        .err()
+        .expect("a painted set without depth must not load");
+    assert!(err.0.contains("probe_stage_depth"), "{}", err.0);
+}
+
+/// Fallback tier 1 gate, corrupt variant: undecodable depth bytes are rejected
+/// at load rather than rendered as garbage parallax.
+#[test]
+fn corrupt_depth_art_fails_load_so_the_diorama_takes_over() {
+    let dir = scratch_set("corrupt_depth");
+    std::fs::write(dir.join("probe_stage_depth.png"), b"definitely not a png").unwrap();
+    let err = PaintedBackdrop::load(&dir, "probe_stage")
+        .err()
+        .expect("a corrupt depth map must not load");
+    assert!(err.0.contains("probe_stage_depth"), "{}", err.0);
+}
+
+/// Fallback tier 1 gate, degenerate variant: a constant depth map carries no
+/// parallax information and is rejected before it can freeze the scenery.
+#[test]
+fn constant_depth_art_fails_load_so_the_diorama_takes_over() {
+    let dir = scratch_set("constant_depth");
+    // Keep the tracked paint/depth aspect so rejection isolates constancy.
+    let flat = image::GrayImage::from_pixel(1344, 544, image::Luma([100]));
+    flat.write_to(
+        &mut std::io::BufWriter::new(
+            File::create(dir.join("probe_stage_depth.png")).unwrap(),
+        ),
+        image::ImageFormat::Png,
+    )
+    .unwrap();
+    let err = PaintedBackdrop::load(&dir, "probe_stage")
+        .err()
+        .expect("a constant depth map must not load");
+    assert!(err.0.contains("constant depth"), "{}", err.0);
 }
 
 #[test]

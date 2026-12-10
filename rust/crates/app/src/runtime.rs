@@ -13,14 +13,16 @@ use glam::{Mat4, Vec3};
 use rokugan_anim::controller::{AnimationController, HitRole, MatchContext};
 use rokugan_anim::library::MotionLibrary;
 use rokugan_anim::pose::PoseFrame;
-use rokugan_render::arenas::{Environment, arena_def};
-use rokugan_render::assets::{ArenaAsset, FighterAsset, LaneSupport};
+use rokugan_render::arenas::{ArenaDef, Environment, arena_def};
+use rokugan_render::assets::{ArenaAsset, ArenaSubmesh, FighterAsset, LaneSupport, StaticVertex, TextureImage};
+use rokugan_render::backdrop::PaintedBackdrop;
 use rokugan_render::camera::{Camera, FightCamera, FighterFrame, Framing};
 use rokugan_render::gpu::{ArenaId, FighterId, FighterInstance, FrameScene, Renderer};
 use rokugan_render::skin::test_pose;
 use rokugan_sim::data::{STAGE_DEPTH, STAGE_HALF};
 use rokugan_sim::input::{InputSource, RawPad};
 use rokugan_sim::matchsim::{Match, MatchHooks, MatchOpts, Training};
+use serde::{Deserialize, Serialize};
 
 use crate::boss_visual::TrueFormBody;
 
@@ -40,6 +42,32 @@ impl InputSource for NullInput {
     }
 }
 
+/// Backdrop style for one bout — the native equivalent of the JS game's
+/// `?stage=` switch (js/arena.js). Painted 2.5D stages are the default; the
+/// Hunyuan3D dioramas are opt-in and remain the automatic fallback whenever a
+/// painted set fails to load.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum StageMode {
+    /// Calibrated painting with depth-map parallax over hidden diorama bounds.
+    #[default]
+    Painted,
+    /// Draw the Hunyuan3D diorama mesh (the pre-port stage look).
+    Diorama,
+}
+
+impl StageMode {
+    /// Accepted spellings for `--stage-mode` and saved settings, mirroring the
+    /// JS game's `?stage=paint` / `?stage=3d` values.
+    pub fn parse(value: &str) -> Result<StageMode, String> {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "paint" | "painted" => Ok(StageMode::Painted),
+            "3d" | "diorama" => Ok(StageMode::Diorama),
+            other => Err(format!("expected paint or 3d, got {other:?}")),
+        }
+    }
+}
+
 /// Everything [`MatchRuntime::start`] needs. `renderer` is `Some` in the
 /// windowed game and in PNG smoke runs; `None` keeps the runtime sim+anim
 /// only (the pure headless test shape).
@@ -51,6 +79,10 @@ pub struct StartParams<'a> {
     pub fighters: [String; 2],
     /// Arena id; unknown/None falls back to the neutral stage.
     pub arena: Option<&'a str>,
+    /// Backdrop style for this bout (default painted; `--stage-mode 3d` opts
+    /// into the dioramas). A painted set that fails to load always degrades
+    /// to the diorama regardless of this field.
+    pub stage_mode: StageMode,
     pub seed: u32,
     pub difficulty: f64,
     /// Per-side CPU flags handed to `MatchOpts` (sim drives AI internally).
@@ -105,10 +137,150 @@ fn upload_fighter(renderer: &mut Renderer, asset: &FighterAsset, cache: Option<&
     }
 }
 
-fn upload_arena(renderer: &mut Renderer, asset: &ArenaAsset, cache: Option<&mut RenderCache>) -> ArenaId {
-    match cache {
-        Some(c) => *c.arenas.entry(asset.id.clone()).or_insert_with(|| renderer.add_arena(asset)),
+/// What a stage resolved to for one bout, before GPU upload: which geometry
+/// carries the arena handle (bounds source, debug-view mesh, drawn fallback),
+/// the optional painted pass layered over it, and where fighters seat.
+pub(crate) struct StageResolution {
+    pub asset: ArenaAsset,
+    /// `Some` ⇒ the painted pipeline replaces the mesh draw; the mesh remains
+    /// the shadow-debug-view geometry and the automatic fallback.
+    pub art: Option<PaintedBackdrop>,
+    /// Seat fighters on this asset's lane floor. Painted stages present their
+    /// analytic Y=0 plane as the visible floor, so they never lift (the Tomb
+    /// pilot's rule).
+    pub lift: bool,
+    /// Camera framing half-width derived from the resolved bounds.
+    pub scenery_half: f32,
+    /// Fallback reasons for stderr; empty on the happy path.
+    pub warnings: Vec<String>,
+}
+
+impl StageResolution {
+    fn new(asset: ArenaAsset, art: Option<PaintedBackdrop>, lift: bool, warnings: Vec<String>) -> Self {
+        let scenery_half = asset.max.x.min(-asset.min.x).max(4.0);
+        Self { asset, art, lift, scenery_half, warnings }
+    }
+}
+
+/// Lane-scale synthetic bounds for a painted stage whose diorama GLB is absent:
+/// keeps the painted floor projection and depth writes inside the fight lane.
+fn lane_bounds_asset(id: &str) -> ArenaAsset {
+    ArenaAsset {
+        id: id.into(),
+        min: Vec3::new(-8.0, 0.0, -7.0),
+        max: Vec3::new(8.0, 12.0, 8.0),
+        floor: Some(0.0),
+        submeshes: Vec::new(),
+    }
+}
+
+/// Last-resort stage box when neither painting nor diorama loads: the authored
+/// still staged behind a grounded floor lane, or solid fog colours when the
+/// still is missing too — the native equivalent of js/arena.js's plain-stage
+/// fallback. Bounds mirror the Tomb still quads; the floor follows the same
+/// `fog * 0.55` ground convention as [`Environment`].
+fn stage_still(root: &Path, def: &ArenaDef) -> ArenaAsset {
+    let path = root.join(format!("assets/stages/{}.webp", def.id));
+    let backdrop = image::ImageReader::open(&path)
+        .ok()
+        .and_then(|mut reader| {
+            reader.set_format(image::ImageFormat::WebP);
+            let mut limits = image::Limits::default();
+            limits.max_image_width = Some(4096);
+            limits.max_image_height = Some(4096);
+            reader.limits(limits);
+            reader.decode().ok()
+        })
+        .map(|img| {
+            let img = img.into_rgba8();
+            TextureImage { width: img.width(), height: img.height(), rgba: img.into_raw() }
+        })
+        .unwrap_or_else(|| {
+            let channel = |shift: u32| ((def.fog >> shift) & 0xff) as u8;
+            TextureImage::solid([channel(16), channel(8), channel(0), 255])
+        });
+    let floor = {
+        let dim = |shift: u32| ((def.fog >> shift) & 0xff) as u32 * 55 / 100;
+        TextureImage::solid([dim(16) as u8, dim(8) as u8, dim(0) as u8, 255])
+    };
+    let quad = |positions: [[f32; 3]; 4], normal, base_color| ArenaSubmesh {
+        vertices: positions
+            .into_iter()
+            .zip([[0., 1.], [1., 1.], [1., 0.], [0., 0.]])
+            .map(|(position, uv)| StaticVertex { position, normal, uv })
+            .collect(),
+        indices: vec![0, 1, 2, 0, 2, 3],
+        base_color,
+    };
+    ArenaAsset {
+        id: def.id.into(),
+        min: Vec3::new(-14., 0., -7.),
+        max: Vec3::new(14., 12., 8.),
+        floor: Some(0.),
+        submeshes: vec![
+            quad([[-14., 0., -7.], [14., 0., -7.], [14., 12., -7.], [-14., 12., -7.]], [0., 0., 1.], backdrop),
+            quad([[-14., 0., 8.], [14., 0., 8.], [14., 0., -7.], [-14., 0., -7.]], [0., 1., 0.], floor),
+        ],
+    }
+}
+
+/// Resolve a catalog stage for one bout. Painted is the default: the atomic
+/// paint/depth/calibration set draws over hidden diorama bounds, which stay the
+/// automatic fallback whenever any part of the painted set fails to load — and
+/// the drawn stage under [`StageMode::Diorama`].
+pub(crate) fn catalog_stage(root: &Path, def: &ArenaDef, mode: StageMode) -> StageResolution {
+    let glb = ArenaAsset::load_id(root, def);
+    let mut warnings = Vec::new();
+    if mode == StageMode::Painted {
+        match PaintedBackdrop::load(&root.join("assets/stages"), def.id) {
+            Ok(art) => {
+                let base = match glb {
+                    Ok(asset) => asset,
+                    Err(e) => {
+                        warnings.push(format!("app: {} diorama unavailable ({e}); painting the lane bounds", def.id));
+                        lane_bounds_asset(def.id)
+                    }
+                };
+                return StageResolution::new(base, Some(art), false, warnings);
+            }
+            Err(e) => warnings.push(format!(
+                "app: {} painted backdrop unavailable ({e}); using the diorama", def.id
+            )),
+        }
+    }
+    match glb {
+        Ok(asset) => StageResolution::new(asset, None, true, warnings),
+        Err(e) => {
+            warnings.push(format!("app: {} diorama unavailable ({e})", def.id));
+            StageResolution::new(stage_still(root, def), None, true, warnings)
+        }
+    }
+}
+
+/// Resolve the Tomb boss stage. No Tomb GLB ships, so the diorama fallback is
+/// always the authored still + floor quads; fighters never lift on this stage
+/// in any mode (the pilot's rule).
+pub(crate) fn boss_stage(root: &Path, mode: StageMode) -> StageResolution {
+    let (asset, paint) = crate::boss::tomb_stage(root);
+    match (mode, paint) {
+        (StageMode::Painted, Ok(art)) => StageResolution::new(asset, Some(art), false, Vec::new()),
+        (StageMode::Painted, Err(e)) => {
+            StageResolution::new(asset, None, false, vec![format!("app: {e}; using Tomb diorama")])
+        }
+        (StageMode::Diorama, _) => StageResolution::new(asset, None, false, Vec::new()),
+    }
+}
+
+fn upload_stage(renderer: &mut Renderer, res: &StageResolution, cache: Option<&mut RenderCache>) -> ArenaId {
+    let asset = &res.asset;
+    let art = res.art.as_ref();
+    let mut add = || match art {
+        Some(art) => renderer.add_painted_arena(asset, art),
         None => renderer.add_arena(asset),
+    };
+    match cache {
+        Some(c) => *c.arenas.entry(asset.id.clone()).or_insert_with(add),
+        None => add(),
     }
 }
 
@@ -229,37 +401,31 @@ impl MatchRuntime {
                 });
             loaded.map_err(|e| eprintln!("app: Iuchiban true-form visual unavailable ({e}); keeping mirror body")).ok()
         });
-        // Retain only a CPU support index after uploading the arena mesh.
+        // Resolve the stage for this bout: painted 2.5D is the default
+        // presentation and the diorama both an opt-in switch and the automatic
+        // fallback. Retain only a CPU support index after uploading the mesh.
         let (arena_id, environment, scenery_half, floor) = match p.arena.and_then(arena_def) {
-            Some(def) => match ArenaAsset::load_id(p.root, def) {
-                Ok(a) => {
-                    let half = a.max.x.min(-a.min.x).max(4.0);
-                    let id = p.renderer.as_mut().map(|r| upload_arena(r, &a, cache.as_deref_mut()));
-                    let floor = a.index_lane_support(STAGE_HALF as f32, STAGE_DEPTH as f32);
-                    (id, Environment::for_arena(def), half, Some(floor))
-                }
-                Err(e) => {
-                    eprintln!("app: arena asset {:?}: {e}", def.id);
-                    (None, Environment::neutral(), 8.0, None)
-                }
-            },
+            Some(def) => {
+                let res = catalog_stage(p.root, def, p.stage_mode);
+                for warning in &res.warnings { eprintln!("{warning}"); }
+                let id = p.renderer.as_mut().map(|r| upload_stage(r, &res, cache.as_deref_mut()));
+                let floor = res.lift.then(|| res.asset.index_lane_support(STAGE_HALF as f32, STAGE_DEPTH as f32));
+                (id, Environment::for_arena(def), res.scenery_half, floor)
+            }
             None if p.arena == Some(rokugan_story::content::BOSS_STAGE) => {
-                let id = p.renderer.as_mut().map(|r| {
-                    if let Some(id) = cache.as_ref().and_then(|c| c.arenas.get(crate::boss::TOMB.id)) { return *id; }
-                    let (diorama, paint) = crate::boss::tomb_stage(p.root);
-                    let id = match paint {
-                        Ok(paint) => r.add_painted_arena(&diorama, &paint),
-                        Err(e) => {
-                            eprintln!("app: {e}; using Tomb diorama");
-                            r.add_arena(&diorama)
-                        }
-                    };
-                    if let Some(c) = cache {
-                        c.arenas.insert(diorama.id, id);
+                // Boss-stage constants do not depend on the assets; skip a
+                // reload when the handle is already uploaded.
+                let cached = cache.as_ref().and_then(|c| c.arenas.get(crate::boss::TOMB.id)).copied();
+                match (p.renderer.as_mut(), cached) {
+                    (_, Some(id)) => (Some(id), Environment::for_arena(&crate::boss::TOMB), 14.0, None),
+                    (Some(r), None) => {
+                        let res = boss_stage(p.root, p.stage_mode);
+                        for warning in &res.warnings { eprintln!("{warning}"); }
+                        let id = upload_stage(r, &res, cache.as_deref_mut());
+                        (Some(id), Environment::for_arena(&crate::boss::TOMB), res.scenery_half, None)
                     }
-                    id
-                });
-                (id, Environment::for_arena(&crate::boss::TOMB), 14.0, None)
+                    (None, None) => (None, Environment::for_arena(&crate::boss::TOMB), 14.0, None),
+                }
             }
             None => (None, Environment::neutral(), 8.0, None),
         };

@@ -415,6 +415,7 @@ mod tests {
                 motion_root: &motion,
                 fighters: [run.player.into(), run.final_opponent().into()],
                 arena: Some(BOSS_STAGE),
+                stage_mode: crate::runtime::StageMode::default(),
                 seed: 7,
                 difficulty: 2.0,
                 cpu: [false, true],

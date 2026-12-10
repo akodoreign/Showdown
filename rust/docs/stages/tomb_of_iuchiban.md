@@ -193,6 +193,13 @@ and reveal the tomb, rendered from the picked tomb painting as the start frame (
 | Trap gauntlet | `assets/stages/tomb_of_iuchiban_gauntlet.wgsl` | `tomb_gauntlet(far_uv, time, wake) -> vec3<f32>`, add to the far layer colour. 36 anchors (2 per gap), 6 trap types, chains + singles, deterministic, brightness capped. **Validated with naga 31.0.1** (the wgpu version in use). Not yet seen running: tune timing and brightness in the game |
 
 **Not done yet (for the implementer):**
+
+> 2026-12-10 update: item 1 now exists — the native painted backdrop renderer
+> (`rust/crates/render/src/backdrop.rs` + `shaders/backdrop.wgsl`) ships as the
+> default for **all eleven stages**, with diorama opt-in (`--stage-mode 3d`) and
+> automatic fallback; see `rust/docs/stages/painted_backdrops.md`. The far-layer
+> effect hook (gauntlet/KAIU_SIEGE over layered parallax) remains JS-only.
+
 1. A backdrop renderer in the Rust render crate, if it isn't there yet (the JS `js/backdrop.js` is the reference), with a far-layer effect hook; include the WGSL above for this stage, and port `js/kaiu-siege.js` through the same hook.
 2. `ArenaDef` in `render/src/arenas.rs` (array length 10 → 11):
    `a("tomb_of_iuchiban", "Tomb of Iuchiban", 0.0, [0x0c0608, 0x4a0e14], 0x1e0a10, 0xa8ffd8, true, true),`
