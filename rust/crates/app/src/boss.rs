@@ -519,15 +519,15 @@ pub(crate) const TOMB: ArenaDef = ArenaDef {
 };
 
 /// Load painting and its fallback as one stage choice. No Tomb GLB is shipped.
-pub(crate) fn tomb_stage(root: &Path) -> (ArenaAsset, Result<rokugan_render::backdrop::PaintedBackdrop, rokugan_render::RenderError>) {
+pub(crate) fn tomb_stage(root: &Path) -> (ArenaAsset, Result<rokugan_render::backdrop::StageBackdrop, rokugan_render::RenderError>) {
     (
         tomb_still(root),
-        rokugan_render::backdrop::PaintedBackdrop::load(&root.join("assets/stages"), BOSS_STAGE),
+        rokugan_render::backdrop::StageBackdrop::load(&root.join("assets/stages"), BOSS_STAGE),
     )
 }
 
 /// Stage the authored still behind a grounded fight lane when depth is unavailable.
-fn tomb_still(root: &Path) -> ArenaAsset {
+pub(crate) fn tomb_still(root: &Path) -> ArenaAsset {
     let path = root.join("assets/stages/tomb_of_iuchiban.webp");
     let image = image::ImageReader::open(path)
         .ok()

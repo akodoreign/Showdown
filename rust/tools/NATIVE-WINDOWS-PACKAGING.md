@@ -29,7 +29,7 @@ Smoke verification opens the supported launcher from a fresh extraction (path wi
 | Native fighter rendering / roster UI | `art/True3d/<id>/<id>_base.glb`, `art/True3d/roster-receipt.json` |
 | Native story boss only | `art/True3d/bosses/iuchiban/true-form.glb` (no authoring source or references) |
 | Native wardrobe browser | `art/True3d/wardrobe/catalog.json` only; this app does not load outfit meshes |
-| Arena renderer and stage/story UI | `assets/arenas/<id>.glb`, `assets/stages/stages.json`, and each stage's painted set: `assets/stages/<id>.webp` + `<id>_depth.png` (painted 2.5D is the native default, so the audit requires both halves of every set; far/middle parallax layer webps are JS-only and still do not ship) |
+| Arena renderer and stage/story UI | `assets/arenas/<id>.glb`, `assets/stages/stages.json`, and each stage's four painted runtime inputs: `<id>_middle.webp` + `<id>_far.webp` for the layered default, `<id>.webp` + `<id>_depth.png` for calibrated depth fallback. The audit requires all four. Source paintings and stage-effect experiments do not ship |
 | Story portraits | `assets/busts/<fighter>/<mood>.png` |
 | Audio | `assets/sfx/sfx.json` and Ogg takes, `assets/music/*.ogg`, `assets/voice/{en,ja}/<fighter>/{voice.json,*.ogg}` |
 | Animation | `js/anim/local-motions-pack/manifest.json` and exact reviewed game-format clip JSON tree |

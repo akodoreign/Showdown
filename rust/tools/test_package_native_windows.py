@@ -24,10 +24,10 @@ class NativePackageTests(unittest.TestCase):
             'art/True3d/bosses/iuchiban/true-form.glb',
             'assets/stages/tomb_of_iuchiban.webp', 'assets/stages/stages.json',
             'assets/stages/tomb_of_iuchiban_depth.png',
-            # Painted stages are the native default: every stage ships its
-            # main painting plus depth map as one atomic set.
+            # Both the layered default and calibrated depth fallback ship.
             'assets/stages/kakita_garden.webp', 'assets/stages/kakita_garden_depth.png',
-            'assets/stages/unicorn_steppe_depth.png',
+            'assets/stages/unicorn_steppe_depth.png', 'assets/stages/kakita_garden_far.webp',
+            'assets/stages/tomb_of_iuchiban_middle.webp', 'assets/stages/tomb_of_iuchiban_far.webp',
             'assets/busts/natsuko/neutral.png', 'assets/sfx/sfx.json',
             'assets/sfx/swing_0.ogg', 'assets/music/title.ogg',
             'assets/voice/en/natsuko/voice.json', 'assets/voice/ja/natsuko/intro_1.ogg',
@@ -37,9 +37,7 @@ class NativePackageTests(unittest.TestCase):
         excluded = [
             'art/backdrops/tomb_of_iuchiban_111.png', 'art/True3d/natsuko/reference-front.png',
             'art/True3d/natsuko/weapons/katana.glb', 'art/True3d/wardrobe/leather.glb',
-            'art/True3d/a/b_base.glb', 'assets/stages/kakita_garden_far.webp',
-            'assets/stages/tomb_of_iuchiban_middle.webp',
-            'assets/stages/tomb_of_iuchiban_far.webp',
+            'art/True3d/a/b_base.glb', 'assets/stages/old_far.webp',
             'art/True3d/bosses/iuchiban/author_true_form.py', 'art/True3d/bosses/iuchiban/reference.png',
             'assets/stages/tomb_of_iuchiban_gauntlet.wgsl', 'assets/private/portrait.png',
             'js/anim/local-motions-pack/idle/source.fbx', 'js/anim/legacy.js', 'WebView2Loader.dll',
@@ -51,6 +49,16 @@ class NativePackageTests(unittest.TestCase):
         for path in excluded:
             with self.subTest(path=path):
                 self.assertFalse(payload_path(path))
+
+    def test_all_stage_art_is_pinned_and_required(self):
+        from package_native_windows import REPO, REQUIRED, STAGE_ART
+        stages = REPO / 'assets/stages'
+        ids = json.loads((stages / 'stages.json').read_text())
+        expected = {f'assets/stages/{stage}{ext}' for stage in ids
+                    for ext in ('.webp', '_far.webp', '_middle.webp', '_depth.png')}
+        self.assertEqual(expected, set(STAGE_ART))
+        self.assertTrue(expected <= set(REQUIRED))
+        self.assertTrue(expected <= set(git(REPO, 'ls-files', 'assets/stages').decode().splitlines()))
 
     def test_snapshot_uses_only_pinned_tracked_bytes(self):
         repo = self.root / 'repo'

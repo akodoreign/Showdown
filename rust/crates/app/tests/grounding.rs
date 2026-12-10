@@ -234,9 +234,9 @@ fn painted_stages_seat_fighters_on_the_ground_plane() {
         ("phoenix_temple", false),
         ("tomb_of_iuchiban", false),
     ] {
-        // The painted set is tracked; a partial checkout degrades like the other gates.
-        let has_paint = root.join(format!("assets/stages/{arena}.webp")).is_file()
-            && root.join(format!("assets/stages/{arena}_depth.png")).is_file();
+        // The layered default does not require the depth fallback to be installed.
+        let has_paint = root.join(format!("assets/stages/{arena}_middle.webp")).is_file()
+            && root.join(format!("assets/stages/{arena}_far.webp")).is_file();
         if !has_paint {
             eprintln!("SKIP {arena}: painted set absent");
             continue;

@@ -27,18 +27,19 @@ NOTICES = ('CREDITS.md', 'LICENSE-Traveler.txt', 'tools/foley/SOURCES.md',
 ASSET_ROOTS = ('assets', 'art/True3d', MOTION, *NOTICES)
 SOURCE_ROOTS = ('rust/Cargo.toml', 'rust/Cargo.lock', 'rust/crates')
 ROSTER = 'art/True3d/roster-receipt.json'
-REQUIRED = (*NOTICES, ROSTER, 'art/True3d/wardrobe/catalog.json',
+# Explicit runtime artwork only. Do not admit arbitrary layer experiments or source paint.
+STAGE_IDS = ('dragon_monastery', 'kaiu_wall', 'kakita_garden', 'lion_ford', 'phoenix_temple',
+             'plains_of_thunder', 'river_bridge', 'scorpion_rooftops', 'squid_shrine',
+             'tomb_of_iuchiban', 'unicorn_steppe')
+STAGE_ART = tuple(f'assets/stages/{stage}{suffix}' for stage in STAGE_IDS
+                  for suffix in ('.webp', '_depth.png', '_middle.webp', '_far.webp'))
+REQUIRED = (*NOTICES, *STAGE_ART, ROSTER, 'art/True3d/wardrobe/catalog.json',
             'assets/sfx/sfx.json', 'assets/stages/stages.json',
-            'assets/stages/tomb_of_iuchiban.webp', 'assets/stages/tomb_of_iuchiban_depth.png',
             'art/True3d/bosses/iuchiban/true-form.glb',
             f'{MOTION}/manifest.json')
 PATTERNS = tuple(re.compile(p) for p in (
     r'art/True3d/([a-z0-9_]+)/\1_base\.glb',
     r'assets/arenas/[a-z0-9_]+\.glb',
-    # Painted stages are the native default: main painting plus its depth map
-    # ship together (the loader rejects a set missing either). The far/middle
-    # layer webps are JS-only parallax inputs and stay out of the package.
-    r'assets/stages/(?![^/]*_(?:far|middle)\.)[a-z0-9_]+\.(?:png|webp)',
     r'assets/busts/[a-z0-9_]+/[a-z0-9_-]+\.png',
     r'assets/sfx/[a-zA-Z0-9_-]+\.ogg',
     r'assets/music/[a-z0-9_]+\.ogg',
@@ -147,13 +148,11 @@ def audit_runtime(root, released_receipt):
     if stale:
         raise ValueError(f'motion target hashes differ from current or released previous receipt ({len(stale)}): '
                          f'{stale[:5]}')
-    for arena in read_json(root / 'assets/stages/stages.json'):
+    if set(read_json(root / 'assets/stages/stages.json')) != set(STAGE_IDS):
+        raise ValueError('pinned stage catalog differs from runtime artwork allowlist')
+    for arena in STAGE_IDS:
         if arena != 'tomb_of_iuchiban':
             require(f'assets/arenas/{arena}.glb')
-        # The painted default loads an atomic set; a stage missing either half
-        # would silently demote to its diorama at runtime, so packaging fails.
-        require(f'assets/stages/{arena}.webp')
-        require(f'assets/stages/{arena}_depth.png')
     return {'sets': len(rows), 'clips': len(actual), 'current_targets': statuses['current'],
             'previous_targets': statuses['previous']}
 

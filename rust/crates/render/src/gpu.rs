@@ -10,7 +10,7 @@ use wgpu::util::DeviceExt;
 
 use crate::arenas::Environment;
 use crate::assets::{ArenaAsset, FighterAsset, SkinVertex, StaticVertex, TextureImage};
-use crate::backdrop::PaintedBackdrop;
+use crate::backdrop::{LayerView, LayeredBackdrop, PaintedBackdrop};
 use crate::camera::Camera;
 use crate::skin::{MAX_JOINTS, PALETTE_SLOT_BYTES, pack_palette};
 
@@ -198,7 +198,13 @@ struct GpuArena {
     submeshes: Vec<GpuSubmesh>,
     draw: wgpu::BindGroup,
     trim_kakita_riser: bool,
-    painted: Option<wgpu::BindGroup>,
+    painted: Option<GpuBackdrop>,
+}
+
+struct GpuBackdrop {
+    bind: wgpu::BindGroup,
+    // Only the layered path needs a live screen crop/scroll uniform.
+    layered_view: Option<(LayerView, wgpu::Buffer)>,
 }
 
 struct DrawSlot {
@@ -249,6 +255,7 @@ pub struct Renderer {
 
     sky_pipeline: wgpu::RenderPipeline,
     painted_pipeline: wgpu::RenderPipeline,
+    layered_pipeline: wgpu::RenderPipeline,
     arena_pipeline: wgpu::RenderPipeline,
     fighter_pipeline: wgpu::RenderPipeline,
     mirrored_pipeline: wgpu::RenderPipeline,
@@ -475,7 +482,7 @@ impl Renderer {
             entries: &[wgpu::BindGroupEntry { binding: 0, resource: shadow_frame_buf.as_entire_binding() }],
         });
 
-        let scene_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("scene.wgsl"), source: wgpu::ShaderSource::Wgsl(concat!(include_str!("shaders/scene.wgsl"), "\n", include_str!("shaders/backdrop.wgsl")).into()) });
+        let scene_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("scene.wgsl"), source: wgpu::ShaderSource::Wgsl(crate::backdrop::SCENE_SHADER.into()) });
         let shadow_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("shadow.wgsl"), source: wgpu::ShaderSource::Wgsl(include_str!("shaders/shadow.wgsl").into()) });
         let post_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("post.wgsl"), source: wgpu::ShaderSource::Wgsl(include_str!("shaders/post.wgsl").into()) });
 
@@ -530,6 +537,7 @@ impl Renderer {
         };
         // Reverse-Z: nearer is greater.
         let sky_pipeline = make("sky", &sky_layout, "vs_sky", "fs_sky", &[], None, wgpu::FrontFace::Ccw, depth(false, wgpu::CompareFunction::Always));
+        let layered_pipeline = make("layered backdrop", &painted_pipe_layout, "vs_sky", "fs_layered", &[], None, wgpu::FrontFace::Ccw, depth(true, wgpu::CompareFunction::Always));
         let painted_pipeline = make("painted backdrop", &painted_pipe_layout, "vs_sky", "fs_painted", &[], None, wgpu::FrontFace::Ccw, depth(true, wgpu::CompareFunction::Always));
         let arena_pipeline = make("arena", &main_layout, "vs_arena", "fs_arena", &[Some(static_layout)], None, wgpu::FrontFace::Ccw, depth(true, wgpu::CompareFunction::GreaterEqual));
         let fighter_pipeline = make("fighter", &main_layout, "vs_fighter", "fs_fighter", &[Some(skin_layout.clone())], Some(wgpu::Face::Back), wgpu::FrontFace::Ccw, depth(true, wgpu::CompareFunction::GreaterEqual));
@@ -593,6 +601,7 @@ impl Renderer {
             painted_sampler,
             sky_pipeline,
             painted_pipeline,
+            layered_pipeline,
             arena_pipeline,
             fighter_pipeline,
             mirrored_pipeline,
@@ -747,16 +756,39 @@ impl Renderer {
             [diorama.min.x, diorama.max.x, diorama.min.z, diorama.max.z],
         ];
         let uniform = self.buffer(label, bytemuck::cast_slice(&bounds), wgpu::BufferUsages::UNIFORM);
-        self.arenas[id.0].painted = Some(self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+        let bind = self.backdrop_bind(label, &color, &depth, &uniform);
+        self.arenas[id.0].painted = Some(GpuBackdrop { bind, layered_view: None });
+        id
+    }
+
+    /// Two sRGB plates, no depth texture; only the analytic floor writes depth.
+    pub fn add_layered_arena(&mut self, diorama: &ArenaAsset, art: &LayeredBackdrop) -> ArenaId {
+        let id = self.add_arena(diorama);
+        let label = "layered backdrop";
+        let middle = self.color_view(label, &art.middle);
+        let far = self.color_view(label, &art.far);
+        let params = [
+            art.view.for_camera(self.aspect(), 0.0),
+            [art.center, art.floor, f32::from(art.project_floor), f32::from(art.preserve_night)],
+            [art.slopes[0], art.slopes[1], 1.32, art.far_slot as u8 as f32],
+            [diorama.min.x, diorama.max.x, diorama.min.z, diorama.max.z],
+        ];
+        let uniform = self.buffer(label, bytemuck::cast_slice(&params), wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST);
+        let bind = self.backdrop_bind(label, &middle, &far, &uniform);
+        self.arenas[id.0].painted = Some(GpuBackdrop { bind, layered_view: Some((art.view, uniform)) });
+        id
+    }
+
+    fn backdrop_bind(&self, label: &str, color: &wgpu::TextureView, secondary: &wgpu::TextureView, uniform: &wgpu::Buffer) -> wgpu::BindGroup {
+        self.device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some(label), layout: &self.painted_layout,
             entries: &[
-                wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&color) },
+                wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(color) },
                 wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::Sampler(&self.painted_sampler) },
-                wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::TextureView(&depth) },
+                wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::TextureView(secondary) },
                 wgpu::BindGroupEntry { binding: 3, resource: uniform.as_entire_binding() },
             ],
-        }));
-        id
+        })
     }
 
     fn encode(&mut self, scene: &FrameScene, output: &wgpu::TextureView, manual_srgb: bool, blood_mist: Option<Vec3>) -> Result<wgpu::CommandEncoder, RenderError> {
@@ -854,8 +886,14 @@ impl Renderer {
             let painted = arena.and_then(|a| a.painted.as_ref()).filter(|_| self.debug_view == 0);
             pass.set_bind_group(0, &self.frame_bind, &[]);
             if let Some(painted) = painted {
-                pass.set_pipeline(&self.painted_pipeline);
-                pass.set_bind_group(1, painted, &[]);
+                if let Some((view, uniform)) = &painted.layered_view {
+                    let crop = view.for_camera(self.aspect(), scene.camera.eye.x);
+                    self.queue.write_buffer(uniform, 0, bytemuck::bytes_of(&crop));
+                    pass.set_pipeline(&self.layered_pipeline);
+                } else {
+                    pass.set_pipeline(&self.painted_pipeline);
+                }
+                pass.set_bind_group(1, &painted.bind, &[]);
                 pass.draw(0..3, 0..1);
             } else {
                 pass.set_pipeline(&self.sky_pipeline);

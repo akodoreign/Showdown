@@ -15,7 +15,7 @@ use rokugan_anim::library::MotionLibrary;
 use rokugan_anim::pose::PoseFrame;
 use rokugan_render::arenas::{ArenaDef, Environment, arena_def};
 use rokugan_render::assets::{ArenaAsset, ArenaSubmesh, FighterAsset, LaneSupport, StaticVertex, TextureImage};
-use rokugan_render::backdrop::PaintedBackdrop;
+use rokugan_render::backdrop::StageBackdrop;
 use rokugan_render::camera::{Camera, FightCamera, FighterFrame, Framing};
 use rokugan_render::gpu::{ArenaId, FighterId, FighterInstance, FrameScene, Renderer};
 use rokugan_render::skin::test_pose;
@@ -49,7 +49,7 @@ impl InputSource for NullInput {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum StageMode {
-    /// Calibrated painting with depth-map parallax over hidden diorama bounds.
+    /// Authored layers first, then calibrated depth parallax over the same bounds.
     #[default]
     Painted,
     /// Draw the Hunyuan3D diorama mesh (the pre-port stage look).
@@ -123,8 +123,11 @@ pub struct MatchRuntime {
 #[derive(Default)]
 pub(crate) struct RenderCache {
     fighters: HashMap<String, FighterId>,
-    arenas: HashMap<String, ArenaId>,
+    arenas: HashMap<(String, PaintTier), ArenaId>,
 }
+
+#[derive(Copy, Clone, PartialEq, Eq, Hash)]
+enum PaintTier { Layered, Depth, Diorama }
 
 fn upload_fighter(renderer: &mut Renderer, asset: &FighterAsset, cache: Option<&mut RenderCache>) -> Result<FighterId, String> {
     if let Some(cache) = cache {
@@ -144,7 +147,7 @@ pub(crate) struct StageResolution {
     pub asset: ArenaAsset,
     /// `Some` ⇒ the painted pipeline replaces the mesh draw; the mesh remains
     /// the shadow-debug-view geometry and the automatic fallback.
-    pub art: Option<PaintedBackdrop>,
+    pub art: Option<StageBackdrop>,
     /// Seat fighters on this asset's lane floor. Painted stages present their
     /// analytic Y=0 plane as the visible floor, so they never lift (the Tomb
     /// pilot's rule).
@@ -156,7 +159,10 @@ pub(crate) struct StageResolution {
 }
 
 impl StageResolution {
-    fn new(asset: ArenaAsset, art: Option<PaintedBackdrop>, lift: bool, warnings: Vec<String>) -> Self {
+    fn new(asset: ArenaAsset, art: Option<StageBackdrop>, lift: bool, mut warnings: Vec<String>) -> Self {
+        if let Some(StageBackdrop::Depth { layer_error, .. }) = &art {
+            warnings.push(format!("app: {} layers unavailable ({layer_error}); using calibrated depth", asset.id));
+        }
         let scenery_half = asset.max.x.min(-asset.min.x).max(4.0);
         Self { asset, art, lift, scenery_half, warnings }
     }
@@ -224,15 +230,13 @@ fn stage_still(root: &Path, def: &ArenaDef) -> ArenaAsset {
     }
 }
 
-/// Resolve a catalog stage for one bout. Painted is the default: the atomic
-/// paint/depth/calibration set draws over hidden diorama bounds, which stay the
-/// automatic fallback whenever any part of the painted set fails to load — and
-/// the drawn stage under [`StageMode::Diorama`].
+/// Resolve authored layers, then calibrated depth, over hidden diorama bounds.
+/// If neither paint set is usable, or 3D was explicitly requested, draw the mesh.
 pub(crate) fn catalog_stage(root: &Path, def: &ArenaDef, mode: StageMode) -> StageResolution {
     let glb = ArenaAsset::load_id(root, def);
     let mut warnings = Vec::new();
     if mode == StageMode::Painted {
-        match PaintedBackdrop::load(&root.join("assets/stages"), def.id) {
+        match StageBackdrop::load(&root.join("assets/stages"), def.id) {
             Ok(art) => {
                 let base = match glb {
                     Ok(asset) => asset,
@@ -261,25 +265,31 @@ pub(crate) fn catalog_stage(root: &Path, def: &ArenaDef, mode: StageMode) -> Sta
 /// always the authored still + floor quads; fighters never lift on this stage
 /// in any mode (the pilot's rule).
 pub(crate) fn boss_stage(root: &Path, mode: StageMode) -> StageResolution {
+    if mode == StageMode::Diorama {
+        return StageResolution::new(crate::boss::tomb_still(root), None, false, Vec::new());
+    }
     let (asset, paint) = crate::boss::tomb_stage(root);
-    match (mode, paint) {
-        (StageMode::Painted, Ok(art)) => StageResolution::new(asset, Some(art), false, Vec::new()),
-        (StageMode::Painted, Err(e)) => {
-            StageResolution::new(asset, None, false, vec![format!("app: {e}; using Tomb diorama")])
-        }
-        (StageMode::Diorama, _) => StageResolution::new(asset, None, false, Vec::new()),
+    match paint {
+        Ok(art) => StageResolution::new(asset, Some(art), false, Vec::new()),
+        Err(e) => StageResolution::new(asset, None, false, vec![format!("app: {e}; using Tomb diorama")]),
     }
 }
 
 fn upload_stage(renderer: &mut Renderer, res: &StageResolution, cache: Option<&mut RenderCache>) -> ArenaId {
     let asset = &res.asset;
     let art = res.art.as_ref();
+    let tier = match art {
+        Some(StageBackdrop::Layered(_)) => PaintTier::Layered,
+        Some(StageBackdrop::Depth { .. }) => PaintTier::Depth,
+        None => PaintTier::Diorama,
+    };
     let mut add = || match art {
-        Some(art) => renderer.add_painted_arena(asset, art),
+        Some(StageBackdrop::Layered(a)) => renderer.add_layered_arena(asset, a),
+        Some(StageBackdrop::Depth { art, .. }) => renderer.add_painted_arena(asset, art),
         None => renderer.add_arena(asset),
     };
     match cache {
-        Some(c) => *c.arenas.entry(asset.id.clone()).or_insert_with(add),
+        Some(c) => *c.arenas.entry((asset.id.clone(), tier)).or_insert_with(add),
         None => add(),
     }
 }
@@ -415,7 +425,8 @@ impl MatchRuntime {
             None if p.arena == Some(rokugan_story::content::BOSS_STAGE) => {
                 // Boss-stage constants do not depend on the assets; skip a
                 // reload when the handle is already uploaded.
-                let cached = cache.as_ref().and_then(|c| c.arenas.get(crate::boss::TOMB.id)).copied();
+                let tier = if p.stage_mode == StageMode::Diorama { PaintTier::Diorama } else { PaintTier::Layered };
+                let cached = cache.as_ref().and_then(|c| c.arenas.get(&(crate::boss::TOMB.id.to_owned(), tier))).copied();
                 match (p.renderer.as_mut(), cached) {
                     (_, Some(id)) => (Some(id), Environment::for_arena(&crate::boss::TOMB), 14.0, None),
                     (Some(r), None) => {

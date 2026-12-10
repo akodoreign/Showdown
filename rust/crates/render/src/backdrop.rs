@@ -1,4 +1,4 @@
-//! A calibrated panoramic painting and its linear inverse-depth image.
+//! Native painted stages: authored layers first, calibrated inverse depth as fallback.
 
 use std::{fs, path::Path};
 
@@ -13,9 +13,21 @@ pub struct PaintedBackdrop {
     pub(crate) slopes: [f32; 2],
 }
 
-impl PaintedBackdrop {
-    /// Load the atomic paint/depth/calibration set; callers retain their diorama on error.
-    pub fn load(dir: &Path, id: &str) -> Result<Self, RenderError> {
+mod layered;
+pub use layered::{LayeredBackdrop, StageBackdrop};
+pub(crate) use layered::LayerView;
+
+/// The exact shader module passed to wgpu; validated offline by the render tests.
+pub const SCENE_SHADER: &str = concat!(include_str!("shaders/scene.wgsl"), "\n",
+    include_str!("shaders/backdrop.wgsl"), "\n", include_str!("shaders/layered.wgsl"));
+
+struct Calibration {
+    slopes: [f32; 2],
+    layers: serde_json::Value,
+}
+
+impl Calibration {
+    fn load(dir: &Path, id: &str) -> Result<Self, RenderError> {
         let fail = |e: &dyn std::fmt::Display| RenderError(format!("{id} backdrop: {e}"));
         let metadata = dir.join("stages.json");
         let json =
@@ -33,23 +45,32 @@ impl PaintedBackdrop {
         if !(0.05..=2.0).contains(&top) || !(-2.0..=-0.05).contains(&bot) {
             return Err(fail(&"invalid calibrated top/bottom slopes"));
         }
-        let load = |suffix, format| {
-            let path = dir.join(format!("{id}{suffix}"));
-            let file_error =
-                |e: &dyn std::fmt::Display| RenderError(format!("{}: {e}", path.display()));
-            let mut reader = image::ImageReader::open(&path).map_err(|e| file_error(&e))?;
-            reader.set_format(format);
-            // Limit decoded dimensions before allocation; also within baseline GPU limits.
-            let mut limits = image::Limits::default();
-            limits.max_image_width = Some(4096);
-            limits.max_image_height = Some(4096);
-            reader.limits(limits);
-            reader
-                .decode()
-                .map_err(|e| RenderError(format!("{}: {e}", path.display())))
-        };
-        let depth = load("_depth.png", ImageFormat::Png)?.into_luma8();
-        let paint = load(".webp", ImageFormat::WebP)?.into_rgba8();
+        Ok(Self { slopes: [top, bot], layers: table[id]["layers"].clone() })
+    }
+}
+
+fn load_image(dir: &Path, id: &str, suffix: &str, format: ImageFormat) -> Result<image::DynamicImage, RenderError> {
+    let path = dir.join(format!("{id}{suffix}"));
+    let file_error = |e: &dyn std::fmt::Display| RenderError(format!("{}: {e}", path.display()));
+    let mut reader = image::ImageReader::open(&path).map_err(|e| file_error(&e))?;
+    reader.set_format(format);
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(4096);
+    limits.max_image_height = Some(4096);
+    reader.limits(limits);
+    reader.decode().map_err(|e| file_error(&e))
+}
+
+impl PaintedBackdrop {
+    /// Load calibrated depth explicitly (also the fallback when layer art fails).
+    pub fn load(dir: &Path, id: &str) -> Result<Self, RenderError> {
+        Self::from_calibration(dir, id, Calibration::load(dir, id)?.slopes)
+    }
+
+    fn from_calibration(dir: &Path, id: &str, slopes: [f32; 2]) -> Result<Self, RenderError> {
+        let fail = |e: &dyn std::fmt::Display| RenderError(format!("{id} backdrop: {e}"));
+        let depth = load_image(dir, id, "_depth.png", ImageFormat::Png)?.into_luma8();
+        let paint = load_image(dir, id, ".webp", ImageFormat::WebP)?.into_rgba8();
         let (w, h) = paint.dimensions();
         let (dw, dh) = depth.dimensions();
         if dw < 2 || dh < 2 || w * dh != h * dw {
@@ -69,7 +90,7 @@ impl PaintedBackdrop {
                 rgba: paint.into_raw(),
             },
             depth,
-            slopes: [top, bot],
+            slopes,
         })
     }
 

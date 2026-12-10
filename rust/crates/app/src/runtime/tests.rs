@@ -11,6 +11,40 @@ use rokugan_sim::{
 use rokugan_story::{bracket::run_for, iuchiban::BossSetup};
 
 #[test]
+fn catalog_painted_ladder_and_explicit_diorama_use_the_right_floor() {
+    use std::fs;
+    struct Fixture(std::path::PathBuf);
+    impl Drop for Fixture {
+        fn drop(&mut self) { let _ = fs::remove_dir_all(&self.0); }
+    }
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let dir = Fixture(std::env::temp_dir().join(format!("showdown-catalog-ladder-{}", std::process::id())));
+    let stages = dir.0.join("assets/stages");
+    fs::create_dir_all(&stages).unwrap();
+    fs::create_dir_all(dir.0.join("assets/arenas")).unwrap();
+    let def = arena_def("kakita_garden").unwrap();
+    let glb = "assets/arenas/kakita_garden.glb";
+    fs::copy(root.join(glb), dir.0.join(glb)).unwrap();
+    for name in ["stages.json", "kakita_garden_middle.webp", "kakita_garden_far.webp", "kakita_garden.webp", "kakita_garden_depth.png"] {
+        fs::copy(root.join("assets/stages").join(name), stages.join(name)).unwrap();
+    }
+    let resolve = |mode| catalog_stage(&dir.0, def, mode);
+    let layers = resolve(StageMode::default());
+    assert!(matches!(layers.art, Some(StageBackdrop::Layered(_))) && !layers.lift && layers.warnings.is_empty());
+    let explicit = resolve(StageMode::Diorama);
+    assert!(explicit.art.is_none() && explicit.lift && explicit.warnings.is_empty());
+    fs::remove_file(stages.join("kakita_garden_far.webp")).unwrap();
+    let depth = resolve(StageMode::Painted);
+    assert!(matches!(depth.art, Some(StageBackdrop::Depth { .. })) && !depth.lift);
+    assert!(depth.warnings.iter().any(|s| s.contains("using calibrated depth")));
+    fs::remove_file(stages.join("kakita_garden_depth.png")).unwrap();
+    let fallback = resolve(StageMode::Painted);
+    assert!(fallback.art.is_none() && fallback.lift && !fallback.asset.submeshes.is_empty());
+    assert!(fallback.warnings.iter().any(|s| s.contains("using the diorama")));
+    assert!(resolve(StageMode::Diorama).warnings.is_empty());
+}
+
+#[test]
 fn native_true_form_draws_only_for_story_and_preserves_mirror_fallback() {
     let root = app_root().unwrap();
     let motion = motion_root(&root);

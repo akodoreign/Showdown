@@ -90,13 +90,10 @@ fn constant_depth_art_fails_load_so_the_diorama_takes_over() {
 
 #[test]
 fn painted_shader_validates_without_opening_a_gpu_adapter() {
-    let shader = concat!(
-        include_str!("../src/shaders/scene.wgsl"),
-        "\n",
-        include_str!("../src/shaders/backdrop.wgsl")
-    );
+    let shader = rokugan_render::backdrop::SCENE_SHADER;
     let module = wgpu::naga::front::wgsl::parse_str(shader)
         .unwrap_or_else(|error| panic!("{}", error.emit_to_string(shader)));
+    assert!(module.entry_points.iter().any(|entry| entry.name == "fs_layered"), "layered shader must be present in the validated module");
     wgpu::naga::valid::Validator::new(
         wgpu::naga::valid::ValidationFlags::all(),
         wgpu::naga::valid::Capabilities::default(),
