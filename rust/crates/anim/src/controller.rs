@@ -297,7 +297,7 @@ pub struct AnimationController {
     // Clocks + pick memory.
     clocks: Clocks,
     frozen: Option<Pick>,
-    last_key: Option<(u64, u64)>,
+    last_key: Option<(u64, u64, State, HitRole, u64)>,
     cached: Option<PoseFrame>,
     sel: SelInfo,
     neutral: Option<neutral::NeutralPose>,
@@ -549,12 +549,19 @@ impl AnimationController {
     /// hitstop must not advance any clock (the JS guards its layers identically,
     /// humanoid-playback.js:264-270, :918).
     pub fn update(&mut self, f: &Fighter, ctx: &MatchContext) -> Result<PoseFrame, MotionError> {
+        self.update_with_hit_height(f, ctx, ctx.hit_role == HitRole::Low)
+    }
+
+    /// Live playback has the opponent's actual move. For the legacy bank, a
+    /// crouching move can select waist recoil independently of its upper role.
+    pub fn update_with_hit_height(&mut self, f: &Fighter, ctx: &MatchContext, attacker_low: bool) -> Result<PoseFrame, MotionError> {
         let snap = match &self.snap {
             Some(s) => s.clone(),
             None => return Err(MotionError(format!("{}: not bound", self.fighter_id))),
         };
         // Idempotent re-render guard.
-        let key = (ctx.pf.to_bits(), f.sf.to_bits());
+        let previous_key = self.last_key;
+        let key = (ctx.pf.to_bits(), f.sf.to_bits(), f.state, ctx.hit_role, if f.state == State::Hitstun { f.hp.to_bits() } else { 0 });
         if self.last_key == Some(key) {
             if let Some(cached) = &self.cached {
                 return Ok(cached.clone());
@@ -569,6 +576,16 @@ impl AnimationController {
         // Nodachi guard overlay params (clock ticks every frame like the JS
         // playUpper pass, :935-945); applied to the sampled target below.
         let guard_ov = self.guard_overlay(f, new_tick);
+        // A gap immediately following a reaction holds the composed frame, not the raw donor.
+        if pick.hold && self.src.starts_with("hitstun:") && let Some(mut frame) = self.cached.clone() {
+            let floor = if f.grounded() { snap.skinned_min_y(&self.current, &snap.foot_probes).unwrap_or(snap.floor) } else { 0. };
+            frame.root.position = Vec3::new(f.x as f32, f.y as f32 - floor, f.z as f32);
+            frame.root.facing = f.facing as f32;
+            self.sel.gap = true;
+            self.sel.note = pick.gap_note;
+            self.cached = Some(frame.clone());
+            return Ok(frame);
+        }
 
         // HOLD: a gap state reuses the last real pick verbatim (frozen time and
         // envelope) so the fighter converges to the last authored pose; with no
@@ -624,6 +641,7 @@ impl AnimationController {
         }
         let w = if pick.has_env { pick.env.clamp(0.0, 1.0) } else { smoothstep(f64::from(self.ramp), 0.0, 1.0) };
         if equipped_idle {
+            self.neutral.as_mut().unwrap().remember_calm(f);
             let frame = self.equipped_idle(f, &snap, new_tick, guard_ov.as_ref());
             let swap_before = if changed { !self.deferred.is_empty() }
                 else { self.deferred.pop().is_some_and(|old| old.swap_before) };
@@ -631,13 +649,31 @@ impl AnimationController {
             self.cached = Some(frame.clone());
             return Ok(frame);
         }
-        self.sample_target(&snap, &pick, guard_ov.as_ref());
-        self.blend_target(w);
+        let reaction = f.state == State::Hitstun && f.grounded() && pick.id.starts_with("hitstun:");
+        let mut hit_offset = Vec3::ZERO;
+        let mut support = None;
+        if reaction {
+            let entering = previous_key.is_none_or(|k| k.2 != State::Hitstun || f.sf < f64::from_bits(k.1) || k.4 != f.hp.to_bits() || k.3 != ctx.hit_role);
+            let neutral = self.neutral.as_mut().unwrap();
+            let px = neutral.hit_base(f, ctx.hit_role, entering, &snap, &self.bone_ix, &mut self.current);
+            hit_offset = neutral.legacy_hit(f, attacker_low, entering, self.cached.as_ref(), px, &snap, &self.bone_ix, &mut self.current);
+            support = Some(snap.skinned_min_y(&self.current, snap.impact_probes()).unwrap_or(snap.floor));
+            if let Some(clip) = pick.clip.as_ref().filter(|_| pick.env > 0.) {
+                neutral.hit_overlay(f, &snap, &self.bone_ix, clip, pick.t, pick.env, &mut self.current);
+            }
+            // The previous-source gap must never re-sample a full-body hit take.
+            self.frozen = None;
+        } else {
+            self.sample_target(&snap, &pick, guard_ov.as_ref());
+            self.blend_target(w);
+        }
         let sampled = pick.clip.as_ref();
 
         // --- grounding (nativePose rules; local-motions.js:100-118) ---------------
         let fy = f.y as f32;
-        let root_y = if !f.grounded() {
+        let root_y = if let Some(floor) = support {
+            fy - floor
+        } else if !f.grounded() {
             // Airborne: the sim arc owns Y; clips that would seat are skipped.
             fy
         } else {
@@ -675,7 +711,7 @@ impl AnimationController {
         let frame = PoseFrame {
             bones: self.current.clone(),
             skinning,
-            root: RootPlacement { position: Vec3::new(f.x as f32, root_y, f.z as f32), facing: f.facing as f32, yaw: MODEL_YAW },
+            root: RootPlacement { position: Vec3::new(f.x as f32, root_y, f.z as f32) + hit_offset, facing: f.facing as f32, yaw: MODEL_YAW },
             clip: folder,
         };
         self.cached = Some(frame.clone());
@@ -734,7 +770,10 @@ impl AnimationController {
         if let Some((clip, time, weight)) = guard {
             Self::sample_clip(snap, &self.bone_ix, clip, *time, false, &mut self.b);
             for i in 0..snap.bone_count {
-                if snap.upper_mask[i] {
+                // The legacy nodachi guard previously omitted the right arm. Its
+                // separate guard lane owns that silhouette; only hit overlays use
+                // the full bilateral mask in this change. `index` is in rig order.
+                if snap.upper_mask[i] && !snap.index[i].0.starts_with("Right") {
                     self.a[i] = blend_transform(&self.a[i], &self.b[i], *weight);
                 }
             }
@@ -896,6 +935,7 @@ impl AnimationController {
                     return self.mk_pick(format!("hitstun:{role}"), clip, t, Some(env), false);
                 }
             }
+            return Pick { id: format!("hitstun:{role}"), hold: false, gap_note: "", ..Pick::gap(GAP_CONTENT) };
         }
 
         // --- blockstun (club guard rate :922, generalised to all fighters) -----------

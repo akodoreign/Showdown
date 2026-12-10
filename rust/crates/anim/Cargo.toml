@@ -10,3 +10,6 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
 glam = "0.34"
 rokugan-scene = { path = "../scene" }
 rokugan-sim = { path = "../sim" }
+
+[build-dependencies]
+serde_json = "1"

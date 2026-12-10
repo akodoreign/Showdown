@@ -35,7 +35,14 @@ pub(super) fn base_key(f: &Fighter) -> &'static str {
     }
 }
 
+mod hit;
+mod hit_fit;
+mod legacy_hit;
+
 pub(super) struct NeutralPose {
+    fitted_hit: Option<MotionClip>,
+    hit: hit::HitHistory,
+    legacy: legacy_hit::HitLayer,
     bind_worlds: Vec<Mat4>,
     worlds: Vec<Mat4>,
     ticks: u32,
@@ -50,6 +57,9 @@ impl NeutralPose {
         let mut bind_worlds = vec![Mat4::IDENTITY; snap.bone_count];
         snap.compose_worlds(&snap.rest, &mut bind_worlds);
         Self {
+            fitted_hit: None,
+            hit: hit::HitHistory::default(),
+            legacy: legacy_hit::HitLayer::default(),
             worlds: bind_worlds.clone(),
             bind_worlds,
             ticks: 0,
@@ -75,7 +85,18 @@ impl NeutralPose {
         ix: &HashMap<String, usize>,
         out: &mut [Transform],
     ) {
-        let p = Stance::at(f, self.ticks);
+        self.retarget(f, snap, ix, out, &Stance::at(f, self.ticks), true);
+    }
+
+    fn retarget(
+        &self,
+        f: &Fighter,
+        snap: &RigSnapshot,
+        ix: &HashMap<String, usize>,
+        out: &mut [Transform],
+        p: &Stance,
+        idle: bool,
+    ) {
         let at = |i: usize| self.bind_worlds[i].w_axis.truncate();
         out.copy_from_slice(&snap.rest);
         let hips = ix["Hips"];
@@ -94,7 +115,9 @@ impl NeutralPose {
                 continue;
             };
             let root = at(r) + hip_shift;
-            let goal = at(a) + p.scale * Vec3::new(sign * 0.027, 0., stride * 0.72);
+            let lift = p.lift[usize::from(sign < 0.)];
+            let goal = at(a)
+                + p.scale * Vec3::new(sign * 0.027, (lift - 0.05).max(0.) * 0.86, stride * 0.72);
             let (knee, ankle) = solve_two_bone(
                 root,
                 goal,
@@ -106,13 +129,24 @@ impl NeutralPose {
             let shin = aim(at(a) - at(k), ankle - knee, thigh);
             set_rotation(snap, out, r, thigh);
             set_rotation(snap, out, k, shin);
-            set_rotation(snap, out, a, yaw(-sign * 8.));
+            set_rotation(
+                snap,
+                out,
+                a,
+                if lift > 0.12 {
+                    rotation(-18., -sign * 8., 0.)
+                } else {
+                    yaw(-sign * 8.)
+                },
+            );
         }
 
         let chest = rotation(0.76 * p.lean, -0.77 * p.twist, -p.tilt);
         let turn = chest.angle_between(Quat::IDENTITY);
-        let head = chest.slerp(yaw(-10.), (16f32.to_radians() / turn.max(1e-4)).min(0.7))
-            * rotation(0.43 * p.head, -12. * 0.61, 0.);
+        let head = chest.slerp(
+            yaw(-10.),
+            (16f32.to_radians() / turn.max(1e-4)).min(0.7) * p.gaze,
+        ) * rotation(0.43 * p.head, -p.head_yaw * 0.61, 0.);
         for (n, q) in [
             ("Spine", Quat::IDENTITY.slerp(chest, 0.55)),
             ("Spine2", chest),
@@ -158,7 +192,7 @@ impl NeutralPose {
             };
             let u = at(fore) - at(upper);
             let l = at(hand) - at(fore);
-            if base_key(f) == "neutral-base:yari-one-hand" {
+            if idle && base_key(f) == "neutral-base:yari-one-hand" {
                 // natsuko-yari.js: relaxed primary beside the right hip and
                 // independent free arm. Neither wrist is aimed at the other.
                 let lift = 0.82f32.sin();
@@ -245,7 +279,7 @@ impl NeutralPose {
             set_rotation(snap, out, fore, e);
             set_rotation(snap, out, hand, h);
         }
-        if base_key(f) == "neutral-base:yari-one-hand" {
+        if idle && base_key(f) == "neutral-base:yari-one-hand" {
             curl_yari(ix, &snap.rest, out);
         }
     }
@@ -493,17 +527,7 @@ fn sample_upper(
         let Some(name) = track.name.strip_suffix(".quaternion") else {
             continue;
         };
-        let upper = ["Spine", "Neck", "Head"]
-            .iter()
-            .any(|p| name.starts_with(p))
-            || name
-                .strip_prefix("Left")
-                .or_else(|| name.strip_prefix("Right"))
-                .is_some_and(|n| {
-                    ["Shoulder", "Arm", "ForeArm", "Hand"]
-                        .iter()
-                        .any(|p| n.starts_with(p))
-                });
+        let upper = crate::native::is_upper_body(name);
         if !upper
             || !matches!(track.kind, TrackKind::Quaternion)
             || (keep_thumb
@@ -535,7 +559,12 @@ fn stowed_width(f: &Fighter) -> Option<f32> {
     }
 }
 
+#[derive(Clone, Copy)]
 struct Stance {
+    lift: [f32; 2],
+    head_yaw: f32,
+    gaze: f32,
+    px: f32,
     scale: f32,
     drop: f32,
     lean: f32,
@@ -688,6 +717,10 @@ impl Stance {
         right[1] += 0.012 * (ph - 0.4).sin() * b;
         left[1] += 0.01 * (ph - 0.55).sin() * b;
         Self {
+            lift: [0.05; 2],
+            head_yaw: 12.,
+            gaze: 1.,
+            px: 0.,
             scale: data::standing_height(f.def.id) as f32 / 1.78,
             drop: drop - 0.018 * breath * b,
             lean: lean + (1.6 * breath - 0.8) * b,

@@ -152,6 +152,8 @@ pub struct RigSnapshot {
     weights: Vec<Vec4>,
     /// Sole vertices (native-motion probe rules, see [`RigSnapshot::new`]).
     pub foot_probes: Vec<usize>,
+    // Built only when this rig first receives a grounded hit.
+    impact_probes: std::sync::OnceLock<Vec<usize>>,
     /// Stride-subsampled whole-body vertex subset standing in for the JS
     /// `supportSurface` set on body-supported clips.
     pub body_probes: Vec<usize>,
@@ -232,12 +234,7 @@ impl RigSnapshot {
         let body_probes: Vec<usize> = (0..count).step_by(stride).collect();
         // Upper-body overlay mask, humanoid-playback.js:843 verbatim (prefix
         // semantics on the canonical names).
-        let upper_mask: Vec<bool> = rig.bones.iter().map(|b| {
-            let name = b.canonical.as_str();
-            name.starts_with("Spine") || name.starts_with("Neck") || name.starts_with("Head")
-                || ((name.starts_with("Left") || name.starts_with("Right"))
-                    && ["Shoulder", "Arm", "ForeArm", "Hand"].iter().any(|p| name[4..].starts_with(p)))
-        }).collect();
+        let upper_mask = rig.bones.iter().map(|b| crate::native::is_upper_body(&b.canonical)).collect();
 
         Ok(RigSnapshot {
             bone_count: n,
@@ -253,6 +250,7 @@ impl RigSnapshot {
             joints: rig.geometry.joints.clone(),
             weights: rig.geometry.weights.clone(),
             foot_probes,
+            impact_probes: std::sync::OnceLock::new(),
             body_probes,
             upper_mask,
         })
@@ -260,6 +258,28 @@ impl RigSnapshot {
 
     pub fn bone_index(&self, canonical: &str) -> Option<usize> {
         self.index.iter().find(|(n, _)| n == canonical).map(|(_, i)| *i)
+    }
+
+    /// `impact-recovery.js::supportSurface`: 26 bind extrema per dominant
+    /// skin joint, not the role record's foot flags or a whole-mesh scan/tick.
+    pub(crate) fn impact_probes(&self) -> &[usize] {
+        self.impact_probes.get_or_init(|| {
+            let mut rays = Vec::with_capacity(26);
+            for x in -1..=1 { for y in -1..=1 { for z in -1..=1 {
+                if (x,y,z) != (0,0,0) { rays.push(Vec3::new(x as f32,y as f32,z as f32)); }
+            }}}
+            let mut bins = vec![[(-f32::INFINITY,usize::MAX);26];self.bone_count];
+            for i in (0..self.positions.len()).step_by((self.positions.len()/65_000).max(1)) {
+                let w=self.weights[i]; let mut best=0;
+                for j in 1..4 { if w[j]>w[best] { best=j; } }
+                let Some(bin)=bins.get_mut(self.joints[i][best] as usize) else { continue; };
+                for (v,ray) in bin.iter_mut().zip(&rays) {
+                    let dot=self.positions[i].dot(*ray); if dot>v.0 { *v=(dot,i); }
+                }
+            }
+            let mut result:Vec<_>=bins.into_iter().flatten().filter_map(|(_,i)|(i!=usize::MAX).then_some(i)).collect();
+            result.sort_unstable(); result.dedup(); result
+        })
     }
 
     /// Fighter-space orientation of the parent basis for a driven joint.

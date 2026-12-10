@@ -25,6 +25,7 @@ use rokugan_sim::input::{InputSource, RawPad};
 use rokugan_sim::matchsim::{Match, MatchHooks, MatchOpts, Training};
 use serde::{Deserialize, Serialize};
 
+mod head_hit;
 use crate::boss_visual::TrueFormBody;
 use crate::setpieces::{ObserveHooks, SetPieces, steppe::Steppe};
 use rokugan_render::steppe::{ID as STEPPE_ID, SteppeFrame};
@@ -118,6 +119,7 @@ pub struct MatchRuntime {
     pub poses: [Option<PoseFrame>; 2],
     /// Procedural fallback palettes so a missing motion pack still draws.
     stills: [Option<Vec<Mat4>>; 2],
+    head_hits: [Option<head_hit::HeadHit>; 2],
     wardrobe_falls: [FallState; 2],
     camera: FightCamera,
     /// Seconds of animation time (drives the fallback pose).
@@ -406,18 +408,16 @@ impl MatchRuntime {
             if assets[i].is_none() {
                 continue;
             }
-            match MotionLibrary::open(p.motion_root.to_path_buf()) {
-                Ok(lib) => match AnimationController::new(&p.fighters[i], lib) {
-                    Ok(mut c) => {
-                        if let Err(e) = c.bind(&assets[i].as_ref().unwrap().rig) {
-                            eprintln!("app: bind {}: {e}", p.fighters[i]);
-                        } else {
-                            ctrls[i] = Some(c);
-                        }
-                    }
-                    Err(e) => eprintln!("app: controller {}: {e}", p.fighters[i]),
+            let lib = MotionLibrary::open(p.motion_root.to_path_buf()).unwrap_or_else(|e| {
+                eprintln!("app: motion library: {e} (procedural pose fallback)");
+                MotionLibrary::empty()
+            });
+            match AnimationController::new(&p.fighters[i], lib) {
+                Ok(mut c) => match c.bind(&assets[i].as_ref().unwrap().rig) {
+                    Ok(()) => ctrls[i] = Some(c),
+                    Err(e) => eprintln!("app: bind {}: {e}", p.fighters[i]),
                 },
-                Err(e) => eprintln!("app: motion library: {e} (procedural pose fallback)"),
+                Err(e) => eprintln!("app: controller {}: {e}", p.fighters[i]),
             }
         }
 
@@ -501,6 +501,7 @@ impl MatchRuntime {
             ctrls,
             poses: [None, None],
             stills: [None, None],
+            head_hits: [None;2],
             wardrobe_falls: Default::default(),
             camera,
             anim_t: 0.0,
@@ -612,8 +613,9 @@ impl MatchRuntime {
                 ko_loser: self.m.ko_loser,
                 hit_role: f.visual_hit_role,
             };
-            if let Some(c) = self.ctrls[i].as_mut() {
-                match c.update(f, &ctx) {
+            if let Some(c) = self.ctrls[i].as_mut().filter(|c| !c.library().manifest().entries.is_empty() || (f.state == rokugan_sim::fighter::State::Hitstun && f.grounded())) {
+                let attacker_low = self.m.f[1-i].move_.as_ref().is_some_and(|m| m.crouch || m.guard == "low");
+                match c.update_with_hit_height(f, &ctx, attacker_low) {
                     Ok(p) => self.poses[i] = Some(p),
                     Err(e) => {
                         eprintln!("app: pose update {}: {e}", self.fighters[i]);
@@ -638,6 +640,7 @@ impl MatchRuntime {
                 self.wardrobe_falls[i].update(ctx.pf, f.facing < 0.0, model, neck, asset.height);
             }
         }
+        self.apply_head_hits();
         if self.show_true_form && let Some(body) = &mut self.true_form {
             let donor = self.assets[1].as_ref().zip(self.poses[1].as_ref());
             let gap = self.ctrls[1].as_ref().is_none_or(|c| c.selection().gap);

@@ -220,6 +220,7 @@ pub struct MotionClip {
     pub fighter: String,
     pub name: String,
     pub duration: f32,
+    pub source_sha256: String,
     pub target_sha256: String,
     /// `bindLegLength`: shin + foot bind translation lengths of the source rig.
     pub bind_leg_length: f32,
@@ -280,6 +281,7 @@ impl MotionClip {
             fighter: fighter.to_owned(),
             name: rec.name.clone(),
             duration: rec.duration as f32,
+            source_sha256: rec.raw["source"]["sha256"].as_str().unwrap_or_default().into(),
             target_sha256: rec.target_sha256.clone(),
             bind_leg_length: rec.bind_leg_length as f32,
             tracks: rec.tracks.clone(),
@@ -419,6 +421,11 @@ impl MotionLibrary {
             cache: HashMap::new(),
             loads: 0,
         })
+    }
+
+    /// No records: still allows rig-bound procedural reactions without any pack on disk.
+    pub fn empty() -> Self {
+        Self {root: PathBuf::new(), manifest: Arc::default(), capacity: DEFAULT_CAPACITY, clock: 0, cache: HashMap::new(), loads: 0}
     }
 
     pub fn with_capacity(mut self, capacity: usize) -> MotionLibrary {
