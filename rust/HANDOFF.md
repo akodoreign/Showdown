@@ -1,7 +1,7 @@
 # Rust port — handoff
 
-Updated 2026-12-09 20:00, branch `Qwen-4-test`, HEAD `0d1b5fd`. Current state is the
-**"State (2026-12-09 20:00)"** section below; earlier sections are history.
+Updated at HEAD `7872af6`, branch `Qwen-4-test`. Current state is the
+**"State (latest)"** section below; earlier sections are history.
 
 **Release plan (ADR-011):** no interim release. The next GitHub release is the
 ADR-004 cutover. The checked list is in MAP.md ("Cutover checklist").
@@ -118,6 +118,60 @@ Known open items:
 - 23 orphan .ogg files in assets/sfx unreferenced by sfx.json — content question.
 - Motion-pack clips still name old body sha256; roster-receipt keeps previous_glb_sha256
   for compatibility.
+
+## State (latest — HEAD `7872af6`)
+
+Suite **356 passed / 0 failed / 3 ignored (GPU-only) / 0 warnings** (parent-verified).
+CI green on Windows/macOS/Linux since `c01a862`. Nothing published.
+
+Landed this session, each verified by the parent before commit:
+- **Story wired into the app** (`a2acbc1`): traveler tournament runs with match talks,
+  stolen/mirror forms, Tomb rendering in smoke; ten chapter flows tested headlessly.
+- **Iuchiban true-form combat** (`0136f98`): phase-3 rotation steals all seven eliminated
+  fighters' signatures in bracket order (advances only when a move starts); Heartless
+  Grasp (grab steals Rage), Blood Script (low traveling projectile), Box of Faces (full
+  Rage, three timed strikes); shared HP/rage/position and the 30-tick tell / 10-tick
+  lockout preserved.
+- **Native Windows x64 packager** (`8f8b276`, `rust/tools/`): pinned Git export -> locked
+  offline build, static CRT, audited allowlist; candidates verified extracted at
+  `a2acbc1` and `6e786cf` (ZIPs stay in scratch, unpublished).
+- **Floor + cast-shadow fixes** (`6e786cf`): draw-time floor following per arena terrain
+  (sim plane untouched; 26 supported samples within 2 mm) and an upstage-facing key light
+  — longest near-floor dark runs 208->27 px Kaiu Wall, 338->55 Kakita Garden, 113->0
+  Phoenix Temple. Resolves the two old open items (shadow smear, sim-plane grounding);
+  re-confirmed by vision after the Basalt image-table fix.
+- **User canon mirrored** (`38a303f`): Sachiko "thirty-five years", Sayo/Kenta/Sayo-nee
+  beats, P18 iaijutsu exchange; Sayo move display names Taking the Measure / The Final
+  Measure with ids `wolfsbite`/`dashed` unchanged.
+- **Dedicated true-form rig** (`d4fa67c`): `art/True3d/bosses/iuchiban/true-form.glb`
+  (2.153 m, 65 joints; authoring script + PROVENANCE committed; GLB is the only
+  allowlisted art). Native GPU fixture on RTX 5070/Vulkan verified mirror -> tell (tick
+  32) -> true form exactly at tick 62 with no validation errors, and GLB-removal fallback
+  keeps the tinted mirror while combat still enters true form. Evidence:
+  `C:/Users/akodo/Showdown-QA/iuchiban-tomb-d4fa67c/TOMB-GPU-QA.md`.
+- **Painted Tomb backdrop** (`7872af6`): calibrated panorama + linear inverse-depth
+  parallax; only the shadow-receiving 3D floor writes depth; missing/corrupt art falls
+  back to the diorama. Headless smoke at `7872af6` vision-confirmed: painted panorama,
+  grounded fighters, no hard seam; minor notes (one-side shadow smear on a kick pose,
+  slight banding in the red glow).
+- **Native story-window QA** (scripted OS input, not human play) at `6e786cf`: title ->
+  Story Mode -> Natsuko -> prologue -> bracket -> QF vs Mitsue -> pause/resume -> loss ->
+  retry with "Previously seen" and a full reset; WASAPI loopback recorded nonzero audio
+  (-24.3 dBFS mean) but nobody has listened. Evidence:
+  `scratch/showdown-native-story-6e786cf/STORY-WINDOW-QA.md`.
+
+Open (release gates):
+- Story victory, later bracket bouts, Tomb morph through normal input, and ending/unlock
+  screens are unverified; audio needs an ears pass (human gate).
+- Fixture QA visual notes to triage at `7872af6`: hard backdrop/foreground seam in the
+  native window (headless smoke shows none), tell camera pushing the mirror's head to the
+  top edge, Natsuko's lower body floor-clipped during Grasp, Blood Script projectile not
+  visibly confirmed, thin protrusion above the outstretched hand at morph completion.
+- Final ZIP rebuild at the final SHA + extended extracted verification, then release per
+  ADR-011; interactive story and audio sign-off remain hold gates.
+- Backdrop is Tomb-only; the other nine stages still render dioramas/solid color.
+- Older open items: wardrobe equipping/preview, 23 orphan .ogg files, motion-pack stale
+  body shas, shrine interior reads as a blank plane in one shot.
 
 ## Workflow (unchanged)
 
