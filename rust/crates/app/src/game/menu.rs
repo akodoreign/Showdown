@@ -61,6 +61,8 @@ mod road_ui;
 mod wardrobe;
 #[cfg(test)]
 mod road_tests;
+#[cfg(test)]
+mod story_end_tests;
 
 #[cfg(test)]
 mod tests {

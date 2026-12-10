@@ -526,6 +526,22 @@ impl GameApp {
 
     // ---- presentation ----
 
+    // Resolve the first post-bout frame before consuming its menu inputs.
+    // Kept at the redraw boundary; this step does not need a window or painter.
+    fn resolve_results(&mut self) {
+        if let Some(rt) = self.runtime.as_ref().filter(|r| r.over()) {
+            if self.flow.story.is_some() {
+                if self.flow.screen == Screen::Match {
+                    self.pending_nav = MenuNav::default();
+                    self.discard_ui_edges = true; // Discard combat edges on the first post-bout draw.
+                    self.flow.story_match_over(rt.m.winner);
+                }
+            } else {
+                self.flow.note_match_over();
+            }
+        }
+    }
+
     fn draw(&mut self, el: &ActiveEventLoop) {
         let Some(window) = self.window.clone() else { return };
         let now = Instant::now();
@@ -545,18 +561,7 @@ impl GameApp {
             self.acc = 0.0;
         }
 
-        // Results as soon as the bout is over (README item 4).
-        if let Some(rt) = self.runtime.as_ref().filter(|r| r.over()) {
-            if self.flow.story.is_some() {
-                if self.flow.screen == Screen::Match {
-                    self.pending_nav = MenuNav::default();
-                    self.discard_ui_edges = true; // Discard combat edges on the first post-bout draw.
-                    self.flow.story_match_over(rt.m.winner);
-                }
-            } else {
-                self.flow.note_match_over();
-            }
-        }
+        self.resolve_results();
 
         // Menu pulses outside combat get host-side sounds (the ui is silent).
         let nav = std::mem::take(&mut self.pending_nav);
