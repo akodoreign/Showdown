@@ -262,6 +262,17 @@ impl RigSnapshot {
         self.index.iter().find(|(n, _)| n == canonical).map(|(_, i)| *i)
     }
 
+    /// Fighter-space orientation of the parent basis for a driven joint.
+    pub(crate) fn pose_parent_rotation(&self, locals: &[Transform], mut i: usize) -> Quat {
+        let mut rotation = Quat::IDENTITY;
+        while let Some(parent) = self.parent[i] {
+            rotation = locals[parent].rotation * rotation;
+            i = parent;
+        }
+        let (_, root, _) = self.root_base[i].to_scale_rotation_translation();
+        (root * rotation).normalize()
+    }
+
     /// Compose world matrices from local transforms exactly like
     /// `Rig::update_world`: `world[i] = (parent.world | root_base[i]) · local`.
     pub fn compose_worlds(&self, locals: &[Transform], out: &mut [Mat4]) {

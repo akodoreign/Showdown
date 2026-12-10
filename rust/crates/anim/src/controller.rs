@@ -3,15 +3,11 @@
 //! Design reference: js/anim/humanoid-playback.js (`combatPlayback`,
 //! `clubLayer`, `playNeutral`, `playUpper`), with js/anim/local-motions.js
 //! (`nativePose`, `motionAvailable`) and js/anim/four-kicks.js / leg-sweep.js /
-//! evasion-pose.js for the move tables. The JS composites upper-body clip
-//! overlays on top of a procedural base pose (animator.js); this runtime has no
-//! procedural base, so it selects ONE full-body clip source per frame and
-//! crossfades between sources — every pack record is baked full-body for all 15
-//! fighters (generic casting), which makes the single-source model both simpler
-//! and closer to the authored motion. The one exception stays an overlay: the
-//! nodachi hold-guard slerps only the upper bones over the locomotion take
-//! (:978-995), exactly like the JS — legs keep playing underneath. Deliberate
-//! deviations (ADR-012 upgrade-first), each verified against the JS source:
+//! evasion-pose.js for the move tables. Fight-phase standing neutral uses a
+//! procedural equipped stance plus eligible upper-body-only motion. Other
+//! states retain the authored full-body source, including the previous-source
+//! fallback; nodachi hold-guard overlays upper bones over locomotion.
+//! Deliberate deviations (ADR-012 upgrade-first), verified against JS:
 //!
 //! * **Locomotion for everyone.** JS drives Sachiko's walk/dash from the
 //!   `clubEntries` clips with a distance-locked phase and gives every other
@@ -25,9 +21,9 @@
 //! * **Hitstun default.** JS skips the reaction overlay when `visualHitRole`
 //!   is unset (:970); here [`MatchContext::hit_role`] defaults to Standing so
 //!   every hitstun maps to a clip.
-//! * **Weapon idles for unmapped weapons.** yari/bo/tetsubo have no entry in
-//!   JS `neutralByWeapon` (:675-676); they get the `2hand-idle` loop here so
-//!   the fighter always presents a stance.
+//! * **Full-body scene/getup fallback.** Non-fight presentations and the
+//!   previous-source gap path retain the former stand-in `2hand-idle` where
+//!   applicable. Fight-phase neutral does not use it for yari or bo.
 //! * **Uniform foot grounding.** JS seats only inside specific layers; here
 //!   every grounded source is seated with the record's own per-frame contact
 //!   flags and `support` field, using the exact `nativePose` probe rules
@@ -68,6 +64,8 @@ use rokugan_sim::model::FighterDef;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
+
+mod neutral;
 
 /// Crossfade length in sim ticks — the JS club layer's `clubBlend += .20`
 /// (humanoid-playback.js:918). Sources with an authored envelope ignore it.
@@ -267,6 +265,19 @@ struct Clocks {
     guard_ticks: f64,
 }
 
+type GuardSample = (Arc<MotionClip>, f32, f64);
+
+// Standing neutral is a display pose, not the input to legacy fallback / attack
+// blends. The old current pose is a pure function of this pick, the source
+// entry snapshot (`from`) and weight. Defer evaluating it until a non-neutral
+// source needs that snapshot, so we never sample the full donor on an idle tick.
+struct DeferredNeutral {
+    pick: Pick,
+    guard: Option<GuardSample>,
+    weight: f64,
+    swap_before: bool,
+}
+
 /// Per-fighter animation state machine driving a bound rig.
 pub struct AnimationController {
     fighter_id: String,
@@ -289,6 +300,8 @@ pub struct AnimationController {
     last_key: Option<(u64, u64)>,
     cached: Option<PoseFrame>,
     sel: SelInfo,
+    neutral: Option<neutral::NeutralPose>,
+    deferred: Vec<DeferredNeutral>,
     // Scratch (reused across frames).
     a: Vec<Transform>,
     b: Vec<Transform>,
@@ -316,6 +329,8 @@ impl AnimationController {
             last_key: None,
             cached: None,
             sel: SelInfo::default(),
+            neutral: None,
+            deferred: Vec::new(),
             a: Vec::new(),
             b: Vec::new(),
         })
@@ -344,6 +359,8 @@ impl AnimationController {
         self.buf_out = snap.rest.clone();
         self.a = vec![snap.rest[0]; n];
         self.b = vec![snap.rest[0]; n];
+        self.neutral = Some(neutral::NeutralPose::new(&snap));
+        self.deferred.clear();
         self.snap = Some(Rc::new(snap));
         self.src.clear();
         self.ramp = 1.0;
@@ -355,7 +372,9 @@ impl AnimationController {
         if let Some(snap) = &self.snap {
             self.from.clone_from(&snap.rest);
             self.current.clone_from(&snap.rest);
+            self.neutral = Some(neutral::NeutralPose::new(snap));
         }
+        self.deferred.clear();
         self.src.clear();
         self.ramp = 1.;
         self.clocks = Clocks::default();
@@ -570,72 +589,51 @@ impl AnimationController {
             self.frozen = Some(pick.clone());
         }
 
-        // --- sample the target -------------------------------------------------
-        let n = snap.bone_count;
-        let sampled = pick.clip.clone();
-        if let Some(clip) = &sampled {
-            Self::sample_clip(&snap, &self.bone_ix, clip, pick.t, pick.travel, &mut self.a);
-            // Idle loop seam: slerp toward `seam_t` over the clip's end.
-            if pick.seam_w > 0.0 {
-                if let Some(st) = pick.seam_t {
-                    Self::sample_clip(&snap, &self.bone_ix, clip, st, pick.travel, &mut self.b);
-                    for i in 0..n {
-                        self.a[i] = blend_transform(&self.a[i], &self.b[i], pick.seam_w);
-                    }
+        let guard_ov = guard_ov.filter(|(_, _, w)| *w > 0.0
+            && matches!(f.state, State::Idle | State::Walk)
+            && pick.clip.is_some()
+            && pick.gap_note.is_empty()
+            && !pick.id.starts_with("round:"));
+        let equipped_idle = ctx.phase == "fight" && f.state == State::Idle && f.grounded() && !f.hidden;
+        if !equipped_idle {
+            self.neutral.as_mut().unwrap().leave();
+            // Materialize legacy history only after neutral stops displaying.
+            let mut history = std::mem::take(&mut self.deferred);
+            for previous in history.drain(..) {
+                if previous.swap_before {
+                    std::mem::swap(&mut self.from, &mut self.current);
                 }
+                self.sample_target(&snap, &previous.pick, previous.guard.as_ref());
+                self.blend_target(previous.weight);
             }
-            // Gameplay lead-in composite.
-            if let Some((lead_clip, lead_t, lead_w)) = pick.lead.clone() {
-                if lead_w > 0.0 {
-                    Self::sample_clip(&snap, &self.bone_ix, &lead_clip, lead_t, false, &mut self.b);
-                    for i in 0..n {
-                        self.a[i] = blend_transform(&self.a[i], &self.b[i], lead_w);
-                    }
-                }
-            }
-        } else {
-            // Rest pose (no source ever selected): the bind locals.
-            self.a.copy_from_slice(&snap.rest);
+            self.deferred = history;
         }
-
-        // --- nodachi guard overlay (upper-body-only composite) ---------------------
-        // JS (:986-995) slerps ONLY the masked upper bones toward the guard
-        // sample; legs and hips keep the locomotion take underneath. Never
-        // applied to gaps (held picks), round poses, or blockstun — the JS
-        // state gate is idle/walk (:978) and blockstun already plays the full
-        // guard clip here (documented deviation above).
-        if let Some((gclip, g_t, g_w)) = &guard_ov {
-            if *g_w > 0.0
-                && matches!(f.state, State::Idle | State::Walk)
-                && pick.clip.is_some()
-                && pick.gap_note.is_empty()
-                && !pick.id.starts_with("round:")
-            {
-                Self::sample_clip(&snap, &self.bone_ix, gclip, *g_t, false, &mut self.b);
-                for i in 0..n {
-                    if snap.upper_mask[i] {
-                        self.a[i] = blend_transform(&self.a[i], &self.b[i], *g_w);
-                    }
-                }
+        let changed = pick.id != self.src;
+        if changed {
+            if self.deferred.is_empty() {
+                std::mem::swap(&mut self.from, &mut self.current);
             }
-        }
-
-        // --- crossfade blend -----------------------------------------------------
-        if pick.id != self.src {
-            std::mem::swap(&mut self.from, &mut self.current);
             self.ramp = 0.0;
             self.src = pick.id.clone();
         }
         if new_tick {
+            self.neutral.as_mut().unwrap().tick();
             // JS: clubBlend advances +0.20 per new pf (:918), including the
             // capture frame itself (clubState reset at :917 happens first).
             self.ramp = (self.ramp + 1.0 / FADE_TICKS).min(1.0);
         }
-        let w = if pick.has_env { pick.env.clamp(0.0, 1.0) as f64 } else { smoothstep(f64::from(self.ramp), 0.0, 1.0) };
-        for i in 0..n {
-            self.buf_out[i] = blend_transform(&self.from[i], &self.a[i], w);
+        let w = if pick.has_env { pick.env.clamp(0.0, 1.0) } else { smoothstep(f64::from(self.ramp), 0.0, 1.0) };
+        if equipped_idle {
+            let frame = self.equipped_idle(f, &snap, new_tick, guard_ov.as_ref());
+            let swap_before = if changed { !self.deferred.is_empty() }
+                else { self.deferred.pop().is_some_and(|old| old.swap_before) };
+            self.deferred.push(DeferredNeutral { pick, guard: guard_ov, weight: w, swap_before });
+            self.cached = Some(frame.clone());
+            return Ok(frame);
         }
-        std::mem::swap(&mut self.current, &mut self.buf_out);
+        self.sample_target(&snap, &pick, guard_ov.as_ref());
+        self.blend_target(w);
+        let sampled = pick.clip.as_ref();
 
         // --- grounding (nativePose rules; local-motions.js:100-118) ---------------
         let fy = f.y as f32;
@@ -682,6 +680,72 @@ impl AnimationController {
         };
         self.cached = Some(frame.clone());
         Ok(frame)
+    }
+
+    fn equipped_idle(&mut self, f: &Fighter, snap: &RigSnapshot, new_tick: bool, guard: Option<&GuardSample>) -> PoseFrame {
+        let donor = self.boxing_guard().filter(|_| !f.disarmed).and_then(|folder| self.load(folder).map(|clip| (folder, clip)))
+            .or_else(|| neutral::donor_folder(f).and_then(|folder| self.load(folder).map(|clip| (folder, clip))));
+        let neutral = self.neutral.as_mut().unwrap();
+        neutral.base(f, snap, &self.bone_ix, &mut self.a);
+        let t = neutral.overlay(f, donor.as_ref().map(|(folder, clip)| (*folder, &**clip)), self.cached.as_ref(), new_tick, &self.bone_ix, &mut self.a);
+        if let Some((clip, time, weight)) = guard {
+            neutral::guard(clip, *time, *weight, &self.bone_ix, &mut self.a);
+        }
+        neutral.correct_stowed_arm(f, snap, &self.bone_ix, &mut self.a);
+        neutral.correct_standing_back(f, snap, &self.bone_ix, &mut self.a);
+        // The base always owns both feet. Donor foot-contact flags therefore
+        // have no bearing on ground seating, including at a donor loop seam.
+        let floor = snap.skinned_min_y(&self.a, &snap.foot_probes).unwrap_or(snap.floor);
+        let folder = donor.as_ref().map_or("-", |(folder, _)| *folder);
+        self.sel = SelInfo {
+            folder: folder.into(),
+            source: if donor.is_some() { format!("neutral:{folder}") } else { neutral::base_key(f).into() },
+            clip_time: t,
+            gap: false,
+            note: "",
+        };
+        PoseFrame {
+            bones: self.a.clone(),
+            skinning: snap.skin_from(&self.a),
+            root: RootPlacement { position: Vec3::new(f.x as f32, f.y as f32 - floor, f.z as f32), facing: f.facing as f32, yaw: MODEL_YAW },
+            clip: folder.into(),
+        }
+    }
+
+    /// The existing full-body target, used by non-neutral playback only.
+    fn sample_target(&mut self, snap: &RigSnapshot, pick: &Pick, guard: Option<&GuardSample>) {
+        if let Some(clip) = &pick.clip {
+            Self::sample_clip(snap, &self.bone_ix, clip, pick.t, pick.travel, &mut self.a);
+            if let Some(st) = pick.seam_t.filter(|_| pick.seam_w > 0.0) {
+                Self::sample_clip(snap, &self.bone_ix, clip, st, pick.travel, &mut self.b);
+                for (a, b) in self.a.iter_mut().zip(&self.b) {
+                    *a = blend_transform(a, b, pick.seam_w);
+                }
+            }
+            if let Some((lead_clip, lead_t, lead_w)) = pick.lead.as_ref().filter(|(_, _, w)| *w > 0.0) {
+                Self::sample_clip(snap, &self.bone_ix, lead_clip, *lead_t, false, &mut self.b);
+                for (a, b) in self.a.iter_mut().zip(&self.b) {
+                    *a = blend_transform(a, b, *lead_w);
+                }
+            }
+        } else {
+            self.a.copy_from_slice(&snap.rest);
+        }
+        if let Some((clip, time, weight)) = guard {
+            Self::sample_clip(snap, &self.bone_ix, clip, *time, false, &mut self.b);
+            for i in 0..snap.bone_count {
+                if snap.upper_mask[i] {
+                    self.a[i] = blend_transform(&self.a[i], &self.b[i], *weight);
+                }
+            }
+        }
+    }
+
+    fn blend_target(&mut self, weight: f64) {
+        for i in 0..self.current.len() {
+            self.buf_out[i] = blend_transform(&self.from[i], &self.a[i], weight);
+        }
+        std::mem::swap(&mut self.current, &mut self.buf_out);
     }
 
     /// The state → source resolution ladder. Order provenance:

@@ -80,8 +80,9 @@ fn expect_pose(ctrl: &AnimationController, frame: &PoseFrame, label: &str) {
     let sel = ctrl.selection();
     if sel.gap {
         assert!(GAP_NOTES.contains(&sel.note), "{label}: unknown gap note {:?}", sel.note);
+    } else if sel.folder == "-" {
+        assert!(sel.source.starts_with("neutral-base"), "{label}: only procedural neutral can be gap-free without a donor");
     } else {
-        assert_ne!(sel.folder, "-", "{label}: gap-free selection must have a folder");
         assert!(!sel.source.is_empty(), "{label}: gap-free selection must have a source key");
         assert!(
             ctrl.library().manifest().entry(&sel.folder).is_some(),
@@ -168,9 +169,8 @@ fn every_sim_state_maps_for_every_fighter() {
             pf = step_at(&mut ctrl, &mut f, pf, "fight", HitRole::Standing, &format!("{id}/idle"));
         }
         let idle_folder = ctrl.selection().folder.clone();
-        assert_ne!(idle_folder, "-", "{id}: idle must map to a clip");
 
-        // The idle folder must be this fighter's weapon take (JS table restated).
+        // The donor (if any) is selected by the equipped upper-body table.
         let expected_idle: &str = if id == "tamotsu" {
             "pro-sword-and-shield--sword-and-shield-idle"
         } else if def.weapon == "fists" && (id == "akuro" || id == "yosai") {
@@ -179,7 +179,8 @@ fn every_sim_state_maps_for_every_fighter() {
             match def.weapon {
                 "fists" => "fighting-idle",
                 "katana" => "great-sword--great-sword-idle",
-                "nodachi" | "yari" | "bo" | "tetsubo" => "2hand-idle",
+                "nodachi" | "tetsubo" => "2hand-idle",
+                "yari" | "bo" => "-",
                 "tanto" => "knife-idle",
                 "kodachi" => "pro-sword-and-shield--sword-and-shield-idle-4",
                 _ => "fighting-idle",
