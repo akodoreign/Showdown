@@ -196,9 +196,10 @@ Landed this session, each verified by the parent before commit:
 Open (release gates):
 - Late bracket bouts, Tomb morph through normal input, and ending/credits/unlock screens
   are NOT reached by scripted play (late-run CPU bouts defeated the d+j/l/i pressure cycle
-  within the retry cap; save shows `completed_runs: []`, all unlocks false). Options: a
-  difficulty-0 probe run, ADR-012 AI tuning, or leaning on the headless story-flow tests.
-  Audio still needs an ears pass (human gate).
+  within the retry cap; save shows `completed_runs: []`, all unlocks false). The difficulty-0
+  probe stopped before launch: AI maps 0 to tier 2; tier 1 is already the shipped minimum.
+  Hands-on play at tier 1 remains the normal-input gate; headless story-flow tests cover
+  logic separately. Audio still needs a listening pass.
 - Fixture QA visual notes triaged (`1591f35`; evidence
   `C:/Users/akodo/Showdown-QA/tomb-triage-9ed1754/{before,after}`): the backdrop seam
   was already fixed at HEAD by `7872af6` (pixel diff of the reproduced rows); the tell
@@ -209,10 +210,11 @@ Open (release gates):
   test, drives the six QA frames through production code into `TOMB_QA_DIR`). Diagnosed,
   not fixed: Blood Script's projectile is sim-confirmed at the capture tick but has **zero
   native draw path** (`FrameScene` carries no projectile channel) — feature gap against
-  the `docs/story-mode/02-iuchiban.md:56` spec, backlog; and the needle above the true-form
-  hand is pose-induced (bind-space GLB probe shows clean mirror-symmetric geometry) —
-  needs a posed per-bone dump then Blender re-authoring with the art owner; do not
-  blind-patch `boss_visual.rs`.
+  the `docs/story-mode/02-iuchiban.md:56` spec, backlog. The true-form hand needle was
+  traced to rigid finger stations under extreme donor curls. The rebuilt asset blends
+  adjacent knuckles: the exact CPU reproduction drops from 15 flagged triangles to 0.
+  The six-marker GPU fixture passes; close-up visual review remains open. No runtime
+  finger clamp was added.
 - Final ZIP rebuild at the final SHA + extended extracted verification, then release per
   ADR-011; interactive story and audio sign-off remain hold gates.
 - Painted-stage residual gaps are parked in `rust/docs/stages/painted_backdrops.md`: JS

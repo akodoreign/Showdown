@@ -4,7 +4,8 @@ Original Showdown art authored for the story-only final phase. The design source
 
 `author_true_form.py` builds the fitted humanoid from Showdown's named-joint contract and original pivot coordinates, then constructs and hand-weights the robe layers, hands, collar, lacquer shell, and brasswork. It paints the shared embedded base-color atlas procedurally, including the fissure; the game adds the animated mist separately. Application playback uses its already-installed roster motion samples, adapted by name and bind axes, or original procedural gestures when the normal clip does not exist. No clips are stored in this asset.
 
-- Runtime asset: `true-form.glb`, 558,324 bytes, SHA-256 `972fc3e94a87de21a6392ff31d6a65936752d0f3ce1967627a58506358b34b26`.
+- Runtime asset: `true-form.glb`, 558,324 bytes, SHA-256 `90cd9b29ddb0cb8ef9aa4f75456e7049e0919ba1316b3e264aa050c90e5d5133`.
+- The middle finger stations blend 50/50 across adjacent joints on both hands to prevent tearing under transferred donor curls. This is a weight-only change; the runtime does not clamp finger articulation.
 - Authored height: 2.153 m, Y-up/+Z-facing, soles at Y=0; one `Body_Base` skin primitive, 7,508 triangles, 65 canonical joints, and an embedded 1024×768 base-color PNG.
 - Produced with Blender 5.3.0 (`02f0899d78e3`) in background mode. From the repo root with `SHOWDOWN_ART_SCRATCH` set to an external scratch directory:
 

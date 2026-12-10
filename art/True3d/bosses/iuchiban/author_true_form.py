@@ -237,7 +237,13 @@ for s,side in [(1,'Left'),(-1,'Right')]:
         for k in range(4):
             x,y,z=P[f'{side}Hand{finger}{k+1}']
             rad = (.017 if finger!='Pinky' else .013) * (1-.21*k)
-            rr.append((abs(x),z,y,rad,rad,W(f'Hand{finger}{min(k+1,3)}')))
+            # Blend across the middle knuckles so deep donor curls don't tear
+            # a whole loft band between rigidly weighted stations.
+            if k in (1, 2):
+                wgt = W(f'Hand{finger}{k}', f'Hand{finger}{k+1}', .5)
+            else:
+                wgt = W(f'Hand{finger}{min(k+1,3)}')
+            rr.append((abs(x),z,y,rad,rad,wgt))
         loft(rr,6,axis='x',sign=s,n=10,panels=lambda k,j,n: 4 if k==2 else 5)
 
 # Skull/hood behind a completely featureless lacquer shell. No donor facial geometry.
