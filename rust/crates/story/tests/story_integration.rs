@@ -17,7 +17,74 @@ use rokugan_story::iuchiban::{
     ActiveForm, BossEvent, BossFrame, BossPhase, BossSetup, PhaseMachine, SHARED_HP_POOL,
     TELEGRAPH_FRAMES,
 };
+use rokugan_story::model::{beat, f, npc};
 use rokugan_story::roster::PLAYABLE;
+use rokugan_story::{Beat, content, talks};
+
+#[test]
+fn sayo_ending_plays_the_dock_tag_after_renseis_cutaway() {
+    let run = bracket::run_for("sayo").unwrap();
+    assert_eq!(
+        run.player_path(),
+        [
+            ("haruki", Some("P9")),
+            ("shizue", Some("P15")),
+            ("tamotsu", Some("P5")),
+        ],
+    );
+    let qf2 = run.meanwhile(bracket::MeanwhileStage::Qf234)[0];
+    assert_eq!(
+        (qf2.winner, qf2.loser, qf2.talk),
+        ("shizue", "rensei", Some("P2")),
+    );
+    let p2 = talks::by_id(qf2.talk.unwrap()).unwrap();
+    assert!(
+        p2.cutaway_lines()
+            .iter()
+            .take(2)
+            .any(|l| l.speaker.fighter_id() == Some("rensei"))
+    );
+
+    let ending = &content::by_fighter("sayo").unwrap().ending;
+    assert_eq!(ending.id, "sayo.ending");
+    assert_eq!(ending.loc.stage, Some("river_bridge"));
+    let kenta = beat(npc("Kenta"), "Sayo-nee? Why are you holding a sword?");
+    assert!(ending.beats.contains(&kenta));
+    let dock_tail = [
+        Beat::Direction(
+            "The village, a month later: a new boat, painted with a wave. \
+             On the dock, Sayo runs a thumb along the borrowed blade.",
+        ),
+        beat(
+            f("sayo"),
+            "The Kakita teach one strike. Papa never learned the ronin's: strike first.",
+        )
+        .with_staging("to_no_one"),
+        beat(f("sayo"), "I did.").with_staging("beat"),
+        Beat::Direction("Sayo eats soup on the dock."),
+        beat(
+            f("sayo"),
+            "The man in the mask got away. A Scorpion's got a box for him.",
+        )
+        .with_staging("to_the_old_woman"),
+        beat(f("sayo"), "Don't worry. I'll go borrow it if she loses it.").with_staging("beat"),
+    ];
+    assert!(
+        ending.beats.ends_with(&dock_tail),
+        "missing or reordered dock beats",
+    );
+
+    for other in content::all()
+        .iter()
+        .filter(|chapter| chapter.fighter != "sayo")
+    {
+        assert!(
+            !other.ending.beats.contains(&dock_tail[1]),
+            "{} received Sayo's dock tag",
+            other.fighter,
+        );
+    }
+}
 
 // ---------------------------------------------------------------------------
 // harness: no-op hooks + silent input (the sim's own tests use the same shape)
