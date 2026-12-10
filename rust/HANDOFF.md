@@ -1,6 +1,6 @@
 # Rust port — handoff
 
-Updated at HEAD `f6a986c`, branch `Qwen-4-test`. Current state is the
+Updated at HEAD `f8c9dec`, branch `Qwen-4-test`. Current state is the
 **"State (latest)"** section below; earlier sections are history.
 
 **Release plan (ADR-011):** no interim release. The next GitHub release is the
@@ -119,7 +119,7 @@ Known open items:
 - Motion-pack clips still name old body sha256; roster-receipt keeps previous_glb_sha256
   for compatibility.
 
-## State (latest — HEAD `f6a986c`)
+## State (2026-12-10 ~03:00 — HEAD `f6a986c`)
 
 Suite **363 passed / 0 failed / 5 ignored (GPU-only) / 0 warnings** (parent-verified at
 `f6a986c`). CI green on Windows/macOS/Linux. Nothing published.
@@ -224,11 +224,75 @@ Open (release gates):
 - Older open items: wardrobe equipping/preview, 23 orphan .ogg files, motion-pack stale
   body shas, shrine interior reads as a blank plane in one shot.
 
+## State (latest — HEAD `f8c9dec`)
+
+Suite **386 passed / 0 failed / 6 ignored (GPU-only) / 0 warnings** (parent-verified at
+`f8c9dec`). Packaging unittests green. Everything pushed on `Qwen-4-test`. Nothing published.
+
+Landed since `f6a986c`, each parent-verified before commit:
+- **Iuchiban finger-weight blend** (`d46135c`) + fixture QA re-run at HEAD:
+  `tomb_fixture_gpu_qa_markers` passes; grounding holds (min_y -0.0001 on every frame). The
+  close-up hand review is done (evidence crops
+  `scratch/showdown-farfx-f8c9dec/qa-hands/`): gross spikes/pinching are gone; only thin
+  residual needle slivers remain at the fingertips of extended hands in dark light. The
+  optional 60-degree relative knuckle clamp in `boss_visual.rs` is deferred as a user
+  decision — low severity at gameplay distance.
+- **Sayo's optional dock ending beat** (`ae1a838`).
+- **Layered backdrops preferred over the depth fallback** (`46a345f`): stage resolution is
+  now layered -> calibrated depth -> diorama (explicit `--stage-mode 3d` still wins),
+  mirroring js/backdrop.js:64-77, with a per-stage FarSlot extension point for far-layer
+  effects; the packaging allowlist admits `_far.webp`/`_middle.webp`.
+- **Dragon apron + opt-in depth smoothing** (`5e6f595`): the frozen JS `APRON` table is
+  mirrored on the depth tier only (dragon_monastery [1.6, 2.4]; every other stage keeps the
+  native [0, 2.6] fold and 0.60 darkening), and load-time depth smoothing lands as an
+  R16Float path behind `ROKUGAN_SMOOTH_PAINTED_DEPTH=1`. Tomb witness gate: archived ==
+  fresh pin == patched-off exactly; the candidate moves only top-third scenery (88,433 px,
+  max delta 39) with zero near-floor change and identical alpha; vision found no
+  halo/banding/seam/warp; inverted-depth witnesses pass in both modes. A portrait probe
+  (720x1280) proved the apron fold fires confined to the front-floor band (92,695 px at
+  y>=1151) when the camera sees floor in front of the painting's bottom edge — the default
+  16:9 framing never reaches over>0, so its zero diff is correct JS parity.
+- **Set-pieces phase 1** (`c88de22`, `08aff89`): deterministic fight-hook bus
+  (round_start / super_flash / big_hit / ko / round_index), pause-aware presentation clock
+  and round-based time-of-day state; generated steppe art committed (Persimmon + oni-hand
+  meshes, Wan grass/hawk/cloud-camp loops, manifest); `rust/docs/stages/set_pieces.md` is
+  now tracked. Pilot placement is an in-flight lane (below).
+- **Kaiu/Tomb far-layer effects** (`f8c9dec`): CPU-side deterministic schedules
+  (`render/src/backdrop/far_effects.rs`) drive the layered far hook through a packed tail on
+  the existing group-1/binding-3 uniform. Tomb: 36 trap anchors, six shapes, wrapping
+  chains; Kaiu: parity against frozen js/kaiu-siege.js (ash fields, fire-stone arcs,
+  13-arrow volleys, jade flashes). Story wake latches 0 / 0.4 / 1 per boss phase; all
+  schedules hold through freeze/hitstop/KO slow and never advance from render calls.
+  Additive light is capped (+0.12 linear RGB Kaiu; Tomb 0.154-0.224 pre-grade). A/B witness
+  vs `08aff89`: the kakita_garden control is pixel-identical (0/921600 changed), Kaiu
+  animates across ticks (3.5-7.4% of pixels, max delta <=92), and the Tomb fires sparse
+  event flashes plus a soft right-margin glow with no artifact edges (the baseline has zero
+  warm light there). Still-frame gate passed; the motion playback review is the human gate.
+  Evidence: `scratch/showdown-farfx-f8c9dec/`, A/B baseline `scratch/showdown-farfx-ab/`.
+
+In flight (three delegated lanes, external archives of `f8c9dec`, patch+HANDOFF
+deliverables; the lead merges after review): Blood Script projectile draw path — the fixture
+trace confirms the sim spawns the projectile with full state at tick 763, so the gap is
+render-only; Unicorn Steppe pilot placement (Persimmon + Wan cards on `unicorn_steppe` via
+the phase-1 bus); mode-parity audit + attract tour (or training hitbox draw).
+
+Open (release gates):
+- Human gates unchanged: hands-on play at tier 1 through the ending/credits/unlocks, the
+  audio ears pass, and the far-effects motion playback review. Blood Script protrusion
+  re-check follows its lane merge.
+- Final ZIP rebuild at the final SHA + extended extracted verification, then release per
+  ADR-011.
+- Painted-stage residual gaps: the JS layered mode, depth smoothing and apron table are now
+  closed (`46a345f`, `5e6f595`); unicorn_steppe's weak CPU-depth percentiles still await art
+  review (the steppe pilot placement will exercise it).
+- Older open items: wardrobe equipping/preview, 23 orphan .ogg files, motion-pack stale
+  body shas, shrine interior reads as a blank plane in one shot.
+
 ## Workflow (unchanged)
 
 Per unit: implement -> `cargo test --workspace` from rust/ (log to file, check EXIT +
 warning count) -> append CHANGELOG-live.md through Python with CRLF-purity asserts
-(currently 76 CRLF lines) -> commit explicit paths (never `git add -A`; rust/target is
+(currently 78 CRLF lines) -> commit explicit paths (never `git add -A`; rust/target is
 gitignored now) -> push with GIT_TERMINAL_PROMPT=0. Subagents never commit; the parent
 reviews and commits. Do not pin subagents to Opus (`option: deep`) — the user is out of
 Anthropic tokens; default route only.
