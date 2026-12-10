@@ -21,6 +21,8 @@ use blood_script::{BloodScriptFrame, BloodScriptPass};
 use crate::steppe::SteppeFrame;
 
 mod steppe;
+mod wire_overlay;
+pub use wire_overlay::WireRect;
 
 /// Renderer error (adapter/device/surface creation, palette validation, readback).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -274,6 +276,7 @@ pub struct Renderer {
     mirrored_pipeline: wgpu::RenderPipeline,
     shadow_pipeline: wgpu::RenderPipeline,
     post_pipeline: wgpu::RenderPipeline,
+    wire_overlay_pipeline: Option<wgpu::RenderPipeline>,
 
     fighters: Vec<GpuFighter>,
     arenas: Vec<GpuArena>,
@@ -624,6 +627,7 @@ impl Renderer {
             mirrored_pipeline,
             shadow_pipeline,
             post_pipeline,
+            wire_overlay_pipeline: None,
             fighters: Vec::new(),
             arenas: Vec::new(),
             slots: Vec::new(),
@@ -831,7 +835,7 @@ impl Renderer {
         Ok(())
     }
 
-    fn encode(&mut self, scene: &FrameScene, output: &wgpu::TextureView, manual_srgb: bool, blood_mist: Option<Vec3>, steppe: Option<&SteppeFrame>) -> Result<wgpu::CommandEncoder, RenderError> {
+    fn encode(&mut self, scene: &FrameScene, output: &wgpu::TextureView, manual_srgb: bool, blood_mist: Option<Vec3>, steppe: Option<&SteppeFrame>, wire_rects: &[WireRect]) -> Result<wgpu::CommandEncoder, RenderError> {
         // Validate and upload per-fighter uniforms.
         while self.slots.len() < scene.fighters.len() {
             let s = self.draw_slot();
@@ -994,6 +998,17 @@ impl Renderer {
             pass.set_pipeline(&self.post_pipeline);
             pass.set_bind_group(0, &self.targets.post_bind, &[]);
             pass.draw(0..3, 0..1);
+            if !wire_rects.is_empty() {
+                // Draw after tonemapping, into the same depth-free output pass.
+                let vertices = wire_overlay::vertices(wire_rects, scene.camera.view_proj(self.aspect()), manual_srgb);
+                let buffer = self.buffer("scene wire vertices", bytemuck::cast_slice(&vertices), wgpu::BufferUsages::VERTEX);
+                let pipeline = self.wire_overlay_pipeline.get_or_insert_with(|| {
+                    wire_overlay::pipeline(&self.device, self.output_format)
+                });
+                pass.set_pipeline(pipeline);
+                pass.set_vertex_buffer(0, buffer.slice(..));
+                pass.draw(0..vertices.len() as u32, 0..1);
+            }
         }
         Ok(enc)
     }
@@ -1012,9 +1027,21 @@ impl Renderer {
 
     /// Draw optional match-local presentation; none of it persists across frames.
     pub fn render_with_presentation(&mut self, scene: &FrameScene, origin: Option<Vec3>, steppe: Option<&SteppeFrame>) -> Result<(), RenderError> {
+        self.render_with_wire_overlay(scene, origin, steppe, &[])
+    }
+
+    /// As [`Self::render_with_presentation`], with depth-free, world-space
+    /// wire rectangles over the finished scene. An empty slice does no overlay work.
+    pub fn render_with_wire_overlay(
+        &mut self,
+        scene: &FrameScene,
+        origin: Option<Vec3>,
+        steppe: Option<&SteppeFrame>,
+        wire_rects: &[WireRect],
+    ) -> Result<(), RenderError> {
         if let Some(out) = &self.targets.output {
             let view = out.create_view(&Default::default());
-            let enc = self.encode(scene, &view, false, origin, steppe)?;
+            let enc = self.encode(scene, &view, false, origin, steppe, wire_rects)?;
             self.queue.submit([enc.finish()]);
             return Ok(());
         }
@@ -1035,7 +1062,7 @@ impl Renderer {
         };
         let manual = s.config.format.remove_srgb_suffix() == s.config.format;
         let view = frame.texture.create_view(&Default::default());
-        let enc = self.encode(scene, &view, manual, origin, steppe)?;
+        let enc = self.encode(scene, &view, manual, origin, steppe, wire_rects)?;
         self.queue.submit([enc.finish()]);
         self.queue.present(frame);
         Ok(())

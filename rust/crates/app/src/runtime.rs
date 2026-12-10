@@ -735,8 +735,39 @@ impl MatchRuntime {
         t.dummy_t = 0.0;
     }
 
-    /// Toggle training hitbox display. The sim tracks the flag; drawing the
-    /// boxes is a documented gap (no render seam for debug volumes yet).
+    /// Read the current dojo rectangles without advancing or modifying the sim.
+    pub fn training_boxes(&self) -> Vec<rokugan_render::WireRect> {
+        if self.m.phase != "fight" || !self.m.train.as_ref().is_some_and(|t| t.boxes) {
+            return Vec::new();
+        }
+
+        let mut boxes = Vec::with_capacity(4);
+        for f in &self.m.f {
+            // The native diorama seats fighters on physical stage support.
+            // Apply only that visual translation, not pose or rig offsets.
+            let ground = self.floor.as_ref()
+                .and_then(|floor| floor.at(f.x as f32, f.z as f32))
+                .unwrap_or(0.0);
+            let z = (f.z + 0.02) as f32;
+            // TrainViz shows the neutral hurtbox and the full same-lane reach,
+            // not a box adjusted for this opponent's move or depth gap.
+            let hit = if f.is_active() { f.hitbox(0.0) } else { None };
+            for (bounds, srgb) in [(f.hurtbox(None), [0x39, 0xd7, 0xff]), (hit, [0xff, 0x33, 0x55])] {
+                if let Some(b) = bounds {
+                    boxes.push(rokugan_render::WireRect {
+                        min: [b.x0 as f32, b.y0 as f32 + ground],
+                        max: [b.x1 as f32, b.y1 as f32 + ground],
+                        z,
+                        srgb,
+                        alpha: 0.95,
+                    });
+                }
+            }
+        }
+        boxes
+    }
+
+    /// Toggle training hitbox display; the render hook reads this flag.
     pub fn toggle_boxes(&mut self) {
         if let Some(t) = self.m.train.as_mut() {
             t.boxes = !t.boxes;
