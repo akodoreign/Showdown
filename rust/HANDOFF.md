@@ -342,7 +342,7 @@ Open (release gates):
 - Older open items: wardrobe equipping/preview, 23 orphan .ogg files, motion-pack stale body shas,
   shrine interior reads as a blank plane in one shot.
 
-## State (latest — HEAD `a85e1e0`)
+## State (2026-12-10 ~09:35 — HEAD `a85e1e0`)
 
 Suite **417 passed / 0 failed / 6 ignored (GPU-only) / 0 warnings** (trajectory across the
 wave: 405 -> 406 -> 413 -> 417, parent-verified at each merge). Packaging unittests green.
@@ -385,6 +385,45 @@ Open (release gates):
 - Older open items: wardrobe equipping/preview (lane being dispatched), orphan .ogg inventory +
   motion-pack stale body shas (audit lane), the shrine interior blank-plane shot, and
   unicorn_steppe's weak CPU-depth percentiles awaiting art review.
+
+## State (latest — HEAD `7462007`)
+
+Suite **427 passed / 0 failed / 6 ignored (GPU-only) / 0 warnings** (wave-3 trajectory:
+417 -> 422 (traincli) -> 427 (wardrobe), parent-verified at each merge; both lane pins also
+measured 422/0/6/0 in their own exports). Everything pushed on `Qwen-4-test`
+(`cd584be -> 291582a -> 7462007`, origin ls-remote verified). Nothing published.
+
+- **traincli (astra, `291582a`)**: `--training on|off` through cli.rs / headless.rs / game.rs —
+  native smoke and windowed launch can select Basic Training; default/omitted is
+  byte-identical to the previous behavior; the Training smoke receipt prints its overlay-box
+  count (two boxes of valid extents at 120 and 600 ticks, seed-stable repeats); invalid values
+  exit 2 naming the value. Closes no mode gap by itself but makes Training reachable from CLI
+  receipts for QA.
+- **wardrobe (sol, `7462007`)**: Title > Wardrobe — all 15 fighters x 4 catalogued looks with
+  static CPU bind-pose textured previews; per-player-slot picks are session-local and flow
+  through `MatchSetup.outfits` into Versus/CPU/Training (Road/Story/Tour keep their own picks);
+  unknown, foreign-fighter, missing or structurally incompatible packages fall back to Stock
+  with all-or-nothing mounting. All 60 garment GLBs (143.8 MB, exact catalog sha matches)
+  verified mounted on the stock rig; a 600-tick seeded stock-vs-dressed replay matched sim state
+  and RNG. Closes the wardrobe item from the section above. **Packager note**: the Windows ZIP
+  still excludes outfit GLBs (catalog ships), so packaged builds fall back to Stock — a
+  packopts lane (`deleg_1faaea78`, base `cd584be`) is measuring bundle-all / curated-subset /
+  keep-excluded behind a default-OFF opt-in plus packaging tests; the release owner decides.
+- **hygiene audit (sol, report-only — no patch by design)**: of 813 tracked .ogg files, 7 of the
+  23 historical suspects are Rust-referenced (`Sfx::EXTRA`) and stay; 16 are runtime orphans
+  (buff/heal/shout/special takes) that the packager still ships — 257 KB, prune-or-keep deferred
+  to release prep. Motion pack: all 1,005 clip `targetSha256` values match the v0.91.2 mesh bytes
+  and each receipt's `previous_glb_sha256`, so zero stale under the native verifier's policy;
+  relabeling to current-body hashes would falsify bake provenance and fail `motion_policy()`.
+  Native/legacy-JS acceptance policies differ (`anim/library.rs` accepts Previous, js only
+  glb_sha256) — documented, no change. Evidence: scratch/showdown-hygiene/REPORT.md (1,950 lines)
+  + evidence/*.csv. Closes the .ogg/motion-sha item from the section above.
+
+Open after wave 3: GPU visual check of wardrobe previews and equipped looks in a live window
+(rides the human-gate session with farfx playback review, Steppe motion, Road and Training
+overlay); shrine interior blank-plane shot; unicorn_steppe weak CPU-depth percentiles; the ZIP
+outfit-GLB decision; all standing human gates (story-win audio ears pass, ending/credits/Tomb
+morph via normal input, set-piece rollout).
 
 ## Workflow (unchanged)
 
