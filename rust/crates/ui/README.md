@@ -44,9 +44,9 @@ persistence, and renderer. Nothing in `Ui` advances the simulation.
    entry screen. Render outfit IDs are included in the match request; the
    existing renderer does not yet equip wardrobe overlays. The browse screen
    shows the fighter portrait and catalog metadata, not an outfit mesh preview.
-6. Use `Screen::Tour` with `tour_segment` from the host scheduler. `TourAdvance`
-   skips to the next host segment; Back exits to Title. The overlay neither
-   spawns CPU demos nor schedules them; U8 owns both.
+6. Use `Screen::Tour` with the current `tour_segment` from the host scheduler.
+   The overlay shows the bout HUD and a noninteractive caption; U8 handles
+   idle entry, exits on input, and all bout scheduling.
 
 ## Same-window render hook
 

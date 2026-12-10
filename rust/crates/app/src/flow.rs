@@ -2,7 +2,7 @@
 //!
 //! `Ui::render` reports [`FrameAction`]s; [`Flow`] mirrors them into a
 //! [`Screen`]/[`Mode`] state and returns the [`FlowEffect`] the game must
-//! execute (build/stop/restart a match, apply settings, advance the tour).
+//! execute (build/stop/restart a match or apply settings).
 //! Keeping the transition table here — no winit, no GPU, no assets — makes the
 //! mode machine unit-testable headlessly (see `tests` below).
 
@@ -22,8 +22,6 @@ pub enum FlowEffect {
     StopMatch,
     /// Options were applied: wire audio buses + keybinds + video and persist.
     ApplySettings(Box<Settings>),
-    /// Attract tour: advance to the next demo segment.
-    TourNext,
     /// Dojo control from the training screen.
     Training(TrainingAction),
     StorySfx(&'static str),
@@ -153,7 +151,7 @@ impl Flow {
                 FlowEffect::RestartMatch { fresh: true }
             }
             FrameAction::Training(t) => FlowEffect::Training(t),
-            FrameAction::TourAdvance => FlowEffect::TourNext,
+
             FrameAction::ApplySettings(s) => FlowEffect::ApplySettings(s),
         }
     }
@@ -177,10 +175,9 @@ impl Flow {
         }
     }
 
-    /// The sim steps only on the Match screen (Pause freezes it, Results are
-    /// post-bout, everything else has no bout running).
+    /// Match and attract run live bouts. Pause and post-bout screens do not.
     pub fn sim_active(&self) -> bool {
-        self.screen == Screen::Match
+        matches!(self.screen, Screen::Match | Screen::Tour)
     }
 }
 
@@ -242,10 +239,9 @@ mod tests {
     }
 
     #[test]
-    fn training_and_tour_and_settings_pass_through() {
+    fn training_and_settings_pass_through() {
         let mut f = Flow::new();
         assert!(matches!(f.apply(FrameAction::Training(TrainingAction::Step)), FlowEffect::Training(TrainingAction::Step)));
-        assert!(matches!(f.apply(FrameAction::TourAdvance), FlowEffect::TourNext));
         let s = Box::new(Settings::default());
         match f.apply(FrameAction::ApplySettings(s.clone())) {
             FlowEffect::ApplySettings(got) => assert_eq!(got.video.resolution, s.video.resolution),

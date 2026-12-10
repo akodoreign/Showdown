@@ -32,6 +32,11 @@ impl Menus {
         self.menu = menu;
         self.cursor = 0;
     }
+    /// Only the main title menu can idle into a demo (not chapters or credits).
+    pub(super) fn on_main_menu(&self) -> bool {
+        self.menu == Menu::Title
+    }
+
     pub(super) fn finish_story(&mut self, credits: bool) {
         self.open(if credits {
             Menu::Credits
@@ -79,6 +84,11 @@ impl GameApp {
     }
 
     pub(super) fn apply_ui_action(&mut self, action: FrameAction) {
+        if matches!(action, FrameAction::Navigate(Screen::Tour)) {
+            // An egui click/key can select Tour on a redraw with no fixed
+            // ticks. That input belongs to the title, not the next Tour tick.
+            self.window_activity = false;
+        }
         if matches!(
             action,
             FrameAction::Navigate(Screen::Title) | FrameAction::Quit

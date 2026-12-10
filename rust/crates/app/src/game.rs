@@ -14,7 +14,6 @@ use rokugan_audio::hooks::AudioMatchHooks;
 use rokugan_audio::{AudioEngine, MenuSound};
 use rokugan_input::{InputHub, MenuNav};
 use rokugan_render::Renderer;
-use rokugan_sim::data::ROSTER;
 use rokugan_sim::matchsim::Training;
 use rokugan_ui::{AppFlow, MatchSetup, Mode, Screen, Settings, TrainingAction, Ui, egui, egui_winit};
 use winit::application::ApplicationHandler;
@@ -34,6 +33,7 @@ use crate::{app_root, motion_root};
 use crate::boss::BossBout;
 use rokugan_story::{EndingKind, iuchiban::{ActiveForm, BossSetup}};
 mod menu;
+mod tour;
 use menu::Menus;
 
 /// One fixed sim tick (seconds). The sim is deterministic per tick; wall-clock
@@ -110,8 +110,8 @@ struct GameApp {
     last: Instant,
     start: Instant,
     frames: u64,
-    tour_seg: usize,
-    tour_live: bool,
+    tour: tour::Tour,
+    window_activity: bool,
     current_seed: u32,
     step_request: bool,
     render_warned: bool,
@@ -137,6 +137,16 @@ impl GameApp {
             }
         };
         let hub = InputHub::new(save.settings.input.clone());
+        Self::from_session(cli, root, save_file, save, hub)
+    }
+
+    fn from_session(
+        cli: &Cli,
+        root: PathBuf,
+        save_file: Option<PathBuf>,
+        save: SaveFile,
+        hub: InputHub,
+    ) -> Result<Self, String> {
         let asset_root = rokugan_audio::AssetRoot::discover();
         let engine = if cli.no_audio {
             AudioEngine::headless(save.settings.audio.clone(), asset_root)
@@ -176,8 +186,8 @@ impl GameApp {
             last: Instant::now(),
             start: Instant::now(),
             frames: 0,
-            tour_seg: 0,
-            tour_live: false,
+            tour: tour::Tour::default(),
+            window_activity: false,
             current_seed,
             step_request: false,
             render_warned: false,
@@ -278,19 +288,22 @@ impl GameApp {
         self.launch(&setup.fighters, arena, seed, cpu, training);
     }
 
-    /// Attract-tour demo segment: rotating CPU-vs-CPU bout behind the overlay.
-    fn start_tour_demo(&mut self) {
-        let n = ROSTER.len().max(1);
-        let seg = self.tour_seg;
-        let a = (seg * 3) % n;
-        let mut b = (seg * 7 + 5) % n;
-        if b == a {
-            b = (b + 1) % n;
+    /// Launch a fresh AI-vs-AI demo without changing the saved match seed,
+    /// difficulty, story or player selection.
+    fn start_tour_demo(&mut self, demo: tour::Demo) {
+        self.runtime = None;
+        for fighter in demo.fighters {
+            self.engine.load_voices(fighter);
         }
-        let fighters = [ROSTER[a].id.to_string(), ROSTER[b].id.to_string()];
-        let arena = rokugan_render::ARENAS.get(seg % rokugan_render::ARENAS.len()).map(|d| d.id);
-        self.tour_live = true;
-        self.launch(&fighters, arena, 5000 + seg as u32, [true, true], Training::Off);
+        self.engine.reseed(demo.seed);
+        let fighters = demo.fighters.map(str::to_owned);
+        self.launch(
+            &fighters,
+            Some(demo.arena),
+            demo.seed,
+            [true, true],
+            Training::Off,
+        );
     }
 
     /// Build a fresh [`MatchRuntime`]; asset failures degrade inside (warn).
@@ -305,7 +318,7 @@ impl GameApp {
             // The CLI flag overrides the saved preference for this launch only.
             stage_mode: self.cli.stage_mode.unwrap_or(self.save.stage_mode),
             seed,
-            difficulty: self.save.difficulty,
+            difficulty: if self.flow.screen == Screen::Tour { 4.0 } else { self.save.difficulty },
             cpu,
             training,
             renderer: self.renderer.as_mut(),
@@ -358,13 +371,8 @@ impl GameApp {
             FlowEffect::StopMatch => {
                 self.runtime = None;
                 self.boss = None;
-                self.tour_live = false;
             }
             FlowEffect::ApplySettings(s) => self.apply_settings(*s),
-            FlowEffect::TourNext => {
-                self.tour_seg += 1;
-                self.tour_live = false;
-            }
             FlowEffect::Training(t) => match t {
                 TrainingAction::CycleDummy => {
                     if let Some(rt) = self.runtime.as_mut() {
@@ -418,6 +426,30 @@ impl GameApp {
     fn sim_tick(&mut self) {
         self.hub.poll();
         let nav = self.hub.menu_nav();
+        let window_activity = std::mem::take(&mut self.window_activity);
+        let main_menu = self.flow.screen == Screen::Title
+            && self.flow.story.is_none()
+            && self.menus.on_main_menu();
+        let activity = window_activity
+            || self.hub.pad_activity()
+            || (main_menu && (self.hub.has_held_input() || !nav.is_idle()));
+        let over = self.runtime.as_ref().is_some_and(MatchRuntime::over);
+        match self.tour.tick(self.flow.screen, main_menu, activity, over) {
+            tour::Tick::Stay => {}
+            tour::Tick::Launch(demo) => {
+                self.flow.screen = Screen::Tour;
+                self.pending_nav = MenuNav::default();
+                self.start_tour_demo(demo);
+            }
+            tour::Tick::Exit => {
+                self.pending_nav = MenuNav::default();
+                self.key_edge = None;
+                self.apply_ui_action(rokugan_ui::FrameAction::Navigate(Screen::Title));
+                self.tick_count += 1;
+                return;
+            }
+        }
+        let nav = if self.flow.screen == Screen::Tour { MenuNav::default() } else { nav };
         self.pending_nav.up |= nav.up;
         self.pending_nav.down |= nav.down;
         self.pending_nav.left |= nav.left;
@@ -446,7 +478,9 @@ impl GameApp {
                 let ah = AudioMatchHooks::new(&mut self.engine);
                 let mut th = TickHooks::new(Some(ah), &mut self.hud, &mut self.counts, self.tick_count + 1);
                 if let Some(rt) = self.runtime.as_mut() {
-                    if let Some(boss) = self.boss.as_mut() {
+                    if self.flow.screen == Screen::Tour {
+                        rt.tick(&mut crate::runtime::NullInput, &mut th);
+                    } else if let Some(boss) = self.boss.as_mut() {
                         boss.tick(rt, &mut self.hub, &mut th);
                     } else {
                         rt.tick(&mut self.hub, &mut th);
@@ -494,12 +528,6 @@ impl GameApp {
                 self.flow.note_match_over();
             }
         }
-        // Attract tour: keep a CPU-vs-CPU demo alive behind the overlay.
-        if self.flow.screen == Screen::Tour
-            && (!self.tour_live || self.runtime.as_ref().is_some_and(|r| r.over()))
-        {
-            self.start_tour_demo();
-        }
 
         // Menu pulses outside combat get host-side sounds (the ui is silent).
         let nav = std::mem::take(&mut self.pending_nav);
@@ -533,7 +561,7 @@ impl GameApp {
             nav,
             bout: self.runtime.as_ref().map(|r| &r.m),
             feedback,
-            tour_segment: self.tour_seg,
+            tour_segment: self.tour.index(),
             arcade_next: false,
             mode: self.flow.mode,
             key_pressed: key,
@@ -544,13 +572,6 @@ impl GameApp {
         self.apply_ui_action(action);
         out
         };
-        // Leaving tour/combat screens tears a demo bout down.
-        if self.tour_live
-            && !matches!(self.flow.screen, Screen::Tour | Screen::Match | Screen::Pause | Screen::Results)
-        {
-            self.runtime = None;
-            self.tour_live = false;
-        }
 
         // 3D pass: headless render → readback (the composite blits it).
         let dt32 = dt.min(0.1) as f32;
@@ -652,7 +673,23 @@ impl ApplicationHandler for GameApp {
     }
 
     fn window_event(&mut self, el: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
-        // Everything goes to the egui bridge first (cursor/text/copy).
+        let command = match &event {
+            WindowEvent::KeyboardInput { event, is_synthetic, .. } => {
+                !is_synthetic && event.state == ElementState::Pressed && !event.repeat
+            }
+            WindowEvent::MouseInput { state, .. } => *state == ElementState::Pressed,
+            WindowEvent::MouseWheel { .. } | WindowEvent::Touch(_) => true,
+            _ => false,
+        };
+        self.window_activity |= command || matches!(event, WindowEvent::CursorMoved { .. });
+        // Dismissal is consumed here, not delivered as a title action. Still
+        // forward cursor positions and key releases so input state stays sane.
+        if self.flow.screen == Screen::Tour
+            && (command || matches!(&event, WindowEvent::KeyboardInput { event, .. }
+                if event.state == ElementState::Pressed))
+        {
+            return;
+        }
         if let (Some(b), Some(w)) = (self.bridge.as_mut(), self.window.as_ref()) {
             let _ = b.on_window_event(w, &event);
         }
@@ -667,6 +704,7 @@ impl ApplicationHandler for GameApp {
                     }
                 }
             }
+            WindowEvent::Focused(false) => self.hub.on_blur(),
             WindowEvent::Resized(size) => self.resize_chain(size.width, size.height),
             WindowEvent::ScaleFactorChanged { .. } => {
                 let sz = self.window.as_ref().map(|w| w.inner_size());

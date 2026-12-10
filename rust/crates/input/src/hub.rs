@@ -23,6 +23,12 @@ use crate::padmap::{
 };
 use crate::socd::{clean, Directions, SocdMode};
 
+const ACTIVITY_DEADZONE: f32 = 0.35;
+const CENTERED_AXES: [Axis; 6] = [
+    Axis::LeftStickX, Axis::LeftStickY, Axis::RightStickX, Axis::RightStickY,
+    Axis::DPadX, Axis::DPadY,
+];
+
 fn slot(player: i32) -> Option<usize> {
     match player {
         1 => Some(0),
@@ -172,6 +178,7 @@ pub struct InputHub {
     /// Per-player press-edge ticks for SOCD LastInputWins: [left, right, up, down].
     dir_ticks: [[u64; 4]; 2],
     gilrs: Option<Gilrs>,
+    pad_activity: bool,
     /// Cache rebuilt each poll (identity/name/family/owner per connected pad).
     pads: Vec<PadInfo>,
     pad_ids: HashMap<String, GamepadId>,
@@ -216,6 +223,7 @@ impl InputHub {
             cur: Default::default(),
             dir_ticks: [[0; 4]; 2],
             gilrs,
+            pad_activity: false,
             pads: Vec::new(),
             pad_ids: HashMap::new(),
             hotplug_cbs: Vec::new(),
@@ -320,10 +328,18 @@ impl InputHub {
     /// exactly once per tick BEFORE the sim reads (crate docs).
     pub fn poll(&mut self) {
         self.frame = self.frame.wrapping_add(1);
+        self.pad_activity = false;
 
         // 1. Device events → hotplug callbacks + ownership assignment.
         if let Some(gilrs) = self.gilrs.as_mut() {
             while let Some(ev) = gilrs.next_event() {
+                self.pad_activity |= match ev.event {
+                    EventType::ButtonPressed(..) => true,
+                    EventType::AxisChanged(axis, value, _) => {
+                        CENTERED_AXES.contains(&axis) && value.abs() > ACTIVITY_DEADZONE
+                    }
+                    _ => false,
+                };
                 // gilrs 0.11: the pad rides on `ev.id`; Connected/Disconnected
                 // are unit variants.
                 match ev.event {
@@ -488,6 +504,23 @@ impl InputHub {
                 buf.prune(self.frame);
             }
         }
+    }
+
+    /// Fresh pad activity in the last poll, even on an unbound button or an
+    /// unassigned controller. A held Start/confirm is not a second press.
+    pub fn pad_activity(&self) -> bool {
+        self.pad_activity
+    }
+
+    /// Held input independent of bindings; menu idleness should not accrue
+    /// while a key or controller control is deliberately held down.
+    pub fn has_held_input(&self) -> bool {
+        !self.keys_held.is_empty() || self.gilrs.as_ref().is_some_and(|gilrs| {
+            gilrs.gamepads().any(|(_, pad)| {
+                pad.state().buttons().any(|(_, data)| data.is_pressed())
+                    || CENTERED_AXES.iter().any(|axis| pad.value(*axis).abs() > ACTIVITY_DEADZONE)
+            })
+        })
     }
 
     // ------------------------------------------------------------- readers

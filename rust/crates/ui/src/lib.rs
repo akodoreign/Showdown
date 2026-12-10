@@ -71,7 +71,6 @@ pub enum FrameAction {
     Rematch,
     ArcadeNext,
     Training(TrainingAction),
-    TourAdvance,
     ApplySettings(Box<Settings>),
 }
 #[derive(Default)]
@@ -269,7 +268,18 @@ impl Ui {
                 action = self.match_actions(root, flow, nav);
                 return;
             }
-            let overlay = matches!(flow.screen, Screen::Pause | Screen::Tour);
+            if flow.screen == Screen::Tour {
+                egui::Panel::bottom("attract-status")
+                    .frame(egui::Frame::new().fill(theme::PANEL).inner_margin(8))
+                    .show(root, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.colored_label(theme::GOLD, format!("Attract tour · Bout {}", flow.tour_segment.saturating_add(1)));
+                            ui.label("CPU vs CPU · Any input returns to title");
+                        });
+                    });
+                return;
+            }
+            let overlay = flow.screen == Screen::Pause;
             let fill = if overlay {
                 egui::Color32::from_black_alpha(158)
             } else {

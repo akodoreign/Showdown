@@ -1,14 +1,5 @@
 use super::*;
 
-const TOUR: &[&str] = &[
-    "Title",
-    "Character select",
-    "Stage select",
-    "Versus CPU",
-    "Arcade final",
-    "Arcade ending",
-    "Training Dojo",
-];
 impl Ui {
     pub(crate) fn menu(
         &mut self,
@@ -105,23 +96,6 @@ impl Ui {
                         ("Title", |_| Navigate(Screen::Title)),
                     ]
                 }
-            }
-            Screen::Tour => {
-                Self::title(ui, "DEMONSTRATION", "Attract tour");
-                if let Some(segment) = TOUR.get(flow.tour_segment) {
-                    ui.label(format!(
-                        "{:02} / {:02}   ·   {segment}",
-                        flow.tour_segment + 1,
-                        TOUR.len()
-                    ));
-                }
-                if nav.back {
-                    return Navigate(Screen::Title);
-                }
-                &[
-                    ("Skip segment", |_| TourAdvance),
-                    ("Exit tour", |_| Navigate(Screen::Title)),
-                ]
             }
             Screen::Controls => {
                 Self::title(ui, "FIELD MANUAL", "Controls");
