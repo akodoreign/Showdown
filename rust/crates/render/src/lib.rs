@@ -24,4 +24,4 @@ pub mod steppe;
 pub use arenas::{ARENAS, ArenaDef, Environment, arena_def};
 pub use assets::{ArenaAsset, FighterAsset, TextureImage, repo_root};
 pub use camera::{Camera, FightCamera, FighterFrame, Framing, frame_fighters};
-pub use gpu::{ArenaId, FighterId, FighterInstance, FrameScene, RenderError, Renderer};
+pub use gpu::{ArenaId, FighterId, FighterInstance, FrameScene, RenderError, Renderer, WireRect};
