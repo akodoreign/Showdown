@@ -116,3 +116,10 @@ Keep the ids (`wolfsbite`, `dashed`) unless renaming them is free, so saves, sim
 Story text (already in the docs): P18 gains Rensei "You strike before the duel begins. That isn't iaijutsu." /
 Sayo "That's why it works." before her closing line; Sayo's ending gains an optional dock tag (see
 `docs/story-mode/fighters/sayo.md`, ending step 4). Mirror both in `crates/story` when convenient.
+
+## 5. Stage look decision (user, 2026-12-09: "quality over speed")
+
+When porting `js/backdrop.js`: **painted 2.5D stages are the default** (as in the JS game, `js/arena.js:6`), and the
+Hunyuan3D dioramas stay as an **option** (a CLI/settings switch, the equivalent of `?stage=3d`) and as the **automatic
+fallback** when a painted stage fails to load (as `arena.js:80` does). Take the time to match the JS parallax
+behaviour closely; the user prefers quality over speed.
