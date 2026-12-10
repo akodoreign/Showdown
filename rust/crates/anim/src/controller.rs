@@ -384,6 +384,21 @@ impl AnimationController {
         Ok(())
     }
 
+    /// Start an independent audition while retaining the bound rig and record LRU.
+    pub fn reset_playback(&mut self) {
+        if let Some(snap) = &self.snap {
+            self.from.clone_from(&snap.rest);
+            self.current.clone_from(&snap.rest);
+        }
+        self.src.clear();
+        self.ramp = 1.;
+        self.clocks = Clocks::default();
+        self.last_key = None;
+        self.cached = None;
+        self.frozen = None;
+        self.sel = SelInfo::default();
+    }
+
     pub fn fighter_id(&self) -> &str {
         &self.fighter_id
     }
@@ -463,12 +478,19 @@ impl AnimationController {
 
     /// Absolute scene ticks, no combat state/crossfade memory or root travel.
     pub fn scene_pose(&mut self, clip: &MotionClip, tick: u32, feet: Vec3, facing: f32) -> Option<PoseFrame> {
-        let snap = self.snap.as_ref()?;
         let sec = tick as f32 / 60.0;
         let t = match clip.folder.as_str() {
             "quick-informal-bow" | "pointing-forward" | "sheathing-sword" | "downloads--standing-taunt-chest-thump-365d5fda37" => sec.min(clip.duration),
             _ => sec % clip.duration.max(1.0 / 60.0),
         };
+        self.clip_pose_at(clip, t, feet, facing)
+    }
+
+    /// Sample absolute clip seconds, with the final key reachable (no loop wrap).
+    /// Like scene_pose, sampling does not advance any fight or animation clocks.
+    pub fn clip_pose_at(&mut self, clip: &MotionClip, t: f32, feet: Vec3, facing: f32) -> Option<PoseFrame> {
+        let snap = self.snap.as_ref()?;
+        let t = t.clamp(0.0, clip.duration);
         Self::sample_clip(snap, &self.bone_ix, clip, t, false, &mut self.a);
         let floor = snap.skinned_min_y(&self.a, &snap.foot_probes).unwrap_or(snap.floor);
         Some(PoseFrame { bones: self.a.clone(), skinning: snap.skin_from(&self.a),

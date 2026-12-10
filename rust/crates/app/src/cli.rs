@@ -124,6 +124,11 @@ Rokugan Showdown (native port, U8)
 Usage: rokugan-app [flags]
 
 Flags:
+  --preview ID CLIP   capture a gallery move, native folder, or numeric manifest id
+  --preview-all       capture the roster gallery (both facings by default)
+  --facing left|right  preview orientation (single default right); restrict grid to one side
+  --frames N          preview samples per strip, including endpoints (default 6, 1..10000)
+  --png-dir DIR       preview output root (default out-rust): ID/FACING/CLIP/frame_0000.png
   --smoke-frames N   run N fixed 60 Hz sim ticks headlessly (no window), then exit
   --training on|off  enable Training for CPU smoke or start a playable dojo window (default off)
   --png PATH         write the final smoke frame to PATH as PNG

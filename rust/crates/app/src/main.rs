@@ -9,6 +9,19 @@ fn main() {
         println!("{}", cli::HELP);
         return;
     }
+    if let Some(request) = rokugan_app::preview::Request::parse(&args) {
+        match request.and_then(|request| {
+            let count = rokugan_app::preview::run(&request)?;
+            Ok((count, request.png_dir))
+        }) {
+            Ok((count, dir)) => println!("preview: {count} frames under {}", dir.display()),
+            Err(e) => {
+                eprintln!("preview failed: {e}");
+                std::process::exit(1);
+            }
+        }
+        return;
+    }
     let cli = match cli::Cli::parse(args) {
         Ok(c) => c,
         Err(e) => {

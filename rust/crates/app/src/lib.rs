@@ -33,6 +33,7 @@ pub mod flow;
 pub mod game;
 pub mod headless;
 pub mod hooks;
+pub use runtime::preview;
 pub mod runtime;
 pub mod save;
 pub mod setpieces;
