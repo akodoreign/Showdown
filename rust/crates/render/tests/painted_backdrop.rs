@@ -93,7 +93,25 @@ fn painted_shader_validates_without_opening_a_gpu_adapter() {
     let shader = rokugan_render::backdrop::SCENE_SHADER;
     let module = wgpu::naga::front::wgsl::parse_str(shader)
         .unwrap_or_else(|error| panic!("{}", error.emit_to_string(shader)));
-    assert!(module.entry_points.iter().any(|entry| entry.name == "fs_layered"), "layered shader must be present in the validated module");
+    use wgpu::naga::{Block, Function, Handle, Statement};
+    fn calls(block: &Block, target: Handle<Function>) -> bool {
+        block.iter().any(|statement| match statement {
+            Statement::Call { function, .. } => *function == target,
+            Statement::Block(inner) => calls(inner, target),
+            Statement::If { accept, reject, .. } => calls(accept, target) || calls(reject, target),
+            Statement::Switch { cases, .. } => cases.iter().any(|case| calls(&case.body, target)),
+            _ => false,
+        })
+    }
+    let layered = module.entry_points.iter().find(|entry| entry.name == "fs_layered")
+        .expect("layered shader must be present in the validated module");
+    let find = |name| module.functions.iter().find(|(_, f)| f.name.as_deref() == Some(name))
+        .unwrap_or_else(|| panic!("{name} must be present in the shipped module"));
+    let (far_handle, far) = find("layer_far_color");
+    assert!(calls(&layered.function.body, far_handle));
+    for name in ["tomb_gauntlet", "kaiu_siege"] {
+        assert!(calls(&far.body, find(name).0), "{name} must run through the far-color hook");
+    }
     // The depth path uploads three vec4s; the layered frame has a separate layout.
     let (_, painted) = module.types.iter()
         .find(|(_, ty)| ty.name.as_deref() == Some("PaintedFrame"))

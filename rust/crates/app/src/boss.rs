@@ -118,6 +118,11 @@ impl BossBout {
                 _ => {}
             }
         }
+        rt.tick_far_effects(match self.form() {
+            ActiveForm::Stolen { .. } => 0.0,
+            ActiveForm::Mirror => 0.4,
+            ActiveForm::TrueForm => 1.0,
+        });
         rt.step_sim(hooks, |m, hooks| self.step_combat(m, input, hooks));
         rt.update_anim();
     }
@@ -480,17 +485,25 @@ mod tests {
         assert!(!bout.lock_action());
 
         let mirror_height = rt.fighter_frames()[1].height;
+        let wake = |rt: &MatchRuntime| rt.scene(Default::default(), &[], 0.0).far_effects.tomb_wake;
+        rt.m.freeze = 1.0;
+        bout.tick(&mut rt, &mut Neutral, &mut hooks);
+        assert_eq!(wake(&rt), 0.0, "defer wake changes during a freeze");
         rt.m.f[1].hp = 480.0;
         rt.m.f[1].rage_t = 527.0;
         rt.m.f[1].rage = 100.0;
         rt.m.f[0].x = 0.0;
         rt.m.f[0].to_neutral();
         let serial = rt.m.f[1].move_serial;
-        for _ in 0..TELEGRAPH_FRAMES + POST_MORPH_LOCKOUT_FRAMES {
+        for tick in 0..TELEGRAPH_FRAMES + POST_MORPH_LOCKOUT_FRAMES {
             bout.tick(&mut rt, &mut Neutral, &mut hooks);
+            if tick == 0 {
+                assert_eq!(wake(&rt), 0.4);
+            }
             assert_eq!(rt.m.f[1].move_serial, serial);
         }
         assert_eq!(bout.form(), ActiveForm::TrueForm);
+        assert_eq!(wake(&rt), 1.0);
         assert!(rt.fighter_frames()[1].height > mirror_height + 0.15, "true form uses a dedicated tall body");
         assert_eq!(
             rt.fighters[1], run.player,

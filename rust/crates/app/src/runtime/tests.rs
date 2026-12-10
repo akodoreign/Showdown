@@ -11,6 +11,44 @@ use rokugan_sim::{
 use rokugan_story::{bracket::run_for, iuchiban::BossSetup};
 
 #[test]
+fn far_effect_clock_holds_during_freeze_hitstop_and_ko_slow() {
+    let root = app_root().unwrap();
+    let motion = motion_root(&root);
+    let mut hud = HudState::default();
+    let mut counts = Counts::default();
+    let mut hooks = TickHooks::<kira::DefaultBackend>::new(None, &mut hud, &mut counts, 0);
+    let mut rt = MatchRuntime::start(StartParams {
+        root: &root,
+        motion_root: &motion,
+        fighters: ["natsuko".into(), "haruki".into()],
+        arena: Some("kaiu_wall"),
+        stage_mode: StageMode::Painted,
+        seed: 7,
+        difficulty: 2.0,
+        cpu: [false, false],
+        training: Training::Off,
+        renderer: None,
+        aspect: 16.0 / 9.0,
+    }, &mut hooks).unwrap();
+    let sampled = |rt: &MatchRuntime| rt.scene(Camera::default(), &[], 123.0).far_effects;
+    assert_eq!(sampled(&rt).seconds, 0.0);
+    rt.tick(&mut NullInput, &mut hooks);
+    let before = sampled(&rt);
+    assert_eq!(before.seconds, 1.0 / 60.0);
+    rt.m.freeze = 2.0;
+    rt.m.hitstop = 3.0;
+    rt.m.slow = 6.0;
+    for _ in 0..11 {
+        rt.tick(&mut NullInput, &mut hooks);
+        assert_eq!(sampled(&rt), before);
+    }
+    rt.tick(&mut NullInput, &mut hooks);
+    assert_eq!(sampled(&rt).seconds, 2.0 / 60.0);
+    assert_eq!(sampled(&rt).tomb_wake, 0.0);
+    assert_eq!(rt.scene(Camera::default(), &[], 123.0).time, 123.0);
+}
+
+#[test]
 fn catalog_painted_ladder_and_explicit_diorama_use_the_right_floor() {
     use std::fs;
     struct Fixture(std::path::PathBuf);

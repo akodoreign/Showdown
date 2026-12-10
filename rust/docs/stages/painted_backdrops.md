@@ -63,11 +63,14 @@ decode, DF=15/KC=0.12 far fold, 72/8-step-equivalent march+bisect (24+5 native),
 edge mirroring, sky fade above the top row, apron ping-pong fold with straight
 columns and viewer-side darkening. Known deviations, documented not forced:
 
-1. **Layered mode is not native.** JS's default presentation composites
-   `{id}_middle.webp`/`{id}_far.webp` with per-stage `middleFollow`/`farFollow`
-   scroll (`makeLayeredBackdrop`). The native renderer never reads those files;
-   they stay excluded from the Windows package by design. Parallax *rates* in
-   native depth mode come from the calibrated depth map, not follow factors.
+1. **Layered mode is native.** It composites `{id}_middle.webp`/`{id}_far.webp`
+   with independent `middleFollow`/`farFollow`; calibrated depth remains the
+   fallback. `tomb_of_iuchiban` and `kaiu_wall` subscribe to the layered shader's
+   far-color hook. Trap and siege light is masked behind the middle plate,
+   never writes effect depth, and is not drawn by depth or diorama mode. The
+   renderer schedules samples on the CPU from unfrozen match ticks. Kaiu keeps
+   the JS particle recipe, in bottom-up far UV; Tomb uses the authored top-down
+   anchors and boss-phase wake. No wall clock or combat RNG drives either effect.
 2. **No load-time depth smoothing.** JS runs an edge-preserving blur into a
    half-float texture to remove 8-bit terracing ("stair-stepped poles"); native
    samples raw R8 with linear filtering. Parked: changing the pilot-validated
@@ -83,14 +86,13 @@ columns and viewer-side darkening. Known deviations, documented not forced:
    gate). The GPU witness still shows a strong pan response (2.2 MB inverted-depth
    delta), so it renders with parallax, but the authored depth map has less range
    than the other ten. Not "missing" — flagged for art review; nothing fabricated.
-5. **`projectFloor: false`** (scorpion_rooftops, kaiu_wall) gates JS layered-mode
-   floor reprojection only; it has no native effect because layered mode is not
-   implemented natively (gap 1).
+5. **`projectFloor: false`** (scorpion_rooftops, kaiu_wall) now gates native layered
+   floor texture reprojection, as in JS. The native analytic floor still receives
+   combat shadows and writes its usual bounded depth.
 
 ## Packaging (rust/tools/package_native_windows.py)
 
-Painted sets are now runtime-required, so the allowlist changed: `assets/stages/`
-pattern admits `{id}_depth.png` again (far/middle webps stay excluded — JS-only),
-and `audit_runtime` requires **both** halves of every stage's atomic set
-(`{id}.webp` + `{id}_depth.png`) plus each non-Tomb GLB. Unittests updated to pin
-`kakita_garden_depth.png`/`unicorn_steppe_depth.png` as included.
+The allowlist and runtime audit require `{id}.webp`, `{id}_depth.png`,
+`{id}_middle.webp`, and `{id}_far.webp` for every stage, plus each non-Tomb GLB.
+Both effect sources are compiled into the renderer. The packager includes the
+Tomb shader in its source snapshot, not in the runtime art payload.

@@ -3,12 +3,13 @@
 // tomb_gauntlet() to the FAR layer colour. It shows through the 18 pillar gaps cut in the middle layer
 // (tools/stage_layers.py, profile "tomb_of_iuchiban"), so every trap anchor sits inside one of those openings.
 //
-//   far_rgb += tomb_gauntlet(far_uv, time, wake);
+//   far_rgb += tomb_gauntlet(far_uv, wake);
 //
+// Original trap shapes and anchor table, adapted for the native layered shader.
 // far_uv: 0..1 across the far plate (x right, y down), the same UV the far texture is sampled with.
-// time:   game time in seconds; pause it during super freezes and KO slow-motion, like the siege.
-// wake:   0..1. Versus: 0. Story-mode Iuchiban fight: the tomb_wake value (0 calm, 0.4 phase 2, 1 phase 3).
-// Deterministic: everything is a pure function of (uv, time, wake).
+// wake: 0..1. Versus: 0. Story Iuchiban: 0 calm, 0.4 mirror, 1 true form.
+// The deterministic chain and lone-trap clocks now run once per frame in
+// rust/crates/render/src/backdrop/far_effects.rs and supply ages via layer_effect_sample().
 
 const N_TRAPS: u32 = 36u;
 const TRAP_BLADE: f32 = 0.0;     // wall blade snaps out sideways and back
@@ -41,10 +42,6 @@ var<private> TRAPS: array<vec4<f32>, 36> = array<vec4<f32>, 36>(
     vec4<f32>(0.8396, 0.340, 1.0, 0.0146), vec4<f32>(0.8396, 0.485, 4.0, 0.0146),   // 395-410
 );
 
-fn g_hash(n: f32) -> f32 {
-    return fract(sin(n * 127.1 + 311.7) * 43758.5453);
-}
-
 fn g_glow(size: f32, d: f32) -> f32 {
     return exp(-d * d / (size * size));
 }
@@ -53,35 +50,6 @@ fn g_segment(p: vec2<f32>, a: vec2<f32>, b: vec2<f32>) -> f32 {
     let ab = b - a;
     let h = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
     return length(p - a - ab * h);
-}
-
-// Seconds since anchor i last fired, or a large value. Chains run along the hall: a chain starts at a random
-// anchor every `period` seconds, walks 6..12 anchors left or right one step every 0.3 s; single random traps
-// fire in between so the hall never goes quiet.
-fn g_age(i: u32, t: f32, wake: f32) -> f32 {
-    let period = mix(9.0, 4.5, wake);
-    let fi = f32(i);
-    var best = 1e3;
-    for (var back = 0; back < 2; back = back + 1) {          // this chain and the previous one may overlap
-        let id = floor(t / period) - f32(back);
-        let t0 = id * period + g_hash(id * 3.1) * period * 0.35;
-        let start = floor(g_hash(id * 7.7) * f32(N_TRAPS));
-        let dir = select(-1.0, 1.0, g_hash(id * 5.3) > 0.5);
-        let len = 6.0 + floor(g_hash(id * 9.1) * 7.0);
-        let step = (fi - start) * dir;
-        let k = (step % f32(N_TRAPS) + f32(N_TRAPS)) % f32(N_TRAPS);
-        if (k < len) {
-            let age = t - (t0 + k * 0.3);
-            if (age >= 0.0 && age < best) { best = age; }
-        }
-    }
-    let lone_period = mix(3.2, 1.6, wake);                    // singles between chains
-    let lid = floor(t / lone_period);
-    if (floor(g_hash(lid * 2.9) * f32(N_TRAPS)) == fi) {
-        let age = t - (lid * lone_period + g_hash(lid * 4.3) * 0.5);
-        if (age >= 0.0 && age < best) { best = age; }
-    }
-    return best;
 }
 
 fn g_trap(p: vec2<f32>, a: vec4<f32>, age: f32, wake: f32) -> vec3<f32> {
@@ -134,8 +102,8 @@ fn g_trap(p: vec2<f32>, a: vec4<f32>, age: f32, wake: f32) -> vec3<f32> {
         let up = smoothstep(0.0, 0.06, age) * (1.0 - smoothstep(0.45, 0.8, age));
         let q = p - c;
         let teeth = 0.5 + 0.5 * cos(q.x * 900.0);
-        let rows = smoothstep(-0.02 * up, 0.0, q.y) * (1.0 - smoothstep(0.0, 0.002, q.y)) * step(abs(q.x), hw);
-        return steel * rows * teeth * 0.7 + vec3<f32>(0.9) * g_glow(0.006, length(q)) * smoothstep(0.0, 0.05, age) * exp(-age * 10.0);
+        let rows = smoothstep(-0.02 * max(up, 0.001), 0.0, q.y) * (1.0 - smoothstep(0.0, 0.002, q.y)) * step(abs(q.x), hw);
+        return steel * rows * teeth * up * 0.7 + vec3<f32>(0.9) * g_glow(0.006, length(q)) * smoothstep(0.0, 0.05, age) * exp(-age * 10.0);
     }
     // TRAP_CRUSH
     if (age > 1.2) { return vec3<f32>(0.0); }
@@ -147,15 +115,16 @@ fn g_trap(p: vec2<f32>, a: vec4<f32>, age: f32, wake: f32) -> vec3<f32> {
     return vec3<f32>(0.45, 0.42, 0.38) * edge * 0.6 + vec3<f32>(0.55, 0.5, 0.45) * dust * 0.5;
 }
 
-fn tomb_gauntlet(far_uv: vec2<f32>, time: f32, wake: f32) -> vec3<f32> {
+fn tomb_gauntlet(far_uv: vec2<f32>, wake: f32) -> vec3<f32> {
     var col = vec3<f32>(0.0);
     for (var i = 0u; i < N_TRAPS; i = i + 1u) {
+        let age = layer_effect_sample(i);
+        if (age >= 3.0) { continue; }
         let a = TRAPS[i];
         if (abs(far_uv.x - a.x) > a.w + 0.08) { continue; }   // cheap reject: effects stay near their gap
-        let age = g_age(i, time, wake);
-        if (age < 3.0) { col = col + g_trap(far_uv, a, age, wake); }
+        col = col + g_trap(far_uv, a, age, wake);
     }
-    // Readability cap: the gauntlet must never outshine the fighters (docs: fairness and readability).
+    // Keep the authored calm-to-wake cap, attenuated for the native HDR plate.
     let cap = mix(0.55, 0.8, wake);
-    return min(col, vec3<f32>(cap));
+    return 0.28 * min(col, vec3<f32>(cap));
 }

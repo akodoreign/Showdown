@@ -25,7 +25,9 @@ MOTION_RELEASE_COMMIT = 'd4edea08888bc81f9860ade2a6d206be7573fa1d'
 NOTICES = ('CREDITS.md', 'LICENSE-Traveler.txt', 'tools/foley/SOURCES.md',
            'rust/crates/ui/assets/fonts/OFL-ShipporiMincho.txt')
 ASSET_ROOTS = ('assets', 'art/True3d', MOTION, *NOTICES)
-SOURCE_ROOTS = ('rust/Cargo.toml', 'rust/Cargo.lock', 'rust/crates')
+# The Tomb shader is compiled into the binary, not distributed as runtime art.
+SOURCE_ROOTS = ('rust/Cargo.toml', 'rust/Cargo.lock', 'rust/crates',
+                'assets/stages/tomb_of_iuchiban_gauntlet.wgsl')
 ROSTER = 'art/True3d/roster-receipt.json'
 # Explicit runtime artwork only. Do not admit arbitrary layer experiments or source paint.
 STAGE_IDS = ('dragon_monastery', 'kaiu_wall', 'kakita_garden', 'lion_ford', 'phoenix_temple',

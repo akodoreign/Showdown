@@ -50,6 +50,13 @@ class NativePackageTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertFalse(payload_path(path))
 
+    def test_gauntlet_shader_is_exported_for_builds_but_not_shipped_raw(self):
+        from package_native_windows import REPO, SOURCE_ROOTS
+        shader = 'assets/stages/tomb_of_iuchiban_gauntlet.wgsl'
+        self.assertIn(shader, SOURCE_ROOTS)
+        self.assertTrue((REPO / shader).is_file())
+        self.assertFalse(payload_path(shader))
+
     def test_all_stage_art_is_pinned_and_required(self):
         from package_native_windows import REPO, REQUIRED, STAGE_ART
         stages = REPO / 'assets/stages'

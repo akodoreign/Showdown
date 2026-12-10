@@ -6,6 +6,8 @@ struct LayeredFrame {
     style: vec4<f32>, // center, floor, projectFloor, preserveNightColors
     slopes: vec4<f32>, // top, bottom, reference half horizontal FOV, FarSlot
     bounds: vec4<f32>, // floor min/max X, min/max Z
+    effect: vec4<f32>, // unfrozen seconds, Tomb wake, unused, unused
+    samples: array<vec4<f32>, 9>, // CPU schedule, interpretation depends on FarSlot
 };
 @group(1) @binding(3) var<uniform> layers: LayeredFrame;
 @group(1) @binding(2) var far_plate: texture_2d<f32>;
@@ -14,19 +16,30 @@ fn layer_tex_uv(uv: vec2<f32>) -> vec2<f32> {
     return vec2<f32>(uv.x, 1.0 - uv.y);
 }
 
-// Far-layer extension point: effects belong here, behind middle alpha, not
-// over the composed image, actors or HUD. layers.slopes.w selects the far slot
-// (0=plain, 1=Tomb, 2=Kaiu); frame.camera_pos.w is elapsed scene time.
-// All slots deliberately return the original far color in this port.
-fn layer_far_color(uv: vec2<f32>) -> vec3<f32> {
-    return textureSample(far_plate, base_sampler, layer_tex_uv(uv)).rgb;
+// Packed scalar schedule samples; CPU and shader agree on slot-specific order.
+fn layer_effect_sample(i: u32) -> f32 {
+    return layers.samples[i / 4u][i % 4u];
+}
+
+// Far-layer extension point: adds color only, before middle alpha and the
+// existing floor pass. Tomb anchors use texture UV (Y down); Kaiu uses JS
+// authoring UV (Y up). Both follow the same pan as their far plate.
+fn layer_far_color(uv: vec2<f32>, middle_alpha: f32) -> vec3<f32> {
+    let tex_uv = layer_tex_uv(uv);
+    let base = textureSample(far_plate, base_sampler, tex_uv).rgb;
+    if middle_alpha >= 1.0 { return base; }
+    switch u32(layers.slopes.w) {
+        case 1u: { return base + tomb_gauntlet(tex_uv, layers.effect.y); }
+        case 2u: { return base + kaiu_siege(uv, layers.effect.x); }
+        default: { return base; }
+    }
 }
 
 @fragment
 fn fs_layered(in: SkyOut) -> PaintedOut {
     let uv = vec2<f32>(0.5, layers.style.x) + in.ndc * layers.view.xy;
     let solid = textureSample(base_color, base_sampler, layer_tex_uv(uv + vec2<f32>(layers.view.z, 0.0)));
-    let far = layer_far_color(uv + vec2<f32>(layers.view.w, 0.0));
+    let far = layer_far_color(uv + vec2<f32>(layers.view.w, 0.0), solid.a);
     var color = mix(far, solid.rgb, solid.a);
     let eye = frame.camera_pos.xyz;
     let p = frame.inv_view_proj * vec4<f32>(in.ndc, 1.0, 1.0);

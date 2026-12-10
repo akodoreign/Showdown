@@ -10,7 +10,7 @@ use wgpu::util::DeviceExt;
 
 use crate::arenas::Environment;
 use crate::assets::{ArenaAsset, FighterAsset, SkinVertex, StaticVertex, TextureImage};
-use crate::backdrop::{LayerView, LayeredBackdrop, PaintedBackdrop};
+use crate::backdrop::{FarEffectFrame, FarSlot, LayerView, LayeredBackdrop, LayeredUniform, PaintedBackdrop};
 use crate::camera::Camera;
 use crate::skin::{MAX_JOINTS, PALETTE_SLOT_BYTES, pack_palette};
 
@@ -59,8 +59,9 @@ pub struct FrameScene<'a> {
     pub fighters: &'a [FighterInstance<'a>],
     pub arena: Option<ArenaId>,
     pub environment: Environment,
-    /// Seconds, for time-varying effects.
+    /// Seconds, for time-varying effects other than the fight-clock far layer.
     pub time: f32,
+    pub far_effects: FarEffectFrame,
 }
 
 pub const HDR_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
@@ -204,7 +205,7 @@ struct GpuArena {
 struct GpuBackdrop {
     bind: wgpu::BindGroup,
     // Only the layered path needs a live screen crop/scroll uniform.
-    layered_view: Option<(LayerView, wgpu::Buffer)>,
+    layered_view: Option<(LayerView, FarSlot, wgpu::Buffer)>,
 }
 
 struct DrawSlot {
@@ -772,15 +773,16 @@ impl Renderer {
         let label = "layered backdrop";
         let middle = self.color_view(label, &art.middle);
         let far = self.color_view(label, &art.far);
-        let params = [
-            art.view.for_camera(self.aspect(), 0.0),
-            [art.center, art.floor, f32::from(art.project_floor), f32::from(art.preserve_night)],
-            [art.slopes[0], art.slopes[1], 1.32, art.far_slot as u8 as f32],
-            [diorama.min.x, diorama.max.x, diorama.min.z, diorama.max.z],
-        ];
-        let uniform = self.buffer(label, bytemuck::cast_slice(&params), wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST);
+        let params = LayeredUniform {
+            view: art.view.for_camera(self.aspect(), 0.0),
+            style: [art.center, art.floor, f32::from(art.project_floor), f32::from(art.preserve_night)],
+            slopes: [art.slopes[0], art.slopes[1], 1.32, art.far_slot as u8 as f32],
+            bounds: [diorama.min.x, diorama.max.x, diorama.min.z, diorama.max.z],
+            effect: art.far_slot.uniform(FarEffectFrame::default()),
+        };
+        let uniform = self.buffer(label, bytemuck::bytes_of(&params), wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST);
         let bind = self.backdrop_bind(label, &middle, &far, &uniform);
-        self.arenas[id.0].painted = Some(GpuBackdrop { bind, layered_view: Some((art.view, uniform)) });
+        self.arenas[id.0].painted = Some(GpuBackdrop { bind, layered_view: Some((art.view, art.far_slot, uniform)) });
         id
     }
 
@@ -891,9 +893,13 @@ impl Renderer {
             let painted = arena.and_then(|a| a.painted.as_ref()).filter(|_| self.debug_view == 0);
             pass.set_bind_group(0, &self.frame_bind, &[]);
             if let Some(painted) = painted {
-                if let Some((view, uniform)) = &painted.layered_view {
+                if let Some((view, far_slot, uniform)) = &painted.layered_view {
                     let crop = view.for_camera(self.aspect(), scene.camera.eye.x);
                     self.queue.write_buffer(uniform, 0, bytemuck::bytes_of(&crop));
+                    if *far_slot != FarSlot::Plain {
+                        let effect = far_slot.uniform(scene.far_effects);
+                        self.queue.write_buffer(uniform, std::mem::offset_of!(LayeredUniform, effect) as u64, bytemuck::bytes_of(&effect));
+                    }
                     pass.set_pipeline(&self.layered_pipeline);
                 } else {
                     pass.set_pipeline(&self.painted_pipeline);
@@ -1126,7 +1132,8 @@ mod gpu_tests {
         let fighters = [FighterInstance { fighter: id, transform: asset.placement(Vec3::ZERO, 1.0), palette: &pal, tint: Vec3::ONE, flash: 0.0 }];
         let frames = [FighterFrame { position: Vec3::ZERO, height: asset.height }];
         let camera = frame_fighters(&Framing::default(), &frames, r.aspect()).camera();
-        let scene = FrameScene { camera, fighters: &fighters, arena: None, environment: Environment::neutral(), time: 0.0 };
+        let scene = FrameScene { camera, fighters: &fighters, arena: None, environment: Environment::neutral(), time: 0.0,
+            far_effects: FarEffectFrame::default() };
         r.render(&scene).unwrap();
         let img = r.read_pixels().unwrap();
         assert_eq!(img.rgba.len(), 320 * 180 * 4);

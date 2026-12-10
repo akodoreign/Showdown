@@ -15,7 +15,7 @@ use rokugan_anim::library::MotionLibrary;
 use rokugan_anim::pose::PoseFrame;
 use rokugan_render::arenas::{ArenaDef, Environment, arena_def};
 use rokugan_render::assets::{ArenaAsset, ArenaSubmesh, FighterAsset, LaneSupport, StaticVertex, TextureImage};
-use rokugan_render::backdrop::StageBackdrop;
+use rokugan_render::backdrop::{FarEffectFrame, StageBackdrop};
 use rokugan_render::camera::{Camera, FightCamera, FighterFrame, Framing};
 use rokugan_render::gpu::{ArenaId, FighterId, FighterInstance, FrameScene, Renderer};
 use rokugan_render::skin::test_pose;
@@ -114,6 +114,8 @@ pub struct MatchRuntime {
     camera: FightCamera,
     /// Seconds of animation time (drives the fallback pose).
     anim_t: f32,
+    far_effect_ticks: u64,
+    tomb_wake: f32,
     scenery_half: f32,
     floor: Option<LaneSupport>,
     morph_bodies: Vec<Body>,
@@ -465,6 +467,8 @@ impl MatchRuntime {
             stills: [None, None],
             camera,
             anim_t: 0.0,
+            far_effect_ticks: 0,
+            tomb_wake: 0.0,
             scenery_half,
             floor,
             morph_bodies,
@@ -514,8 +518,19 @@ impl MatchRuntime {
 
     /// One fixed tick: sim step (hooks fire inside), then animation updates.
     pub fn tick(&mut self, input: &mut impl InputSource, hooks: &mut impl MatchHooks) {
+        self.tick_far_effects(0.0);
         self.step_sim(hooks, |m, hooks| m.step(input, hooks));
         self.update_anim();
+    }
+
+    /// Sample the pre-step counters; the last frozen tick decrements to zero
+    /// without being an advancing tick. KO slow holds scenery even on its
+    /// every-third-tick combat advance. Render calls never move this clock.
+    pub(crate) fn tick_far_effects(&mut self, tomb_wake: f32) {
+        if self.m.freeze <= 0.0 && self.m.hitstop <= 0.0 && self.m.slow <= 0.0 {
+            self.far_effect_ticks += 1;
+            self.tomb_wake = tomb_wake;
+        }
     }
 
     pub(crate) fn step_sim<H: MatchHooks>(
@@ -649,7 +664,14 @@ impl MatchRuntime {
 
     /// Assemble a renderable scene from an advanced camera + built instances.
     pub fn scene<'a>(&'a self, camera: Camera, instances: &'a [FighterInstance<'a>], time: f32) -> FrameScene<'a> {
-        FrameScene { camera, fighters: instances, arena: self.arena_id, environment: self.environment, time }
+        FrameScene {
+            camera,
+            fighters: instances,
+            arena: self.arena_id,
+            environment: self.environment,
+            time,
+            far_effects: FarEffectFrame { seconds: self.far_effect_ticks as f32 / 60.0, tomb_wake: self.tomb_wake },
+        }
     }
 
     pub fn over(&self) -> bool {

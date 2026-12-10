@@ -42,13 +42,24 @@ pub struct LayeredBackdrop {
     pub(crate) view: LayerView,
 }
 
-/// Stable selectors for the far-color hook. No stage effects are installed here.
+/// Stable selectors for the far-color hook in layered.wgsl.
 #[repr(u8)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum FarSlot {
     Plain = 0,
     Tomb = 1,
     Kaiu = 2,
+}
+
+/// The layered bind-group payload, matching `LayeredFrame` in layered.wgsl.
+#[repr(C)]
+#[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
+pub(crate) struct LayeredUniform {
+    pub view: [f32; 4],
+    pub style: [f32; 4],
+    pub slopes: [f32; 4],
+    pub bounds: [f32; 4],
+    pub effect: super::far_effects::FarEffectUniform,
 }
 
 #[derive(Clone, Copy)]
@@ -203,6 +214,7 @@ mod tests {
                     arena: Some(arena),
                     environment: Environment::neutral(),
                     time: 0.,
+                    far_effects: Default::default(),
                 })
                 .unwrap();
             renderer.read_pixels().unwrap().rgba
@@ -243,6 +255,11 @@ mod tests {
                 a.project_floor,
                 !matches!(id, "kaiu_wall" | "scorpion_rooftops")
             );
+            assert_eq!(a.far_slot, match id {
+                "tomb_of_iuchiban" => FarSlot::Tomb,
+                "kaiu_wall" => FarSlot::Kaiu,
+                _ => FarSlot::Plain,
+            });
             assert!(a.middle.width >= 1024 && a.middle.height >= 512, "{id}");
             assert!(a.view.far_follow < a.view.middle_follow);
             // A valid alpha channel alone does not prove the game crop contains

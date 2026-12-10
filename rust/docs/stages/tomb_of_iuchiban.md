@@ -94,11 +94,11 @@ flames flicker on a slow noise.
 
 ## The Gauntlet (the stage's signature animation, like the Kaiu Wall's war)
 
-The Kaiu Wall has a war raging behind its parapet; the Tomb has **traps going off down the Long Hall**. Build it the
-same way: a procedural effect function layered over the **far layer** in the backdrop shader, in the style of
-`js/kaiu-siege.js` (`siegeLighting(farUV, time)` added to the far colour). Proposed: `tombGauntlet(farUV, time, wake)`.
-(The siege effect has not been ported to the Rust renderer yet either; build one "far-layer effect" hook in the render
-crate's backdrop shader and port both through it.)
+The Kaiu Wall has a war raging behind its parapet; the Tomb has **traps going off down the Long Hall**. Both now add
+light to the native **far layer** before the middle mask. The trap shapes and 36 anchors come from
+`assets/stages/tomb_of_iuchiban_gauntlet.wgsl`; `backdrop/far_effects.rs` in the render crate computes the ages for
+those anchors. The traps stick to the far plate as it scrolls and are seen through the pillar gaps. The depth
+fallback and diorama do not draw the gauntlet.
 
 **What happens.** The traps fire in **chains that run along the hallway**, left to right or right to left, like
 something unseen is running the gauntlet and setting them off one after another:
@@ -124,14 +124,15 @@ running.
 
 **Fairness and readability.**
 - Background only. Nothing ever touches the fighters or the lane.
-- Brightness capped so it never competes with the fighters; it sits in the far layer's darker band, like the siege.
-- Paused during super freezes and KO slow-motion (time scales with the game, like the siege's `time`).
-- Sound: each trap has a quiet, distance-filtered sound (metal snap, whoosh, roar of fire, stone thud), panned by its
-  screen position. A full chain should sound like a drumroll down the hall.
+- Cap the authored light to 0.55–0.8 per linear RGB channel (calm to true form), then apply a 0.28 native gain;
+  the resulting lift is 0.154–0.224 before stage grading. Visual balance still needs in-game review.
+- The match's fixed-tick far-layer clock pauses during super freeze, hitstop and the entire KO slow-motion window.
+  The browser used render time for the siege; the native clock intentionally does not.
+- Proposed, not wired: a quiet distance-filtered sound per trap (metal snap, whoosh, roar, stone thud).
 
-**`wake` ties it to the boss fight** (story mode; see the next section): calm in phase 1 (chains every ~10 s), busier in
-phase 2 (every ~6 s), and in phase 3 the hall goes wild: chains overlap, the fire vents burn red, and the traps fire in
-time with the heartbeat. In versus the gauntlet runs at its phase-1 rate.
+**`wake` ties it to the boss fight:** the native chain interval is 9 s in Masks (`wake=0`), 7.2 s in Mirror (`0.4`),
+4.5 s in True Form (`1`), plus deterministic start jitter in each interval. Lone fires go from 3.2 s to 1.6 s apart.
+The fire vents burn redder at higher wake. Versus and Training run at the phase-1 rate. Heartbeat sync is not wired.
 
 ## The tomb is alive (story-mode Iuchiban fight only)
 
@@ -190,17 +191,12 @@ and reveal the tomb, rendered from the picked tomb painting as the start frame (
 | Depth | `assets/stages/tomb_of_iuchiban_depth.png` | horizon row 0.52, foot line 0.69 |
 | Layers | `assets/stages/tomb_of_iuchiban_middle.webp`, `_far.webp` | profile `tomb_of_iuchiban` in `tools/stage_layers.py`: whole painting is the middle layer with the 18 pillar gaps cut as openings (rows 57–97); hall ends and the arch stay solid. Far plate is an inpainted dark blur, on purpose: the gauntlet draws over it |
 | `stages.json` | entry `tomb_of_iuchiban` | seed 555, fit [89.28, 0.432], top 0.5702, bot -0.5298, layers center 0.50 / floor 0.4794 / middleFollow 0.45 / farFollow 0.10 |
-| Trap gauntlet | `assets/stages/tomb_of_iuchiban_gauntlet.wgsl` | `tomb_gauntlet(far_uv, time, wake) -> vec3<f32>`, add to the far layer colour. 36 anchors (2 per gap), 6 trap types, chains + singles, deterministic, brightness capped. **Validated with naga 31.0.1** (the wgpu version in use). Not yet seen running: tune timing and brightness in the game |
+| Trap gauntlet | `assets/stages/tomb_of_iuchiban_gauntlet.wgsl` | Original 36 anchors (2 per gap) and 6 trap shapes retained, with timing moved to the CPU. Compiled into the native far-color hook; the integration test validates the shipped WGSL with Naga. In-game readability remains to be verified. |
 
 **Not done yet (for the implementer):**
 
-> 2026-12-10 update: item 1 now exists — the native painted backdrop renderer
-> (`rust/crates/render/src/backdrop.rs` + `shaders/backdrop.wgsl`) ships as the
-> default for **all eleven stages**, with diorama opt-in (`--stage-mode 3d`) and
-> automatic fallback; see `rust/docs/stages/painted_backdrops.md`. The far-layer
-> effect hook (gauntlet/KAIU_SIEGE over layered parallax) remains JS-only.
-
-1. A backdrop renderer in the Rust render crate, if it isn't there yet (the JS `js/backdrop.js` is the reference), with a far-layer effect hook; include the WGSL above for this stage, and port `js/kaiu-siege.js` through the same hook.
+1. Verify the layered effects on the actual GPU path during pans and all three story phases. The native far-color
+   hook now ships the gauntlet and Kaiu siege; see `rust/docs/stages/painted_backdrops.md`.
 2. `ArenaDef` in `render/src/arenas.rs` (array length 10 → 11):
    `a("tomb_of_iuchiban", "Tomb of Iuchiban", 0.0, [0x0c0608, 0x4a0e14], 0x1e0a10, 0xa8ffd8, true, true),`
    Note: the painting came out less red than planned (teal-grey stone, red light from the ceiling lantern and the
