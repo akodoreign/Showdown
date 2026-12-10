@@ -16,7 +16,7 @@ use rokugan_anim::pose::PoseFrame;
 use rokugan_render::arenas::{ArenaDef, Environment, arena_def};
 use rokugan_render::assets::{ArenaAsset, ArenaSubmesh, FighterAsset, LaneSupport, StaticVertex, TextureImage};
 use rokugan_render::backdrop::{FarEffectFrame, StageBackdrop};
-use rokugan_render::camera::{Camera, FightCamera, FighterFrame, Framing};
+use rokugan_render::camera::{Camera, FightCamera, FighterFrame, Framing, frame_fighters};
 use rokugan_render::gpu::{ArenaId, FighterId, FighterInstance, FrameScene, Renderer};
 use rokugan_render::skin::test_pose;
 use rokugan_sim::data::{STAGE_DEPTH, STAGE_HALF};
@@ -627,6 +627,13 @@ impl MatchRuntime {
     /// Advance the fight camera and return the frame's [`Camera`].
     pub fn update_camera(&mut self, aspect: f32, dt: f32) -> Camera {
         self.camera.update(&self.fighter_frames(), aspect.max(0.1), dt)
+    }
+
+    /// Frame a one-shot smoke capture at the final fighter positions. This is
+    /// the fixed point of `FightCamera::update`, with the same arena clamp but
+    /// without easing from spawn or advancing the bout.
+    pub(crate) fn smoke_camera(&self, aspect: f32) -> Camera {
+        frame_fighters(&self.camera.framing, &self.fighter_frames(), aspect.max(0.1)).camera()
     }
 
     /// Build render instances from the latest poses (or stills). Sides without

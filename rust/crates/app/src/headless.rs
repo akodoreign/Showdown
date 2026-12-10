@@ -138,7 +138,7 @@ pub fn run_smoke(cli: &Cli) -> Result<SmokeReport, String> {
 
     let mut png = None;
     if let (Some(r), Some(path)) = (renderer.as_mut(), cli.png.as_ref()) {
-        let camera = rt.update_camera(r.aspect(), 1.0 / 60.0);
+        let camera = rt.smoke_camera(r.aspect());
         let instances = rt.instances();
         let scene = rt.scene(camera, &instances, ticks as f32 / 60.0);
         match r.render_to_png_with_steppe(&scene, path, rt.steppe_frame().as_ref()) {
@@ -167,4 +167,76 @@ pub fn run_smoke(cli: &Cli) -> Result<SmokeReport, String> {
 /// gracefully rather than fail on a bare checkout.
 pub fn smoke_ready() -> bool {
     app_root().is_some_and(|r| r.join("assets").join("arenas").is_dir() && r.join("art").join("True3d").is_dir())
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    use glam::Vec3;
+    use rokugan_render::{FightCamera, Framing, frame_fighters};
+
+    use super::*;
+
+    #[test]
+    fn smoke_camera_frames_both_fighters_at_the_final_tick() {
+        const ASPECT: f32 = 16.0 / 9.0;
+        let no_assets = Path::new("/showdown-smoke-camera-test-no-assets");
+        let mut rt = MatchRuntime::start(
+            StartParams {
+                root: no_assets,
+                motion_root: no_assets,
+                fighters: ["natsuko".into(), "sayo".into()],
+                arena: None,
+                stage_mode: Default::default(),
+                seed: 7,
+                difficulty: 2.0,
+                cpu: [true, true],
+                training: Training::Off,
+                renderer: None,
+                aspect: ASPECT,
+            },
+            &mut TickHooks::<kira::DefaultBackend>::new(
+                None,
+                &mut HudState::default(),
+                &mut Counts::default(),
+                0,
+            ),
+        )
+        .unwrap();
+
+        // Reproduce a spread, off-centre final frame without depending on
+        // assets or CPU decisions. The neutral stage clamps the pan here.
+        let framing = Framing::default();
+        let mut spawn_camera = FightCamera::new(framing, &rt.fighter_frames(), ASPECT);
+        rt.m.f[0].x = 2.0;
+        rt.m.f[0].z = -0.8;
+        rt.m.f[1].x = 6.6;
+        rt.m.f[1].y = 0.8;
+        rt.m.f[1].z = 0.8;
+        let fighters = rt.fighter_frames();
+        let goal = frame_fighters(&framing, &fighters, ASPECT).camera();
+        assert!(goal.eye.x < (fighters[0].position.x + fighters[1].position.x) * 0.5);
+
+        let old_camera = spawn_camera.update(&fighters, ASPECT, 1.0 / 60.0);
+        assert!(old_camera.project(fighters[1].position, ASPECT).unwrap().x > 1.0);
+
+        let camera = rt.smoke_camera(ASPECT);
+        assert!(
+            (camera.eye - goal.eye).length() < 1e-3,
+            "eye {:?}, goal {:?}",
+            camera.eye,
+            goal.eye,
+        );
+        assert!((camera.lens_shift - goal.lens_shift).abs() < 1e-3);
+        for f in fighters {
+            for p in [f.position, f.position + Vec3::Y * f.height] {
+                let screen = camera.project(p, ASPECT).unwrap();
+                assert!(
+                    (0.0..=1.0).contains(&screen.x) && (0.0..=1.0).contains(&screen.y),
+                    "off-screen: {screen}",
+                );
+            }
+        }
+    }
 }
