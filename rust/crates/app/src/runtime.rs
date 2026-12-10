@@ -17,6 +17,7 @@ use rokugan_render::arenas::{ArenaDef, Environment, arena_def};
 use rokugan_render::assets::{ArenaAsset, ArenaSubmesh, FighterAsset, LaneSupport, StaticVertex, TextureImage};
 use rokugan_render::backdrop::{FarEffectFrame, StageBackdrop};
 use rokugan_render::camera::{Camera, FightCamera, FighterFrame, Framing, frame_fighters};
+use rokugan_render::garment::FallState;
 use rokugan_render::gpu::{ArenaId, FighterId, FighterInstance, FrameScene, Renderer};
 use rokugan_render::skin::test_pose;
 use rokugan_sim::data::{STAGE_DEPTH, STAGE_HALF};
@@ -115,6 +116,7 @@ pub struct MatchRuntime {
     pub poses: [Option<PoseFrame>; 2],
     /// Procedural fallback palettes so a missing motion pack still draws.
     stills: [Option<Vec<Mat4>>; 2],
+    wardrobe_falls: [FallState; 2],
     camera: FightCamera,
     /// Seconds of animation time (drives the fallback pose).
     anim_t: f32,
@@ -497,6 +499,7 @@ impl MatchRuntime {
             ctrls,
             poses: [None, None],
             stills: [None, None],
+            wardrobe_falls: Default::default(),
             camera,
             anim_t: 0.0,
             far_effect_ticks: 0,
@@ -526,6 +529,7 @@ impl MatchRuntime {
         std::mem::swap(&mut self.ctrls[1], &mut body.controller);
         self.poses[1] = None;
         self.stills[1] = None;
+        self.wardrobe_falls[1] = FallState::default();
     }
 
     pub(crate) fn show_true_form(&mut self) {
@@ -622,6 +626,15 @@ impl MatchRuntime {
                     self.stills[i] = Some(test_pose(&a.rig, self.anim_t + i as f32 * 0.7));
                 }
             }
+            if let Some(asset) = &self.assets[i]
+                && let Some((joint, bind)) = asset.wardrobe_neck()
+                && let Some((model, palette)) = self.actor_pose(i, asset)
+            {
+                // Follow the posed neck, not the sim hip or the draw cadence.
+                // Stage-specific mesh-floor corrections are not neck impulses.
+                let neck = palette[joint].transform_point3(bind);
+                self.wardrobe_falls[i].update(ctx.pf, f.facing < 0.0, model, neck, asset.height);
+            }
         }
         if self.show_true_form && let Some(body) = &mut self.true_form {
             let donor = self.assets[1].as_ref().zip(self.poses[1].as_ref());
@@ -651,6 +664,25 @@ impl MatchRuntime {
         frame_fighters(&self.camera.framing, &self.fighter_frames(), aspect.max(0.1)).camera()
     }
 
+    fn actor_pose(&self, i: usize, asset: &FighterAsset) -> Option<(Mat4, &[Mat4])> {
+        if let Some(p) = &self.poses[i] {
+            // The animation root already carries feet compensation. Do not
+            // run it through `placement`, which subtracts `feet_y` again.
+            return Some((
+                asset.placement_from_anim_root(p.root.position, p.root.facing, p.root.yaw),
+                &p.skinning,
+            ));
+        }
+        let f = &self.m.f[i];
+        self.stills[i].as_deref().map(|s| (
+            asset.placement(
+                Vec3::new(f.x as f32, f.y as f32, f.z as f32),
+                if f.facing >= 0.0 { 1.0 } else { -1.0 },
+            ),
+            s,
+        ))
+    }
+
     /// Build render instances from the latest poses (or stills). Sides without
     /// a renderer handle are skipped.
     pub fn instances(&self) -> Vec<FighterInstance<'_>> {
@@ -659,32 +691,12 @@ impl MatchRuntime {
             if i == 1 && self.show_true_form && let Some(body) = &self.true_form {
                 if let Some(fighter) = body.handle && !body.skinning.is_empty() {
                     out.push(FighterInstance { fighter, transform: body.transform,
-                        palette: &body.skinning, tint: Vec3::ONE, flash: 0.0 });
+                        palette: &body.skinning, tint: Vec3::ONE, flash: 0.0, wardrobe_offset: Vec3::ZERO });
                 }
                 continue;
             }
-            let (Some(a), Some(rid)) = (&self.assets[i], self.rid[i]) else { continue };
-            let (mut transform, palette) = match &self.poses[i] {
-                // The anim root already carries the rig's feet compensation
-                // (`fy - lowest_skinned_y`), so it must NOT go through
-                // `placement_with_yaw`, which subtracts `feet_y` again and
-                // lifts hip-origin rigs (natsuko, feet_y=-0.964) ~1 m into the
-                // air. See `FighterAsset::placement_from_anim_root`.
-                Some(p) => (
-                    a.placement_from_anim_root(p.root.position, p.root.facing, p.root.yaw),
-                    &p.skinning[..],
-                ),
-                None => match &self.stills[i] {
-                    Some(s) => (
-                        a.placement(
-                            Vec3::new(self.m.f[i].x as f32, self.m.f[i].y as f32, self.m.f[i].z as f32),
-                            if self.m.f[i].facing >= 0.0 { 1.0 } else { -1.0 },
-                        ),
-                        &s[..],
-                    ),
-                    None => continue,
-                },
-            };
+            let (Some(a), Some(rid)) = (&self.assets[i], self.rid[i]) else { continue; };
+            let Some((mut transform, palette)) = self.actor_pose(i, a) else { continue; };
             // Apply the visual floor in world space after either placement
             // path. Never reseat the animation root or move the sim plane.
             let mut ground = self.m.f[i].y as f32;
@@ -708,7 +720,10 @@ impl MatchRuntime {
             if deficit > 0.02 {
                 transform.w_axis.y += deficit;
             }
-            out.push(FighterInstance { fighter: rid, transform, palette, tint: Vec3::ONE, flash: 0.0 });
+            out.push(FighterInstance {
+                fighter: rid, transform, palette, tint: Vec3::ONE, flash: 0.0,
+                wardrobe_offset: self.wardrobe_falls[i].offset(),
+            });
         }
         out
     }

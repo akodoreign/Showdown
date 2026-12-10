@@ -21,6 +21,7 @@ use blood_script::{BloodScriptFrame, BloodScriptPass};
 use crate::steppe::SteppeFrame;
 
 mod steppe;
+mod wardrobe;
 mod wire_overlay;
 pub use wire_overlay::WireRect;
 
@@ -60,6 +61,8 @@ pub struct FighterInstance<'a> {
     pub tint: Vec3,
     /// Hit flash 0..1 (blend toward warm white).
     pub flash: f32,
+    /// Model-space shoulder-fall spring offset; zero for non-wardrobe draws.
+    pub wardrobe_offset: Vec3,
 }
 
 /// Everything one frame needs.
@@ -192,6 +195,7 @@ pub fn draw_uniform_bytes(model: Mat4, tint: Vec3, flash: f32, palette: &[Mat4],
 
 struct GpuFighter {
     submeshes: Vec<GpuSubmesh>,
+    falls: Vec<Option<wardrobe::Source>>,
     joints: usize,
     feet_y: f32,
 }
@@ -220,6 +224,7 @@ struct GpuBackdrop {
 struct DrawSlot {
     buffer: wgpu::Buffer,
     bind: wgpu::BindGroup,
+    fall: Option<wardrobe::MorphedDraw>,
 }
 
 struct Targets {
@@ -705,7 +710,7 @@ impl Renderer {
             layout: &self.draw_layout,
             entries: &[wgpu::BindGroupEntry { binding: 0, resource: buffer.as_entire_binding() }],
         });
-        DrawSlot { buffer, bind }
+        DrawSlot { buffer, bind, fall: None }
     }
 
     /// Upload a fighter mesh + texture. The returned id is drawn with any
@@ -714,13 +719,20 @@ impl Renderer {
         if asset.joint_count() > MAX_JOINTS {
             return Err(RenderError(format!("{} has {} joints (max {MAX_JOINTS})", asset.id, asset.joint_count())));
         }
-        let submeshes = asset.surfaces().map(|s| GpuSubmesh {
-            vertices: self.buffer(&asset.id, bytemuck::cast_slice(s.vertices), wgpu::BufferUsages::VERTEX),
-            indices: self.buffer(&asset.id, bytemuck::cast_slice(s.indices), wgpu::BufferUsages::INDEX),
-            index_count: s.indices.len() as u32,
-            material: self.upload_texture(&asset.id, s.base_color),
-        }).collect();
-        let f = GpuFighter { submeshes, joints: asset.joint_count(), feet_y: asset.feet_y };
+        let (submeshes, falls) = asset.surfaces().map(|s| {
+            let mesh = GpuSubmesh {
+                vertices: self.buffer(&asset.id, bytemuck::cast_slice(s.vertices), wgpu::BufferUsages::VERTEX),
+                indices: self.buffer(&asset.id, bytemuck::cast_slice(s.indices), wgpu::BufferUsages::INDEX),
+                index_count: s.indices.len() as u32,
+                material: self.upload_texture(&asset.id, s.base_color),
+            };
+            let fall = (!s.fall.is_empty()).then(|| wardrobe::Source {
+                vertices: s.vertices.to_vec(),
+                modes: s.fall.to_vec(),
+            });
+            (mesh, fall)
+        }).unzip();
+        let f = GpuFighter { submeshes, falls, joints: asset.joint_count(), feet_y: asset.feet_y };
         self.fighters.push(f);
         Ok(FighterId(self.fighters.len() - 1))
     }
@@ -844,6 +856,7 @@ impl Renderer {
             let g = self.fighters.get(f.fighter.0).ok_or_else(|| RenderError(format!("unknown fighter {:?}", f.fighter)))?;
             let bytes = draw_uniform_bytes(f.transform, f.tint, f.flash, f.palette, g.joints)?;
             self.queue.write_buffer(&self.slots[i].buffer, 0, &bytes);
+            self.slots[i].prepare_fall(&self.device, &self.queue, g, f);
         }
         if let Some(a) = scene.arena {
             if a.0 >= self.arenas.len() {
@@ -898,8 +911,8 @@ impl Renderer {
             for (i, f) in scene.fighters.iter().enumerate() {
                 let g = &self.fighters[f.fighter.0];
                 pass.set_bind_group(1, &self.slots[i].bind, &[]);
-                for s in &g.submeshes {
-                    pass.set_vertex_buffer(0, s.vertices.slice(..));
+                for (part, s) in g.submeshes.iter().enumerate() {
+                    pass.set_vertex_buffer(0, self.slots[i].skin_vertices(part, s, f).slice(..));
                     pass.set_index_buffer(s.indices.slice(..), wgpu::IndexFormat::Uint32);
                     pass.draw_indexed(0..s.index_count, 0, 0..1);
                 }
@@ -979,7 +992,7 @@ impl Renderer {
                 for (part, s) in g.submeshes.iter().enumerate() {
                     if part == 1 { pass.set_pipeline(&self.wardrobe_pipeline); }
                     pass.set_bind_group(1, &s.material, &[]);
-                    pass.set_vertex_buffer(0, s.vertices.slice(..));
+                    pass.set_vertex_buffer(0, self.slots[i].skin_vertices(part, s, f).slice(..));
                     pass.set_index_buffer(s.indices.slice(..), wgpu::IndexFormat::Uint32);
                     pass.draw_indexed(0..s.index_count, 0, 0..1);
                 }
@@ -1216,7 +1229,7 @@ mod gpu_tests {
         let asset = FighterAsset::load_id(&root, "natsuko").unwrap();
         let id = r.add_fighter(&asset).unwrap();
         let pal = test_pose(&asset.rig, 0.5);
-        let fighters = [FighterInstance { fighter: id, transform: asset.placement(Vec3::ZERO, 1.0), palette: &pal, tint: Vec3::ONE, flash: 0.0 }];
+        let fighters = [FighterInstance { fighter: id, transform: asset.placement(Vec3::ZERO, 1.0), palette: &pal, tint: Vec3::ONE, flash: 0.0, wardrobe_offset: Vec3::ZERO }];
         let frames = [FighterFrame { position: Vec3::ZERO, height: asset.height }];
         let camera = frame_fighters(&Framing::default(), &frames, r.aspect()).camera();
         let scene = FrameScene { camera, fighters: &fighters, arena: None, environment: Environment::neutral(), time: 0.0,

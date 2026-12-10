@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use rokugan_scene::mixamo::canonical_name;
 
-use super::*;
+use super::{wardrobe_fall, *};
 
 impl FighterAsset {
     /// Attach a complete registered package. Any error leaves the current asset unchanged.
@@ -17,6 +17,9 @@ impl FighterAsset {
         let mut skins = HashMap::new();
         let mut visited = HashSet::new();
         let mut counts = BTreeMap::new();
+        let fall_spec = wardrobe_fall::spec(&self.id, id);
+        let mut fit_pieces = Vec::new();
+        let mut wrap_body = None;
         // Combine primitives by material to upload each texture only once.
         let mut parts: BTreeMap<usize, SkinPart> = BTreeMap::new();
         let mut stack: Vec<_> = glb
@@ -65,7 +68,7 @@ impl FighterAsset {
                 .as_array()
                 .ok_or_else(|| AssetError(format!("no primitives for {name}")))?;
             *counts.entry(slot.clone()).or_insert(0) += primitives.len();
-            for p in primitives {
+            for (primitive, p) in primitives.iter().enumerate() {
                 let material = idx(p, "material")
                     .ok_or_else(|| AssetError(format!("no material for {name}")))?;
                 let part = match parts.entry(material) {
@@ -74,6 +77,7 @@ impl FighterAsset {
                         vertices: Vec::new(),
                         indices: Vec::new(),
                         base_color: wardrobe_color(&glb, material)?,
+                        fall: Vec::new(),
                     }),
                 };
                 let mut g = Rig::read_primitive(&glb, mesh, p, lookup.len())?;
@@ -93,14 +97,39 @@ impl FighterAsset {
                 for joint in g.joints.iter_mut().flatten() {
                     *joint = lookup[*joint as usize];
                 }
-                let offset = part.vertices.len() as u32;
+                let offset = part.vertices.len();
                 part.vertices.extend(skin_vertices(&g));
+                if let Some(spec) = &fall_spec {
+                    let fall = slot == spec.slot && p["extras"]["nativeRegion"].as_str() == Some("trunk");
+                    if fall || wardrobe_fall::is_support(slot) {
+                        fit_pieces.push(wardrobe_fall::FitPiece {
+                            order: (i, primitive),
+                            material,
+                            vertex_start: offset,
+                            vertices: part.vertices[offset..].to_vec(),
+                            indices: g.indices.clone(),
+                            fall,
+                        });
+                    }
+                    if spec.slot == "storm_mantle" && slot == "torso"
+                        && let Some(patch) = p["extras"].get("breakwaterWrap")
+                    {
+                        wrap_body = wardrobe_fall::wrap_support(self, patch);
+                    }
+                }
                 part.indices
-                    .extend(g.indices.into_iter().map(|i| i + offset));
+                    .extend(g.indices.into_iter().map(|i| i + offset as u32));
             }
         }
         if parts.is_empty() || &counts != expected {
             return aerr("wardrobe primitives do not match catalog slots");
+        }
+        if let Some(spec) = fall_spec
+            && let Some(falls) = wardrobe_fall::fit(self, spec, fit_pieces, wrap_body.as_deref())
+        {
+            for (material, fall) in falls {
+                parts.get_mut(&material).expect("fitted batch exists").fall = fall;
+            }
         }
         self.wardrobe = parts.into_values().collect();
         self.outfit = Some(id.into());

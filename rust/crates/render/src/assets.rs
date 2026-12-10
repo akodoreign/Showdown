@@ -224,12 +224,14 @@ pub struct StaticVertex {
 }
 
 mod wardrobe;
+mod wardrobe_fall;
 
 #[derive(Debug, Clone)]
 struct SkinPart {
     vertices: Vec<SkinVertex>,
     indices: Vec<u32>,
     base_color: TextureImage,
+    fall: Vec<crate::garment::GarmentFallVertex>,
 }
 
 pub struct SkinSurface<'a> {
@@ -237,6 +239,8 @@ pub struct SkinSurface<'a> {
     pub indices: &'a [u32],
     pub base_color: &'a TextureImage,
     pub garment: bool,
+    /// Sparse relative position modes; empty for Stock and skin-only batches.
+    pub fall: &'a [crate::garment::GarmentFallVertex],
 }
 
 /// The stock body and rig, plus any body-free garment surfaces sharing that rig.
@@ -319,12 +323,21 @@ impl FighterAsset {
         self.outfit.as_deref()
     }
 
+    /// Neck joint and sized bind position, only for a successfully pinned fall.
+    pub fn wardrobe_neck(&self) -> Option<(usize, Vec3)> {
+        if !self.wardrobe.iter().any(|part| !part.fall.is_empty()) {
+            return None;
+        }
+        let j = self.rig.bone_index("Neck")?;
+        Some((j, self.rig.bones[j].inverse_bind.inverse().w_axis.truncate()))
+    }
+
     /// The stock body first, then the attached garment material batches.
     pub fn surfaces(&self) -> impl Iterator<Item = SkinSurface<'_>> {
         std::iter::once(SkinSurface {
-            vertices: &self.vertices, indices: &self.indices, base_color: &self.base_color, garment: false,
+            vertices: &self.vertices, indices: &self.indices, base_color: &self.base_color, garment: false, fall: &[],
         }).chain(self.wardrobe.iter().map(|part| SkinSurface {
-            vertices: &part.vertices, indices: &part.indices, base_color: &part.base_color, garment: true,
+            vertices: &part.vertices, indices: &part.indices, base_color: &part.base_color, garment: true, fall: &part.fall,
         }))
     }
 

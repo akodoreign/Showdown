@@ -84,6 +84,7 @@ impl Showcase {
                 palette: &palettes[i],
                 tint: Vec3::ONE,
                 flash: 0.0,
+                wardrobe_offset: Vec3::ZERO,
             })
             .collect();
         let frames = self.frames();
