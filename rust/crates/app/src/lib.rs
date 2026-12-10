@@ -39,6 +39,8 @@ pub mod story;
 mod story_ui;
 mod boss;
 mod boss_visual;
+#[cfg(test)]
+mod tomb_qa;
 
 pub use cli::Cli;
 pub use flow::{Flow, FlowEffect};

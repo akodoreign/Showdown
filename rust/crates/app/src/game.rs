@@ -557,8 +557,15 @@ impl GameApp {
             let mut blood_mist = None;
             if let Some(boss) = &self.boss {
                 let kick = boss.kick();
-                camera.eye += glam::Vec3::new(kick * 0.15, kick * 0.09, 0.0);
-                camera.target += (rt.fighter_frames()[1].position - camera.target) * (0.12 * kick);
+                // QA note 2 fix: a pure rigid truck. The old push pulled
+                // `target` toward the boss's FEET, tilting the optical axis
+                // down until both heads left the top of frame at peak tell
+                // (measured head y 0.335 -> -0.013, feet line 0.83 -> 0.47).
+                // Translating eye and target by the same offset keeps the
+                // axis — and the framing — intact; the sim stays untouched.
+                let push = glam::Vec3::new(kick * 0.15, kick * 0.09, 0.0);
+                camera.eye += push;
+                camera.target += push;
                 if boss.form() == ActiveForm::TrueForm && rt.shows_true_form() {
                     blood_mist = Some(rt.fighter_frames()[1].position);
                 }

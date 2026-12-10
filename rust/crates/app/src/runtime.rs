@@ -119,6 +119,25 @@ struct Body {
     controller: Option<AnimationController>,
 }
 
+/// Lowest skinned world-y across every vertex of a posed fighter mesh. The anim
+/// controller seats PROBE vertices to the sim plane only; this is the full-mesh
+/// extent [`MatchRuntime::instances`] clamps against (QA note 3). Mirrors the
+/// seating `TrueFormBody::pose` applies to the patron body.
+fn posed_min_y(asset: &FighterAsset, palette: &[Mat4], transform: Mat4) -> f32 {
+    let mut lo = f32::INFINITY;
+    for v in &asset.vertices {
+        let base = Vec3::from_array(v.position);
+        let mut pos = Vec3::ZERO;
+        for (&j, &w) in v.joints.iter().zip(v.weights.iter()) {
+            if w > 0.0 {
+                pos += palette[j as usize].transform_point3(base) * w;
+            }
+        }
+        lo = lo.min(transform.transform_point3(pos).y);
+    }
+    lo
+}
+
 impl MatchRuntime {
     /// Build opts, create the `Match`, load assets/controllers/arena and seed
     /// the camera. Asset failures degrade (warn on stderr) — the sim always
@@ -401,9 +420,26 @@ impl MatchRuntime {
             };
             // Apply the visual floor in world space after either placement
             // path. Never reseat the animation root or move the sim plane.
-            let sole = transform.transform_point3(Vec3::Y * a.feet_y);
-            if let Some(y) = self.floor.as_ref().and_then(|floor| floor.at(sole.x, sole.z)) {
-                transform.w_axis.y += y;
+            let mut ground = self.m.f[i].y as f32;
+            if let Some(floor) = &self.floor {
+                let sole = transform.transform_point3(Vec3::Y * a.feet_y);
+                if let Some(y) = floor.at(sole.x, sole.z) {
+                    transform.w_axis.y += y;
+                    ground += y;
+                }
+            }
+            // QA note 3: seat the VISIBLE pose, like TrueFormBody::pose does.
+            // The anim controller grounds probe vertices only, so the fall-flat
+            // knockdown take can hang ~1 m of non-probe geometry below the
+            // floor plane the painted backdrop then depth-occludes (measured:
+            // min_y -0.985 during Heartless Grasp vs -0.0001 standing). The sim
+            // alone supplies launch height, so clamp to `ground`, never above.
+            // Gated at 2 cm: correctly seated poses keep mm-level probe-seating
+            // residuals that tests/grounding.rs holds to a 2 mm lift contract —
+            // only a visibly sunken pose lifts.
+            let deficit = ground - posed_min_y(a, palette, transform);
+            if deficit > 0.02 {
+                transform.w_axis.y += deficit;
             }
             out.push(FighterInstance { fighter: rid, transform, palette, tint: Vec3::ONE, flash: 0.0 });
         }
