@@ -253,10 +253,22 @@ impl GameApp {
         self.renderer = Some(renderer);
         self.composite = Some(composite);
         self.bridge = Some(bridge);
+        self.start_cli_match();
         self.start = Instant::now();
         self.last = self.start;
         if let Some(win) = &self.window {
             win.request_redraw();
+        }
+    }
+
+    fn start_cli_match(&mut self) {
+        if self.cli.training {
+            self.apply_ui_action(rokugan_ui::FrameAction::Start(MatchSetup {
+                mode: Mode::Training,
+                fighters: self.cli.fighters.clone(),
+                outfits: [None, None],
+                arena: self.cli.arena.clone().unwrap_or_default(),
+            }));
         }
     }
 
@@ -747,4 +759,32 @@ fn merge_delta(into: &mut egui::epaint::textures::TexturesDelta, from: &mut egui
         into.set.entry(id).or_default().extend(uploads);
     }
     into.free.extend(from.free.drain());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cli_training_starts_a_playable_dojo_but_does_not_override_later_modes() {
+        let args = ["--training", "on", "--fighters", "sayo,natsuko", "--no-audio"];
+        let cli = Cli::parse(args.map(str::to_owned)).unwrap();
+        let save = SaveFile::default();
+        let hub = InputHub::headless(save.settings.input.clone());
+        let mut app = GameApp::from_session(&cli, app_root().unwrap(), None, save, hub).unwrap();
+        app.start_cli_match(); // same startup hook as the window, but no renderer/device
+        assert_eq!(app.flow.screen, Screen::Match);
+        let mut setup = app.flow.setup.clone().unwrap();
+        assert_eq!(setup.mode, Mode::Training);
+        assert_eq!(setup.fighters, cli.fighters);
+        let opts = &app.runtime.as_ref().unwrap().m.opts;
+        assert_eq!(opts.training, Training::Basic);
+        assert!(!opts.cpu1 && !opts.cpu2);
+
+        app.apply_ui_action(rokugan_ui::FrameAction::Quit);
+        assert_eq!(app.flow.screen, Screen::Title);
+        setup.mode = Mode::VersusCpu;
+        app.apply_ui_action(rokugan_ui::FrameAction::Start(setup));
+        assert_eq!(app.runtime.unwrap().m.opts.training, Training::Off);
+    }
 }

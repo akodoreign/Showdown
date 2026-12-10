@@ -25,6 +25,8 @@ pub struct SmokeReport {
     pub hp: [f64; 2],
     pub wins: [f64; 2],
     pub counts: Counts,
+    /// World-space dojo overlay at the final tick (None for an ordinary bout).
+    pub training_boxes: Option<Vec<rokugan_render::WireRect>>,
     /// PNG written (None when skipped: no `--png`, or no GPU).
     pub png: Option<PathBuf>,
     pub notes: Vec<String>,
@@ -53,6 +55,9 @@ impl SmokeReport {
             self.counts.ko,
             self.counts.match_end
         ));
+        if let Some(boxes) = &self.training_boxes {
+            s.push_str(&format!("       training: {} overlay boxes\n", boxes.len()));
+        }
         if let Some(p) = &self.png {
             s.push_str(&format!("       png: {}\n", p.display()));
         }
@@ -105,7 +110,7 @@ pub fn run_smoke(cli: &Cli) -> Result<SmokeReport, String> {
         seed: cli.seed,
         difficulty: cli.difficulty,
         cpu: [true, true],
-        training: Training::Off,
+        training: if cli.training { Training::Basic } else { Training::Off },
         renderer: renderer.as_mut(),
         aspect: cli.width.max(16) as f32 / cli.height.max(16) as f32,
     };
@@ -150,6 +155,14 @@ pub fn run_smoke(cli: &Cli) -> Result<SmokeReport, String> {
         }
     }
 
+    // Sample the debug display only after the last tick; no render or input
+    // is needed, and enabling boxes cannot affect the simulated bout.
+    let training_boxes = if let Some(train) = rt.m.train.as_mut() {
+        train.boxes = true;
+        Some(rt.training_boxes())
+    } else {
+        None
+    };
     Ok(SmokeReport {
         ticks,
         frames: target,
@@ -158,6 +171,7 @@ pub fn run_smoke(cli: &Cli) -> Result<SmokeReport, String> {
         hp: [rt.m.f[0].hp, rt.m.f[1].hp],
         wins: [rt.m.f[0].wins, rt.m.f[1].wins],
         counts,
+        training_boxes,
         png,
         notes,
     })
@@ -177,6 +191,48 @@ mod tests {
     use rokugan_render::{FightCamera, Framing, frame_fighters};
 
     use super::*;
+
+    #[test]
+    fn training_smoke_keeps_the_versus_log_until_training_rules_diverge() {
+        let run = |training: &[&str]| {
+            let args = ["--smoke-frames", "120", "--seed", "7", "--arena", ""];
+            let cli = Cli::parse(args.iter().chain(training).map(|s| s.to_string())).unwrap();
+            run_smoke(&cli).unwrap().summary()
+        };
+        let versus = run(&[]);
+        assert_eq!(run(&["--training", "off"]), versus);
+        let dojo = run(&["--training", "on"]);
+        // The fight has started, but neither fighter has taken damage. Only
+        // the dojo diagnostic line may differ; compare both sim lines verbatim.
+        assert!(versus.contains("phase=fight"));
+        assert_eq!(dojo, format!("{versus}       training: 2 overlay boxes\n"));
+    }
+
+    #[test]
+    fn training_smoke_replays_contact_and_reports_finite_world_boxes() {
+        let args = ["--smoke-frames", "600", "--seed", "1", "--arena", ""];
+        let versus = run_smoke(&Cli::parse(args.map(str::to_owned)).unwrap()).unwrap();
+        let cli = Cli::parse(args.into_iter().chain(["--training", "on"]).map(str::to_owned)).unwrap();
+        let mut dojo = run_smoke(&cli).unwrap();
+        let replay = run_smoke(&cli).unwrap();
+        assert_eq!(dojo.summary(), replay.summary());
+        assert_eq!(dojo.training_boxes, replay.training_boxes);
+        let boxes = dojo.training_boxes.take().unwrap();
+        assert_eq!(boxes.len(), 2);
+        for b in boxes {
+            assert!(b.z.is_finite());
+            for (lo, hi) in b.min.into_iter().zip(b.max) {
+                let extent = hi - lo;
+                assert!(extent > 0.0 && extent < 4.0, "invalid world bounds: {b:?}");
+            }
+        }
+        // This exchange includes damage and a block. Only P2's idle regen
+        // changes the sim log here; do not mask any other field or event.
+        assert!(dojo.counts.hit > 0 && dojo.counts.block > 0);
+        assert!(dojo.hp[1] > versus.hp[1]);
+        dojo.hp[1] = versus.hp[1];
+        assert_eq!(dojo.summary(), versus.summary());
+    }
 
     #[test]
     fn smoke_camera_frames_both_fighters_at_the_final_tick() {

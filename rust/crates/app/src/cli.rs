@@ -15,6 +15,8 @@ use std::path::PathBuf;
 pub struct Cli {
     /// Run N fixed sim ticks headlessly (no window) and exit.
     pub smoke_frames: Option<u64>,
+    /// Use basic Training rules in smoke, or launch directly into a windowed dojo.
+    pub training: bool,
     /// PNG output for the final smoke frame (skipped when absent or no GPU).
     pub png: Option<PathBuf>,
     /// Deterministic match seed.
@@ -42,6 +44,7 @@ impl Default for Cli {
     fn default() -> Self {
         Self {
             smoke_frames: None,
+            training: false,
             png: None,
             seed: 7,
             fighters: ["natsuko".to_string(), "haruki".to_string()],
@@ -72,6 +75,14 @@ impl Cli {
             match a.as_str() {
                 "--smoke-frames" => {
                     c.smoke_frames = Some(val!().parse().map_err(|e| format!("--smoke-frames: {e}"))?)
+                }
+                "--training" => {
+                    let v = val!();
+                    c.training = match v.trim().to_ascii_lowercase().as_str() {
+                        "on" => true,
+                        "off" => false,
+                        _ => return Err(format!("--training: expected on or off, got {v:?}")),
+                    };
                 }
                 "--png" => c.png = Some(PathBuf::from(val!())),
                 "--seed" => c.seed = val!().parse().map_err(|e| format!("--seed: {e}"))?,
@@ -114,6 +125,7 @@ Usage: rokugan-app [flags]
 
 Flags:
   --smoke-frames N   run N fixed 60 Hz sim ticks headlessly (no window), then exit
+  --training on|off  enable Training for CPU smoke or start a playable dojo window (default off)
   --png PATH         write the final smoke frame to PATH as PNG
   --seed N           deterministic match seed (default 7)
   --fighters A,B     fighter ids for the smoke/demo match (default natsuko,haruki)
@@ -160,6 +172,22 @@ mod tests {
         assert_eq!(c.smoke_frames, Some(600));
         assert_eq!(c.png, Some(PathBuf::from("out.png")));
         assert_eq!(c.seed, 42);
+    }
+
+    #[test]
+    fn training_accepts_on_and_off_and_defaults_to_off() {
+        let on = Cli::parse(args(&["--training", "ON"])).unwrap();
+        let off = Cli::parse(args(&["--training", "off"])).unwrap();
+        assert!(on.training);
+        assert!(!off.training);
+        assert_eq!(off, Cli::default());
+    }
+
+    #[test]
+    fn training_rejects_bad_or_missing_values() {
+        let err = Cli::parse(args(&["--training", "maybe"])).unwrap_err();
+        assert!(err.contains("--training") && err.contains("maybe"), "{err}");
+        assert_eq!(Cli::parse(args(&["--training"])).unwrap_err(), "--training needs a value");
     }
 
     #[test]
