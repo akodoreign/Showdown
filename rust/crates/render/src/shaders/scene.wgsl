@@ -275,8 +275,20 @@ fn vs_fighter(v: SkinIn) -> SurfOut {
 
 @fragment
 fn fs_fighter(in: SurfOut) -> @location(0) vec4<f32> {
-    let albedo = textureSample(base_color, base_sampler, in.uv).rgb * draw.params.xyz;
+    return shade_fighter(in, textureSample(base_color, base_sampler, in.uv).rgb, normalize(in.normal));
+}
+
+@fragment
+fn fs_wardrobe(in: SurfOut) -> @location(0) vec4<f32> {
+    let color = textureSample(base_color, base_sampler, in.uv);
+    if color.a < 0.5 { discard; }
     let n = normalize(in.normal);
+    let back = dot(n, frame.camera_pos.xyz - in.world) < 0.0;
+    return shade_fighter(in, color.rgb, select(n, -n, back));
+}
+
+fn shade_fighter(in: SurfOut, color: vec3<f32>, n: vec3<f32>) -> vec4<f32> {
+    let albedo = color * draw.params.xyz;
     let v = normalize(frame.camera_pos.xyz - in.world);
     let sh = shadow_at(in.world, n);
 

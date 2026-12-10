@@ -29,6 +29,7 @@ use crate::setpieces::{ObserveHooks, SetPieces, steppe::Steppe};
 use rokugan_render::steppe::{ID as STEPPE_ID, SteppeFrame};
 
 mod blood_script;
+pub(crate) mod wardrobe;
 #[cfg(test)]
 mod tests;
 
@@ -130,7 +131,7 @@ pub struct MatchRuntime {
 /// GPU handles belong to one renderer; reuse them across bouts in that window.
 #[derive(Default)]
 pub(crate) struct RenderCache {
-    fighters: HashMap<String, FighterId>,
+    fighters: HashMap<(String, Option<String>), FighterId>,
     arenas: HashMap<(String, PaintTier), ArenaId>,
 }
 
@@ -139,9 +140,10 @@ enum PaintTier { Layered, Depth, Diorama }
 
 fn upload_fighter(renderer: &mut Renderer, asset: &FighterAsset, cache: Option<&mut RenderCache>) -> Result<FighterId, String> {
     if let Some(cache) = cache {
-        if let Some(id) = cache.fighters.get(&asset.id) { return Ok(*id); }
+        let key = (asset.id.clone(), asset.outfit_id().map(str::to_owned));
+        if let Some(id) = cache.fighters.get(&key) { return Ok(*id); }
         let id = renderer.add_fighter(asset).map_err(|e| e.to_string())?;
-        cache.fighters.insert(asset.id.clone(), id);
+        cache.fighters.insert(key, id);
         Ok(id)
     } else {
         renderer.add_fighter(asset).map_err(|e| e.to_string())
@@ -345,10 +347,20 @@ impl MatchRuntime {
     }
 
     pub(crate) fn start_inner(
+        p: StartParams,
+        hooks: &mut impl MatchHooks,
+        boss: Option<&rokugan_story::iuchiban::BossSetup>,
+        cache: Option<&mut RenderCache>,
+    ) -> Result<MatchRuntime, String> {
+        Self::start_equipped(p, hooks, boss, cache, None)
+    }
+
+    pub(crate) fn start_equipped(
         mut p: StartParams,
         hooks: &mut impl MatchHooks,
         boss: Option<&rokugan_story::iuchiban::BossSetup>,
         mut cache: Option<&mut RenderCache>,
+        wardrobe: Option<(&rokugan_ui::data::OutfitCatalog, &[Option<String>; 2])>,
     ) -> Result<MatchRuntime, String> {
         let mut opts = MatchOpts::new(&p.fighters[0], &p.fighters[1], p.seed);
         opts.difficulty = p.difficulty;
@@ -366,7 +378,10 @@ impl MatchRuntime {
         let mut assets: [Option<FighterAsset>; 2] = [None, None];
         let mut rid: [Option<FighterId>; 2] = [None, None];
         for i in 0..2 {
-            match FighterAsset::load_id(p.root, &p.fighters[i]) {
+            let id = &p.fighters[i];
+            let outfit = wardrobe.and_then(|(catalog, picks)| picks[i].as_deref()
+                .and_then(|name| wardrobe::find(catalog, id, name)));
+            match wardrobe::load(p.root, id, outfit) {
                 Ok(a) => {
                     if let Some(r) = p.renderer.as_mut() {
                         match upload_fighter(r, &a, cache.as_deref_mut()) {

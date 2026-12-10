@@ -496,12 +496,13 @@ pub struct OutfitRow {
     pub name: String,
     #[serde(default)]
     pub file: String,
-    /// `"preview"` etc. — shown as a badge; previews may not be equippable
-    /// yet (the Rust port has no GLB wardrobe loader).
+    /// `"preview"` indicates a draft fit, not a fit approval.
     #[serde(default)]
     pub status: String,
     #[serde(default)]
     pub slots: Vec<String>,
+    #[serde(default)]
+    pub primitives: BTreeMap<String, usize>,
 }
 
 /// Wardrobe catalog parsed from `art/True3d/wardrobe/catalog.json`.

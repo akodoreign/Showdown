@@ -23,7 +23,7 @@ pub(super) struct Menus {
     last_screen: Option<Screen>,
     side: usize,
     fighters: [String; 2],
-    wardrobe_outfit: usize,
+    wardrobe: wardrobe::WardrobeMenu,
     story_ui: StoryUi,
     road_unavailable: bool,
 }
@@ -58,12 +58,56 @@ pub(super) fn selectable_stages(
 }
 
 mod road_ui;
+mod wardrobe;
 #[cfg(test)]
 mod road_tests;
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn wardrobe_equip_survives_title_round_trip_and_reaches_training_setup() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let cli = Cli { no_audio: true, ..Cli::default() };
+        let save = SaveFile::default();
+        let hub = InputHub::headless(save.settings.input.clone());
+        let mut app = GameApp::from_session(&cli, root, None, save, hub).unwrap();
+        let fighter = travelers().next().unwrap().fighter;
+        let look = app.ui.outfits().outfits_for(fighter)[0].id.clone();
+        let ctx = app.ui.context().clone();
+        let frame = |app: &mut GameApp, nav| {
+            let mut output = ctx.run_ui(egui::RawInput::default(), |ui| app.app_menu(ui, nav));
+            output.textures_delta.clear(); // no painter in this CPU test
+            assert!(!output.shapes.is_empty());
+        };
+        let confirm = MenuNav { confirm: true, ..Default::default() };
+        let back = MenuNav { back: true, ..Default::default() };
+
+        app.apply_ui_action(FrameAction::Navigate(Screen::Wardrobe));
+        frame(&mut app, MenuNav { right: true, ..Default::default() });
+        frame(&mut app, confirm);
+        frame(&mut app, back);
+        frame(&mut app, MenuNav::default()); // render Title, including its cursor reset
+        app.apply_ui_action(FrameAction::Navigate(Screen::Wardrobe));
+        frame(&mut app, MenuNav::default());
+        frame(&mut app, MenuNav { right: true, ..Default::default() }); // browse, but do not equip
+        frame(&mut app, back);
+        app.apply_ui_action(FrameAction::Navigate(Screen::Characters(Mode::Training)));
+        frame(&mut app, confirm);
+        frame(&mut app, confirm);
+        frame(&mut app, confirm); // stage confirm runs the CPU-only loader
+        let setup = app.flow.setup.as_ref().unwrap();
+        assert_eq!(setup.fighters[0], fighter);
+        assert_eq!(setup.outfits, [Some(look.clone()), None]);
+        let runtime = app.runtime.as_ref().unwrap();
+        let seed = runtime.m.opts.seed;
+        assert_eq!(runtime.assets[0].as_ref().unwrap().outfit_id(), Some(look.as_str()));
+        app.apply_ui_action(FrameAction::Restart);
+        let replay = app.runtime.as_ref().unwrap();
+        assert_eq!(replay.m.opts.seed, seed);
+        assert_eq!(replay.assets[0].as_ref().unwrap().outfit_id(), Some(look.as_str()));
+    }
 
     #[test]
     fn first_story_clear_adds_tomb_to_regular_stage_list() {
@@ -265,6 +309,7 @@ impl GameApp {
         if self.menus.last_screen != Some(self.flow.screen) {
             self.menus.last_screen = Some(self.flow.screen);
             self.menus.cursor = 0;
+            if self.flow.screen == Screen::Wardrobe { self.menus.wardrobe.enter(); }
             if matches!(self.flow.screen, Screen::Characters(_)) {
                 self.menus.side = 0;
             }
@@ -492,46 +537,9 @@ impl GameApp {
             self.apply_ui_action(FrameAction::Start(MatchSetup {
                 mode,
                 fighters: self.menus.fighters.clone(),
-                outfits: [None, None],
+                outfits: self.menus.wardrobe.picks(&self.menus.fighters),
                 arena: stages[i].0.into(),
             }));
         }
-    }
-
-    fn wardrobe(&mut self, ui: &mut egui::Ui, nav: MenuNav) {
-        heading(ui, "Wardrobe catalog");
-        if nav.back {
-            self.apply_ui_action(FrameAction::Navigate(Screen::Title));
-            return;
-        }
-        let ids: Vec<_> = travelers().map(|c| c.fighter).collect();
-        let names: Vec<_> = ids
-            .iter()
-            .map(|id| rokugan_sim::data::fighter_def(id).name)
-            .collect();
-        let _ = buttons(
-            ui,
-            MenuNav {
-                left: false,
-                right: false,
-                confirm: false,
-                ..nav
-            },
-            &mut self.menus.cursor,
-            &names,
-        );
-        let id = ids[self.menus.cursor];
-        let outfits = self.ui.outfits().outfits_for(id);
-        self.menus.wardrobe_outfit = (self.menus.wardrobe_outfit as i32 + i32::from(nav.right)
-            - i32::from(nav.left))
-        .rem_euclid(outfits.len() as i32 + 1) as usize;
-        let display = self
-            .menus
-            .wardrobe_outfit
-            .checked_sub(1)
-            .and_then(|i| outfits.get(i));
-        ui.label(display.map_or("Stock", |o| &o.name));
-        ui.label("Left / right: browse outfits");
-        self.menus.story_ui.portrait(ui, &self.root, id, "neutral");
     }
 }

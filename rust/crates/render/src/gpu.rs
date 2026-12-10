@@ -191,10 +191,7 @@ pub fn draw_uniform_bytes(model: Mat4, tint: Vec3, flash: f32, palette: &[Mat4],
 }
 
 struct GpuFighter {
-    vertices: wgpu::Buffer,
-    indices: wgpu::Buffer,
-    index_count: u32,
-    material: wgpu::BindGroup,
+    submeshes: Vec<GpuSubmesh>,
     joints: usize,
     feet_y: f32,
 }
@@ -274,6 +271,7 @@ pub struct Renderer {
     blood_script: BloodScriptPass,
     fighter_pipeline: wgpu::RenderPipeline,
     mirrored_pipeline: wgpu::RenderPipeline,
+    wardrobe_pipeline: wgpu::RenderPipeline,
     shadow_pipeline: wgpu::RenderPipeline,
     post_pipeline: wgpu::RenderPipeline,
     wire_overlay_pipeline: Option<wgpu::RenderPipeline>,
@@ -560,7 +558,8 @@ impl Renderer {
         let fighter_pipeline = make("fighter", &main_layout, "vs_fighter", "fs_fighter", &[Some(skin_layout.clone())], Some(wgpu::Face::Back), wgpu::FrontFace::Ccw, depth(true, wgpu::CompareFunction::GreaterEqual));
         // Facing is a mirror (scale.x = -1, as in js/live-fighter.js), which
         // flips the winding: draw mirrored fighters with clockwise fronts.
-        let mirrored_pipeline = make("fighter-mirrored", &main_layout, "vs_fighter", "fs_fighter", &[Some(skin_layout)], Some(wgpu::Face::Back), wgpu::FrontFace::Cw, depth(true, wgpu::CompareFunction::GreaterEqual));
+        let mirrored_pipeline = make("fighter-mirrored", &main_layout, "vs_fighter", "fs_fighter", &[Some(skin_layout.clone())], Some(wgpu::Face::Back), wgpu::FrontFace::Cw, depth(true, wgpu::CompareFunction::GreaterEqual));
+        let wardrobe_pipeline = make("wardrobe", &main_layout, "vs_fighter", "fs_wardrobe", &[Some(skin_layout)], None, wgpu::FrontFace::Ccw, depth(true, wgpu::CompareFunction::GreaterEqual));
         let shadow_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
             label: Some("shadow"),
             layout: Some(&shadow_layout),
@@ -625,6 +624,7 @@ impl Renderer {
             blood_script,
             fighter_pipeline,
             mirrored_pipeline,
+            wardrobe_pipeline,
             shadow_pipeline,
             post_pipeline,
             wire_overlay_pipeline: None,
@@ -714,14 +714,13 @@ impl Renderer {
         if asset.joint_count() > MAX_JOINTS {
             return Err(RenderError(format!("{} has {} joints (max {MAX_JOINTS})", asset.id, asset.joint_count())));
         }
-        let f = GpuFighter {
-            vertices: self.buffer(&asset.id, bytemuck::cast_slice(&asset.vertices), wgpu::BufferUsages::VERTEX),
-            indices: self.buffer(&asset.id, bytemuck::cast_slice(&asset.indices), wgpu::BufferUsages::INDEX),
-            index_count: asset.indices.len() as u32,
-            material: self.upload_texture(&asset.id, &asset.base_color),
-            joints: asset.joint_count(),
-            feet_y: asset.feet_y,
-        };
+        let submeshes = asset.surfaces().map(|s| GpuSubmesh {
+            vertices: self.buffer(&asset.id, bytemuck::cast_slice(s.vertices), wgpu::BufferUsages::VERTEX),
+            indices: self.buffer(&asset.id, bytemuck::cast_slice(s.indices), wgpu::BufferUsages::INDEX),
+            index_count: s.indices.len() as u32,
+            material: self.upload_texture(&asset.id, s.base_color),
+        }).collect();
+        let f = GpuFighter { submeshes, joints: asset.joint_count(), feet_y: asset.feet_y };
         self.fighters.push(f);
         Ok(FighterId(self.fighters.len() - 1))
     }
@@ -899,9 +898,11 @@ impl Renderer {
             for (i, f) in scene.fighters.iter().enumerate() {
                 let g = &self.fighters[f.fighter.0];
                 pass.set_bind_group(1, &self.slots[i].bind, &[]);
-                pass.set_vertex_buffer(0, g.vertices.slice(..));
-                pass.set_index_buffer(g.indices.slice(..), wgpu::IndexFormat::Uint32);
-                pass.draw_indexed(0..g.index_count, 0, 0..1);
+                for s in &g.submeshes {
+                    pass.set_vertex_buffer(0, s.vertices.slice(..));
+                    pass.set_index_buffer(s.indices.slice(..), wgpu::IndexFormat::Uint32);
+                    pass.draw_indexed(0..s.index_count, 0, 0..1);
+                }
             }
         }
         {
@@ -974,11 +975,14 @@ impl Renderer {
             for (i, f) in scene.fighters.iter().enumerate() {
                 let g = &self.fighters[f.fighter.0];
                 pass.set_pipeline(if f.transform.determinant() < 0.0 { &self.mirrored_pipeline } else { &self.fighter_pipeline });
-                pass.set_bind_group(1, &g.material, &[]);
                 pass.set_bind_group(2, &self.slots[i].bind, &[]);
-                pass.set_vertex_buffer(0, g.vertices.slice(..));
-                pass.set_index_buffer(g.indices.slice(..), wgpu::IndexFormat::Uint32);
-                pass.draw_indexed(0..g.index_count, 0, 0..1);
+                for (part, s) in g.submeshes.iter().enumerate() {
+                    if part == 1 { pass.set_pipeline(&self.wardrobe_pipeline); }
+                    pass.set_bind_group(1, &s.material, &[]);
+                    pass.set_vertex_buffer(0, s.vertices.slice(..));
+                    pass.set_index_buffer(s.indices.slice(..), wgpu::IndexFormat::Uint32);
+                    pass.draw_indexed(0..s.index_count, 0, 0..1);
+                }
             }
         }
         {

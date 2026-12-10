@@ -223,8 +223,23 @@ pub struct StaticVertex {
     pub uv: [f32; 2],
 }
 
-/// A fighter ready for upload: the sized bind-pose rig, interleaved
-/// vertices, indices and the baseColor image.
+mod wardrobe;
+
+#[derive(Debug, Clone)]
+struct SkinPart {
+    vertices: Vec<SkinVertex>,
+    indices: Vec<u32>,
+    base_color: TextureImage,
+}
+
+pub struct SkinSurface<'a> {
+    pub vertices: &'a [SkinVertex],
+    pub indices: &'a [u32],
+    pub base_color: &'a TextureImage,
+    pub garment: bool,
+}
+
+/// The stock body and rig, plus any body-free garment surfaces sharing that rig.
 #[derive(Debug, Clone)]
 pub struct FighterAsset {
     pub id: String,
@@ -237,6 +252,26 @@ pub struct FighterAsset {
     /// Model-space y of the feet after sizing (the mesh origin is the hips
     /// region for the Mixamo bodies, so this is about `-height / 2`).
     pub feet_y: f32,
+    bind_scale: f32,
+    outfit: Option<String>,
+    wardrobe: Vec<SkinPart>,
+}
+
+fn skin_vertices(g: &rokugan_scene::rig::SkinnedGeometry) -> Vec<SkinVertex> {
+    let fallback;
+    let normals = if let Some(normals) = &g.normals {
+        normals
+    } else {
+        fallback = smooth_normals(&g.positions, &g.indices);
+        &fallback
+    };
+    (0..g.positions.len()).map(|i| SkinVertex {
+        position: g.positions[i].to_array(),
+        normal: normals[i].to_array(),
+        uv: g.uvs.as_ref().map_or(Vec2::ZERO, |u| u[i]).to_array(),
+        joints: g.joints[i],
+        weights: g.weights[i].to_array(),
+    }).collect()
 }
 
 impl FighterAsset {
@@ -266,28 +301,31 @@ impl FighterAsset {
     fn load_body(path: &Path, id: &str, roster_height: Option<f32>) -> Result<FighterAsset, AssetError> {
         let glb = Glb::load(path)?;
         let mut rig = Rig::from_glb(&glb)?;
-        let height = if let Some(height) = roster_height {
-            rig.size_to_height(height);
-            height
+        let (height, bind_scale) = if let Some(height) = roster_height {
+            (height, rig.size_to_height(height))
         } else {
-            rig.bounds().height()
+            (rig.bounds().height(), 1.0)
         };
-        let g = &rig.geometry;
-        let normals = g.normals.clone().unwrap_or_else(|| smooth_normals(&g.positions, &g.indices));
-        let vertices = (0..g.positions.len())
-            .map(|i| SkinVertex {
-                position: g.positions[i].to_array(),
-                normal: normals[i].to_array(),
-                uv: g.uvs.as_ref().map_or(Vec2::ZERO, |u| u[i]).to_array(),
-                joints: g.joints[i],
-                weights: g.weights[i].to_array(),
-            })
-            .collect();
+        let vertices = skin_vertices(&rig.geometry);
         let material = skinned_material(&glb, &rig.mesh_name);
         let base_color = material_base_color(&glb, material, path.parent())?;
         let feet_y = rig.bounds().min.y;
         let indices = rig.geometry.indices.clone();
-        Ok(FighterAsset { id: id.to_string(), rig, vertices, indices, base_color, height, feet_y })
+        Ok(FighterAsset { id: id.to_string(), rig, vertices, indices, base_color, height, feet_y,
+            bind_scale, outfit: None, wardrobe: Vec::new() })
+    }
+
+    pub fn outfit_id(&self) -> Option<&str> {
+        self.outfit.as_deref()
+    }
+
+    /// The stock body first, then the attached garment material batches.
+    pub fn surfaces(&self) -> impl Iterator<Item = SkinSurface<'_>> {
+        std::iter::once(SkinSurface {
+            vertices: &self.vertices, indices: &self.indices, base_color: &self.base_color, garment: false,
+        }).chain(self.wardrobe.iter().map(|part| SkinSurface {
+            vertices: &part.vertices, indices: &part.indices, base_color: &part.base_color, garment: true,
+        }))
     }
 
     pub fn joint_count(&self) -> usize {

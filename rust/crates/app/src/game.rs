@@ -305,7 +305,7 @@ impl GameApp {
         self.engine.load_voices(&setup.fighters[0]);
         self.engine.load_voices(&setup.fighters[1]);
         self.engine.reseed(seed);
-        self.launch(&setup.fighters, arena, seed, cpu, training);
+        self.launch(&setup.fighters, Some(&setup.outfits), arena, seed, cpu, training);
     }
 
     /// Launch a fresh AI-vs-AI demo without changing the saved match seed,
@@ -319,6 +319,7 @@ impl GameApp {
         let fighters = demo.fighters.map(str::to_owned);
         self.launch(
             &fighters,
+            None,
             Some(demo.arena),
             demo.seed,
             [true, true],
@@ -327,7 +328,7 @@ impl GameApp {
     }
 
     /// Build a fresh [`MatchRuntime`]; asset failures degrade inside (warn).
-    fn launch(&mut self, fighters: &[String; 2], arena: Option<&str>, seed: u32, cpu: [bool; 2], training: Training) {
+    fn launch(&mut self, fighters: &[String; 2], outfits: Option<&[Option<String>; 2]>, arena: Option<&str>, seed: u32, cpu: [bool; 2], training: Training) {
         let motion = motion_root(&self.root);
         let aspect = self.renderer.as_ref().map(|r| r.aspect()).unwrap_or(16.0 / 9.0);
         let params = StartParams {
@@ -356,7 +357,8 @@ impl GameApp {
         let res = {
             let ah = AudioMatchHooks::new(&mut self.engine);
             let mut th = TickHooks::new(Some(ah), &mut self.hud, &mut self.counts, self.tick_count);
-            MatchRuntime::start_inner(params, &mut th, boss_setup.as_ref(), Some(&mut self.render_cache))
+            MatchRuntime::start_equipped(params, &mut th, boss_setup.as_ref(), Some(&mut self.render_cache),
+                outfits.map(|picks| (self.ui.outfits(), picks)))
         };
         match res {
             Ok(rt) => {

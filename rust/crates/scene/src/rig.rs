@@ -299,7 +299,11 @@ impl Rig {
         if prims.len() != 1 {
             return gerr(format!("mesh {mesh}: expected one primitive, found {}", prims.len()));
         }
-        let p = &prims[0];
+        Self::read_primitive(glb, mesh, &prims[0], bone_count)
+    }
+
+    /// Decode one skinned triangle primitive without selecting or changing a rig.
+    pub fn read_primitive(glb: &Glb, mesh: usize, p: &serde_json::Value, bone_count: usize) -> Result<SkinnedGeometry> {
         if p.get("mode").and_then(|v| v.as_u64()).unwrap_or(4) != 4 {
             return gerr(format!("mesh {mesh}: only triangle lists are supported"));
         }
