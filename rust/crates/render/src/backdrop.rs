@@ -248,6 +248,7 @@ mod tests {
                     environment: Environment::neutral(),
                     time: 0.0,
                     far_effects: FarEffectFrame::default(),
+                    blood_script: Default::default(),
                 })
                 .unwrap();
             renderer.read_pixels().unwrap().rgba
@@ -295,6 +296,7 @@ mod tests {
                     environment: Environment::neutral(),
                     time: 0.0,
                     far_effects: FarEffectFrame::default(),
+                    blood_script: Default::default(),
                 })
                 .unwrap();
             renderer.read_pixels().unwrap().rgba

@@ -14,6 +14,10 @@ use crate::backdrop::{FarEffectFrame, FarSlot, LayerView, LayeredBackdrop, Layer
 use crate::camera::Camera;
 use crate::skin::{MAX_JOINTS, PALETTE_SLOT_BYTES, pack_palette};
 
+#[path = "fx/blood_script.rs"]
+pub mod blood_script;
+use blood_script::{BloodScriptFrame, BloodScriptPass};
+
 /// Renderer error (adapter/device/surface creation, palette validation, readback).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RenderError(pub String);
@@ -62,6 +66,7 @@ pub struct FrameScene<'a> {
     /// Seconds, for time-varying effects other than the fight-clock far layer.
     pub time: f32,
     pub far_effects: FarEffectFrame,
+    pub blood_script: BloodScriptFrame<'a>,
 }
 
 pub const HDR_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
@@ -258,6 +263,7 @@ pub struct Renderer {
     painted_pipeline: wgpu::RenderPipeline,
     layered_pipeline: wgpu::RenderPipeline,
     arena_pipeline: wgpu::RenderPipeline,
+    blood_script: BloodScriptPass,
     fighter_pipeline: wgpu::RenderPipeline,
     mirrored_pipeline: wgpu::RenderPipeline,
     shadow_pipeline: wgpu::RenderPipeline,
@@ -579,6 +585,7 @@ impl Renderer {
             cache: None,
         });
 
+        let blood_script = BloodScriptPass::new(&device, samples);
         let targets = make_targets(&device, &post_layout, &post_buf, samples, width, height, headless.then_some(output_format));
         Ok(Renderer {
             device,
@@ -604,6 +611,7 @@ impl Renderer {
             painted_pipeline,
             layered_pipeline,
             arena_pipeline,
+            blood_script,
             fighter_pipeline,
             mirrored_pipeline,
             shadow_pipeline,
@@ -839,6 +847,10 @@ impl Renderer {
         let post = [env.exposure, if manual_srgb { 1.0 } else { 0.0 }, self.vignette, if self.debug_view > 0 { 1.0 } else { 0.0 }];
         self.queue.write_buffer(&self.post_buf, 0, bytemuck::cast_slice(&post));
 
+        let draw_blood_script = self.debug_view == 0 && !scene.blood_script.is_empty();
+        if draw_blood_script {
+            self.blood_script.prepare(&self.device, &self.queue, &scene.camera, self.aspect(), scene.blood_script);
+        }
         let mut enc = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("frame") });
         {
             let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
@@ -919,6 +931,11 @@ impl Renderer {
                     pass.set_index_buffer(s.indices.slice(..), wgpu::IndexFormat::Uint32);
                     pass.draw_indexed(0..s.index_count, 0, 0..1);
                 }
+            }
+            if draw_blood_script {
+                // Arena depth masks the effect; fighters paint over it even at the +Z visual bias.
+                self.blood_script.draw(&mut pass);
+                pass.set_bind_group(0, &self.frame_bind, &[]);
             }
             for (i, f) in scene.fighters.iter().enumerate() {
                 let g = &self.fighters[f.fighter.0];
@@ -1133,7 +1150,7 @@ mod gpu_tests {
         let frames = [FighterFrame { position: Vec3::ZERO, height: asset.height }];
         let camera = frame_fighters(&Framing::default(), &frames, r.aspect()).camera();
         let scene = FrameScene { camera, fighters: &fighters, arena: None, environment: Environment::neutral(), time: 0.0,
-            far_effects: FarEffectFrame::default() };
+            far_effects: FarEffectFrame::default(), blood_script: Default::default() };
         r.render(&scene).unwrap();
         let img = r.read_pixels().unwrap();
         assert_eq!(img.rgba.len(), 320 * 180 * 4);

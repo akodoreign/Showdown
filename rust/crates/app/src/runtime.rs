@@ -27,6 +27,7 @@ use serde::{Deserialize, Serialize};
 use crate::boss_visual::TrueFormBody;
 use crate::setpieces::{ObserveHooks, SetPieces};
 
+mod blood_script;
 #[cfg(test)]
 mod tests;
 
@@ -116,6 +117,7 @@ pub struct MatchRuntime {
     anim_t: f32,
     far_effect_ticks: u64,
     tomb_wake: f32,
+    blood_script: blood_script::BloodScript,
     scenery_half: f32,
     floor: Option<LaneSupport>,
     morph_bodies: Vec<Body>,
@@ -469,6 +471,7 @@ impl MatchRuntime {
             anim_t: 0.0,
             far_effect_ticks: 0,
             tomb_wake: 0.0,
+            blood_script: blood_script::BloodScript::new(p.seed),
             scenery_half,
             floor,
             morph_bodies,
@@ -542,9 +545,13 @@ impl MatchRuntime {
         // its cue, while even the final countdown tick (and KO's 1-in-3
         // full sim ticks) cannot advance the background.
         let paused = self.m.freeze > 0.0 || self.m.slow > 0.0;
+        let hold_blood_script = paused || self.m.hitstop > 0.0;
         self.setpieces.begin_step(paused);
         let mut hooks = ObserveHooks::new(hooks, (!paused).then_some(&mut self.setpieces));
         step(&mut self.m, &mut hooks);
+        if !hold_blood_script {
+            self.blood_script.advance(&self.m, self.floor.as_ref());
+        }
     }
 
     /// Drive every bound controller from the fresh fighter state. Pose errors
@@ -670,6 +677,7 @@ impl MatchRuntime {
             arena: self.arena_id,
             environment: self.environment,
             time,
+            blood_script: self.blood_script.frame(),
             far_effects: FarEffectFrame { seconds: self.far_effect_ticks as f32 / 60.0, tomb_wake: self.tomb_wake },
         }
     }
