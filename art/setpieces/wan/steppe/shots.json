@@ -1,0 +1,23 @@
+[
+ {
+  "name": "steppe_banners",
+  "image": "C:/Users/akodo/OneDrive/Documents/GitHub/Showdown/art/setpieces/wan/steppe/steppe_banners_start.png",
+  "prompt": "small red and purple banners on the tall camp poles flutter in the evening wind, tent canvas ripples gently, clouds drift slowly, static camera, painterly anime background art, seamless loop",
+  "seed": 11,
+  "length": 97
+ },
+ {
+  "name": "steppe_grass",
+  "image": "C:/Users/akodo/OneDrive/Documents/GitHub/Showdown/art/setpieces/wan/steppe/steppe_grass_start.png",
+  "prompt": "tall golden grass sways gently in the evening wind, soft waves passing through the stalks, static camera, painterly anime background art, seamless loop",
+  "seed": 11,
+  "length": 97
+ },
+ {
+  "name": "steppe_hawk",
+  "image": "C:/Users/akodo/OneDrive/Documents/GitHub/Showdown/art/setpieces/wan/steppe/steppe_hawk_start.png",
+  "prompt": "a single hawk glides in a slow wide circle high in the evening sky, clouds drift slowly, static camera, painterly anime background art",
+  "seed": 11,
+  "length": 97
+ }
+]
