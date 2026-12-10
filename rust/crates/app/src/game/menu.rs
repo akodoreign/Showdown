@@ -22,7 +22,10 @@ pub(super) struct Menus {
     cursor: usize,
     last_screen: Option<Screen>,
     side: usize,
+    opponent_cursor: Option<usize>,
     fighters: [String; 2],
+    painted: menu_theme::MenuArt,
+    stage_rng: Option<rokugan_sim::rng::Rng>,
     wardrobe: wardrobe::WardrobeMenu,
     story_ui: StoryUi,
     road_unavailable: bool,
@@ -57,8 +60,12 @@ pub(super) fn selectable_stages(
     )
 }
 
+mod menu_theme;
+mod painted;
 mod road_ui;
 mod wardrobe;
+#[cfg(test)]
+mod menu_parity_tests;
 #[cfg(test)]
 mod road_tests;
 #[cfg(test)]
@@ -172,20 +179,32 @@ impl GameApp {
             egui::Pos2::ZERO,
             egui::vec2(size.width as f32, size.height as f32) / (dpi * context.zoom_factor()),
         ));
-        context.run_ui(raw, |root| {
-            let nav = read_nav(root, nav);
-            if self.boss.is_some() && self.flow.screen == Screen::Match {
-                self.boss_hud(root);
-            } else if self.flow.story.is_some() && self.flow.screen == Screen::Pause {
-                self.story_pause(root, nav);
-            } else if self.staged_overlay {
-                crate::story_ui::masks(root, masks);
-                egui::Panel::bottom("story-dialogue").frame(egui::Frame::new().fill(rokugan_ui::theme::PANEL_DEEP).inner_margin(10))
-                    .show(root, |ui| self.app_menu(ui, nav));
-            } else {
-                panel(root, |ui| self.app_menu(ui, nav));
-            }
-        })
+        context.run_ui(raw, |root| self.draw_app_overlay(root, nav, masks))
+    }
+
+    fn draw_app_overlay(
+        &mut self,
+        root: &mut egui::Ui,
+        nav: MenuNav,
+        masks: &[crate::runtime::story_stage::MaskMark],
+    ) {
+        let nav = read_nav(root, nav);
+        if self.boss.is_some() && self.flow.screen == Screen::Match {
+            self.boss_hud(root);
+        } else if self.flow.story.is_some() && self.flow.screen == Screen::Pause {
+            self.story_pause(root, nav);
+        } else if self.staged_overlay {
+            crate::story_ui::masks(root, masks);
+            egui::Panel::bottom("story-dialogue").frame(egui::Frame::new().fill(rokugan_ui::theme::PANEL_DEEP).inner_margin(10))
+                .show(root, |ui| self.app_menu(ui, nav));
+        } else if self.flow.story.is_none() && self.flow.road.is_none()
+            && (matches!(self.flow.screen, Screen::Characters(_) | Screen::Stages(_))
+                || self.flow.screen == Screen::Title && self.menus.on_main_menu())
+        {
+            self.app_menu(root, nav);
+        } else {
+            panel(root, |ui| self.app_menu(ui, nav));
+        }
     }
 
     fn boss_hud(&mut self, root: &mut egui::Ui) {
@@ -320,6 +339,7 @@ impl GameApp {
             if self.flow.screen == Screen::Wardrobe { self.menus.wardrobe.enter(); }
             if matches!(self.flow.screen, Screen::Characters(_)) {
                 self.menus.side = 0;
+                self.menus.opponent_cursor = None;
             }
         }
         if self.flow.road.is_some() && matches!(self.flow.screen, Screen::Title | Screen::Results) {
@@ -392,8 +412,6 @@ impl GameApp {
     fn title_menu(&mut self, ui: &mut egui::Ui, nav: MenuNav) {
         match self.menus.menu {
             Menu::Title => {
-                heading(ui, "Rokugan Showdown");
-                if self.menus.road_unavailable { ui.label("Arcade opponents unavailable"); }
                 let mut entries = vec![
                     "Story Mode",
                     "Arcade · Road of Blades",
@@ -409,7 +427,10 @@ impl GameApp {
                     entries.push("Story credits");
                 }
                 entries.push("Quit");
-                if let Some(index) = buttons(ui, nav, &mut self.menus.cursor, &entries) {
+                if let Some(index) = painted::title(
+                    ui, nav, &mut self.menus.cursor, &entries, self.menus.road_unavailable,
+                    &self.root, &mut self.menus.painted,
+                ) {
                     self.menus.road_unavailable = false;
                     let screen = match index {
                         0 => {
@@ -481,79 +502,6 @@ impl GameApp {
                     self.menus.open(Menu::Title);
                 }
             }
-        }
-    }
-
-    fn choose_fighter(&mut self, ui: &mut egui::Ui, nav: MenuNav, mode: Mode) {
-        let side = self.menus.side;
-        heading(
-            ui,
-            if mode == Mode::Arcade {
-                "Road of Blades · Choose your traveler"
-            } else if side == 0 {
-                "Choose Player 1"
-            } else if mode == Mode::VersusCpu {
-                "Choose a CPU opponent"
-            } else if mode == Mode::Training {
-                "Choose a training partner"
-            } else {
-                "Choose Player 2"
-            },
-        );
-        if nav.back {
-            if side == 1 {
-                self.menus.side = 0;
-            } else {
-                self.apply_ui_action(FrameAction::Navigate(Screen::Title));
-            }
-            return;
-        }
-        let ids: Vec<_> = travelers().map(|c| c.fighter).collect();
-        let names: Vec<_> = ids
-            .iter()
-            .map(|id| rokugan_sim::data::fighter_def(id).name)
-            .collect();
-        let select = buttons(ui, nav, &mut self.menus.cursor, &names);
-        self.menus
-            .story_ui
-            .portrait(ui, &self.root, ids[self.menus.cursor], "neutral");
-        if let Some(i) = select {
-            if mode == Mode::Arcade {
-                self.choose_road(ids[i]);
-                return;
-            }
-            self.menus.fighters[side] = ids[i].into();
-            if side == 0 {
-                self.menus.side = 1;
-                self.menus.cursor = (i + 1) % ids.len();
-            } else {
-                self.apply_ui_action(FrameAction::Navigate(Screen::Stages(mode)));
-            }
-        }
-    }
-
-    fn choose_stage(&mut self, ui: &mut egui::Ui, nav: MenuNav, mode: Mode) {
-        heading(ui, "Choose a stage");
-        if nav.back {
-            self.apply_ui_action(FrameAction::Navigate(Screen::Characters(mode)));
-            return;
-        }
-        let stages: Vec<_> = selectable_stages(&self.save.story).collect();
-        let names: Vec<_> = stages.iter().map(|&(_, name)| name).collect();
-        let select = buttons(ui, nav, &mut self.menus.cursor, &names);
-        self.menus
-            .story_ui
-            .stage(ui, &self.root, stages[self.menus.cursor].0);
-        if !self.save.story.unlocks.tomb_stage_versus {
-            ui.label("Clear a story chapter to unlock the Tomb of Iuchiban.");
-        }
-        if let Some(i) = select {
-            self.apply_ui_action(FrameAction::Start(MatchSetup {
-                mode,
-                fighters: self.menus.fighters.clone(),
-                outfits: self.menus.wardrobe.picks(&self.menus.fighters),
-                arena: stages[i].0.into(),
-            }));
         }
     }
 }

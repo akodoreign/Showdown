@@ -83,6 +83,12 @@ fn lerp(a: u8, b: u8, t: f32) -> u8 {
 /// Name of the registered brush family (Shippori Mincho). Use via
 /// `FontFamily::Name(BRUSH.into())`.
 pub const BRUSH: &str = "rokugan-brush";
+/// Sans role for the app's painted menus. Use the system Segoe UI on Windows
+/// as the browser does; no proprietary font is bundled. A separate family
+/// keeps legacy UI and HUD typography unchanged.
+pub const MENU_SANS: &str = "rokugan-menu-sans";
+/// The `.moves b` and `.st b` / clan emphasis role for painted menus.
+pub const MENU_SANS_BOLD: &str = "rokugan-menu-sans-bold";
 
 /// The bundled font bytes (Shippori Mincho Regular, OFL-1.1).
 pub const FONT_BYTES: &[u8] = include_bytes!("../assets/fonts/ShipporiMincho-Regular.ttf");
@@ -100,12 +106,34 @@ pub fn install_fonts(ctx: &Context) {
     // Latin + full CJK), matching the JS `--brush` stack's role.
     defs.families
         .insert(FontFamily::Name(BRUSH.into()), vec![BRUSH.to_owned()]);
-    // Keep the binary limited to the bundled OFL font, including headless builds.
+    install_menu_sans(&mut defs);
+    // Legacy default for non-menu routes with no system font dependency.
     defs.families
         .insert(FontFamily::Proportional, vec![BRUSH.to_owned()]);
     defs.families
         .insert(FontFamily::Monospace, vec![BRUSH.to_owned()]);
     ctx.set_fonts(defs);
+}
+
+fn install_menu_sans(defs: &mut FontDefinitions) {
+    let fonts = std::env::var_os("WINDIR").map(|dir| std::path::PathBuf::from(dir).join("Fonts"));
+    let mut load = |file: &str, name: &str| {
+        if let Some(bytes) = fonts.as_ref().and_then(|dir| std::fs::read(dir.join(file)).ok()) {
+            defs.font_data.insert(name.into(), Arc::new(FontData::from_owned(bytes)));
+            Some(name.to_owned())
+        } else {
+            None
+        }
+    };
+    let regular = load("segoeui.ttf", "system-segoe-ui");
+    let bold = load("segoeuib.ttf", "system-segoe-ui-bold");
+    let symbols = load("seguisym.ttf", "system-segoe-ui-symbol");
+    let fallback = defs.families[&FontFamily::Proportional].clone();
+    for (family, first) in [(MENU_SANS, None), (MENU_SANS_BOLD, bold)] {
+        let face = first.into_iter().chain(regular.clone()).chain(symbols.clone())
+            .chain(fallback.iter().cloned()).chain(std::iter::once(BRUSH.to_owned()));
+        defs.families.insert(FontFamily::Name(family.into()), face.collect());
+    }
 }
 
 /// A [`FontId`] using the brush family (Shippori Mincho) at `size` points.
