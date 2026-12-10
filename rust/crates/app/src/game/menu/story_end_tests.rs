@@ -114,6 +114,94 @@ fn fight(app: &mut GameApp) {
 }
 
 #[test]
+fn holding_mapped_confirm_skips_one_group_without_opening_the_bracket() {
+    let cli = Cli {
+        no_audio: true,
+        ..Default::default()
+    };
+    let save = SaveFile::default();
+    let hub = InputHub::headless(save.settings.input.clone());
+    let mut app = GameApp::from_session(&cli, crate::app_root().unwrap(), None, save, hub).unwrap();
+    confirm(&mut app);
+    confirm(&mut app);
+    app.hub.on_key_code(KeyCode::KeyJ, true, false);
+    for _ in 0..45 {
+        app.sim_tick();
+    }
+    assert!(matches!(
+        app.flow.story.as_ref().unwrap().page(),
+        Some(Page::Bracket(_))
+    ));
+    assert!(!app.pending_nav.confirm);
+    for _ in 0..45 {
+        app.sim_tick();
+    }
+    assert!(matches!(
+        app.flow.story.as_ref().unwrap().page(),
+        Some(Page::Bracket(_))
+    ));
+}
+
+#[test]
+fn quarterfinal_keys_drive_the_scene_presenter_from_bracket_to_fight() {
+    use rokugan_story::model::CameraCue;
+    let cli = Cli {
+        no_audio: true,
+        ..Default::default()
+    };
+    let save = SaveFile::default();
+    let hub = InputHub::headless(save.settings.input.clone());
+    let mut app = GameApp::from_session(&cli, crate::app_root().unwrap(), None, save, hub).unwrap();
+    let sample = |app: &mut GameApp| {
+        let frame = app.flow.story.as_ref().and_then(|r| r.staged_frame());
+        // Replace only GPU submission/readback with observation of its actual CPU input.
+        let result = app.scene_player.present(&app.root, frame, |world, frame| {
+            Ok((
+                frame.shot,
+                frame.speaker,
+                world.sample(frame, 16. / 9.).camera,
+            ))
+        });
+        app.staged_overlay = result.is_some();
+        result
+    };
+    confirm(&mut app);
+    confirm(&mut app);
+    while matches!(
+        app.flow.story.as_ref().unwrap().page(),
+        Some(Page::Scene { .. })
+    ) {
+        confirm(&mut app);
+    }
+    assert!(sample(&mut app).is_none()); // bracket
+    confirm(&mut app);
+    let (wide, _, establish) = sample(&mut app).unwrap();
+    assert_eq!(wide, CameraCue::TwoShot);
+    let mut cameras = vec![];
+    for speaker in [0, 1, 0, 1, 0, 1] {
+        for _ in 0..24 {
+            app.sim_tick();
+        }
+        let snap = sample(&mut app).unwrap();
+        assert_eq!(snap, sample(&mut app).unwrap());
+        assert_eq!((snap.0, snap.1), (CameraCue::Single, Some(speaker)));
+        assert_ne!(snap.2, establish);
+        cameras.push(snap.2);
+        assert!(app.runtime.is_none());
+        confirm(&mut app);
+    }
+    assert_eq!(cameras[0], cameras[2]);
+    assert_ne!(cameras[0], cameras[1]);
+    assert!(sample(&mut app).is_none());
+    assert_eq!(app.flow.screen, Screen::Match);
+    assert_eq!(
+        app.runtime.as_ref().unwrap().fighters,
+        ["natsuko", "mitsue"]
+    );
+    assert!(app.save.story.dialogue_seen.contains("P16"));
+}
+
+#[test]
 fn tier_one_story_keys_reach_true_form_ending_credits_and_saved_unlocks() {
     struct Profile(PathBuf);
     impl Drop for Profile {
@@ -168,10 +256,14 @@ fn tier_one_story_keys_reach_true_form_ending_credits_and_saved_unlocks() {
             }
             Page::Scene {
                 id: Some("mitsue.ending"),
-                beat: Beat::Card(text),
                 ..
-            } => {
-                assert_eq!(*text, "The Iron Box goes north. Continue in Traveler.");
+            } if matches!(run.beat(), Some(Beat::Card(_))) => {
+                assert_eq!(
+                    run.beat(),
+                    Some(&Beat::Card(
+                        "The Iron Box goes north. Continue in Traveler."
+                    ))
+                );
                 assert_eq!(app.flow.screen, Screen::Title);
                 assert_eq!(slots.len(), 4);
                 assert!(SaveFile::load(&path).story.completed_runs.is_empty());

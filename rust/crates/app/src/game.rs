@@ -93,6 +93,10 @@ struct GameApp {
     /// Headless 3D target; the [`Composite`] reads it back each frame.
     renderer: Option<Renderer>,
     render_cache: RenderCache,
+    scene_player: crate::runtime::story_stage::ScenePlayer,
+    staged_overlay: bool,
+    story_hold: Option<(usize, u8)>,
+    story_enter_held: bool,
     bridge: Option<egui_winit::State>,
     runtime: Option<MatchRuntime>,
     hud: HudState,
@@ -173,6 +177,10 @@ impl GameApp {
             composite: None,
             renderer: None,
             render_cache: RenderCache::default(),
+            scene_player: Default::default(),
+            staged_overlay: false,
+            story_hold: None,
+            story_enter_held: false,
             bridge: None,
             runtime: None,
             hud: HudState::default(),
@@ -219,18 +227,12 @@ impl GameApp {
         };
         let size = window.inner_size();
         let (w, h) = (size.width.max(16), size.height.max(16));
-        let mut renderer = match Renderer::headless(w, h) {
-            Ok(r) => r,
-            Err(e) => {
-                self.error = Some(format!("renderer: {e}"));
-                el.exit();
-                return;
-            }
-        };
-        // Same env overrides the render showcase honours.
-        renderer.shadows = std::env::var_os("ROKUGAN_NO_SHADOWS").is_none() && self.save.settings.video.shadows;
-        renderer.lane_cut = std::env::var_os("ROKUGAN_NO_LANE_CUT").is_none();
-        renderer.debug_view = std::env::var("ROKUGAN_DEBUG_VIEW").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+        let renderer = Renderer::headless(w, h).map(|mut renderer| {
+            renderer.shadows = std::env::var_os("ROKUGAN_NO_SHADOWS").is_none() && self.save.settings.video.shadows;
+            renderer.lane_cut = std::env::var_os("ROKUGAN_NO_LANE_CUT").is_none();
+            renderer.debug_view = std::env::var("ROKUGAN_DEBUG_VIEW").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+            renderer
+        }).map_err(|e| eprintln!("app: 3D renderer unavailable ({e}); using UI-only presentation")).ok();
         let composite = match Composite::new(&window, self.save.settings.video.vsync) {
             Ok(c) => c,
             Err(e) => {
@@ -250,7 +252,7 @@ impl GameApp {
         eprintln!("app: window {w}x{h}; 3D via headless renderer + readback composite");
         self.ui.resize([w, h], window.scale_factor() as f32);
         self.window = Some(window);
-        self.renderer = Some(renderer);
+        self.renderer = renderer;
         self.composite = Some(composite);
         self.bridge = Some(bridge);
         self.start_cli_match();
@@ -489,6 +491,25 @@ impl GameApp {
             self.discard_ui_edges = true;
             self.engine.menu(MenuSound::Pause);
         }
+        // Tap still advances a line. A held confirm skips only its original
+        // group; crossing a bracket or a cut never arms a second skip.
+        let held_confirm = self.story_enter_held || [1,2].iter().any(|&side| {
+            let p = self.hub.cur_state(side); p.a || p.c
+        });
+        if !held_confirm { self.story_hold = None; }
+        else if self.flow.screen == Screen::Title
+            && let Some(crate::story::Page::Scene { group, .. }) = self.flow.story.as_ref().and_then(|r|r.page()) {
+            let (origin, ticks) = self.story_hold.get_or_insert((*group,0));
+            if origin == group {
+                *ticks = ticks.saturating_add(1);
+                if *ticks == 45 {
+                    self.pending_nav = MenuNav::default();
+                    self.discard_ui_edges = true;
+                    let effect = self.flow.skip_story_scene();
+                    self.handle_effect(effect);
+                }
+            }
+        }
         if !self.pending_nav.confirm && !self.pending_nav.back {
             let effect = self.flow.tick_story();
             self.handle_effect(effect);
@@ -576,13 +597,25 @@ impl GameApp {
         }
         let key = self.key_edge.take();
 
+        // Render before dispatching overlay input: the sampled camera, actor and
+        // dialogue all belong to the same playhead, even if Next starts a fight.
+        let frame = self.flow.story.as_ref().filter(|_| self.flow.screen == Screen::Title && self.renderer.is_some())
+            .and_then(|run| run.staged_frame());
+        let story_img = self.scene_player.present(&self.root, frame, |world,frame| {
+            world.render(frame,&self.root,self.renderer.as_mut().expect("renderer checked"),&mut self.render_cache)
+        });
+        self.staged_overlay = story_img.is_some();
+
         // Feed egui, then render the ui from a snapshot of host state.
         let mut raw = self.bridge.as_mut().map(|b| b.take_egui_input(&window)).unwrap_or_default();
+        if self.flow.story.is_some() {
+            raw.events.retain(|e| !matches!(e, egui::Event::Key { key: egui::Key::Enter, repeat: true, .. }));
+        }
         if std::mem::take(&mut self.discard_ui_edges) {
             raw.events.retain(|e| !matches!(e, egui::Event::Key { pressed: true, .. }));
         }
         let out = if self.uses_app_overlay() {
-            Some(self.app_overlay(raw, nav, &window))
+            Some(self.app_overlay(raw, nav, &window, story_img.as_ref().map_or(&[], |(_,m)|m.as_slice())))
         } else {
         self.ui.set_raw_input(raw);
         let (id0, id1) = match &self.runtime {
@@ -609,7 +642,7 @@ impl GameApp {
 
         // 3D pass: headless render → readback (the composite blits it).
         let dt32 = dt.min(0.1) as f32;
-        let img = if let (Some(rt), Some(r)) = (self.runtime.as_mut(), self.renderer.as_mut()) {
+        let img = if let Some((image,_)) = story_img { Some(image) } else if let (Some(rt), Some(r)) = (self.runtime.as_mut(), self.renderer.as_mut()) {
             let mut camera = rt.update_camera(r.aspect(), dt32);
             let mut instances = rt.instances();
             let mut blood_mist = None;
@@ -737,12 +770,13 @@ impl ApplicationHandler for GameApp {
                 if let PhysicalKey::Code(code) = event.physical_key {
                     let pressed = event.state == ElementState::Pressed;
                     self.hub.on_key_code(code, pressed, event.repeat);
+                    if code == KeyCode::Enter { self.story_enter_held = pressed; }
                     if pressed && !event.repeat {
                         self.key_edge = Some(code);
                     }
                 }
             }
-            WindowEvent::Focused(false) => self.hub.on_blur(),
+            WindowEvent::Focused(false) => { self.hub.on_blur(); self.story_enter_held = false; self.story_hold = None; }
             WindowEvent::Resized(size) => self.resize_chain(size.width, size.height),
             WindowEvent::ScaleFactorChanged { .. } => {
                 let sz = self.window.as_ref().map(|w| w.inner_size());

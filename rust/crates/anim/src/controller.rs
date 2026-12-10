@@ -440,6 +440,41 @@ impl AnimationController {
         self.library.clip(folder, &self.fighter_id).ok()
     }
 
+    /// Resolve a story cue once at a cut. Use only per-actor records the manifest
+    /// allows; an absent/corrupt gesture degrades to speech, then a neutral idle.
+    /// None means listening (never animate both actors as speakers).
+    pub fn scene_clip(&mut self, gesture: Option<&str>) -> Option<Arc<MotionClip>> {
+        use crate::library::{actor_casting, Casting};
+        let take = match gesture {
+            Some("walk_in") => Some(GAIT_ADVANCE),
+            Some("bow") => Some("quick-informal-bow"),
+            Some("sheathe") => Some("sheathing-sword"),
+            Some("point" | "command") => Some("pointing-forward"),
+            Some("roar") => Some("downloads--standing-taunt-chest-thump-365d5fda37"),
+            _ => None,
+        };
+        take.and_then(|id| self.load(id)).or_else(|| {
+            gesture?;
+            self.load(if actor_casting(&self.fighter_id) == Some(Casting::Female) {
+                "downloads--humanf-talk01-c52ef25486"
+            } else { "downloads--humanm-talk01-0d9add69c8" })
+        }).or_else(|| self.load(self.neutral_take()))
+    }
+
+    /// Absolute scene ticks, no combat state/crossfade memory or root travel.
+    pub fn scene_pose(&mut self, clip: &MotionClip, tick: u32, feet: Vec3, facing: f32) -> Option<PoseFrame> {
+        let snap = self.snap.as_ref()?;
+        let sec = tick as f32 / 60.0;
+        let t = match clip.folder.as_str() {
+            "quick-informal-bow" | "pointing-forward" | "sheathing-sword" | "downloads--standing-taunt-chest-thump-365d5fda37" => sec.min(clip.duration),
+            _ => sec % clip.duration.max(1.0 / 60.0),
+        };
+        Self::sample_clip(snap, &self.bone_ix, clip, t, false, &mut self.a);
+        let floor = snap.skinned_min_y(&self.a, &snap.foot_probes).unwrap_or(snap.floor);
+        Some(PoseFrame { bones: self.a.clone(), skinning: snap.skin_from(&self.a),
+            root: RootPlacement { position: feet - Vec3::Y * floor, facing, yaw: MODEL_YAW }, clip: clip.folder.clone() })
+    }
+
     /// The neutral idle take for this fighter (humanoid-playback.js:674-682):
     /// tamotsu's canon exception, then the weapon table. JS has no entry for
     /// yari/bo/tetsubo; they get `2hand-idle` here (documented upgrade).

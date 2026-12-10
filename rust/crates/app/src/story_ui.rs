@@ -70,13 +70,17 @@ impl StoryUi {
     }
 
     pub(crate) fn portrait(&mut self, ui: &mut egui::Ui, root: &Path, id: &str, mood: &str) {
+        self.bust(ui, root, id, mood, 208.0);
+    }
+
+    fn bust(&mut self, ui: &mut egui::Ui, root: &Path, id: &str, mood: &str, size: f32) {
         let path = rokugan_ui::data::bust_path(root, id, mood)
             .or_else(|| rokugan_ui::data::bust_path(root, id, "neutral"));
         self.image(
             ui,
             format!("story/{id}/{mood}"),
             path,
-            egui::vec2(208.0, 208.0),
+            egui::Vec2::splat(size),
         );
     }
 
@@ -95,10 +99,17 @@ impl StoryUi {
         root: &Path,
         line: &Line,
         name: Option<&str>,
+        staged: bool,
     ) {
         ui.horizontal(|ui| {
             if let Some(id) = line.speaker.fighter_id() {
-                self.portrait(ui, root, id, line.portrait.unwrap_or("neutral"));
+                self.bust(
+                    ui,
+                    root,
+                    id,
+                    line.portrait.unwrap_or("neutral"),
+                    if staged { 64.0 } else { 208.0 },
+                );
             }
             ui.vertical(|ui| {
                 let display = line.speaker.display_name();
@@ -106,7 +117,7 @@ impl StoryUi {
                 for part in bounded_lines(line.text) {
                     ui.label(egui::RichText::new(part).size(22.0));
                 }
-                if let Some(cue) = line.anim.filter(|cue| *cue != "idle_talk") {
+                if !staged && let Some(cue) = line.anim.filter(|cue| *cue != "idle_talk") {
                     // The bust stays neutral; script gestures are stage directions, not sim moves.
                     ui.colored_label(
                         DIM,
@@ -123,24 +134,29 @@ impl StoryUi {
         root: &Path,
         run: &StoryRun,
         save: &StorySave,
+        staged: bool,
     ) {
         match run.page() {
             Some(Page::Scene {
                 title,
-                stage,
+                scene,
                 id,
-                beat,
+                ordinal,
                 ..
             }) => {
-                heading(ui, title);
+                if staged {
+                    ui.colored_label(DIM, *title);
+                } else {
+                    heading(ui, title);
+                }
                 if id.is_some_and(|id| save.dialogue_seen.contains(id)) {
                     ui.colored_label(DIM, "Previously seen");
                 }
-                if let Some(stage) = stage {
+                if !staged && let Some(stage) = scene.stage {
                     self.stage(ui, root, stage);
                 }
-                match beat {
-                    Beat::Line(l) => self.dialogue(ui, root, l, None),
+                match &scene.beats[*ordinal] {
+                    Beat::Line(l) => self.dialogue(ui, root, l, None, staged),
                     Beat::Direction(text) => {
                         ui.label(egui::RichText::new(*text).size(20.0).italics());
                     }
@@ -192,6 +208,45 @@ impl StoryUi {
                 );
             }
             _ => {}
+        }
+    }
+}
+
+/// Flat cutouts are intentional: no new rig/mesh asset. The geometry is anchored
+/// by the same camera and sampled head joint as the fighter below this UI pass.
+pub(crate) fn masks(ui: &egui::Ui, marks: &[crate::runtime::story_stage::MaskMark]) {
+    let rect = ui.max_rect();
+    for m in marks {
+        let c = rect.min + egui::vec2(m.center.x * rect.width(), m.center.y * rect.height());
+        let h = m.size * rect.height();
+        let w = h * (0.38 - 0.12 * m.lift);
+        let pt = |x: f32, y: f32| c + egui::vec2(x * w * m.facing, y * h);
+        let lacquer = egui::Color32::from_rgb(211, 179, 128);
+        let ink = egui::Color32::from_rgb(73, 38, 41);
+        let mut points = [
+            (-0.7, -0.49),
+            (0.7, -0.46),
+            (0.98, -0.15),
+            (0.75, 0.25),
+            (0.12, 0.51),
+            (-0.55, 0.36),
+            (-0.95, -0.04),
+        ]
+        .map(|(x, y)| pt(x, y))
+        .to_vec();
+        if m.facing < 0. {
+            points.reverse();
+        }
+        ui.painter().add(egui::Shape::convex_polygon(
+            points,
+            lacquer,
+            egui::Stroke::new((h * 0.035).max(0.7), ink),
+        ));
+        for x in [-0.40, 0.42] {
+            ui.painter().line_segment(
+                [pt(x - 0.23, -0.13), pt(x + 0.20, -0.08)],
+                egui::Stroke::new((h * 0.08).max(1.), ink),
+            );
         }
     }
 }

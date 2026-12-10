@@ -90,7 +90,7 @@ impl Flow {
             _ => return FlowEffect::None,
         };
         self.screen = Screen::Title;
-        let Some(page) = run.page() else {
+        if run.page().is_none() {
             let (fighter, ending) = (run.chapter.fighter, run.chapter.ending_kind);
             self.story = None;
             return FlowEffect::StoryClear { fighter, ending, watched };
@@ -99,7 +99,7 @@ impl Flow {
             self.screen = Screen::Match;
             self.setup = Some(setup.clone());
             FlowEffect::StartMatch(setup)
-        } else if let crate::story::Page::Scene { beat: rokugan_story::Beat::Sfx(cue), .. } = page {
+        } else if let Some(rokugan_story::Beat::Sfx(cue)) = run.beat() {
             FlowEffect::StorySfx(cue)
         } else {
             FlowEffect::StopMatch

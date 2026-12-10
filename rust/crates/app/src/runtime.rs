@@ -29,6 +29,7 @@ use crate::boss_visual::TrueFormBody;
 use crate::setpieces::{ObserveHooks, SetPieces, steppe::Steppe};
 use rokugan_render::steppe::{ID as STEPPE_ID, SteppeFrame};
 
+pub(crate) mod story_stage;
 mod blood_script;
 pub(crate) mod wardrobe;
 #[cfg(test)]

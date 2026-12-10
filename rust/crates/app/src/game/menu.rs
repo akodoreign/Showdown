@@ -159,6 +159,7 @@ impl GameApp {
         mut raw: egui::RawInput,
         nav: MenuNav,
         window: &Window,
+        masks: &[crate::runtime::story_stage::MaskMark],
     ) -> egui::FullOutput {
         let context = self.ui.context().clone();
         let dpi = window.scale_factor() as f32;
@@ -177,6 +178,10 @@ impl GameApp {
                 self.boss_hud(root);
             } else if self.flow.story.is_some() && self.flow.screen == Screen::Pause {
                 self.story_pause(root, nav);
+            } else if self.staged_overlay {
+                crate::story_ui::masks(root, masks);
+                egui::Panel::bottom("story-dialogue").frame(egui::Frame::new().fill(rokugan_ui::theme::PANEL_DEEP).inner_margin(10))
+                    .show(root, |ui| self.app_menu(ui, nav));
             } else {
                 panel(root, |ui| self.app_menu(ui, nav));
             }
@@ -276,6 +281,7 @@ impl GameApp {
                         l,
                         (l.speaker.fighter_id() == Some(rokugan_story::roster::IUCHIBAN_ID))
                             .then_some("Iuchiban"),
+                        false,
                     )
                 });
         }
@@ -340,17 +346,23 @@ impl GameApp {
             } else {
                 self.menus
                     .story_ui
-                    .card(ui, &self.root, run, &self.save.story);
+                    .card(ui, &self.root, run, &self.save.story, self.staged_overlay);
                 let label = if matches!(run.page(), Some(Page::Bracket(_))) {
                     "Open the quarterfinal"
                 } else {
                     "Next"
                 };
-                let next = ui.button(label).clicked();
-                let skip = matches!(run.page(), Some(Page::Scene { .. }))
-                    && (ui.button("Skip scene").clicked()
-                        || ui.input(|i| i.key_pressed(egui::Key::Backspace)));
-                if nav.back {
+                let (next,skip,cards) = ui.horizontal(|ui| {
+                    let next = ui.button(label).clicked();
+                    let is_scene = matches!(run.page(), Some(Page::Scene { .. }));
+                    let skip = is_scene && (ui.button("Skip scene").on_hover_text("Hold confirm or press Backspace").clicked() || ui.input(|i| i.key_pressed(egui::Key::Backspace)));
+                    let cards = is_scene && ui.button(if run.cards_only { "Use staged scenes" } else { "Use dialogue cards" }).clicked();
+                    (next,skip,cards)
+                }).inner;
+                if cards {
+                    let run = self.flow.story.as_mut().unwrap();
+                    run.cards_only = !run.cards_only;
+                } else if nav.back {
                     self.leave_run();
                 } else if skip {
                     let effect = self.flow.skip_story_scene();

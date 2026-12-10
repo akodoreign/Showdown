@@ -1,10 +1,37 @@
 //! App-owned presentation sequence over story crate data.
 use rokugan_story::bracket::{MatchSlot, RunStep};
+use rokugan_story::model::{CameraCue, Speaker};
 use rokugan_story::model::{FighterId, Pace, TalkVariant, f, line};
 use rokugan_story::{
     Beat, Chapter, EndingKind, Line, Scene, bracket, content, iuchiban, roster, talks,
 };
 use rokugan_ui::{MatchSetup, Mode};
+use std::rc::Rc;
+
+/// Shared script for one contiguous scene (including interleaved Wan and title cards).
+#[derive(Debug)]
+pub struct StoryScene {
+    pub stage: Option<&'static str>,
+    pub actors: Box<[Speaker]>,
+    pub match_talk: bool,
+    pub beats: Box<[Beat]>,
+}
+
+/// An immutable sample of the playhead. No clock advances during rendering.
+#[derive(Clone)]
+pub(crate) struct SceneFrame {
+    pub scene: Rc<StoryScene>,
+    pub speaker: Option<usize>,
+    pub gesture: Option<&'static str>,
+    pub shot: CameraCue,
+    pub tick: u32,
+    pub line_tick: u32,
+    /// Ticks left in the last line, for lowering tournament masks before the bout.
+    pub closing_ticks: Option<u32>,
+}
+
+#[cfg(test)]
+mod scene_tests;
 
 pub fn travelers() -> impl Iterator<Item = &'static Chapter> {
     content::all()
@@ -16,10 +43,11 @@ pub fn travelers() -> impl Iterator<Item = &'static Chapter> {
 pub enum Page {
     Scene {
         title: &'static str,
-        stage: Option<&'static str>,
+        scene: Rc<StoryScene>,
         id: Option<&'static str>,
         group: usize,
-        beat: Beat,
+        ordinal: usize,
+        start_tick: u32,
         ticks: u32,
     },
     Bracket(&'static bracket::BracketRun),
@@ -35,6 +63,7 @@ pub struct StoryRun {
     pages: Vec<Page>,
     index: usize,
     elapsed: u32,
+    pub cards_only: bool,
     pub retry: bool,
     pub won_bout: bool,
 }
@@ -75,6 +104,7 @@ impl StoryRun {
                         title,
                         Some(content::MATCH_STAGE),
                         Some(talk.id),
+                        &[f(player), f(opponent)],
                         beats,
                         18,
                     );
@@ -88,6 +118,7 @@ impl StoryRun {
                             title,
                             Some(content::MATCH_STAGE),
                             None,
+                            &[f(player), f(opponent)],
                             vec![Beat::Line(line(f(player), text))],
                             4,
                         );
@@ -119,6 +150,7 @@ impl StoryRun {
                             "Meanwhile",
                             Some(content::MATCH_STAGE),
                             None,
+                            &[f(bout.winner), f(bout.loser)],
                             beats,
                             8,
                         );
@@ -134,6 +166,7 @@ impl StoryRun {
                         "The patron unmasks",
                         chapter.reveal.loc.stage,
                         Some(chapter.reveal.id),
+                        &[f(player), f(roster::IUCHIBAN_ID)],
                         beats,
                         30,
                     );
@@ -160,6 +193,7 @@ impl StoryRun {
             pages,
             index: 0,
             elapsed: 0,
+            cards_only: false,
             retry: false,
             won_bout: false,
         })
@@ -167,6 +201,57 @@ impl StoryRun {
 
     pub fn page(&self) -> Option<&Page> {
         self.pages.get(self.index)
+    }
+
+    pub fn beat(&self) -> Option<&Beat> {
+        let Page::Scene { scene, ordinal, .. } = self.page()? else {
+            return None;
+        };
+        scene.beats.get(*ordinal)
+    }
+
+    pub(crate) fn staged_frame(&self) -> Option<SceneFrame> {
+        let Page::Scene {
+            scene,
+            ordinal,
+            start_tick,
+            ticks,
+            ..
+        } = self.page()?
+        else {
+            return None;
+        };
+        if self.cards_only {
+            return None;
+        }
+        scene.stage?;
+        let (speaker, gesture, cue) = match self.beat()? {
+            Beat::Line(l) => (
+                scene.actors.iter().position(|s| *s == l.speaker),
+                l.anim,
+                l.camera,
+            ),
+            Beat::Direction(_) => (None, None, None),
+            Beat::WanClip { .. } | Beat::Card(_) | Beat::Sfx(_) => return None,
+        };
+        // Reserve bookends inside the existing duration — no extra input or save pages.
+        let wide = speaker.is_none()
+            || (*ordinal == 0 && self.elapsed < 24)
+            || (*ordinal + 1 == scene.beats.len() && self.elapsed + 18 >= *ticks);
+        Some(SceneFrame {
+            scene: Rc::clone(scene),
+            speaker,
+            gesture,
+            shot: if wide {
+                CameraCue::TwoShot
+            } else {
+                cue.unwrap_or(CameraCue::Single)
+            },
+            tick: start_tick + self.elapsed,
+            line_tick: self.elapsed,
+            closing_ticks: (*ordinal + 1 == scene.beats.len())
+                .then(|| ticks.saturating_sub(self.elapsed)),
+        })
     }
 
     pub fn setup(&self) -> Option<MatchSetup> {
@@ -235,6 +320,7 @@ fn scene(pages: &mut Vec<Page>, title: &'static str, scene: &Scene, seconds: u32
         title,
         scene.loc.stage,
         Some(scene.id),
+        &[],
         scene.beats.clone(),
         seconds,
     );
@@ -245,6 +331,7 @@ fn sequence(
     title: &'static str,
     stage: Option<&'static str>,
     id: Option<&'static str>,
+    cast: &[Speaker],
     beats: Vec<Beat>,
     seconds: u32,
 ) {
@@ -258,19 +345,37 @@ fn sequence(
     };
     let sum: u32 = beats.iter().map(weight).sum::<u32>().max(1);
     let group = pages.len();
-    for beat in beats {
-        let ticks = (weight(&beat) * seconds * 60 / sum).max(1)
-            + match &beat {
+    let mut actors = cast.to_vec();
+    for beat in &beats {
+        if let Beat::Line(l) = beat
+            && l.speaker != Speaker::Narrator
+            && !actors.contains(&l.speaker)
+        {
+            actors.push(l.speaker);
+        }
+    }
+    let scene = Rc::new(StoryScene {
+        stage,
+        actors: actors.into(),
+        beats: beats.into(),
+        match_talk: id.and_then(talks::by_id).is_some(),
+    });
+    let mut start_tick = 0;
+    for (ordinal, beat) in scene.beats.iter().enumerate() {
+        let ticks = (weight(beat) * seconds * 60 / sum).max(1)
+            + match beat {
                 Beat::Line(l) => l.wait_frames.unwrap_or(0),
                 _ => 0,
             };
         pages.push(Page::Scene {
             title,
-            stage,
+            scene: Rc::clone(&scene),
             id,
             group,
-            beat,
+            ordinal,
+            start_tick,
             ticks,
         });
+        start_tick += ticks;
     }
 }
