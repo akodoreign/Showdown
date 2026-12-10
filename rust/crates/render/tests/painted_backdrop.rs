@@ -94,6 +94,16 @@ fn painted_shader_validates_without_opening_a_gpu_adapter() {
     let module = wgpu::naga::front::wgsl::parse_str(shader)
         .unwrap_or_else(|error| panic!("{}", error.emit_to_string(shader)));
     assert!(module.entry_points.iter().any(|entry| entry.name == "fs_layered"), "layered shader must be present in the validated module");
+    // The depth path uploads three vec4s; the layered frame has a separate layout.
+    let (_, painted) = module.types.iter()
+        .find(|(_, ty)| ty.name.as_deref() == Some("PaintedFrame"))
+        .expect("missing PaintedFrame");
+    let wgpu::naga::TypeInner::Struct { members, span } = &painted.inner else {
+        panic!("expected PaintedFrame struct");
+    };
+    assert_eq!(*span, 48);
+    let layout: Vec<_> = members.iter().map(|m| (m.name.as_deref().unwrap(), m.offset)).collect();
+    assert_eq!(layout, [("slopes", 0), ("floor_bounds", 16), ("apron", 32)]);
     wgpu::naga::valid::Validator::new(
         wgpu::naga::valid::ValidationFlags::all(),
         wgpu::naga::valid::Capabilities::default(),

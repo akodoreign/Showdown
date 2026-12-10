@@ -3,6 +3,7 @@
 struct PaintedFrame {
     slopes: vec4<f32>, // top, bottom, tan(half horizontal FOV), unused
     floor_bounds: vec4<f32>, // min X, max X, min Z, max Z of the diorama floor
+    apron: vec4<f32>, // metres skipped, band depth, unused, unused
 };
 @group(1) @binding(3) var<uniform> painted_frame: PaintedFrame;
 
@@ -66,15 +67,28 @@ fn paint_floor(ground: vec3<f32>) -> vec3<f32> {
     let edge = PAINT_EYE.y / -painted_frame.slopes.y;
     let over = max(0.0, edge - (PAINT_EYE.z - ground.z));
     var uv = painted_uv(ground);
+    var dark = 0.60; // keep the native pilot look for the default apron
     if (over > 0.0) {
         // Fold only the stone apron when the camera sees in front of the painting.
-        let band = 2.6;
-        uv = painted_uv(vec3<f32>(ground.x, 0.0, PAINT_EYE.z - edge - band * paint_mirror(over / band)));
+        let band = painted_frame.apron.y;
+        let skip = painted_frame.apron.x;
+        let back = band * paint_mirror(over / band);
+        var z = PAINT_EYE.z - edge - back;
+        if (skip > 0.0) {
+            // JS Dragon Monastery: ease past the ledge and sample 2 cm inside the band.
+            z = PAINT_EYE.z - edge - skip * smoothstep(0.0, 0.8, over) - back - 0.02;
+            dark = 0.42;
+        }
+        uv = painted_uv(vec3<f32>(ground.x, 0.0, z));
         uv.x = 0.5 + ground.x / (2.0 * edge * painted_frame.slopes.z);
     }
-    let c = textureSampleLevel(base_color, base_sampler, vec2<f32>(paint_mirror(uv.x), uv.y), 0.0).rgb;
+    var sample_uv = vec2<f32>(paint_mirror(uv.x), uv.y);
+    if (over > 0.0 && painted_frame.apron.x > 0.0) {
+        sample_uv = clamp(sample_uv, vec2<f32>(0.0008), vec2<f32>(0.9992));
+    }
+    let c = textureSampleLevel(base_color, base_sampler, sample_uv, 0.0).rgb;
     let up = vec3<f32>(0.0, 1.0, 0.0);
-    return c * mix(1.0, 0.60, smoothstep(0.0, 9.0, over))
+    return c * mix(1.0, dark, smoothstep(0.0, 9.0, over))
         * mix(0.42, 1.0, shadow_at(ground, up)) * contact_shadow(ground);
 }
 

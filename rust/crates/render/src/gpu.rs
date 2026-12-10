@@ -736,24 +736,29 @@ impl Renderer {
         let label = "painted backdrop";
         let color = self.color_view(label, &art.paint);
         let size = wgpu::Extent3d { width: art.depth.width(), height: art.depth.height(), depth_or_array_layers: 1 };
+        // Raw R8 is the default; preprocess once on upload only for the opt-in depth tier.
+        let smooth = matches!(std::env::var("ROKUGAN_SMOOTH_PAINTED_DEPTH").as_deref(), Ok("1"));
+        let (format, depth_bytes) = crate::backdrop::smoothing::depth_upload(&art.depth, smooth);
+        let bytes_per_row = size.width * format.block_copy_size(None).unwrap();
         let depth = self.device.create_texture(&wgpu::TextureDescriptor {
             label: Some(label), size, mip_level_count: 1, sample_count: 1,
             dimension: wgpu::TextureDimension::D2,
-            format: wgpu::TextureFormat::R8Unorm, // linear encoded inverse depth, never sRGB
+            format, // linear inverse depth, never sRGB
             texture_binding_view_dimension: None,
             usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
             view_formats: &[],
         });
         self.queue.write_texture(
             wgpu::TexelCopyTextureInfo { texture: &depth, mip_level: 0, origin: wgpu::Origin3d::ZERO, aspect: wgpu::TextureAspect::All },
-            art.depth.as_raw(),
-            wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(size.width), rows_per_image: Some(size.height) },
+            &depth_bytes,
+            wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(bytes_per_row), rows_per_image: Some(size.height) },
             size,
         );
         let depth = depth.create_view(&Default::default());
         let bounds = [
             [art.slopes[0], art.slopes[1], 1.32, 0.0],
             [diorama.min.x, diorama.max.x, diorama.min.z, diorama.max.z],
+            [art.apron[0], art.apron[1], 0.0, 0.0],
         ];
         let uniform = self.buffer(label, bytemuck::cast_slice(&bounds), wgpu::BufferUsages::UNIFORM);
         let bind = self.backdrop_bind(label, &color, &depth, &uniform);

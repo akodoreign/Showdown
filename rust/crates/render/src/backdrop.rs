@@ -11,8 +11,17 @@ pub struct PaintedBackdrop {
     pub(crate) depth: GrayImage,
     // Portrait bounds are vertical ray slopes, positive upwards.
     pub(crate) slopes: [f32; 2],
+    pub(crate) apron: [f32; 2],
 }
 
+// js/backdrop.js APRON: [metres skipped, folded band depth], depth tier only.
+const APRON: &[(&str, [f32; 2])] = &[("dragon_monastery", [1.6, 2.4])];
+
+fn apron_for_stage(id: &str) -> [f32; 2] {
+    APRON.iter().find(|(stage, _)| *stage == id).map_or([0.0, 2.6], |&(_, apron)| apron)
+}
+
+pub(crate) mod smoothing;
 mod layered;
 pub use layered::{LayeredBackdrop, StageBackdrop};
 pub(crate) use layered::LayerView;
@@ -91,6 +100,7 @@ impl PaintedBackdrop {
             },
             depth,
             slopes,
+            apron: apron_for_stage(id),
         })
     }
 
@@ -118,6 +128,20 @@ mod tests {
         let mut ids: Vec<&'static str> = crate::arenas::ARENAS.iter().map(|d| d.id).collect();
         ids.push("tomb_of_iuchiban");
         ids
+    }
+
+    #[test]
+    fn only_dragon_monastery_loads_the_js_apron_override() {
+        let stages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../assets/stages");
+        for id in all_stages() {
+            let art = PaintedBackdrop::load(&stages, id).unwrap();
+            let expected = match id {
+                "dragon_monastery" => [1.6, 2.4],
+                _ => [0.0, 2.6],
+            };
+            assert_eq!(art.apron, expected, "{id}");
+        }
+        assert_eq!(apron_for_stage("unlisted_stage"), [0.0, 2.6]);
     }
 
     /// CPU witness shared by the per-stage tests: over the depth map's upper
