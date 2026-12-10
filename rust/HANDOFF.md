@@ -386,7 +386,7 @@ Open (release gates):
   motion-pack stale body shas (audit lane), the shrine interior blank-plane shot, and
   unicorn_steppe's weak CPU-depth percentiles awaiting art review.
 
-## State (latest — HEAD `7462007`)
+## State (2026-12-10 ~10:30 — HEAD `7462007`)
 
 Suite **427 passed / 0 failed / 6 ignored (GPU-only) / 0 warnings** (wave-3 trajectory:
 417 -> 422 (traincli) -> 427 (wardrobe), parent-verified at each merge; both lane pins also
@@ -433,3 +433,14 @@ warning count) -> append CHANGELOG-live.md through Python with CRLF-purity asser
 gitignored now) -> push with GIT_TERMINAL_PROMPT=0. Subagents never commit; the parent
 reviews and commits. Do not pin subagents to Opus (`option: deep`) — the user is out of
 Anthropic tokens; default route only.
+## State (latest — HEAD `014b813`)
+
+Wave-4 merge close-out (2026-12-10): packopts + wardrobe secondary motion + Story endgame; witness green; docs current.
+
+- **`b0623b9` packager `--outfits off|default|all`** (sol lane deleg_1faaea78). Default-OFF: omitting the flag keeps the payload byte-identical to pre-packopts. Measured ZIP deltas over the 217,089,002 B asset-only baseline: default (first look per fighter, 15 GLBs) +31,671,146 B (+14.59%); all (60 GLBs) +106,851,570 B (+49.22%). catalog.json always ships; membership derived from the v1 catalog. Packaging tests 12/12 offline. Bundle policy stays a release-owner decision (ask at the release gate).
+- **`590f7e0` wardrobe secondary motion** (sol lane deleg_1f6d1b8e task-0). Frozen-JS oracle audit (v0.91.2 mount path, all 60 packages ticked) proved only **12 looks have runtime cloth motion**; the legacy skirt/kusazuri/sleeve/collar solvers are never invoked on native wardrobe mounts — the other 48 are authored skin-only in BOTH engines. Ported the shoulder-fall spring: pre-skin position morph, per-actor state off the posed Neck and match phase frame, one prepared vertex buffer shared by main+shadow passes; fail-closed to skinning for unsupported cuts. CPU fit matches JS movable-vertex counts for every look (23,415 vertices total; travel delta < 5e-6 m). Sim/RNG/Stock untouched; suite 431/0/6/0. Dynamic-look GPU silhouette/shadow check rides the human-gate session.
+- **`014b813` Story endgame reachability** (astra lane deleg_1f6d1b8e task-1). Diagnosis: HARNESS GAP, not a flow bug — the old scripted window run lost bouts out before winning any bracket, and Story routes a finished match to Results during redraw so tick-only drivers stalled in Match. The fix extracts the pre-existing results block as `GameApp::resolve_results` (production call site unchanged) and adds one continuous CPU tier-1 regression: fresh save, real key map, Mitsue wins QF/SF/final 2–0 (3141/3374/3110 ticks) + Tomb 1–0 (2628 ticks), asserts the 30-tick Mirror→True Form morph and MorphComplete, reaches the Traveler ending card and credits, then verifies persisted unlocks via an independent SaveFile reload. Two independent runs identical; suite 432/0/6/0. The lane HANDOFF (scratch/showdown-storyend/HANDOFF.md) carries the exact physical-window capture script for the human-gate session (fresh empty LOCALAPPDATA, `--difficulty 1 --seed 7`, Mitsue TRUE ENDING route, S/D/J recipe, per-beat capture points). Pre-closes the story-win-audio verification half; ears stay human.
+- **Wave-4 GPU witness GREEN at `014b813`**: kakita@240 / kakita@980 / unicorn_steppe@5985 all byte-identical to the wave-2/3 baselines (sha 15e931b3…, 09e0aed6…, d7a46365…; identical sizes) and every smoke receipt matches. The warbdyn render-path rework and the storyend extraction are render- and sim-neutral for Stock on both the kakita_garden and the Steppe set-piece stage. Evidence: scratch/showdown-merge/wave4-witness/.
+- Suite trajectory 427 → 431 → 432 with zero warnings at every gate; packaging tests 12/12. CI: remaining "failures" classified as macOS runner capacity/cancellation (docs d66eeb2 macos job cancelled, ubuntu+windows green; wardrobe run fully green incl macOS); runner backlog congested — re-check at the final SHA per the release-gate rule.
+- In flight: pkg-smoke lane (deleg_842403c3) verifying an extracted `--outfits all` ZIP (catalog membership + hashes vs source; native wardrobe load from the packaged root).
+- Open human gates unchanged: live-window motion review (Steppe, far effects, attract, Road, Training overlay, wardrobe previews + dynamic looks), audio ears pass, physical-window Story endgame capture per 014b813 lane HANDOFF, outfit-bundle decision at the release gate.
