@@ -1,6 +1,6 @@
 # Rust port — handoff
 
-Updated at HEAD `7872af6`, branch `Qwen-4-test`. Current state is the
+Updated at HEAD `597a6fe`, branch `Qwen-4-test`. Current state is the
 **"State (latest)"** section below; earlier sections are history.
 
 **Release plan (ADR-011):** no interim release. The next GitHub release is the
@@ -119,10 +119,10 @@ Known open items:
 - Motion-pack clips still name old body sha256; roster-receipt keeps previous_glb_sha256
   for compatibility.
 
-## State (latest — HEAD `7872af6`)
+## State (latest — HEAD `597a6fe`)
 
-Suite **356 passed / 0 failed / 3 ignored (GPU-only) / 0 warnings** (parent-verified).
-CI green on Windows/macOS/Linux since `c01a862`. Nothing published.
+Suite **356 passed / 0 failed / 4 ignored (GPU-only) / 0 warnings** (parent-verified on
+the triage tree). CI green on Windows/macOS/Linux. Nothing published.
 
 Landed this session, each verified by the parent before commit:
 - **Story wired into the app** (`a2acbc1`): traveler tournament runs with match talks,
@@ -134,7 +134,7 @@ Landed this session, each verified by the parent before commit:
   lockout preserved.
 - **Native Windows x64 packager** (`8f8b276`, `rust/tools/`): pinned Git export -> locked
   offline build, static CRT, audited allowlist; candidates verified extracted at
-  `a2acbc1` and `6e786cf` (ZIPs stay in scratch, unpublished).
+  `a2acbc1`, `6e786cf` and `9ed1754` (ZIPs stay in scratch, unpublished).
 - **Floor + cast-shadow fixes** (`6e786cf`): draw-time floor following per arena terrain
   (sim plane untouched; 26 supported samples within 2 mm) and an upstage-facing key light
   — longest near-floor dark runs 208->27 px Kaiu Wall, 338->55 Kakita Garden, 113->0
@@ -159,10 +159,36 @@ Landed this session, each verified by the parent before commit:
   retry with "Previously seen" and a full reset; WASAPI loopback recorded nonzero audio
   (-24.3 dBFS mean) but nobody has listened. Evidence:
   `scratch/showdown-native-story-6e786cf/STORY-WINDOW-QA.md`.
+- **Tomb QA triage** (`1591f35`): final-tell camera is now a rigid eye+target truck (both
+  heads stay in frame; previously the axis tilted toward the boss's feet and heads
+  projected off-screen at peak kick); `instances()` clamps against the full posed-mesh
+  extent gated at 2 cm so fall-flat knockdowns seat on the painted floor (Grasp min_y
+  -0.985 -> -0.0000) while grounding's 2 mm probe contract holds; the d4fa67c "seam" was
+  pixel-diffed to <=0.9 row-mean delta at HEAD (already fixed by `7872af6`; the soft line
+  is authored mural content). New reusable harness `rust/crates/app/src/tomb_qa.rs`
+  (ignored GPU test) drives all six QA contact frames through production BossBout +
+  MatchRuntime + headless renderer into `TOMB_QA_DIR`. Evidence:
+  `C:/Users/akodo/Showdown-QA/tomb-triage-9ed1754/{before,after}`.
+- **Stage-look decision recorded** (`1917cd9`, brief section 5): painted 2.5D stages are
+  the native default; Hunyuan3D dioramas stay as an opt-in switch (JS `?stage=3d`
+  equivalent) and the automatic fallback when painted art fails to load. User: "quality
+  over speed".
+- **Scripted-input STORY VICTORY secured** on a pinned export of `9ed1754` (shipped
+  `--difficulty 1`, PostMessage WM_KEYDOWN/UP only, zero state injection): three
+  vision-verified KO wins — QF Hiruma Natsuko def. Shosuro Mitsue [2,0], Hida Sachiko def.
+  Togashi Yosai [2,0], Hida Sachiko def. Akodo Shizue [2,1] after a real loss + retry of
+  the same bout — plus five "Try again?" screens; the isolated save's `dialogue_seen` grew
+  to 10 entries (natsuko.* and sachiko.* beats); steady 60.0 fps over 73,208 frames /
+  1,221 s with a clean exit. Parent vision-checked the victory screen itself. Evidence:
+  `scratch/showdown-native-story-victory-9ed1754/REPORT-v5.md`. Harness caveat: tracker KO
+  labels misfired twice; all claims rest on vision-verified screens.
 
 Open (release gates):
-- Story victory, later bracket bouts, Tomb morph through normal input, and ending/unlock
-  screens are unverified; audio needs an ears pass (human gate).
+- Late bracket bouts, Tomb morph through normal input, and ending/credits/unlock screens
+  are NOT reached by scripted play (late-run CPU bouts defeated the d+j/l/i pressure cycle
+  within the retry cap; save shows `completed_runs: []`, all unlocks false). Options: a
+  difficulty-0 probe run, ADR-012 AI tuning, or leaning on the headless story-flow tests.
+  Audio still needs an ears pass (human gate).
 - Fixture QA visual notes triaged (`1591f35`; evidence
   `C:/Users/akodo/Showdown-QA/tomb-triage-9ed1754/{before,after}`): the backdrop seam
   was already fixed at HEAD by `7872af6` (pixel diff of the reproduced rows); the tell
@@ -170,13 +196,18 @@ Open (release gates):
   vision-confirmed); the Grasp floor-sink is fixed by clamping `instances()` against the
   full posed-mesh extent gated at 2 cm (min_y -0.985 -> -0.0000; grounding's 2 mm probe
   contract preserved). Reusable harness: `rust/crates/app/src/tomb_qa.rs` (ignored GPU
-  test, drives the six QA frames through production code into `TOMB_QA_DIR`). Still open:
-  Blood Script's projectile is sim-confirmed at the capture tick but not identifiable as a
-  distinct object in the after PNG — render visibility needs one more GPU pass; the
-  morph-completion protrusion verdict lives in the harness trace, re-check next GPU run.
+  test, drives the six QA frames through production code into `TOMB_QA_DIR`). Diagnosed,
+  not fixed: Blood Script's projectile is sim-confirmed at the capture tick but has **zero
+  native draw path** (`FrameScene` carries no projectile channel) — feature gap against
+  the `docs/story-mode/02-iuchiban.md:56` spec, backlog; and the needle above the true-form
+  hand is pose-induced (bind-space GLB probe shows clean mirror-symmetric geometry) —
+  needs a posed per-bone dump then Blender re-authoring with the art owner; do not
+  blind-patch `boss_visual.rs`.
 - Final ZIP rebuild at the final SHA + extended extracted verification, then release per
   ADR-011; interactive story and audio sign-off remain hold gates.
-- Backdrop is Tomb-only; the other nine stages still render dioramas/solid color.
+- Painted backdrop port to the remaining nine stages IN FLIGHT (`deleg_097ac8ae`): all ten
+  stages already carry `_depth.png` + `_far.webp`/`_middle.webp` in `assets/stages/`, so it
+  is wiring per the section-5 decision; verify per-stage fallbacks and grounding on review.
 - Older open items: wardrobe equipping/preview, 23 orphan .ogg files, motion-pack stale
   body shas, shrine interior reads as a blank plane in one shot.
 
@@ -184,7 +215,7 @@ Open (release gates):
 
 Per unit: implement -> `cargo test --workspace` from rust/ (log to file, check EXIT +
 warning count) -> append CHANGELOG-live.md through Python with CRLF-purity asserts
-(currently 70 CRLF lines) -> commit explicit paths (never `git add -A`; rust/target is
+(currently 76 CRLF lines) -> commit explicit paths (never `git add -A`; rust/target is
 gitignored now) -> push with GIT_TERMINAL_PROMPT=0. Subagents never commit; the parent
 reviews and commits. Do not pin subagents to Opus (`option: deep`) — the user is out of
 Anthropic tokens; default route only.
