@@ -1533,14 +1533,50 @@ const AI_IDS: [&str; 9] = [
 
 /// U2 — the CPU opponent (js/ai.js) inside Match.step, frame-for-frame:
 /// fighters, the shared rng count, the calls stream, AND each AI's decision
-/// state + returned intent (probe_ai.mjs `aiSnap`).
+/// state + returned intent (probe_ai.mjs `aiSnap`). ADR-012: one whiffed
+/// trackingStrike changes full-a from frame 296. Only the fields predicted by
+/// the independent guard rule in fixtures/ai-reengagement-reference.mjs move.
 #[test]
 fn ai_matches_oracle() {
-    let vectors = load_vectors("ai-vectors.jsonl");
-    assert_eq!(vectors.len(), AI_IDS.len(), "ai vector count — regenerate probe_ai.mjs if this changed");
+    let mut vectors = load_vectors("ai-vectors.jsonl");
+    assert_eq!(vectors.len(), AI_IDS.len(), "frozen AI vector count");
+    let edits = load_vectors("fixtures/ai-reengagement-step.jsonl");
+    let (header, runs) = edits.split_first().unwrap();
+    let v = &mut vectors[0];
+    assert_eq!(as_str(jget(v, "id")), "ai.cpu-cpu.full-a");
+    check_val("native step delta id", jget(v, "id"), jget(header, "id"));
+    *field_mut(v, "rngAfter") = jget(header, "rngAfter").clone();
+    let J::Arr(frames) = field_mut(v, "frames") else { panic!("expected frames") };
+    let guard = |frame: &J| as_num(jget(&as_arr(jget(frame, "ai"))[0], "guardT"));
+    assert_eq!(guard(&frames[296]), 24.0, "frozen Rensei keeps walking back");
+    for run in runs {
+        let first = as_num(jget(run, "first")) as usize;
+        assert!(first >= 296, "the prefix still belongs to the frozen oracle");
+        for (i, value) in as_arr(jget(run, "values")).iter().enumerate() {
+            let mut slot = &mut frames[first + i];
+            for key in as_arr(jget(run, "path")) {
+                slot = match key {
+                    J::Str(k) => field_mut(slot, k),
+                    J::Num(k) => match slot {
+                        J::Arr(xs) => &mut xs[*k as usize],
+                        _ => panic!("expected array at index {k}"),
+                    },
+                    _ => panic!("bad step delta path: {key:?}"),
+                };
+            }
+            *slot = value.clone();
+        }
+    }
+    assert_eq!(guard(&frames[296]), 0.0, "Rensei releases the whiff guard");
+    assert_eq!(as_str(jget(jget(&frames[296], "a"), "move")), "iaistrike");
     for v in &vectors {
         replay_step(v);
     }
+}
+
+fn field_mut<'a>(obj: &'a mut J, key: &str) -> &'a mut J {
+    let J::Obj(fields) = obj else { panic!("expected object for {key}") };
+    &mut fields.iter_mut().find(|(k, _)| k == key).unwrap().1
 }
 
 #[test]
@@ -1724,13 +1760,29 @@ fn soak_frame_hash(h: &mut Fnv, m: &Match, calls: &[J]) {
     }
 }
 
-/// U2 soak — 30 complete CPU-vs-CPU matches (every fighter on both sides, all
-/// four difficulties, ~194k frames): the rolling per-frame hash, rng count
-/// and match outcome must match the JS oracle at every 50-frame checkpoint.
+/// Original 30 matchups, same 9000-frame cap. Keep the frozen JS checkpoints
+/// through the fork; require the independent reference's exact RNG and rolling
+/// hash at every subsequent checkpoint, including the last (often partial) one.
 #[test]
 fn ai_soak_matches_oracle() {
-    let vectors = load_vectors("ai-soak-vectors.jsonl");
-    assert_eq!(vectors.len(), 30, "soak vector count — regenerate probe_ai_soak.mjs if this changed");
+    let mut vectors = load_vectors("ai-soak-vectors.jsonl");
+    assert_eq!(vectors.len(), 30, "frozen soak vector count");
+    let deltas = load_vectors("fixtures/ai-reengagement-soak.jsonl");
+    let mut changed = std::collections::HashSet::new();
+    for delta in &deltas {
+        let id = as_str(jget(delta, "id"));
+        assert!(changed.insert(id), "duplicate soak delta: {id}");
+        let v = vectors.iter_mut().find(|v| as_str(jget(v, "id")) == id).unwrap();
+        for key in ["frames", "over", "wins"] {
+            *field_mut(v, key) = jget(delta, key).clone();
+        }
+        let first = as_num(jget(delta, "first")) as usize;
+        let J::Arr(cps) = field_mut(v, "checkpoints") else { panic!("expected checkpoints") };
+        assert!(first < cps.len(), "{id}: fork outside the baseline");
+        cps.truncate(first);
+        cps.extend_from_slice(as_arr(jget(delta, "suffix")));
+    }
+    assert_eq!(changed.len(), 17, "13 entire soaks still use the frozen oracle");
     let mut total = 0usize;
     for v in &vectors {
         let vid = as_str(jget(v, "id")).to_string();
@@ -1744,6 +1796,12 @@ fn ai_soak_matches_oracle() {
         assert_eq!(m.rng.calls as f64, as_num(jget(v, "rngBefore")), "{vid}: rng before");
         let max = as_num(jget(v, "maxFrames")) as usize;
         let cps = as_arr(jget(v, "checkpoints"));
+        let expected_frames = as_num(jget(v, "frames")) as usize;
+        assert_eq!(cps.len(), expected_frames.div_ceil(50), "{vid}: checkpoint count");
+        for (i, cp) in cps.iter().enumerate() {
+            let frame = ((i + 1) * 50).min(expected_frames) - 1;
+            assert_eq!(as_num(&as_arr(cp)[0]), frame as f64, "{vid}: missing checkpoint");
+        }
         let mut ci = 0;
         let mut h = Fnv(0x811c9dc5);
         let mut input = NoInput;

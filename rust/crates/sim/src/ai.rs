@@ -1,12 +1,11 @@
 //! CPU opponent (js/ai.js) — the AI port (P11/U2).
 //!
-//! A faithful translation of the `AI` class. The JS AI holds `this.m = match`
+//! Based on the `AI` class. The JS AI holds `this.m = match`
 //! and reads `m.f` / `m.projectiles` / `m.rng` / `m.opts` / `m.clock`; a Rust
 //! [`Match`] cannot hold an AI that borrows it back, so [`AI::think`] takes the
 //! fields it reads as parameters and mutates only AI-local state. The shared
-//! per-match rng (ADR-007) is threaded through as `&mut Rng` — every
-//! `this.rng.next()` / `this.roll(p)` in the source is one `rng.next()` here, in
-//! the same order, so the draw stream stays bit-identical.
+//! per-match rng (ADR-007) is threaded through as `&mut Rng`. Native decisions
+//! can diverge from the original replay, but remain seeded.
 //!
 //! `Intent::neutral()` (fighter.rs) is the ai.js:62 base intent (`strength: 1`).
 
@@ -99,6 +98,8 @@ pub struct AI {
     hold: Option<Hold>,
     hold_t: f64,
     guard_t: f64,
+    /// Set only for a guard read on a normal with no incoming projectile.
+    guarded_normal: Option<u64>,
     guard_low: bool,
     judged: Judged,
     cd: HashMap<&'static str, f64>,
@@ -138,6 +139,7 @@ impl AI {
             hold: None,
             hold_t: 0.0,
             guard_t: 0.0,
+            guarded_normal: None,
             guard_low: false,
             judged: Judged::None,
             cd: HashMap::new(),
@@ -318,7 +320,6 @@ fn pick(ai: &mut AI, it: Intent, x: f64, n: f64, down: Option<bool>) -> Intent {
 
 /// The decision body, kept as a free function so `self` (AI state) and the
 /// borrowed match fields don't fight the borrow checker inside one impl method.
-/// A line-by-line port of ai.js:57-298; the rng draw order is identical.
 fn think(
     ai: &mut AI,
     f: &[Fighter; 2],
@@ -609,12 +610,23 @@ fn think(
                     }
                 };
                 ai.guard_low = guard_kind == "low";
+                ai.guarded_normal = om.filter(|m| m.normal && proj_idx.is_none()).map(|_| op.move_serial);
                 ai.guard_t = match om {
                     Some(m) => 8.0f64.max(m.total - op.mf + 4.0),
                     None => 20.0,
                 };
             }
         }
+    }
+    // A normal that missed cannot hit during recovery. Let the existing lane
+    // tracking / punish logic act instead of backing away until the move ends.
+    if ai.guard_t > 0.0
+        && ai.guarded_normal == Some(op.move_serial)
+        && op_recovering
+        && op.hit_count == 0.0
+        && proj_idx.is_none()
+    {
+        ai.guard_t = 0.0;
     }
     // ai.js:170-171
     if om.is_none() && proj_idx.is_none() && ai.guard_t > 0.0 && op.state != State::Attack {
