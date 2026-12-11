@@ -1,6 +1,6 @@
 {
   "fighter": "yosai",
   "clips": ["tattoodragon"],
-  "stage": "scorpion_rooftops",
-  "note": "Wave-12: special/super/counter playback sampler — all 73 stock procedural routes now play (547-test gate); Yosai tattoo-dragon rush shown."
+  "stage": "kaiu_wall",
+  "note": "Kaiu Wall oni-hand set piece (3eafd5d): hand rise/curl/grip schedule runs behind the parapet — watch for the dust-puff grip beat; Yosai tattoo-dragon rush still shown. Gate 551/0/6/0."
 }
