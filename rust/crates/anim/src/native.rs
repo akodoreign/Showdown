@@ -2,7 +2,9 @@
 //! and `bindNativeMotion` (js/anim/native-motion.js:7-45).
 
 use crate::track::{Track, TrackKind};
+use rokugan_scene::mixamo::{canonical_name, is_bone};
 use serde_json::Value;
+use std::collections::HashSet;
 
 pub const FORMAT: &str = "showdown.native-motion.v1";
 
@@ -57,22 +59,33 @@ impl NativeRecord {
             return err("clip.fps is set — AnimationClip.parse would rescale times");
         }
         let mut tracks = Vec::new();
+        let mut seen = HashSet::new();
         for t in clip["tracks"].as_array().ok_or_else(|| MotionError("clip.tracks".into()))? {
-            let name = t["name"].as_str().ok_or_else(|| MotionError("track.name".into()))?.to_string();
+            let name = t["name"].as_str().ok_or_else(|| MotionError("track.name".into()))?;
             let kind = match t["type"].as_str() {
                 Some("quaternion") => TrackKind::Quaternion,
                 Some("vector") => TrackKind::Vector,
                 other => return err(format!("{name}: unsupported track type {other:?}")),
             };
+            // Rig::bones, controller masks and the in-place pelvis all use bare
+            // addresses. Normalize only the parsed binding, never `raw` or hashes.
+            let (raw_bone, prop) = name.split_once('.').ok_or_else(|| MotionError(format!("invalid track name {name}")))?;
+            let bone = canonical_name(raw_bone);
+            if !is_bone(bone) || !matches!((kind, prop), (TrackKind::Quaternion, "quaternion") | (TrackKind::Vector, "position" | "scale")) {
+                return err(format!("invalid native track target or type: {name}"));
+            }
+            if !seen.insert((bone, prop)) {
+                return err(format!("duplicate native track {bone}.{prop} (from {name})"));
+            }
             if !t["interpolation"].is_null() {
                 return err(format!("{name}: non-default interpolation"));
             }
-            let times = f32_array(&t["times"], &name)?;
-            let values = f32_array(&t["values"], &name)?;
+            let times = f32_array(&t["times"], name)?;
+            let values = f32_array(&t["values"], name)?;
             if times.is_empty() || values.len() != times.len() * kind.stride() {
                 return err(format!("{name}: {} times / {} values", times.len(), values.len()));
             }
-            tracks.push(Track { name, kind, times, values });
+            tracks.push(Track { name: format!("{bone}.{prop}"), kind, times, values });
         }
         let duration = clip["duration"].as_f64().ok_or_else(|| MotionError("clip.duration".into()))?;
         if duration < 0.0 {
