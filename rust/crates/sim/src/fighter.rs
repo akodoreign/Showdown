@@ -1097,10 +1097,12 @@ impl Fighter {
                     self.to_neutral();
                 }
             }
-            // (:152-159) — the air-attack startNormal is a P5 tripwire.
             State::Jump => {
-                if let Some(btn) = it.btn {
-                    if !self.air_attack_used {
+                // Both live and hitstop presses have already been sampled. Spend
+                // the edge on startup, not again when early landing ends the move.
+                if !self.air_attack_used {
+                    if let Some(btn) = self.buffer.and_then(|b| b.intent.btn) {
+                        self.buffer = None;
                         self.air_attack_used = true;
                         let n = if btn == "D" || btn == "HK" {
                             "jKick"
