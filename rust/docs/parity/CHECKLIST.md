@@ -1,0 +1,53 @@
+# Fight-parity checklist (live status)
+
+Companion to `rust/docs/briefs/2026-12-10-fight-parity-previews.md`. Status as of HEAD
+`8a295c2` (branch `Qwen-4-test`). The JS game frozen at v0.91.2 under `js/` is the answer key;
+the native gallery/render evidence lives in the Hermes scratch root
+(`C:/Users/akodo/AppData/Local/hermes/cache/scratch/`, paths below are relative to it).
+
+Verification levels: **MEASURED** = numeric comparison against frozen JS traces/frames,
+**CPU-REVIEWED** = CPU-raster boards vision-reviewed, **GPU-ACCEPTED** = rendered on the
+merged HEAD and vision-reviewed by the lead. Anything not marked GPU-ACCEPTED still owes a
+live-window/GPU pass (RAM reserve gated at the time of writing).
+
+## §2 Foundations (brief order)
+
+| # | Item | Status | Evidence / commits |
+|---|------|--------|--------------------|
+| 1 | Facing | FIXED — yaw premise refuted; neutral-pose composition repaired | `b0851f3`; MEASURED in `showdown-facing-measure/`. Residuals: Chihaya neck ~4 cm back (open, cosmetic). No JS turn anim exists — planted pivot is a post-parity upgrade. |
+| 2a | Locomotion — idle base | FIXED | `b0851f3`; chest bearings within ~3° of JS, ankle gaps ≤0.014 px (`showdown-idlebase/sheets/`). |
+| 2b | Locomotion — gait family, block roles, back-hop | MERGED, mostly GPU-ACCEPTED; **back-hop airtime OPEN** | `891df98` (patch `showdown-blockgait/`, sha `baf2da24…`). Low guard sits 0.214–0.292 m below high (zero on the pin); GPU boards A/C/D in `showdown-gpu-accept/`: guards + Sachiko/Rensei walks PASS; Natsuko back-hop shows sim lift (receipt y=0.067 m, source `fight:backhop-468`) but reads subtle in stills — owes a JS-side rendered-lift comparison before any amplitude change. Walking yari dip → weapons owner. |
+| 2c | Attacks & reactions | FIXED | Hit routing `18a42c4` (heavy→#10024, low→#10021, light→#10005); compositor `53d6f8f` (equipped base + legacy ImpactRecovery #174/#171 + donor overlay; 12/12 torso measurements within 0.00001° of JS; ±5° gate kept, not weakened). |
+| 2d | Weapons — mount | FIXED | `34b0fdf` (patch `showdown-appearance/`, sha `a9ce9520…`): Natsuko yari via HeldProp right-hand bind from the tracked stock JS `Held_Yari` GLB (sha `5270cc5e…`, no new geometry); Mitsue portrait-hair GLB mounted (root cause: JS mounts hair separately; body atlas was always correct). GPU-ACCEPTED (`showdown-gpu-accept/boards/E-idle-props.jpg`). **OPEN:** sheath/back-when-idle + disarm per JS; walking grip orientation/stride dip; Sachiko Heavy club-guide mismatch (high/rearward swing vs JS forward extension — triage row, `showdown-board-triage/TRIAGE.md`). |
+| 2e | Outfits by default | **OPEN — not started** | Native fights still run stock base bodies; JS shows each fighter's authored default look. Wardrobe equip machinery exists (`7462007`, MatchSetup.outfits); the gap is defaulting + verifying every fighter's look in fights AND story. |
+| 2f | Knockdown / wake-up | FIXED, GPU-ACCEPTED | `1e20a1a` (patch `showdown-kd-impl/`, sha `79c92e0c…`): bank #7 launch / #366 fall+touchdown / #350 rise anchors over the procedural base, v2 decoder reused. GPU board A (`showdown-gpu-accept/`): real fall ending supine+grounded, progressive seated→crouch→stand getup, both directions clean. Lethal KO/HUD stays out of the ordinary KD gate. |
+| 2g | CPU rhythm | CLOSED — **no defect** | Read-only audit `showdown-cpurhythm/`: 64 matched unscripted matches / 156 rounds / all difficulties + 16 player-control bouts; every logged fight tick equal native vs frozen JS (378k ticks/engine); attack cadence 0.478/fighter-s both engines; witness Natsuko–Sayo seed 7 diff 2 = Sayo 51 attacks / 27 hits identical. Cadence parity proven — human-likeness NOT claimed; do not tune AI to mask presentation gaps. |
+
+## §4 UI parity
+
+| Screen / element | Status | Evidence |
+|---|---|---|
+| Title | THEMED, typography parity | wave-1 `94bd582`; wave-2 `8a295c2` (exact `Arcade — Road of Blades` / `Versus — 2 Players` form; native-only rows kept styled to spec). Sheet `showdown-ui-wave2/sheets/01-title-default.png`. |
+| Character select | FULL PARITY (static art) | wave-2: 15 tiles, BOSS tags, colour-key legends, readable captions; near-identical to JS per lead vision (`sheets/06-character-stock.png`). Live menu actors/portrait glow/sound cues = post-parity upgrades. |
+| Stage select | Parity + polish | wave-1/2: painted backplates, lone JS Random hint, Tomb unlock kept (`sheets/10/11`). |
+| VS screen | ADDED (static art) | wave-2 split red/blue portrait panel + names/titles (`sheets/14-vs-bust.png`); JS live-fighter VS + real partial percentages = follow-up. |
+| Loading | ADDED (indeterminate) | wave-2 cue over a prior redraw, no invented percentages (`sheets/15-loading-in-progress.png`). |
+| HUD — KO banner | FIXED | wave-2 removed the centered dimming panel (ROI luma 72.32→127.66 uniform wash) for the high red 一本！Ippon! brush under the clock + toggleable flash (`sheets/ko-native-old-vs-new.png`, lead vision PASS). User-recorded "KO banner greys the fighters" = resolved here; verify live. OPEN: ISSEN super presentation, Iuchiban boss HUD, arena-only (not whole-scene) dim needs a renderer seam. |
+| Pause / options / wardrobe screen / training overlay / results + win quote / story presenter polish | NOT STARTED (wave-3 scope) | Options gained the flash-comfort toggle in wave-2 (`ui/src/options.rs`); full screen parity remains. |
+
+## Acceptance owed (GPU / live window)
+
+1. Normal-speed fight review: guard entry/exit, armed hands + props through reversal/stop/rail, back-hop landing (blockgait HANDOFF §Merge risks 2).
+2. Back-hop rendered lift vs JS gallery `backstep` strips — measure before changing anything (`showdown-parity-js/out/js/<fighter>/<facing>/backstep/`).
+3. UI wave-2: live window/GPU, DPI scaling, physical pad, flash comfort, load pacing, intro-audio sync (synchronous loader fires intro voices before the VS hold ends — may need signal handoff).
+4. Human-gate session rides: scene player sign-off, far-effects motion review, wardrobe/dynamic looks, story endgame capture (scripts in respective lane HANDOFFs under `showdown-*/`).
+
+## Evidence & regeneration pointers
+
+- JS answer-key gallery: `showdown-parity-js/out/` (`index.json`, 1,596 strips; `NAMING.md`; rendered from unmodified v0.91.2 + compatible art export `b905259`).
+- Native pre-fix capture set: `showdown-parity-capture/out-rust/` (450 strips) + `boards/` (15 fighter boards).
+- Post-merge GPU acceptance: `showdown-gpu-accept/` (19 strips on `8a295c2`, receipts in each `strip.json`; boards A–E + `smoke.png`). Note: headless `--png` smoke captures the 3D pass; the egui HUD composite is verified separately (wave-2 sheet `23-hud-ko.png` via the production overlay path).
+- Pairing/checklist tooling: `showdown-parity-sheets/` (`production_pairing.py`, `seed_checklist.py`, `REVIEW-PACK.md`, 453 seeded rows; `sheets-production/MISMATCHES.tsv`).
+- Triage of the original 91-wrong board set: `showdown-board-triage/TRIAGE.md` + `triage.csv`.
+- Per-fix lane HANDOFFs (anchors, trajectories, merge risks): `showdown-hitroute/`, `showdown-idlebase/`, `showdown-ui-wave1/`, `showdown-reactionfix/`, `showdown-kd-spec/`, `showdown-kd-impl/`, `showdown-appearance/`, `showdown-blockgait/`, `showdown-ui-wave2/`, `showdown-cpurhythm/`.
+- Native re-capture: `rust/target/release/rokugan-app.exe --preview <fighter> <clip> --facing left|right --frames N --png-dir <root>` with `ROKUGAN_ROOT` set (refuses to overwrite existing strips; contract in the preview-mode lane HANDOFF).

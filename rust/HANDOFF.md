@@ -433,7 +433,7 @@ warning count) -> append CHANGELOG-live.md through Python with CRLF-purity asser
 gitignored now) -> push with GIT_TERMINAL_PROMPT=0. Subagents never commit; the parent
 reviews and commits. Do not pin subagents to Opus (`option: deep`) — the user is out of
 Anthropic tokens; default route only.
-## State (latest — HEAD `014b813`)
+## State (2026-12-10 wave-4 — HEAD `014b813`)
 
 Wave-4 merge close-out (2026-12-10): packopts + wardrobe secondary motion + Story endgame; witness green; docs current.
 
@@ -444,3 +444,27 @@ Wave-4 merge close-out (2026-12-10): packopts + wardrobe secondary motion + Stor
 - Suite trajectory 427 → 431 → 432 with zero warnings at every gate; packaging tests 12/12. CI: remaining "failures" classified as macOS runner capacity/cancellation (docs d66eeb2 macos job cancelled, ubuntu+windows green; wardrobe run fully green incl macOS); runner backlog congested — re-check at the final SHA per the release-gate rule.
 - In flight: pkg-smoke lane (deleg_842403c3) verifying an extracted `--outfits all` ZIP (catalog membership + hashes vs source; native wardrobe load from the packaged root).
 - Open human gates unchanged: live-window motion review (Steppe, far effects, attract, Road, Training overlay, wardrobe previews + dynamic looks), audio ears pass, physical-window Story endgame capture per 014b813 lane HANDOFF, outfit-bundle decision at the release gate.
+
+## State (latest — HEAD `8a295c2` + parity docs)
+
+Fight-parity wave closed 2026-12-10 ~20:45 CST. Suite trajectory since the last docs pass:
+441 (`8efa76c`) → 449 (`ea3b1eb`) → 451 (`18a42c4`) → 454 (`b0851f3`) → 457 (`94bd582`) →
+463 (`53d6f8f`) → 469 (`1e20a1a` + `34b0fdf`, one combined gate) → **478 passed / 0 failed /
+6 ignored / 0 warnings** (`891df98` + `8a295c2`; gate log `scratch/showdown-merge/blockgait-uiwave2-suite.log`,
+prediction written before the run, aggregate matched exactly).
+
+- `8efa76c` scene player merged (staged story presenter; visual-novel fallback kept for no-GPU/skip). Candidate ZIP v2 sits at this SHA — STALE for parity testing, rebuild owed at the final SHA.
+- `ea3b1eb` native `--preview <fighter> <clip> --facing left|right --frames N --png-dir …` mode + parity phase 1: JS answer-key gallery (1,596 strips from unmodified v0.91.2), native capture set (450 strips), 453 paired sheets, and board triage of the 91-wrong clusters (`scratch/showdown-board-triage/`).
+- `18a42c4` hit routing: heavy → #10024 big-side-hit, low → #10021 kick-to-groin, light → #10005 reaction (frozen donors).
+- `b0851f3` facing / idle base: the global-yaw premise was refuted by measurement; neutral-pose composition repaired. Chest bearings within ~3° of JS, ankle gaps ≤ 0.014 px (`scratch/showdown-idlebase/sheets/`).
+- `94bd582` UI wave 1: title / character-select / stage-select themed over painted backplates — the brown-screen-with-buttons look is gone.
+- `53d6f8f` reaction compositor v2: equipped base + legacy ImpactRecovery (#174 high / #171 low) + donor overlay; 12/12 torso angles within 0.00001° of JS; the ±5° gate was kept, not weakened.
+- `1e20a1a` knockdown/getup: bank #7 launch / #366 fall+touchdown / #350 rise anchors over the procedural base (v2 decoder reused). GPU-accepted 2026-12-10.
+- `34b0fdf` weapon/hair mounts: Natsuko's yari via a HeldProp right-hand bind from the tracked stock JS GLB (no new geometry); Mitsue's portrait-hair GLB mounted — root cause of "flat white" Mitsue was the missing hair mount, body atlas was always fine. GPU-accepted.
+- `891df98` block roles + gait family: distinct `fight:block-high` / `fight:block-low` composites keyed off the defender's crouch-guard latch (hips 0.214–0.292 m lower on low, zero separation on the pin), #468 Back_Jump back-hop on the existing sim arc, fighter-specific walk/dash steppers from measured displacement, Sachiko club donors fitted locally; the preview donor oracle now expects the evaluated block composites (hits keep their frozen manifest IDs).
+- `8a295c2` UI wave 2: centered KO dim panel replaced by the high red 一本！Ippon! brush plus a uniform wash (measured ROI luma 72.32 → 127.66) with an optional flash toggle; VS split-portrait screen and indeterminate loading cue added; character select at full 15-tile / BOSS-tag / colour-key parity; title typography to spec keeping native-only rows.
+- CPU rhythm CLOSED by read-only audit (`scratch/showdown-cpurhythm/`): tick-for-tick cadence parity with the frozen JS over 64 matched unscripted matches / 156 rounds / all difficulties plus 16 player-control bouts (378k fighter-ticks per engine; attack cadence 0.478 starts per fighter-second in both; witness Natsuko–Sayo seed 7 difficulty 2 identical at 51 attacks / 27 hits). No AI defect — do not tune the AI to mask presentation gaps, and human-likeness is NOT claimed by this audit.
+- GPU acceptance witness on the merged HEAD (`scratch/showdown-gpu-accept/`, 19 strips + smoke frame): KD Natsuko PASS (real fall ending supine and grounded; progressive seated → crouch → stand getup, both directions), block high/low PASS (visibly deeper low guard at matched ticks), Sachiko walk-forward PASS (club at belt/chest height), Rensei walk-back PASS (rear-led, planted feet), Mitsue hair + Natsuko yari idle props PASS, integrated smoke frame healthy. Headless `--png` carries no egui HUD by harness design — confirmed against the wave-4 baseline witness, not a regression. OPEN: back-hop airtime reads subtle in stills despite sim lift (receipt source `fight:backhop-468`, y = 0.067 m) — compare the JS gallery backstep rendered lift before changing any amplitude.
+- New `rust/docs/parity/CHECKLIST.md` tracks live per-item parity status for brief §2/§4 with verification levels (MEASURED / CPU-REVIEWED / GPU-ACCEPTED) and evidence pointers; the governing brief is committed alongside it.
+
+Open items queue: outfits-by-default (native fights still render stock base bodies where JS shows authored looks — measurement audit dispatched before any implementation), weapons playback (yari walking grip/orientation + stride dip, sheath/disarm parity, Sachiko Heavy club-guide mismatch), UI wave 3 screens (pause, options, wardrobe, training overlay, results/win quote, story-presenter polish), live-window human gates, and the package allowlist fix (natsuko_yari.glb + Mitsue hair GLB) before any release-candidate rebuild.
