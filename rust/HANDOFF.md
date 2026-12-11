@@ -445,7 +445,7 @@ Wave-4 merge close-out (2026-12-10): packopts + wardrobe secondary motion + Stor
 - In flight: pkg-smoke lane (deleg_842403c3) verifying an extracted `--outfits all` ZIP (catalog membership + hashes vs source; native wardrobe load from the packaged root).
 - Open human gates unchanged: live-window motion review (Steppe, far effects, attract, Road, Training overlay, wardrobe previews + dynamic looks), audio ears pass, physical-window Story endgame capture per 014b813 lane HANDOFF, outfit-bundle decision at the release gate.
 
-## State (latest — HEAD `8a295c2` + parity docs)
+## State (2026-12-10 ~20:30 — HEAD `8a295c2` + parity docs)
 
 Fight-parity wave closed 2026-12-10 ~20:45 CST. Suite trajectory since the last docs pass:
 441 (`8efa76c`) → 449 (`ea3b1eb`) → 451 (`18a42c4`) → 454 (`b0851f3`) → 457 (`94bd582`) →
@@ -468,3 +468,49 @@ prediction written before the run, aggregate matched exactly).
 - New `rust/docs/parity/CHECKLIST.md` tracks live per-item parity status for brief §2/§4 with verification levels (MEASURED / CPU-REVIEWED / GPU-ACCEPTED) and evidence pointers; the governing brief is committed alongside it.
 
 Open items queue: outfits-by-default (native fights still render stock base bodies where JS shows authored looks — measurement audit dispatched before any implementation), weapons playback (yari walking grip/orientation + stride dip, sheath/disarm parity, Sachiko Heavy club-guide mismatch), UI wave 3 screens (pause, options, wardrobe, training overlay, results/win quote, story-presenter polish), live-window human gates, and the package allowlist fix (natsuko_yari.glb + Mitsue hair GLB) before any release-candidate rebuild.
+
+## State (latest — HEAD `547910c`)
+
+Fight-parity wave continued: weapons playback + UI wave 3 merged on one stacked
+gate (suite **488 passed / 0 failed / 6 ignored / 0 warnings**, 66 summaries,
+predicted exactly). Suite trajectory 478 → 488.
+
+- `3fb2b1e` weapons playback (lane patch sha `704d7e79…`, zero rejects at `5f3cb59`):
+  Natsuko's yari carries with the JS distance-driven rock blend while walking
+  (≤0.001° pitch error vs frozen JS, both facings) and follows the posed palms on
+  dash/backstep (≤1.77°); seven blades draw from / return to hip `Hip_Saya` mounts
+  per the JS mounted-blade smoothstep (seated world transforms agree to 1e-5);
+  disarm drop/pickup presentation observes the sim-owned weapon records with no
+  combat-rule change; Sachiko's late standing Heavy lift matches the JS guide at
+  frame 42 (+34.0° → +51.7°). OPEN: her frame-21 contact still points rearward
+  (lane HANDOFF carries a same-frame opponent-target / chest-relative palm
+  implementation spec), plus crHeavy/jHeavy routes, the production tetsubo mount,
+  and packaging allowlist admission for the blade/saya GLBs before any RC rebuild.
+  GPU visual witness owed. Evidence: `scratch/showdown-weapons/`.
+- `547910c` UI wave 3 (lane patch sha `59df6610…`, zero rejects): pause overlay,
+  options modal, wardrobe presentation, training-overlay chrome and results /
+  victory-quote screens restyled to the frozen JS CSS spec under strict menu* +
+  crates/ui ownership (zero runtime/render/anim/sim hunks; `resolve_results`
+  reused untouched). Lead vision review of all 11 sheets passes against the
+  lanes' declared Partial/Parity-adapted labels. Follow-ups: results loser
+  desaturation + score-line presence on GPU, pause panel tint toward the JS
+  near-black lacquer, BOSS tags / P2 border on the wardrobe picker; live-window/
+  GPU/DPI/pad acceptance rides the human-gate session. Evidence: `scratch/showdown-ui-wave3/`.
+- `5f3cb59` docs: back-hop airtime CLOSED by measurement — native receipt arc peaks
+  0.30 m over a 0.267 s window vs frozen-JS analytic vy0=4.5/60, GRAV=-30/3600 →
+  0.3375 m / 18 ticks; same ballistic shape within ~12% on both axes (residual
+  tighter amplitude is an optional ADR-012 upgrade). CHECKLIST row 2b corrected.
+- Outfits-by-default audit DONE (read-only, `scratch/showdown-outfits-audit/`):
+  frozen JS ordinary fights use the same base kit as native; 14 of 15 fighters
+  have missing native hair/accessory/weapon/finish bindings (Yosai matches);
+  Akuro's Arcade CPU garment is already selected natively but his hair is not
+  mounted; the 15 fully dressed Title looks are separate and all garment packages
+  exist natively. Implementation lane briefs next — the weapons merge unblocked
+  the equip pipeline.
+- Packaging: `fa66203` admitted the runtime yari + Mitsue portrait-hair GLBs to
+  the ZIP allowlist; the blade/saya GLBs used by `3fb2b1e` still need the same
+  treatment (tracked follow-up) before the final candidate rebuild.
+
+Open items queue: outfits-by-default implementation, Sachiko contact/palm stage,
+weapons GPU witness, blade/saya packaging allowlist, UI wave-3 live-window
+acceptance, and the standing human gates.
