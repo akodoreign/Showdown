@@ -25,6 +25,9 @@ pub(super) fn source_transform(path: &str) -> Mat4 {
 #[derive(Clone, Copy)]
 pub(super) struct Palm(Socket, Socket);
 impl Palm {
+    pub(super) fn wrist(self, body: &FighterInstance<'_>) -> Option<Mat4> {
+        self.0.at(body)
+    }
     pub(super) fn new(a: &FighterAsset, left: bool) -> Option<Self> {
         let (hand, knuckle) = if left {
             ("LeftHand", "LeftHandMiddle1")

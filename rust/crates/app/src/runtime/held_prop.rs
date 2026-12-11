@@ -80,11 +80,27 @@ struct Saya {
     hip: Socket,
     withdrawal: f32,
 }
+struct Club {
+    left: Palm,
+    right: Palm,
+    wrist_axis: Vec3,
+}
+impl Club {
+    fn axis(&self, body: &FighterInstance<'_>) -> Option<(Vec3, Vec3, Mat4, bool)> {
+        let palm = self.right.at(body, 0.72)?;
+        let shaft = palm - self.left.at(body, 0.72)?;
+        let wrist = self.right.wrist(body)?;
+        let gap = shaft.length();
+        let valid = 0.045 < gap && gap < 0.49;
+        let axis = if valid { shaft / gap } else { wrist.transform_vector3(self.wrist_axis).normalize_or(Vec3::Y) };
+        Some((palm, axis, wrist, valid))
+    }
+}
 enum Mount {
     Yari { palms: Option<[Socket; 4]> },
     Blade(Saya),
     Palm,
-    Club([Palm; 2]),
+    Club(Club),
 }
 pub(super) struct HeldProp {
     art: Uploaded,
@@ -218,10 +234,11 @@ impl HeldProp {
             // closer to the studded end. Use the current palms, not a second rig.
             prop.scale = 1.0;
             prop.grip = palm_grip(a, false, prop.scale)?;
-            prop.mount = Mount::Club([
-                Palm::new(a, true).ok_or("missing left palm")?,
-                Palm::new(a, false).ok_or("missing right palm")?,
-            ]);
+            prop.mount = Mount::Club(Club {
+                left: Palm::new(a, true).ok_or("missing left palm")?,
+                right: Palm::new(a, false).ok_or("missing right palm")?,
+                wrist_axis: Vec3::Y,
+            });
         }
         prop.extra = Extras::load(id, a, |part| {
             let path = path(part);
@@ -281,6 +298,10 @@ impl HeldProp {
             let (pos, withdrawal) = match id {
                 "mitsue" => (Vec3::new(0.225, 0.035, 0.074), 0.326),
                 "chihaya" => (Vec3::new(0.193, 0.045, 0.077), 0.495),
+                // The exact JS mount is depth-occluded by the native idle
+                // silhouette. Keep the left-hip parent and shaft angle; ease
+                // the authored mount outward toward the front of the belt.
+                "rensei" => (Vec3::new(0.186, 0.018, 0.173), 0.849),
                 "sayo" => (Vec3::new(0.181, 0.045, 0.100), 0.849),
                 _ => (Vec3::new(0.205, 0.018, 0.027), 0.849),
             };
@@ -341,14 +362,8 @@ impl HeldProp {
                     )
                 }
             }
-            Mount::Club([left, right]) => {
-                let right = right.at(body, 0.72)?;
-                let across = right - left.at(body, 0.72)?;
-                let axis = if (0.045..0.49).contains(&across.length()) {
-                    across.normalize()
-                } else {
-                    held.transform_vector3(Vec3::Y).normalize_or(Vec3::Y)
-                };
+            Mount::Club(club) => {
+                let (right, axis, _, _) = club.axis(body)?;
                 Mat4::from_rotation_translation(
                     Quat::from_rotation_arc(Vec3::Y, axis),
                     right - axis * 0.15,
@@ -376,6 +391,62 @@ pub(super) struct DropPose {
     ticks: u8,
 }
 impl MatchRuntime {
+    pub(super) fn apply_club_contact(&mut self) {
+        if self.m.phase != "fight" { return; }
+        // Collect both targets before either actor's equipment layer runs. Even
+        // in a mirror match the result cannot depend on the player update order.
+        let targets = std::array::from_fn::<_, 2, _>(|i| {
+            let f = &self.m.f[i];
+            let m = f.move_.as_ref().filter(|m| f.def.id == "sachiko" && !f.disarmed
+                && f.grounded() && f.state == State::Attack && m.normal && m.name == "heavy")?;
+            if f.mf <= (m.startup + 1.) * 0.15 || f.mf >= m.total - 1. { return None; }
+            let other = &self.m.f[1-i];
+            let model = self.seated_actor_pose(i, self.assets[i].as_ref()?)?.0;
+            let chest = (|| {
+                if (other.x-f.x).abs() >= m.reach[1] + 0.45 || (other.z-f.z).abs() >= 0.50 {
+                    return None;
+                }
+                let a = self.assets[1-i].as_ref()?;
+                let (transform, palette) = self.seated_actor_pose(1-i, a)?;
+                let Socket(j, bind) = Socket::new(a, "Spine2")?;
+                Some((transform * *palette.get(j)? * bind).w_axis.truncate())
+            })();
+            let target = chest.unwrap_or_else(|| Vec3::new((f.x+f.facing*1.2) as f32, (f.y+1.2) as f32, f.z as f32));
+            Some(model.inverse().transform_point3(target))
+        });
+        for (i, target) in targets.into_iter().enumerate() {
+            if let (Some(target), Some(c), Some(frame)) = (target, &mut self.ctrls[i], &mut self.poses[i]) {
+                c.apply_sachiko_heavy_contact(&self.m.f[i], frame, target);
+            }
+        }
+    }
+
+    pub(super) fn sync_club_grips(&mut self) {
+        for i in 0..2 {
+            let f = &self.m.f[i];
+            if f.disarmed || f.hidden || !matches!(self.held_props[i].as_ref().map(|p| &p.mount), Some(Mount::Club(_))) { continue; }
+            if let (Some(c), Some(frame)) = (&mut self.ctrls[i], &mut self.poses[i]) {
+                c.apply_sachiko_club_grip(frame);
+            }
+            let remembered = (|| {
+                let prop = self.held_props[i].as_ref()?;
+                let Mount::Club(club) = &prop.mount else { return None; };
+                let (_, palette) = self.actor_pose(i, self.assets[i].as_ref()?)?;
+                // Palm/wrist samples are in model space; final seating and
+                // facing cannot influence a wrist-local cache.
+                let body = FighterInstance { fighter: prop.art.handle, transform: Mat4::IDENTITY,
+                    palette, tint: Vec3::ONE, flash: 0., wardrobe_offset: Vec3::ZERO };
+                let (_, axis, wrist, valid) = club.axis(&body)?;
+                valid.then(|| wrist.inverse().transform_vector3(axis).normalize_or(Vec3::Y))
+            })();
+            if let Some(local) = remembered
+                && let Some(HeldProp { mount: Mount::Club(club), .. }) = &mut self.held_props[i]
+            {
+                club.wrist_axis = local;
+            }
+        }
+    }
+
     pub(super) fn advance_drops(&mut self) {
         for i in 0..2 {
             self.drop_poses[i] =
@@ -597,12 +668,18 @@ mod blade_tests {
     use crate::hooks::{Counts, HudState, TickHooks};
     use rokugan_sim::fighter::NoopHooks;
     fn setup(id: &str) -> MatchRuntime {
+        fixture(id, "akuro", 0)
+    }
+
+    pub(super) fn fixture(id: &str, opponent: &str, side: usize) -> MatchRuntime {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let mut ids = [id.into(), opponent.into()];
+        ids.swap(0, side);
         let mut rt = MatchRuntime::start(
             StartParams {
                 root: &root,
                 motion_root: &crate::motion_root(&root),
-                fighters: [id.into(), "akuro".into()],
+                fighters: ids,
                 arena: None,
                 stage_mode: StageMode::Painted,
                 seed: 7,
@@ -621,11 +698,11 @@ mod blade_tests {
         )
         .unwrap();
         rt.rid = [Some(FighterId(0)), Some(FighterId(1))];
-        let a = rt.assets[0].as_ref().unwrap();
-        let f = &rt.m.f[0];
+        let a = rt.assets[side].as_ref().unwrap();
+        let f = &rt.m.f[side];
         assert!(HeldProp::supported(f));
         let mut n = 2;
-        rt.held_props[0] = Some(
+        rt.held_props[side] = Some(
             HeldProp::load_with(a, f, |path| {
                 let model = RigidAsset::load(&root.join(path)).unwrap();
                 let handle = FighterId(n);
@@ -719,6 +796,9 @@ mod blade_tests {
         assert!(ds[n].transform.abs_diff_eq(ds[n + 1].transform, 1e-5));
     }
 }
+
+#[cfg(test)]
+mod contact_tests;
 
 #[cfg(test)]
 mod stock_props_tests {

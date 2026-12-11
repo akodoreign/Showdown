@@ -680,6 +680,13 @@ impl AnimationController {
             support = snap.skinned_min_y(&self.current, &snap.foot_probes);
             composite = Some(mode.key());
             self.frozen = None;
+        } else if let Some((heavy, clip)) = neutral::standing_heavy(f).zip(pick.clip.as_deref()).filter(|_| !pick.hold) {
+            let idle = (f.mf >= heavy.total - 10.).then(|| self.load("2hand-idle")).flatten();
+            let previous = self.cached.as_ref();
+            let entering = changed || previous_key.is_none_or(|k| k.2 != State::Attack || f.sf < f64::from_bits(k.1));
+            self.neutral.as_mut().unwrap().heavy_upper(f, heavy, &snap, &self.bone_ix,
+                (clip, pick.t, w), idle.as_deref(), previous, entering, &mut self.current);
+            support = snap.skinned_min_y(&self.current, &snap.foot_probes);
         } else {
             self.sample_target(&snap, &pick, guard_ov.as_ref());
             self.blend_target(w);
@@ -737,6 +744,32 @@ impl AnimationController {
         };
         self.cached = Some(frame.clone());
         Ok(frame)
+    }
+
+    /// Match-only equipment pass after *both* actors have a current pose. The
+    /// caller converts the chosen same-frame world target to this body's model
+    /// space (including ground seating). Keep contact and finish out of history.
+    pub fn apply_sachiko_heavy_contact(&mut self, f: &Fighter, frame: &mut PoseFrame, target: Vec3) {
+        let Some(m) = neutral::standing_heavy(f) else { return };
+        let Some((snap, n)) = self.snap.as_ref().zip(self.neutral.as_mut()) else { return };
+        let impact = m.startup + 1.;
+        let w = smoothstep(f.mf, 0.15 * impact, impact)
+            * (1. - smoothstep(f.mf, impact + m.active - 1., m.total - 1.));
+        if w <= 0. || self.sel.gap { return; }
+        // Start before the late finish: during the overlap the two layers
+        // compose in JS order, and the independent mf42 lift still wins.
+        frame.bones.clone_from(&self.current);
+        n.align_club(snap, &self.bone_ix, &mut frame.bones, target, w as f32);
+        n.club_finish(f, snap, &self.bone_ix, &mut frame.bones);
+        frame.skinning = snap.skin_from(&frame.bones);
+    }
+
+    /// Finger curl belongs to the mounted equipment, not animation history.
+    pub fn apply_sachiko_club_grip(&mut self, frame: &mut PoseFrame) {
+        if let Some((snap, n)) = self.snap.as_ref().zip(self.neutral.as_mut()) {
+            n.curl_club_hands(snap, &self.bone_ix, &mut frame.bones);
+            frame.skinning = snap.skin_from(&frame.bones);
+        }
     }
 
     fn equipped_idle(&mut self, f: &Fighter, snap: &RigSnapshot, new_tick: bool, guard: Option<&GuardSample>) -> PoseFrame {

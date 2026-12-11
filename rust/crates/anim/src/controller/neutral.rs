@@ -35,6 +35,8 @@ pub(super) fn base_key(f: &Fighter) -> &'static str {
     }
 }
 
+mod club;
+pub(super) use club::standing_heavy;
 mod fight_motion;
 pub(super) use fight_motion::Motion;
 mod hit;
@@ -57,6 +59,8 @@ pub(super) struct NeutralPose {
     age: u32,
     entry: Vec<Transform>,
     has_entry: bool,
+    club_entry: Option<Vec<Transform>>,
+    club_return: Option<Vec<Transform>>,
 }
 
 impl NeutralPose {
@@ -78,6 +82,8 @@ impl NeutralPose {
             age: 0,
             entry: snap.rest.clone(),
             has_entry: false,
+            club_entry: None,
+            club_return: None,
         }
     }
 

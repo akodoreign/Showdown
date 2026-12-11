@@ -660,7 +660,9 @@ impl MatchRuntime {
                 self.wardrobe_falls[i].update(ctx.pf, f.facing < 0.0, model, neck, asset.height);
             }
         }
+        self.apply_club_contact();
         self.apply_head_hits();
+        self.sync_club_grips();
         if self.show_true_form && let Some(body) = &mut self.true_form {
             let donor = self.assets[1].as_ref().zip(self.poses[1].as_ref());
             let gap = self.ctrls[1].as_ref().is_none_or(|c| c.selection().gap);
@@ -708,6 +710,27 @@ impl MatchRuntime {
         ))
     }
 
+    // Use the same model placement for paired sockets and actual draws, including
+    // the stage and visible-geometry floor corrections. The sim plane is untouched.
+    fn seated_actor_pose(&self, i: usize, a: &FighterAsset) -> Option<(Mat4, &[Mat4])> {
+        let (mut transform, palette) = self.actor_pose(i, a)?;
+        let mut ground = self.m.f[i].y as f32;
+        if let Some(floor) = &self.floor {
+            let sole = transform.transform_point3(Vec3::Y * a.feet_y);
+            if let Some(y) = floor.at(sole.x, sole.z) {
+                transform.w_axis.y += y;
+                ground += y;
+            }
+        }
+        // Anim grounds probe vertices; a visibly sunken full mesh must not
+        // disappear through the painted plane. Leave ≤2 cm residuals alone.
+        let deficit = ground - posed_min_y(a, palette, transform);
+        if deficit > 0.02 {
+            transform.w_axis.y += deficit;
+        }
+        Some((transform, palette))
+    }
+
     /// Build render instances from the latest poses (or stills). Sides without
     /// a renderer handle are skipped.
     pub fn instances(&self) -> Vec<FighterInstance<'_>> {
@@ -732,30 +755,7 @@ impl MatchRuntime {
                 continue;
             }
             let (Some(a), Some(rid)) = (&self.assets[i], self.rid[i]) else { continue; };
-            let Some((mut transform, palette)) = self.actor_pose(i, a) else { continue; };
-            // Apply the visual floor in world space after either placement
-            // path. Never reseat the animation root or move the sim plane.
-            let mut ground = self.m.f[i].y as f32;
-            if let Some(floor) = &self.floor {
-                let sole = transform.transform_point3(Vec3::Y * a.feet_y);
-                if let Some(y) = floor.at(sole.x, sole.z) {
-                    transform.w_axis.y += y;
-                    ground += y;
-                }
-            }
-            // QA note 3: seat the VISIBLE pose, like TrueFormBody::pose does.
-            // The anim controller grounds probe vertices only, so the fall-flat
-            // knockdown take can hang ~1 m of non-probe geometry below the
-            // floor plane the painted backdrop then depth-occludes (measured:
-            // min_y -0.985 during Heartless Grasp vs -0.0001 standing). The sim
-            // alone supplies launch height, so clamp to `ground`, never above.
-            // Gated at 2 cm: correctly seated poses keep mm-level probe-seating
-            // residuals that tests/grounding.rs holds to a 2 mm lift contract —
-            // only a visibly sunken pose lifts.
-            let deficit = ground - posed_min_y(a, palette, transform);
-            if deficit > 0.02 {
-                transform.w_axis.y += deficit;
-            }
+            let Some((transform, palette)) = self.seated_actor_pose(i, a) else { continue; };
             let body = FighterInstance {
                 fighter: rid, transform, palette, tint: Vec3::ONE, flash: 0.0,
                 wardrobe_offset: self.wardrobe_falls[i].offset(),
