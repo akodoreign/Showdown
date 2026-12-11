@@ -28,6 +28,22 @@ on git"). The scripts are original project code; the baked clips are license-cle
    `io_scene_fbx` parser from the authoring Blender runtime — not bundled here).
 6. `summarize.py` — QA montage builder (PIL).
 
+## Name compatibility and lightweight checks
+
+Both retarget writers match the native scene loader's case-sensitive Mixamo names:
+`Hips`, `mixamorig:Hips`, numbered prefixes, and their colon-less equivalents.
+Matching is for lookup only. Track names, including the root position track, use
+the exact target skin labels; the writer hashes the entire unmodified input GLB.
+Ambiguous source or target names and missing required bake joints are errors.
+Unsampled optional end joints remain in the rig and are not given invented tracks.
+
+From the repository root, run `python -B -m unittest discover -s tools/motion-bake -v`.
+Resolver and Natsuko skin/receipt checks use the standard library. With NumPy and
+SciPy the suite also runs both writers on the actual GLB with a temporary two-frame
+synthetic source. This checks channel binding, not FBX import or gameplay quality.
+Invoke the checked-in writers directly: the legacy batch wrappers still select
+scripts under `work/mixamo-native/`, which may be older than this checkout.
+
 ## Notes
 
 - **Re-bake after any model change**: `targetSha256` binds every clip to its fighter GLB,

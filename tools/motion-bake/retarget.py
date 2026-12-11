@@ -1,12 +1,16 @@
 """Bake a Blender extraction into standard Three.js skeletal tracks for one installed fighter."""
 import argparse, hashlib, json, struct
 from pathlib import Path
+from mixamo_names import resolve_joints
 import numpy as np
 from scipy.spatial.transform import Rotation as R
 P=argparse.ArgumentParser();P.add_argument('source',type=Path);P.add_argument('rig',type=Path);P.add_argument('output',type=Path);P.add_argument('--name');args=P.parse_args()
-source=json.loads(args.source.read_text());sname=source['names'];sl={n:i for i,n in enumerate(sname)}
+source=json.loads(args.source.read_text())
 sr=np.array(source['rest']);frames=np.array(source['frames']).reshape(-1,len(sr),7)
-raw=args.rig.read_bytes();n=struct.unpack_from('<I',raw,12)[0];doc=json.loads(raw[20:20+n]);blob=raw[28+n:];skin=doc['skins'][0];nodes=doc['nodes'];ids=skin['joints'];names=[nodes[i]['name']for i in ids];idx={n:i for i,n in enumerate(names)}
+raw=args.rig.read_bytes();n=struct.unpack_from('<I',raw,12)[0];doc=json.loads(raw[20:20+n]);blob=raw[28+n:];skin=doc['skins'][0];nodes=doc['nodes'];ids=skin['joints']
+labels=[nodes[i]['name'] for i in ids]
+sl,idx=resolve_joints(source['names'],labels)
+names=list(idx)  # canonical keys, still in skin joint order
 def matrix_set(key):
  a=doc['accessors'][skin[key]];v=doc['bufferViews'][a['bufferView']]
  return np.frombuffer(blob,dtype='<f4',count=a['count']*16,offset=v.get('byteOffset',0)+a.get('byteOffset',0)).reshape(-1,4,4).transpose(0,2,1)
@@ -36,9 +40,7 @@ for name in names:
  target=unit(tr[idx[child]]-tr[idx[name]]);src=unit(sr[sl[child]]-sr[sl[name]])
  axis=max(np.eye(3)[[2,1,0]],key=lambda ax:min(np.linalg.norm(np.cross(ax,target)),np.linalg.norm(np.cross(ax,src))))
  align[name]=arm_basis(src,axis)*arm_basis(target,axis).inv()
-required=['Hips','Head']+[s+n for s in ('Left','Right')for n in ('UpLeg','Leg','Foot','ToeBase')]
-for n in required:
- if n not in idx or n not in sl:raise ValueError('Missing required source/target joint '+n)
+
 def lengths(rest,lookup,side):
  a,b,c=(rest[lookup[side+k]]for k in ('UpLeg','Leg','Foot'));return np.linalg.norm(b-a),np.linalg.norm(c-b)
 scale=np.mean([sum(lengths(tr,idx,s))/sum(lengths(sr,sl,s))for s in ['Left','Right']])
@@ -122,9 +124,9 @@ for i in range(1,len(frames)):
  opposite=(localrots[i]*localrots[i-1]).sum(1)<0;localrots[i,opposite]*=-1
 tracks=[]
 for i,name in enumerate(names):
- if name not in sl and name!='Hips':continue
- tracks.append(dict(name=name+'.quaternion',type='quaternion',times=timestamps,values=localrots[:,i].round(7).ravel().tolist()))
-tracks.append(dict(name='Hips.position',type='vector',times=timestamps,values=start_at.round(7).ravel().tolist()))
+ if name not in sl:continue
+ tracks.append(dict(name=labels[i]+'.quaternion',type='quaternion',times=timestamps,values=localrots[:,i].round(7).ravel().tolist()))
+tracks.append(dict(name=labels[hip]+'.position',type='vector',times=timestamps,values=start_at.round(7).ravel().tolist()))
 out={'format':'showdown.native-motion.v1','source':{'filename':source['sourceName'],'sha256':source['sourceSha256'],'action':source['action'],'nativeFPS':source['nativeFPS'],'sourceFrames':source['sourceFrames']},'targetSha256':hashlib.sha256(raw).hexdigest(),'bindLegLength':float(sum(lengths(tr,idx,'Left'))),'clip':{'name':args.name or source['action'],'duration':duration,'tracks':tracks},'times':timestamps,'rootTravel':shift.round(6).tolist(),'feet':feet}
 args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(json.dumps(out,separators=(',',':')))
 
