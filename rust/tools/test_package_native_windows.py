@@ -32,11 +32,19 @@ class NativePackageTests(unittest.TestCase):
             'assets/sfx/swing_0.ogg', 'assets/music/title.ogg',
             'assets/voice/en/natsuko/voice.json', 'assets/voice/ja/natsuko/intro_1.ogg',
             'js/anim/local-motions-pack/manifest.json', 'js/anim/local-motions-pack/idle/natsuko.json',
+            # Runtime fighter props: held-prop yari bind + Mitsue portrait hair.
+            'art/True3d/natsuko/weapons/natsuko_yari.glb',
+            'art/True3d/hair/mitsue/portrait.glb',
             'CREDITS.md', 'LICENSE-Traveler.txt', 'tools/foley/SOURCES.md',
         ]
         excluded = [
             'art/backdrops/tomb_of_iuchiban_111.png', 'art/True3d/natsuko/reference-front.png',
             'art/True3d/natsuko/weapons/katana.glb', 'art/True3d/wardrobe/leather.glb',
+            # Only the two proven runtime props are admitted; siblings and
+            # authoring artifacts in the same directories stay out.
+            'art/True3d/hair/mitsue/courier-previous.glb', 'art/True3d/hair/mitsue/fit.json',
+            'art/True3d/natsuko/weapons/fit.json',
+            'art/True3d/sachiko/weapons/sachiko_tetsubo.glb',
             'art/True3d/a/b_base.glb', 'assets/stages/old_far.webp',
             'art/True3d/bosses/iuchiban/author_true_form.py', 'art/True3d/bosses/iuchiban/reference.png',
             'assets/stages/tomb_of_iuchiban_gauntlet.wgsl', 'assets/private/portrait.png',

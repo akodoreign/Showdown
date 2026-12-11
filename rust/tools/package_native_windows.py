@@ -46,6 +46,12 @@ OUTFIT_MODES = ('off', 'default', 'all')
 REQUIRED = (*NOTICES, *STAGE_ART, *STEPPE_PIECES, ROSTER, WARDROBE_CATALOG,
             'assets/sfx/sfx.json', 'assets/stages/stages.json',
             'art/True3d/bosses/iuchiban/true-form.glb',
+            # Runtime fighter props mounted by native code: the yari held-prop
+            # bind (app held_prop.rs YARI) and Mitsue's portrait hair (render
+            # assets.rs). Exact paths only — sibling weapons and fitting
+            # artifacts stay excluded until a runtime reference is proven.
+            'art/True3d/natsuko/weapons/natsuko_yari.glb',
+            'art/True3d/hair/mitsue/portrait.glb',
             f'{MOTION}/manifest.json')
 PATTERNS = tuple(re.compile(p) for p in (
     r'art/True3d/([a-z0-9_]+)/\1_base\.glb',
