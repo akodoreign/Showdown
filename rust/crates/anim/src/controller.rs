@@ -559,6 +559,7 @@ impl AnimationController {
             }
         }
         self.last_key = Some(key);
+        self.neutral.as_mut().unwrap().sample_yari(f, ctx.pf);
         let new_tick = self.clocks.pf_seen != Some(ctx.pf);
         self.clocks.pf_seen = Some(ctx.pf);
 
@@ -715,7 +716,11 @@ impl AnimationController {
         };
 
         // --- finalize ----------------------------------------------------------------
-        let skinning = snap.skin_from(&self.current);
+        let mut displayed = self.current.clone();
+        if f.def.id == "sachiko" && f.state == State::Attack {
+            self.neutral.as_mut().unwrap().club_finish(f, &snap, &self.bone_ix, &mut displayed);
+        }
+        let skinning = snap.skin_from(&displayed);
         let folder = pick.clip.as_ref().map(|c| c.folder.clone()).unwrap_or_else(|| "-".to_owned());
         self.sel = SelInfo {
             folder: folder.clone(),
@@ -725,7 +730,7 @@ impl AnimationController {
             note: pick.gap_note,
         };
         let frame = PoseFrame {
-            bones: self.current.clone(),
+            bones: displayed,
             skinning,
             root: RootPlacement { position: Vec3::new(f.x as f32, root_y, f.z as f32) + hit_offset, facing: f.facing as f32, yaw: MODEL_YAW },
             clip: composite.map_or(folder, str::to_owned),

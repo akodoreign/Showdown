@@ -295,3 +295,43 @@ fn leaving_walk_holds_displayed_legs_without_losing_the_rig_floor() {
         );
     }
 }
+
+#[test]
+fn sachiko_heavy_finish_lifts_both_palms_forward_from_chest() {
+    let r = load_rig("sachiko");
+    for face in [-1., 1.] {
+        let mut c = bind("sachiko");
+        let mut f = make_fighter("sachiko", 1);
+        f.facing = face;
+        f.to_neutral();
+        for pf in 0..15 {
+            c.update(&f, &ctx("fight", pf as f64, HitRole::Standing))
+                .unwrap();
+        }
+        f.start_normal("heavy", 1., &mut rokugan_sim::fighter::NoopHooks);
+        let m = f.move_.clone().unwrap();
+        let tick = m.total - 12.;
+        for sf in 0..=tick as i32 {
+            f.mf = sf as f64;
+            f.sf = f.mf;
+            let cx = ctx("fight", f.sf + 16., HitRole::Standing);
+            let p = c.update(&f, &cx).unwrap();
+            if f.mf != tick {
+                continue;
+            }
+            let left = joint(&r, &p, "LeftHand").lerp(joint(&r, &p, "LeftHandMiddle1"), 0.72);
+            let right = joint(&r, &p, "RightHand").lerp(joint(&r, &p, "RightHandMiddle1"), 0.72);
+            let expected = Vec3::new(face as f32 * 0.62, 0.785, 0.).normalize();
+            let dir = (right - left).normalize();
+            let mid = left.lerp(right, 0.5);
+            let target = joint(&r, &p, "Spine2") + Vec3::new(face as f32 * 0.34, 0.04, 0.);
+            assert!(
+                dir.dot(expected) > 0.99 && mid.distance(target) < 0.03,
+                "{face} guide {dir:?}, center miss {}",
+                mid.distance(target)
+            );
+            assert!((left.distance(right) - 0.19).abs() < 0.035);
+            assert_eq!(p.bones, c.update(&f, &cx).unwrap().bones);
+        }
+    }
+}

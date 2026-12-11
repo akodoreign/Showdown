@@ -20,6 +20,14 @@ impl RigidAsset {
         })
     }
 
+    /// Authored, node-transformed bounds for seating the dropped mesh on its side.
+    pub fn bounds(&self) -> (Vec3, Vec3) {
+        self.parts.iter().flat_map(|p| &p.vertices).fold(
+            (Vec3::splat(f32::INFINITY), Vec3::splat(f32::NEG_INFINITY)),
+            |(lo, hi), v| { let p = Vec3::from_array(v.position); (lo.min(p), hi.max(p)) },
+        )
+    }
+
     pub fn load(path: &Path) -> Result<Self, AssetError> {
         let glb = Glb::load(path)?;
         let mut batches = BTreeMap::<Option<usize>, (Vec<SkinVertex>, Vec<u32>)>::new();

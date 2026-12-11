@@ -44,6 +44,7 @@ mod recovery;
 
 pub(super) struct NeutralPose {
     step: fight_motion::Stepper,
+    yari: fight_motion::YariRock,
     hop: Option<legacy_hit::Binding<1>>,
     recovery: recovery::Layer,
     fitted_hit: Option<MotionClip>,
@@ -64,6 +65,7 @@ impl NeutralPose {
         snap.compose_worlds(&snap.rest, &mut bind_worlds);
         Self {
             step: Default::default(),
+            yari: Default::default(),
             hop: None,
             recovery: recovery::Layer::default(),
             fitted_hit: None,
@@ -205,7 +207,8 @@ impl NeutralPose {
             if idle && base_key(f) == "neutral-base:yari-one-hand" {
                 // natsuko-yari.js: relaxed primary beside the right hip and
                 // independent free arm. Neither wrist is aimed at the other.
-                let lift = 0.82f32.sin();
+                let pitch = 0.82 - 0.865 * self.yari.rock;
+                let lift = pitch.sin().max(0.0);
                 let (upper_ray, fore_ray) = if sign < 0. {
                     (
                         Vec3::new(-0.32, -0.94, -0.22),
@@ -220,7 +223,7 @@ impl NeutralPose {
                 set_rotation(snap, out, fore, fore_q);
                 if sign < 0. {
                     let shaft =
-                        Vec3::new(0.50, 0., 0.89).normalize() * 0.82f32.cos() + Vec3::Y * lift;
+                        Vec3::new(0.50, 0., 0.89).normalize() * pitch.cos() + Vec3::Y * pitch.sin();
                     let barrel = Vec3::new(0.8234, -0.5281, 0.2075).normalize();
                     let grip_frame = frame(barrel, at(grip) - at(hand));
                     set_rotation(

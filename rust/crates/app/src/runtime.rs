@@ -132,6 +132,7 @@ pub struct MatchRuntime {
     scenery_half: f32,
     floor: Option<LaneSupport>,
     held_props: [Option<HeldProp>; 2],
+    drop_poses: [Option<held_prop::DropPose>; 2],
     morph_bodies: Vec<Body>,
     true_form: Option<TrueFormBody>,
     show_true_form: bool,
@@ -140,7 +141,7 @@ pub struct MatchRuntime {
 /// GPU handles belong to one renderer; reuse them across bouts in that window.
 #[derive(Default)]
 pub(crate) struct RenderCache {
-    held_props: HashMap<&'static str, FighterId>,
+    held_props: HashMap<String, held_prop::Uploaded>,
     fighters: HashMap<(String, Option<String>), FighterId>,
     arenas: HashMap<(String, PaintTier), ArenaId>,
 }
@@ -488,11 +489,11 @@ impl MatchRuntime {
         let mut held_props = [None, None];
         for i in 0..2 {
             let f = &m.f[i];
-            if f.def.id == "natsuko" && f.def.weapon == "yari"
+            if HeldProp::supported(f)
                 && let (Some(a), Some(r)) = (&assets[i], p.renderer.as_deref_mut()) {
-                match HeldProp::load(p.root, a, r, cache.as_deref_mut()) {
+                match HeldProp::load(p.root, a, f, r, cache.as_deref_mut()) {
                     Ok(prop) => held_props[i] = Some(prop),
-                    Err(e) => eprintln!("app: Natsuko yari unavailable ({e}); drawing the fighter without it"),
+                    Err(e) => eprintln!("app: {} equipment unavailable ({e}); drawing the fighter without it", f.def.id),
                 }
             }
         }
@@ -527,6 +528,7 @@ impl MatchRuntime {
             scenery_half,
             floor,
             held_props,
+            drop_poses: [None; 2],
             morph_bodies,
             true_form,
             show_true_form: false,
@@ -607,6 +609,7 @@ impl MatchRuntime {
         self.setpieces.begin_step(paused);
         let mut hooks = ObserveHooks::new(hooks, (!paused).then_some(&mut self.setpieces));
         step(&mut self.m, &mut hooks);
+        self.advance_drops();
         if !hold_blood_script {
             self.blood_script.advance(&self.m, self.floor.as_ref());
         }
@@ -719,7 +722,7 @@ impl MatchRuntime {
 
     fn collect_instances(&self, with_props: bool) -> (Vec<FighterInstance<'_>>, usize) {
         let mut out = Vec::with_capacity(2);
-        let mut carried = [None; 2];
+        let mut carried = Vec::new();
         for i in 0..2 {
             if i == 1 && self.show_true_form && let Some(body) = &self.true_form {
                 if let Some(fighter) = body.handle && !body.skinning.is_empty() {
@@ -757,11 +760,11 @@ impl MatchRuntime {
                 fighter: rid, transform, palette, tint: Vec3::ONE, flash: 0.0,
                 wardrobe_offset: self.wardrobe_falls[i].offset(),
             };
-            if with_props { carried[i] = self.held_prop(i, &body); }
+            if with_props { self.collect_props(i, &body, &mut carried); }
             out.push(body);
         }
         let body_count = out.len();
-        out.extend(carried.into_iter().flatten());
+        out.extend(carried);
         (out, body_count)
     }
 

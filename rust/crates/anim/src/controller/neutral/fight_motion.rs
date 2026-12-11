@@ -54,6 +54,44 @@ impl Motion {
     }
 }
 
+// polearm-reference.js uses its own distance clock, not the foot phase or sf:
+// reversal keeps advancing, a rail stops it, idle blends out the last dip.
+#[derive(Default)]
+pub(super) struct YariRock {
+    pub(super) rock: f32,
+    from: f32,
+    state: Option<State>,
+    start: f64,
+    previous: (f64, f64),
+    distance: f64,
+}
+impl NeutralPose {
+    pub(in crate::controller) fn sample_yari(&mut self, f: &Fighter, tick: f64) {
+        let y = &mut self.yari;
+        if f.def.id != "natsuko" || f.disarmed || !matches!(f.state, State::Idle | State::Walk) {
+            if y.state.is_some() {
+                *y = YariRock::default();
+            }
+            return;
+        }
+        if y.state != Some(f.state) || tick < y.start {
+            y.from = y.rock;
+            y.start = tick;
+            y.distance = 0.;
+            y.state = Some(f.state);
+        } else if f.state == State::Walk {
+            y.distance += (f.x - y.previous.0).hypot(f.z - y.previous.1);
+        }
+        y.previous = (f.x, f.z);
+        let desired = if f.state == State::Walk {
+            (0.5 - 0.5 * (std::f64::consts::TAU * y.distance / 0.85).cos()) as f32
+        } else {
+            0.
+        };
+        y.rock = y.from + (desired - y.from) * smoothstep(tick - y.start + 1., 0., 14.) as f32;
+    }
+}
+
 // WalkingFeet: retain the support in arena coordinates until touchdown. Plan
 // from *measured* X/Z displacement, not requested velocity at a blocked rail.
 #[derive(Default)]
@@ -412,5 +450,72 @@ impl NeutralPose {
     }
     pub(in crate::controller) fn leave_gait(&mut self) {
         self.step.mode = None;
+    }
+}
+
+impl NeutralPose {
+    /// The late Heavy handoff has a fixed chest-relative target, independent of
+    /// the opponent. Never feed these display-only arm rotations back into the
+    /// sampled donor history. Earlier alignSwing uses a different, two-actor fit.
+    pub(in crate::controller) fn club_finish(
+        &mut self,
+        f: &Fighter,
+        snap: &RigSnapshot,
+        ix: &Index,
+        out: &mut [Transform],
+    ) {
+        let Some(m) = f.move_.as_ref().filter(|m| m.name == "heavy") else {
+            return;
+        };
+        if f.def.id != "sachiko" || f.state != State::Attack || f.disarmed {
+            return;
+        }
+        let w = (smoothstep(f.mf, m.startup + m.active + 3., m.total - 12.)
+            * (1. - smoothstep(f.mf, m.total - 7., m.total - 1.))) as f32;
+        if w <= 0. {
+            return;
+        }
+        let Some(&chest) = ix.get("Spine2") else {
+            return;
+        };
+        snap.compose_worlds(out, &mut self.worlds);
+        let forward = Quat::from_rotation_y(-MODEL_YAW) * Vec3::X;
+        let center = self.worlds[chest].w_axis.truncate() + forward * 0.34 + Vec3::Y * 0.04;
+        let axis = (forward * 0.62 + Vec3::Y * 0.785).normalize();
+        for (names, offset) in [
+            (
+                ["LeftArm", "LeftForeArm", "LeftHand", "LeftHandMiddle1"],
+                -0.095,
+            ),
+            (
+                ["RightArm", "RightForeArm", "RightHand", "RightHandMiddle1"],
+                0.095,
+            ),
+        ] {
+            let [Some(a), Some(e), Some(h), Some(k)] = names.map(|n| ix.get(n).copied()) else {
+                continue;
+            };
+            let [root, elbow, wrist, knuckle] =
+                [a, e, h, k].map(|i| self.worlds[i].w_axis.truncate());
+            let [upper_q, fore_q, wrist_q] =
+                [a, e, h].map(|i| self.worlds[i].to_scale_rotation_translation().1);
+            let palm = wrist.lerp(knuckle, 0.72);
+            let target = wrist + (center + axis * offset - palm) * w;
+            let upper = elbow - root;
+            let fore = wrist - elbow;
+            let (bend, end) = solve_two_bone(root, target, upper.length(), fore.length(), upper);
+            let swing = Quat::from_rotation_arc(upper.normalize(), (bend - root).normalize());
+            set_rotation(snap, out, a, swing * upper_q);
+            let new_fore = swing * fore;
+            set_rotation(
+                snap,
+                out,
+                e,
+                Quat::from_rotation_arc(new_fore.normalize(), (end - bend).normalize())
+                    * swing
+                    * fore_q,
+            );
+            set_rotation(snap, out, h, wrist_q);
+        }
     }
 }
