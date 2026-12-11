@@ -309,6 +309,7 @@ impl SceneWorld {
             far_effects: FarEffectFrame {
                 seconds: time,
                 tomb_wake: 0.,
+                ..Default::default()
             },
             blood_script: Default::default(),
         })

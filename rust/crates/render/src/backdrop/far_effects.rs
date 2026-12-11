@@ -8,6 +8,7 @@ use bytemuck::{Pod, Zeroable};
 pub struct FarEffectFrame {
     pub seconds: f32,
     pub tomb_wake: f32,
+    pub hand: Option<crate::kaiu::HandFrame>,
 }
 
 const TOMBS: usize = 36;
@@ -33,7 +34,13 @@ impl FarSlot {
         match self {
             Self::Plain => (),
             Self::Tomb => samples = tomb_ages(f64::from(time), f64::from(wake)),
-            Self::Kaiu => kaiu_samples(f64::from(time), &mut samples),
+            Self::Kaiu => {
+                kaiu_samples(f64::from(time), &mut samples);
+                if let Some(hand) = frame.hand {
+                    samples[18] = hand.anchor();
+                    samples[19] = hand.pose()[2];
+                }
+            }
         }
         FarEffectUniform {
             header: [time, wake, 0.0, 0.0],
@@ -110,6 +117,7 @@ mod tests {
             FarSlot::Kaiu.uniform(FarEffectFrame {
                 seconds,
                 tomb_wake: 0.0,
+                hand: None,
             })
         };
         let opening = frame(0.0);
@@ -148,6 +156,7 @@ mod tests {
         let packet = FarSlot::Tomb.uniform(FarEffectFrame {
             seconds: 3.4,
             tomb_wake: 0.0,
+            hand: None,
         });
         close(packet.samples[7][1], calm[29]);
     }
@@ -159,6 +168,7 @@ mod tests {
                 let frame = FarEffectFrame {
                     seconds: n as f32 / 60.0,
                     tomb_wake: (n % 3) as f32 / 2.0,
+                    hand: None,
                 };
                 let before = slot.uniform(frame);
                 let after = slot.uniform(FarEffectFrame {

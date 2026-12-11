@@ -2,6 +2,7 @@
 //! match state or draws from the sim's RNG.
 
 mod bridge;
+pub(crate) mod kaiu;
 mod lighting;
 pub(crate) mod steppe;
 #[cfg(test)]

@@ -110,6 +110,7 @@ pub struct MatchRuntime {
     pub m: Match,
     setpieces: SetPieces,
     steppe: Option<Steppe>,
+    kaiu: Option<crate::setpieces::kaiu::Kaiu>,
     pub fighters: [String; 2],
     pub arena_name: Option<String>,
     pub assets: [Option<FighterAsset>; 2],
@@ -310,6 +311,9 @@ fn upload_stage(renderer: &mut Renderer, root: &Path, res: &StageResolution, cac
     let mut add = || match art {
         Some(StageBackdrop::Layered(a)) => {
             let id = renderer.add_layered_arena(asset, a);
+            if asset.id == "kaiu_wall" && let Err(e) = renderer.install_kaiu(id, root, a) {
+                eprintln!("app: Kaiu hand unavailable ({e}); keeping painted siege");
+            }
             if asset.id == STEPPE_ID
                 && let Err(e) = renderer.install_steppe_pilot(id, root, a)
             {
@@ -458,6 +462,7 @@ impl MatchRuntime {
         // Resolve the stage for this bout: painted 2.5D is the default
         // presentation and the diorama both an opt-in switch and the automatic
         // fallback. Retain only a CPU support index after uploading the mesh.
+        let mut kaiu = None;
         let mut steppe = None;
         let mut arena_dim = None;
         let (arena_id, environment, scenery_half, floor) = match p.arena.and_then(arena_def) {
@@ -465,6 +470,9 @@ impl MatchRuntime {
                 let res = catalog_stage(p.root, def, p.stage_mode);
                 if res.art.is_some() && boss.is_none() { arena_dim = Some(ArenaDim::default()); }
                 for warning in &res.warnings { eprintln!("{warning}"); }
+                if def.id == "kaiu_wall" && matches!(res.art, Some(StageBackdrop::Layered(_))) {
+                    kaiu = Some(crate::setpieces::kaiu::Kaiu::new(&setpieces));
+                }
                 if def.id == STEPPE_ID && matches!(res.art, Some(StageBackdrop::Layered(_))) {
                     steppe = Some(Steppe::new(&setpieces));
                 }
@@ -519,6 +527,7 @@ impl MatchRuntime {
             m,
             setpieces,
             steppe,
+            kaiu,
             fighters: [p.fighters[0].clone(), p.fighters[1].clone()],
             arena_name: p.arena.map(str::to_string),
             assets,
@@ -592,6 +601,10 @@ impl MatchRuntime {
         self.steppe.as_ref().map(|steppe| steppe.sample(&self.setpieces))
     }
 
+    pub(crate) fn kaiu_frame(&self) -> Option<rokugan_render::kaiu::HandFrame> {
+        self.kaiu.as_ref().and_then(|k| k.frame())
+    }
+
     /// One fixed tick: sim step (hooks fire inside), then animation updates.
     pub fn tick(&mut self, input: &mut impl InputSource, hooks: &mut impl MatchHooks) {
         self.tick_far_effects(0.0);
@@ -620,8 +633,26 @@ impl MatchRuntime {
         let paused = self.m.freeze > 0.0 || self.m.slow > 0.0;
         let hold_blood_script = paused || self.m.hitstop > 0.0;
         self.setpieces.begin_step(paused);
-        let mut hooks = ObserveHooks::new(hooks, (!paused).then_some(&mut self.setpieces));
-        step(&mut self.m, &mut hooks);
+        {
+            let mut observed = ObserveHooks::new(hooks, (!paused).then_some(&mut self.setpieces));
+            step(&mut self.m, &mut observed);
+        }
+        // Read entry AND newly raised holds. A last-countdown tick cannot
+        // advance, and a contact cannot spawn sound under a new flash/KO.
+        if !hold_blood_script && self.m.freeze <= 0.0 && self.m.slow <= 0.0
+            && let Some(hand) = &mut self.kaiu {
+            if self.m.phase == "fight" {
+                let final_round = self.m.f.iter().all(|f| f.wins + 1.0 >= self.m.opts.rounds);
+                // Reserve the last five seconds plus the complete 3.2 s exit.
+                let permit = self.m.train.is_some() || self.m.opts.timer <= 0.0 || !final_round || self.m.clock > 9.0;
+                let flash = self.setpieces.events().iter().any(|e| matches!(e, crate::setpieces::FightHook::SuperFlash { .. }));
+                if !flash && hand.tick(&self.setpieces, permit) {
+                    hooks.sfx(if hand.frame().unwrap().right { "kaiuGripRight" } else { "kaiuGripLeft" });
+                }
+            } else {
+                hand.end_round();
+            }
+        }
         // Independent of the suspended far-effects clock: JS eases even on
         // held frames and reads the counters after they have decremented.
         if let Some(dim) = &mut self.arena_dim {
@@ -829,7 +860,7 @@ impl MatchRuntime {
             environment,
             time,
             blood_script: self.blood_script.frame(),
-            far_effects: FarEffectFrame { seconds: self.far_effect_ticks as f32 / 60.0, tomb_wake: self.tomb_wake },
+            far_effects: FarEffectFrame { seconds: self.far_effect_ticks as f32 / 60.0, tomb_wake: self.tomb_wake, hand: self.kaiu_frame() },
         }
     }
 

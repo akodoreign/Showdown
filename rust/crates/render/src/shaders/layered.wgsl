@@ -41,6 +41,10 @@ fn fs_layered(in: SkyOut) -> PaintedOut {
     let solid = textureSample(base_color, base_sampler, layer_tex_uv(uv + vec2<f32>(layers.view.z, 0.0)));
     let far = layer_far_color(uv + vec2<f32>(layers.view.w, 0.0), solid.a);
     var color = mix(far, solid.rgb, solid.a);
+    // Contact dust belongs to the parapet, NOT the slower-moving far plate.
+    if u32(layers.slopes.w) == 2u && layer_effect_sample(18u) > 0.0 {
+        color += kaiu_contact_dust(uv + vec2<f32>(layers.view.z, 0.0));
+    }
     let eye = frame.camera_pos.xyz;
     let p = frame.inv_view_proj * vec4<f32>(in.ndc, 1.0, 1.0);
     let ray = normalize(p.xyz / p.w - eye);

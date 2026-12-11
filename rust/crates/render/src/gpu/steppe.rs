@@ -6,9 +6,10 @@ use glam::{Mat4, Vec3, Vec4};
 
 pub(super) fn shader_source() -> String {
     format!(
-        "{}\n{}",
+        "{}\n{}\n{}",
         crate::backdrop::SCENE_SHADER,
-        include_str!("../shaders/steppe.wgsl")
+        include_str!("../shaders/steppe.wgsl"),
+        include_str!("../shaders/kaiu_hand.wgsl")
     )
 }
 
@@ -16,6 +17,7 @@ pub(super) struct Pipelines {
     tint: wgpu::RenderPipeline,
     card: wgpu::RenderPipeline,
     horse: wgpu::RenderPipeline,
+    pub(super) hand: wgpu::RenderPipeline,
 }
 
 impl Pipelines {
@@ -92,6 +94,14 @@ impl Pipelines {
                 "fs_steppe_card",
                 &[],
                 Some(BlendState::ALPHA_BLENDING),
+                false,
+            ),
+            hand: make(
+                "Kaiu parapet",
+                "vs_kaiu_hand",
+                "fs_kaiu_hand",
+                &[Some(skin_layout.clone())],
+                None,
                 false,
             ),
             horse: make(

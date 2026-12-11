@@ -446,11 +446,13 @@ pub struct SfxCue {
     pub rate: f32,
     pub bus: Bus,
     pub pan: PanSource,
+    /// Pick take zero with no pitch jitter; do not perturb voice/impact RNG.
+    pub fixed_take: bool,
 }
 
 impl SfxCue {
     pub const fn new(sfx: Sfx) -> SfxCue {
-        SfxCue { sfx, gain: sfx.default_gain(), delay_frames: 0, rate: 1.0, bus: Bus::Sfx, pan: PanSource::Action }
+        SfxCue { sfx, gain: sfx.default_gain(), delay_frames: 0, rate: 1.0, bus: Bus::Sfx, pan: PanSource::Action, fixed_take: false }
     }
     pub const fn gain(mut self, g: f32) -> SfxCue {
         self.gain = g;
@@ -516,6 +518,8 @@ pub enum SoundEvent {
     /// Any other one-shot effect (pillar, vanish, slam, pickup, land,
     /// releases, breath, weapon drops...).
     Effect(Sfx),
+    /// Stone grind and distant growl at the contact edge; independent of combat audio RNG.
+    KaiuGrip { right: bool },
     /// A fighter voice bark.
     Voice(VoiceCue),
     /// Round flow call.
@@ -524,6 +528,16 @@ pub enum SoundEvent {
     Menu(MenuSound),
     /// Music stinger.
     Stinger(Stinger),
+}
+
+#[cfg(test)]
+#[test]
+fn kaiu_grip_fixed_quiet_layers() {
+    for (name,right) in [("kaiuGripLeft",false),("kaiuGripRight",true)] {
+        let Cue::Layered(layers)=SoundEvent::from_sim_sfx(name).unwrap().cue() else { panic!("missing grip") };
+        assert_eq!(layers.iter().map(|c|c.sfx).collect::<Vec<_>>(),[Sfx::ImpactDust,Sfx::DragonBreath]);
+        assert!(layers.iter().all(|c| c.fixed_take && c.gain <= 0.16 && c.pan == PanSource::WorldX(if right {5.0} else {-5.0})));
+    }
 }
 
 impl SoundEvent {
@@ -578,6 +592,11 @@ impl SoundEvent {
             SoundEvent::Ko => Cue::Sfx(SfxCue::new(Sfx::Ko).pan(PanSource::Center)),
             SoundEvent::SuperFlash => Cue::Sfx(SfxCue::new(Sfx::SuperFlash).pan(PanSource::Center)),
             SoundEvent::Rage => Cue::Sfx(SfxCue::new(Sfx::Rage)),
+            SoundEvent::KaiuGrip { right } => {
+                let pan = PanSource::WorldX(if *right { 5.0 } else { -5.0 });
+                let stage = |sfx, gain, rate| SfxCue { fixed_take: true, ..SfxCue::new(sfx).gain(gain).rate(rate).pan(pan) };
+                Cue::Layered(vec![stage(Sfx::ImpactDust, 0.16, 0.56), stage(Sfx::DragonBreath, 0.10, 0.53)])
+            }
             SoundEvent::Effect(sfx) => Cue::Sfx(SfxCue::new(*sfx)),
             SoundEvent::Voice(v) => Cue::Voice(v.clone()),
             SoundEvent::Announcer(a) => {
@@ -609,6 +628,10 @@ impl SoundEvent {
 
     /// Classify a sim `sfx(name)` hook call. `None` for an unknown name.
     pub fn from_sim_sfx(name: &str) -> Option<SoundEvent> {
+        match name {
+            "kaiuGripLeft" | "kaiuGripRight" => return Some(Self::KaiuGrip { right: name == "kaiuGripRight" }),
+            _ => (),
+        }
         let sfx = Sfx::from_name(name)?;
         let hit = |material, weight| SoundEvent::Hit { material, weight, armored: false, projectile: false, counter: false };
         let block = |guard| SoundEvent::Block { guard, projectile_clash: false };

@@ -21,6 +21,20 @@ fn siege_ash(p: vec2<f32>, time: f32, scale: f32, speed: f32) -> f32 {
     return siege_glow(radius, length(flake * vec2<f32>(1.0, 0.72))) * mix(0.26, 0.85, seed.y);
 }
 
+fn kaiu_contact_dust(uv: vec2<f32>) -> vec3<f32> {
+    let age = layer_effect_sample(19u);
+    if age < 0.0 { return vec3<f32>(0.0); }
+    let p = (uv - vec2<f32>(layer_effect_sample(18u), 1.0-421.0/798.0)) * vec2<f32>(2.47,1.0);
+    if abs(p.x) > 0.074 || abs(p.y) > 0.045 { return vec3<f32>(0.0); }
+    var density = 0.0;
+    for(var i=0u; i<5u; i++) {
+        let k = f32(i)-2.0;
+        let d = p - vec2<f32>(k*(0.009+0.018*age), (0.03-0.004*abs(k))*age-0.008*age*age);
+        density += siege_glow(0.004+age*0.008, length(d));
+    }
+    return vec3<f32>(0.063,0.051,0.038)*min(density,1.0)*(1.0-age);
+}
+
 fn kaiu_siege(uv: vec2<f32>, t: f32) -> vec3<f32> {
     let p = uv * vec2<f32>(2.3, 1.0);
     let band = smoothstep(0.456, 0.57, uv.y) * (1.0 - smoothstep(0.68, 0.79, uv.y));

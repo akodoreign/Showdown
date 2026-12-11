@@ -19,6 +19,7 @@ pub mod backdrop;
 pub mod camera;
 pub mod garment;
 pub mod gpu;
+pub mod kaiu;
 pub mod ponytail;
 pub mod skin;
 pub mod steppe;

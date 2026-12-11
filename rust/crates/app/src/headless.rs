@@ -96,6 +96,7 @@ pub fn run_smoke(cli: &Cli) -> Result<SmokeReport, String> {
     };
 
     if let Some(r) = renderer.as_mut() {
+        notes.push(format!("adapter {}",r.adapter_description()));
         r.shadows = std::env::var_os("ROKUGAN_NO_SHADOWS").is_none();
     }
 
@@ -121,12 +122,35 @@ pub fn run_smoke(cli: &Cli) -> Result<SmokeReport, String> {
 
     let target = cli.smoke_frames.unwrap_or(600);
     let mut ticks: u64 = 0;
+    // Optional contact sheet from a single natural smoke replay. Reuse the
+    // exact final-PNG camera, draw list and painted renderer at each beat.
+    let strip = std::env::var_os("ROKUGAN_SMOKE_KAIU_STRIP").map(PathBuf::from);
+    if let Some(dir) = &strip {
+        if renderer.is_none() || arena != Some("kaiu_wall") || !dir.is_absolute() ||
+            dir.read_dir().map_err(|e| e.to_string())?.next().is_some() {
+            return Err("Kaiu strip needs --arena kaiu_wall, --png and an absolute empty directory".into());
+        }
+    }
+    let trace = strip.is_some() || std::env::var_os("ROKUGAN_SMOKE_KAIU_TRACE").is_some();
+    let mut captured = std::collections::BTreeSet::new();
     while ticks < target {
         rt.tick(
             &mut NullInput,
             &mut TickHooks::<kira::DefaultBackend>::new(None, &mut hud, &mut counts, ticks + 1),
         );
         ticks += 1;
+        if trace && let Some(f) = rt.kaiu_frame() && matches!(f.age, 0|18|36|45|54|100|144|168|191) && captured.insert(f.age) {
+            notes.push(format!("kaiu tick={ticks} age={} right={}", f.age, f.right));
+            if let (Some(dir), Some(r)) = (&strip, renderer.as_mut()) {
+                let camera = rt.smoke_camera(r.aspect());
+                let (bodies, _) = rt.render_instances();
+                let mut scene = rt.scene(camera, &bodies, ticks as f32 / 60.0);
+                r.render_to_png(&scene, &dir.join(format!("age-{:03}.png", f.age))).map_err(|e|e.to_string())?;
+                // Same tick, same foreground. Turn off only this stage draw and its dust.
+                scene.far_effects.hand = None;
+                r.render_to_png(&scene, &dir.join(format!("without-{:03}.png", f.age))).map_err(|e|e.to_string())?;
+            }
+        }
         // Pose finiteness is part of the smoke contract: a NaN pose would mean
         // the anim seam broke silently.
         for i in 0..2 {

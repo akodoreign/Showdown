@@ -381,12 +381,13 @@ impl<B: Backend> AudioEngine<B> {
         if cue.gain <= 0.0 {
             return;
         }
-        let Some((family, idx)) = self.choose_take(cue.sfx) else {
+        let take = if cue.fixed_take { Some((cue.sfx, 0)) } else { self.choose_take(cue.sfx) };
+        let Some((family, idx)) = take else {
             self.dropped_sounds += 1;
             return;
         };
         // js: rate = 1 + (Math.random() - 0.5) * 0.08 unless FIXED_PITCH.
-        let jitter = if cue.sfx.fixed_pitch() {
+        let jitter = if cue.fixed_take || cue.sfx.fixed_pitch() {
             1.0
         } else {
             1.0 + (self.rng.next() - 0.5) * 0.08

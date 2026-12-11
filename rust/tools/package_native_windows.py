@@ -24,15 +24,16 @@ CANONICAL_MOTION_TREE = 'c45c445d688e5fb0c7c71f9420978f8118e705d0'  # v0.91.2
 MOTION_RELEASE_COMMIT = 'd4edea08888bc81f9860ade2a6d206be7573fa1d'
 NOTICES = ('CREDITS.md', 'LICENSE-Traveler.txt', 'tools/foley/SOURCES.md',
            'rust/crates/ui/assets/fonts/OFL-ShipporiMincho.txt')
-STEPPE_PIECES = (
+STAGE_PIECES = (
     'art/setpieces/meshes/setpiece_persimmon_horse_00001_.glb',
+    'art/setpieces/meshes/setpiece_oni_hand_climb_00001_.glb',
     *(f'art/setpieces/prepared/steppe_{kind}_card.webp' for kind in ('grass', 'hawk', 'cloud_camp')),
 )
-ASSET_ROOTS = ('assets', 'art/True3d', MOTION, *NOTICES, *STEPPE_PIECES)
+ASSET_ROOTS = ('assets', 'art/True3d', MOTION, *NOTICES, *STAGE_PIECES)
 # The Tomb shader is compiled into the binary. The precise Steppe runtime
 # inputs are also present in the source snapshot for the CPU asset gates.
 SOURCE_ROOTS = ('rust/Cargo.toml', 'rust/Cargo.lock', 'rust/crates',
-                'assets/stages/tomb_of_iuchiban_gauntlet.wgsl', *STEPPE_PIECES)
+                'assets/stages/tomb_of_iuchiban_gauntlet.wgsl', *STAGE_PIECES)
 ROSTER = 'art/True3d/roster-receipt.json'
 # Explicit runtime artwork only. Do not admit arbitrary layer experiments or source paint.
 STAGE_IDS = ('dragon_monastery', 'kaiu_wall', 'kakita_garden', 'lion_ford', 'phoenix_temple',
@@ -43,7 +44,7 @@ STAGE_ART = tuple(f'assets/stages/{stage}{suffix}' for stage in STAGE_IDS
 WARDROBE = 'art/True3d/wardrobe'
 WARDROBE_CATALOG = f'{WARDROBE}/catalog.json'
 OUTFIT_MODES = ('off', 'default', 'all')
-REQUIRED = (*NOTICES, *STAGE_ART, *STEPPE_PIECES, ROSTER, WARDROBE_CATALOG,
+REQUIRED = (*NOTICES, *STAGE_ART, *STAGE_PIECES, ROSTER, WARDROBE_CATALOG,
             'assets/sfx/sfx.json', 'assets/stages/stages.json',
             'art/True3d/bosses/iuchiban/true-form.glb',
             # Exact runtime meshes ordinary Stock fights request, admitted in every

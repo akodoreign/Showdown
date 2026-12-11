@@ -21,6 +21,7 @@ use blood_script::{BloodScriptFrame, BloodScriptPass};
 use crate::steppe::SteppeFrame;
 
 mod steppe;
+mod kaiu;
 mod companion;
 mod wardrobe;
 mod ponytail;
@@ -221,6 +222,7 @@ struct GpuArena {
     trim_kakita_riser: bool,
     painted: Option<GpuBackdrop>,
     steppe: Option<steppe::GpuSteppe>,
+    hand: Option<kaiu::Hand>,
 }
 
 struct GpuBackdrop {
@@ -313,14 +315,19 @@ fn instance() -> wgpu::Instance {
 }
 
 async fn device_for(instance: &wgpu::Instance, surface: Option<&wgpu::Surface<'_>>) -> Result<(wgpu::Adapter, wgpu::Device, wgpu::Queue), RenderError> {
+    let software = surface.is_none() && std::env::var_os("ROKUGAN_SOFTWARE_ONLY").is_some();
     let adapter = instance
         .request_adapter(&wgpu::RequestAdapterOptions {
             power_preference: wgpu::PowerPreference::HighPerformance,
             compatible_surface: surface,
+            force_fallback_adapter: software,
             ..Default::default()
         })
         .await
         .map_err(|e| RenderError(format!("no GPU adapter: {e}")))?;
+    if software && adapter.get_info().device_type != wgpu::DeviceType::Cpu {
+        return Err(RenderError("headless QA requires a CPU adapter; refusing hardware".into()));
+    }
     let (device, queue) = adapter
         .request_device(&wgpu::DeviceDescriptor { label: Some("rokugan-render"), ..Default::default() })
         .await
@@ -357,7 +364,11 @@ impl Renderer {
 
     /// An offscreen renderer of `width` x `height` for PNG output and tests.
     pub fn headless(width: u32, height: u32) -> Result<Renderer, RenderError> {
-        let instance = instance();
+        let instance = if std::env::var_os("ROKUGAN_SOFTWARE_ONLY").is_some() && cfg!(windows) {
+            let mut desc = wgpu::InstanceDescriptor::new_without_display_handle();
+            desc.backends = wgpu::Backends::DX12;
+            wgpu::Instance::new(desc)
+        } else { instance() };
         let (adapter, device, queue) = pollster::block_on(device_for(&instance, None))?;
         Renderer::build(&adapter, device, queue, HEADLESS_FORMAT, width, height, true)
     }
@@ -824,6 +835,7 @@ impl Renderer {
             trim_kakita_riser: asset.id == "kakita_garden",
             painted: None,
             steppe: None,
+            hand: None,
         });
         ArenaId(self.arenas.len() - 1)
     }
@@ -894,6 +906,15 @@ impl Renderer {
                 wgpu::BindGroupEntry { binding: 3, resource: uniform.as_entire_binding() },
             ],
         })
+    }
+
+    pub fn install_kaiu(&mut self, id: ArenaId, root: &std::path::Path, art: &LayeredBackdrop) -> Result<(), RenderError> {
+        if art.far_slot != FarSlot::Kaiu || self.arenas.get(id.0).is_none() {
+            return Err(RenderError("Kaiu hand requires a layered Kaiu arena".into()));
+        }
+        let hand = kaiu::Hand::load(self, root, art.center)?;
+        self.arenas[id.0].hand = Some(hand);
+        Ok(())
     }
 
     /// Attach the Steppe pilot to the cached layered arena, not to the fighter
@@ -1035,6 +1056,9 @@ impl Renderer {
             } else {
                 pass.set_pipeline(&self.sky_pipeline);
                 pass.draw(0..3, 0..1);
+            }
+            if let (Some(hand), Some(f), Some(crop)) = (arena.and_then(|a| a.hand.as_ref()), scene.far_effects.hand, steppe_crop) {
+                hand.draw(&self.queue, &self.steppe_pipelines.hand, &mut pass, f, crop)?;
             }
             if let (Some(gpu), Some(frame), Some(crop)) = (arena.and_then(|a| a.steppe.as_ref()), steppe, steppe_crop) {
                 gpu.draw(&self.queue, &self.steppe_pipelines, &mut pass, frame, crop)?;
