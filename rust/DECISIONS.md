@@ -178,3 +178,11 @@ tests and the attract tour benefit from it, but it no longer blocks a better des
 New scope: a story mode inside the tournament (arcade road) flow, tracked in
 MAP.md under U8.
 Unchanged: portability (ADR-005) and the ADR-004/011 cutover-release bar.
+
+### Combat scope clarified — 2026-12-11
+
+The user explicitly lifted “leave combat simulation alone.” Improve Rust combat,
+input timing, movement and AI alongside presentation. Earlier presentation-only
+briefs are not a project-wide freeze. Measure the exchange before and after;
+check both player slots and facings, frame boundaries, and seeded bouts for AI.
+Keep regressions visible and document intentional changes to reference behavior.
