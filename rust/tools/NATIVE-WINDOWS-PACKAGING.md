@@ -33,7 +33,9 @@ Append `--outfits default` or `--outfits all` to the build command above to opt 
 | Runtime consumer | Files shipped |
 | --- | --- |
 | Native fighter rendering / roster UI | `art/True3d/<id>/<id>_base.glb`, `art/True3d/roster-receipt.json` |
-| Native held props and fighter appearance | `art/True3d/natsuko/weapons/natsuko_yari.glb` (yari HeldProp bind) and `art/True3d/hair/mitsue/portrait.glb` (portrait hair). Sibling weapons, fitting artifacts, and previous-iteration hair in the same directories stay excluded until a runtime reference is proven |
+| Native held weapons | Exact `art/True3d/<fighter>/weapons/<fighter>_<weapon>.glb` paths for Natsuko (yari); Rensei, Yasurugi, Shizue, Sayo and Shogen (katana); Mitsue (tanto); Chihaya (kodachi); and Katsuo (nodachi). All nine are required by the runtime audit |
+| Native hip saya | Exact `art/True3d/<fighter>/weapons/<fighter>_saya.glb` paths for the five katana fighters, Mitsue and Chihaya. All seven are required; Natsuko and Katsuo have no separate saya |
+| Native fighter appearance attachment | `art/True3d/hair/mitsue/portrait.glb` (Mitsue's Stock portrait hair). Previous-iteration hair, unmounted weapons such as Sachiko's tetsubo, and fitting metadata stay excluded |
 | Native story boss only | `art/True3d/bosses/iuchiban/true-form.glb` (no authoring source or references) |
 | Native wardrobe | `art/True3d/wardrobe/catalog.json` in all modes; registered outfit GLBs only with `--outfits default` or `--outfits all` |
 | Arena renderer and stage/story UI | `assets/arenas/<id>.glb`, `assets/stages/stages.json`, and each stage's four painted runtime inputs: `<id>_middle.webp` + `<id>_far.webp` for the layered default, `<id>.webp` + `<id>_depth.png` for calibrated depth fallback. The audit requires all four. Source paintings and stage-effect experiments do not ship |

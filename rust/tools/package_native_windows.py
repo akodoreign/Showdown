@@ -46,12 +46,25 @@ OUTFIT_MODES = ('off', 'default', 'all')
 REQUIRED = (*NOTICES, *STAGE_ART, *STEPPE_PIECES, ROSTER, WARDROBE_CATALOG,
             'assets/sfx/sfx.json', 'assets/stages/stages.json',
             'art/True3d/bosses/iuchiban/true-form.glb',
-            # Runtime fighter props mounted by native code: the yari held-prop
-            # bind (app held_prop.rs YARI) and Mitsue's portrait hair (render
-            # assets.rs). Exact paths only — sibling weapons and fitting
-            # artifacts stay excluded until a runtime reference is proven.
-            'art/True3d/natsuko/weapons/natsuko_yari.glb',
+            # Exact runtime meshes from app/runtime/held_prop.rs and render/assets.rs.
+            # Only the seven sheathed blades have a separate saya; Katsuo's nodachi does not.
+            'art/True3d/chihaya/weapons/chihaya_kodachi.glb',
+            'art/True3d/chihaya/weapons/chihaya_saya.glb',
             'art/True3d/hair/mitsue/portrait.glb',
+            'art/True3d/katsuo/weapons/katsuo_nodachi.glb',
+            'art/True3d/mitsue/weapons/mitsue_saya.glb',
+            'art/True3d/mitsue/weapons/mitsue_tanto.glb',
+            'art/True3d/natsuko/weapons/natsuko_yari.glb',
+            'art/True3d/rensei/weapons/rensei_katana.glb',
+            'art/True3d/rensei/weapons/rensei_saya.glb',
+            'art/True3d/sayo/weapons/sayo_katana.glb',
+            'art/True3d/sayo/weapons/sayo_saya.glb',
+            'art/True3d/shizue/weapons/shizue_katana.glb',
+            'art/True3d/shizue/weapons/shizue_saya.glb',
+            'art/True3d/shogen/weapons/shogen_katana.glb',
+            'art/True3d/shogen/weapons/shogen_saya.glb',
+            'art/True3d/yasurugi/weapons/yasurugi_katana.glb',
+            'art/True3d/yasurugi/weapons/yasurugi_saya.glb',
             f'{MOTION}/manifest.json')
 PATTERNS = tuple(re.compile(p) for p in (
     r'art/True3d/([a-z0-9_]+)/\1_base\.glb',

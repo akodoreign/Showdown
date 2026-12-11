@@ -40,11 +40,18 @@ class NativePackageTests(unittest.TestCase):
         excluded = [
             'art/backdrops/tomb_of_iuchiban_111.png', 'art/True3d/natsuko/reference-front.png',
             'art/True3d/natsuko/weapons/katana.glb', 'art/True3d/wardrobe/leather.glb',
-            # Only the two proven runtime props are admitted; siblings and
-            # authoring artifacts in the same directories stay out.
+            # Unmounted weapons, fitting metadata and previous-iteration hair stay out.
             'art/True3d/hair/mitsue/courier-previous.glb', 'art/True3d/hair/mitsue/fit.json',
-            'art/True3d/natsuko/weapons/fit.json',
+            'art/True3d/gendo/weapons/gendo_bo.glb', 'art/True3d/gendo/weapons/gendo_jitte.glb',
+            'art/True3d/haruki/weapons/haruki_bo.glb', 'art/True3d/katsuo/weapons/katsuo_saya.glb',
+            'art/True3d/mitsue/weapons/mitsue_shuriken.glb', 'art/True3d/rensei/weapons/rensei_tanto.glb',
             'art/True3d/sachiko/weapons/sachiko_tetsubo.glb',
+            'art/True3d/tamotsu/weapons/tamotsu_arrow.glb', 'art/True3d/tamotsu/weapons/tamotsu_quiver.glb',
+            'art/True3d/tamotsu/weapons/tamotsu_scimitar.glb', 'art/True3d/tamotsu/weapons/tamotsu_yumi.glb',
+            *(f'art/True3d/{id}/weapons/fit.json' for id in (
+                'akuro', 'chihaya', 'gendo', 'haruki', 'katsuo', 'mitsue', 'natsuko', 'rensei',
+                'sachiko', 'sayo', 'shizue', 'shogen', 'tamotsu', 'yasurugi', 'yosai',
+            )),
             'art/True3d/a/b_base.glb', 'assets/stages/old_far.webp',
             'art/True3d/bosses/iuchiban/author_true_form.py', 'art/True3d/bosses/iuchiban/reference.png',
             'assets/stages/tomb_of_iuchiban_gauntlet.wgsl', 'assets/private/portrait.png',
@@ -57,6 +64,38 @@ class NativePackageTests(unittest.TestCase):
         for path in excluded:
             with self.subTest(path=path):
                 self.assertFalse(payload_path(path))
+
+    def test_stock_fighter_props_are_required_and_snapshotted(self):
+        from package_native_windows import REPO, REQUIRED, snapshot_payload
+        expected = {
+            'art/True3d/chihaya/weapons/chihaya_kodachi.glb',
+            'art/True3d/chihaya/weapons/chihaya_saya.glb',
+            'art/True3d/hair/mitsue/portrait.glb',
+            'art/True3d/katsuo/weapons/katsuo_nodachi.glb',
+            'art/True3d/mitsue/weapons/mitsue_saya.glb',
+            'art/True3d/mitsue/weapons/mitsue_tanto.glb',
+            'art/True3d/natsuko/weapons/natsuko_yari.glb',
+            'art/True3d/rensei/weapons/rensei_katana.glb',
+            'art/True3d/rensei/weapons/rensei_saya.glb',
+            'art/True3d/sayo/weapons/sayo_katana.glb',
+            'art/True3d/sayo/weapons/sayo_saya.glb',
+            'art/True3d/shizue/weapons/shizue_katana.glb',
+            'art/True3d/shizue/weapons/shizue_saya.glb',
+            'art/True3d/shogen/weapons/shogen_katana.glb',
+            'art/True3d/shogen/weapons/shogen_saya.glb',
+            'art/True3d/yasurugi/weapons/yasurugi_katana.glb',
+            'art/True3d/yasurugi/weapons/yasurugi_saya.glb',
+        }
+        for path in sorted(expected):
+            with self.subTest(path=path):
+                self.assertIn(path, REQUIRED)
+                self.assertTrue(payload_path(path))
+        commit = git(REPO, 'rev-parse', 'HEAD').decode().strip()
+        roots = sorted({path.rsplit('/', 1)[0] for path in expected})
+        dest = self.root / 'stock-props'
+        snapshot_payload(REPO, commit, dest, roots=roots)
+        actual = {p.relative_to(dest).as_posix() for p in dest.rglob('*') if p.is_file()}
+        self.assertEqual(actual, expected)
 
     def test_gauntlet_shader_is_exported_for_builds_but_not_shipped_raw(self):
         from package_native_windows import REPO, SOURCE_ROOTS
