@@ -620,7 +620,7 @@ check after `b5ecd7c`, UI wave-2/3 live-window acceptance, arena-only KO dim ren
 seam, and the standing human gates (scene-player sign-off, story endgame capture, ears
 pass). Final ZIP rebuild owed at the true final SHA.
 
-## State (latest — HEAD `cee91c5`)
+## State (2026-12-11 — HEAD `cee91c5`, pre-mitsue-fix)
 
 Weapon-state acceptance harness and the companion material pass both merged with
 exactly predicted gates, then ran their GPU witnesses. Suite trajectory
@@ -670,3 +670,43 @@ beat + crHeavy/jHeavy routes, Chihaya ponytail deformation (anim-owned), UI wave
 live-window acceptance, arena-only KO dim renderer seam, and the standing human
 gates (scene-player sign-off, story endgame capture, ears pass). Final ZIP rebuild
 owed at the true final SHA.
+
+## State (latest — HEAD `8d38230`)
+
+Wave 7.5 — acceptance item 8 CLOSED. The one real defect found by the new
+weapon-state harness is fixed, gated and re-witnessed; suite trajectory
+512 → **513** with the prediction written before the gate and matched exactly.
+
+- `8d38230` mitsue standing-Heavy display pose (lane `deleg_a1f3b3a9`, patch
+  sha `b1df6b18…`; 3 files +215/−1). ROOT CAUSE, correcting the earlier
+  witness read: the authored tanto GLB exists and was submitted in every state —
+  native playback held the idle wrist through `GAP_ATTACK` (hilt .1236 m behind
+  the hips, blade near-vertical, ~10 readable steel pixels), so three
+  native-resolution reviews called it absent. Frozen JS gallery Heavy frames show
+  the tanto extending from the reaching hand both facings. The fix fills only
+  armed/visible/grounded Mitsue's standing-Heavy right arm on an explicit
+  `GAP_ATTACK`, with bounded wrist targets measured from frozen JS mf15/mf20;
+  mesh, saya mount, draw timing, disarm/drop/pickup and physics untouched.
+- Evidence: CPU depth pixels per facing at full draw **10→24** and recovery
+  **11→28** with every other beat unchanged; arm segment lengths stable to
+  2.73e-7 m; receipts neutral — lane run 26/28 byte-identical, changed strips
+  differing only in `blade_transform`/`blade_screen` at drawn+recovery.
+  Steered disarmed sweep: all 56 drop-beat samples across the seven hip-saya
+  fighters have exactly one dropped primary + one separate saya — the
+  duplication question is settled at program level (saya-stub misreads).
+- Lead GPU re-witness at `8d38230` (exe `e88bf720…`, artifacts
+  `showdown-mitsue-tanto/lead-{cpu,gpu}/`): drop strips byte-identical to the
+  archived pin receipts; both draw strips differ only in the blade keys at the
+  two beats (`lead-compare.py` PASS). Native side-by-sides of frames 2/3 and
+  blade-screen-centred crops, both facings: **all PASS** — single solid
+  fist-originated tanto, hip saya retained (and matrix-identical), no
+  duplicates, distortion or clipping. Partial-draw/resheath beats stay partly
+  obscured by design (depth-hidden steel matches the lane's packet table).
+- CI: runs for `683268a` and `8d38230` recorded with the wave sweep; prior
+  chain green through `cee91c5`.
+
+Remaining queue unchanged minus mitsue: sheet-scale ISSEN/emblem visual check,
+Sachiko mf53 return beat + crHeavy/jHeavy routes, hair-auto-finish (optional),
+Chihaya ponytail deformation (anim-owned), UI live-window acceptance, arena-only
+KO dim renderer seam, the standing human gates, and the final ZIP rebuild at the
+true final SHA.
