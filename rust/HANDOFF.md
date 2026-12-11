@@ -1,6 +1,6 @@
 # Rust port — handoff
 
-Updated at HEAD `f8c9dec`, branch `Qwen-4-test`. Current state is the
+Updated at HEAD `77c1a9c`, branch `Qwen-4-test`. Current state is the
 **"State (latest)"** section below; earlier sections are history.
 
 **Release plan (ADR-011):** no interim release. The next GitHub release is the
@@ -469,7 +469,7 @@ prediction written before the run, aggregate matched exactly).
 
 Open items queue: outfits-by-default (native fights still render stock base bodies where JS shows authored looks — measurement audit dispatched before any implementation), weapons playback (yari walking grip/orientation + stride dip, sheath/disarm parity, Sachiko Heavy club-guide mismatch), UI wave 3 screens (pause, options, wardrobe, training overlay, results/win quote, story-presenter polish), live-window human gates, and the package allowlist fix (natsuko_yari.glb + Mitsue hair GLB) before any release-candidate rebuild.
 
-## State (latest — HEAD `547910c`)
+## State (2026-12-11 — HEAD `547910c`, docs through `6ecd353`)
 
 Fight-parity wave continued: weapons playback + UI wave 3 merged on one stacked
 gate (suite **488 passed / 0 failed / 6 ignored / 0 warnings**, 66 summaries,
@@ -514,3 +514,51 @@ predicted exactly). Suite trajectory 478 → 488.
 Open items queue: outfits-by-default implementation, Sachiko contact/palm stage,
 weapons GPU witness, blade/saya packaging allowlist, UI wave-3 live-window
 acceptance, and the standing human gates.
+
+## State (latest — HEAD `77c1a9c`)
+
+Fight-parity wave continued: the weapons GPU witness was adjudicated, then three
+lanes merged on one stacked gate (suite **494 passed / 0 failed / 6 ignored /
+0 warnings**, 66 summaries, predicted exactly). Suite trajectory 488 → 491
+(outfits) → 494 (+ ISSEN/HUD); packaging lane is Python-only.
+
+- `6ecd353` docs: weapons GPU witness verdicts at `0b8c7a2` (`showdown-weapons-gpu/`).
+  PASS = Natsuko yari walk-forward/dash/backstep + Rensei Heavy ≈ JS gallery.
+  OPEN = Sachiko late lift absent from rendered arms despite controller parity
+  (prop-driven composite hypothesis) and the Rensei seated katana mis-anchored
+  near the hands. Receipts' `move_frame` is the alignment authority — preview
+  captures run ~0.8× move-frame pace. CHECKLIST row 2d + acceptance item 5.
+- `478a33b` outfits-by-default implementation (lane patch sha `03a686f1…`, zero
+  rejects, red-first receipts): all 15 fighters now mount the JS stock attachment
+  layers — rigid hair portraits + signature bands at canonical `Head`, Natsuko's
+  single right upper-arm guard from joint-local `RightArm`, Gendo bo+jitte (both
+  vanish when disarmed), Haruki bo, Tamotsu idle scimitar + Spine2 quiver +
+  horsearcher yumi/nocked-arrow with arrow flight from live sim projectiles, Mitsue
+  shuriken, Sachiko's studded tetsubo seated from sampled palms. No Title-outfit
+  promotion; Stock/explicit/Road selection semantics unchanged; paired-guard
+  suppression only after a successful wardrobe mount; missing optional props
+  non-fatal. Hair decal policy ships default-off per brief — frozen JS defaults to
+  `auto` sheen, logged as an ADR-012 upgrade candidate. GPU witness owed, and the
+  packager still excludes 40 of the 42 stock companions in every outfit mode
+  (`stock-companion-packaging`, release blocker). Evidence: `showdown-outfits-impl/`.
+- `933bb81` ISSEN activation cut-in + Iuchiban boss HUD (lane patch sha
+  `f9cd0aa1…`): frozen-JS activation timeline (48-tick retained freeze, bust +
+  clan band + authored name, reverse slot order on simultaneous starts) and
+  one-identity/shared-life boss vitals across forms with the shared KO/victory
+  presentation. The super-FINISH ISSEN label is deliberately NOT shipped: the sim
+  never retains the finish cause on `Match` (identical Debug snapshots for super
+  vs ordinary launch KO proven in the lane's `native.log`); the seam is queued as
+  `superko-discriminator`. All 8 sheets lead-vision PASS; follow-ups: quote glyphs
+  on the victory plaque, cracked-mask emblem art. Evidence: `showdown-issen-hud/`.
+- `77c1a9c` packaging: the 15 blade/saya GLBs referenced at `0b8c7a2` admitted to
+  REQUIRED with per-mesh audit enforcement and sibling negatives pinned; raw delta
+  +48,352,392 B (46.112 MiB), payload files 1,980 → 1,995; unittests 13/13 on the
+  merged tree. The stock companions mounted by `478a33b` remain excluded pending
+  the follow-up lane. Evidence: `showdown-pkg-weapons/`.
+
+Open items queue: post-merge GPU witness (all-15 outfit mounts, Sachiko Heavy
+re-witness with the tetsubo mounted, seated-saya re-check, sheath draw/resheath +
+disarm strips), stock-companion packaging allowlist, Sachiko contact/palm spec +
+runtime-prop defects (`sachiko-contact`, `weapons-runtime-prop-gpu`), super-KO
+discriminator seam, ISSEN/HUD UI follow-ups, UI wave-3 live-window acceptance,
+and the standing human gates.
