@@ -38,6 +38,9 @@ pub struct Cli {
     pub window_secs: Option<f64>,
     /// Use the silent headless audio engine instead of opening a device.
     pub no_audio: bool,
+    pub tour: bool,
+    pub tour_audio: bool,
+    pub tour_status: Option<PathBuf>,
 }
 
 impl Default for Cli {
@@ -55,6 +58,9 @@ impl Default for Cli {
             height: 720,
             window_secs: None,
             no_audio: false,
+            tour: false,
+            tour_audio: false,
+            tour_status: None,
         }
     }
 }
@@ -110,10 +116,29 @@ impl Cli {
                     c.window_secs = Some(val!().parse().map_err(|e| format!("--window-secs: {e}"))?)
                 }
                 "--no-audio" => c.no_audio = true,
+                "--tour" => c.tour = true,
+                "--tour-audio" => c.tour_audio = true,
+                "--tour-status" => {
+                    let path = val!();
+                    if path.is_empty() || path.starts_with("--") {
+                        return Err("--tour-status needs a path".into());
+                    }
+                    c.tour_status = Some(path.into());
+                }
                 other => return Err(format!("unknown argument {other:?} (see --help)")),
             }
         }
+        if c.tour && (c.smoke_frames.is_some() || c.png.is_some() || c.training) {
+            return Err("--tour is a window mode; do not combine with smoke or Training".into());
+        }
+        if !c.tour && (c.tour_audio || c.tour_status.is_some()) {
+            return Err("--tour-audio and --tour-status require --tour".into());
+        }
         Ok(c)
+    }
+
+    pub(crate) fn silent(&self) -> bool {
+        self.no_audio || (self.tour && !self.tour_audio)
     }
 }
 
@@ -145,6 +170,9 @@ Flags:
   --size WxH         headless render size (default 1280x720)
   --window-secs F    windowed mode: auto-close after F seconds, print fps
   --no-audio         silent headless audio engine (no device open)
+  --tour             start the looping showcase immediately (Space / Right skips)
+  --tour-audio       enable showcase sound (unless --no-audio is also set)
+  --tour-status PATH watch a JSON status file for failed builds
   -h, --help         this text
 
 Default keys (rebindable in Options; see rust/crates/input/src/bindings.rs):
@@ -216,6 +244,20 @@ mod tests {
         assert!(Cli::parse(args(&["--smoke-frames"])).is_err());
         assert!(Cli::parse(args(&["--fighters", "onlyone"])).is_err());
         assert!(Cli::parse(args(&["--size", "800"])).is_err());
+    }
+
+    #[test]
+    fn tour_cli_is_window_only_and_silent_unless_enabled() {
+        assert!(!Cli::default().tour);
+        let tour = Cli::parse(args(&["--tour", "--seed", "42", "--tour-status", "status.json"])).unwrap();
+        assert!(tour.tour && tour.silent());
+        assert_eq!(tour.seed, 42);
+        assert_eq!(tour.tour_status, Some(PathBuf::from("status.json")));
+        assert!(!Cli::parse(args(&["--tour", "--tour-audio"])).unwrap().silent());
+        assert!(Cli::parse(args(&["--tour", "--tour-audio", "--no-audio"])).unwrap().silent());
+        for bad in [&["--tour-audio"][..], &["--tour-status", "status.json"], &["--tour", "--smoke-frames", "1"], &["--tour", "--training", "on"]] {
+            assert!(Cli::parse(args(bad)).is_err(), "{bad:?}");
+        }
     }
 
     #[test]

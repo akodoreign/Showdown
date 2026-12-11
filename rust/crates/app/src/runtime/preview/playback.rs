@@ -42,6 +42,36 @@ pub(super) fn play(
     let mut hud = HudState::default();
     let mut counts = Counts::default();
     let mut h = TickHooks::<kira::DefaultBackend>::new(None, &mut hud, &mut counts, 0);
+    let mut tape = begin(rt, def, face, cue, idle_ticks, &mut h, |rt| visit(rt, None))?;
+    while tape.active(rt)? {
+        visit(rt, Some(tape.tick))?;
+        tape.advance(rt, &mut h);
+    }
+    Ok(tape.tick)
+}
+
+/// Moving playhead shared by the PNG visitor and the live tour. Sampling is
+/// separated from stepping so both draw the exact action state they sampled.
+pub(super) struct Playback {
+    cue: Cue,
+    s: &'static str,
+    pad: Pad,
+    throwing: bool,
+    att: usize,
+    limit: u32,
+    tick: u32,
+    released: bool,
+}
+
+pub(super) fn begin(
+    rt: &mut MatchRuntime,
+    def: &'static FighterDef,
+    face: Facing,
+    cue: &Cue,
+    idle_ticks: u32,
+    h: &mut impl MatchHooks,
+    mut visit: impl FnMut(&mut MatchRuntime) -> Result<(), String>,
+) -> Result<Playback, String> {
     let s = if let Cue::State(s) = cue { *s } else { "" };
     let reaction = matches!(
         s,
@@ -67,7 +97,7 @@ pub(super) fn play(
         4.4
     };
     rt.m = Match::new(
-        &mut h,
+        h,
         MatchOpts {
             cpu1: false,
             cpu2: false,
@@ -82,8 +112,8 @@ pub(super) fn play(
     }
     let mut pad = Pad(RawPad::default());
     for _ in 0..15 {
-        rt.m.step(&mut pad, &mut h);
-        visit(rt, None)?;
+        rt.m.step(&mut pad, h);
+        visit(rt)?;
     }
     let mut limit = 450;
     match cue {
@@ -92,9 +122,9 @@ pub(super) fn play(
             if rokugan_sim::data::normal(n).air {
                 pad.0.up = true;
                 for _ in 0..8 {
-                    rt.m.step(&mut pad, &mut h);
+                    rt.m.step(&mut pad, h);
                     pad.0.up = false;
-                    visit(rt, None)?;
+                    visit(rt)?;
                 }
             }
             rt.m.f[0].start_normal(n, 1., &mut NoopHooks);
@@ -105,13 +135,13 @@ pub(super) fn play(
         Cue::Counter(sp) => {
             rt.m.f[0].start_special(sp, 1., false, &mut NoopHooks);
             for _ in 0..=(sp.startup as usize) {
-                rt.m.step(&mut pad, &mut h);
-                visit(rt, None)?;
+                rt.m.step(&mut pad, h);
+                visit(rt)?;
             }
             if !rt.m.f[0].countering {
                 return Err("counter not armed".into());
             }
-            contact(&mut rt.m, "light", &mut h);
+            contact(&mut rt.m, "light", h);
             if rt.m.f[0].mf != 3. {
                 return Err("counter not triggered".into());
             }
@@ -141,15 +171,15 @@ pub(super) fn play(
                     f.state = State::Crouch;
                 }
             }
-            contact(&mut rt.m, n, &mut h);
+            contact(&mut rt.m, n, h);
             rt.m.hitstop = 0.;
             if s == "getup" {
                 for _ in 0..240 {
                     if rt.m.f[0].state == State::Getup {
                         break;
                     }
-                    rt.m.step(&mut pad, &mut h);
-                    visit(rt, None)?;
+                    rt.m.step(&mut pad, h);
+                    visit(rt)?;
                 }
             }
         }
@@ -216,10 +246,14 @@ pub(super) fn play(
             }
         }
     }
-    let mut released = false;
-    for tick in 0..=450 {
+    Ok(Playback { cue: cue.clone(), s, pad, throwing, att, limit, tick: 0, released: false })
+}
+
+impl Playback {
+    pub(super) fn active(&self, rt: &MatchRuntime) -> Result<bool, String> {
+        let Self { s, throwing, att, limit, tick, released, .. } = *self;
         let f = &rt.m.f[0];
-        let active = match cue {
+        let active = match &self.cue {
             Cue::Normal(n) => {
                 f.state == State::Attack && f.move_.as_ref().is_some_and(|m| m.name == *n)
             }
@@ -247,16 +281,20 @@ pub(super) fn play(
                 _ => s.split('-').next() == Some(f.state.as_str()),
             },
         };
-        if tick >= limit || !active {
-            if tick == 0 || tick == 450 || (throwing && !released) {
+        if tick >= limit || tick >= 450 || !active {
+            if tick == 0 || tick >= 450 || (throwing && !released) {
                 return Err(format!(
                     "invalid {s} interval: ticks={tick}, state={:?}, released={released}",
                     f.state
                 ));
             }
-            return Ok(tick);
+            return Ok(false);
         }
-        visit(rt, Some(tick))?;
+        Ok(true)
+    }
+
+    pub(super) fn advance(&mut self, rt: &mut MatchRuntime, h: &mut impl MatchHooks) {
+        let Self { s, throwing, att, .. } = *self;
         if throwing
             && let Some(g) = &mut rt.m.grasp
             && rt.m.f[att].sf >= 6.
@@ -271,12 +309,12 @@ pub(super) fn play(
             rt.m.pf += 1.;
             rt.m.f[0].sf += 1.;
         } else {
-            rt.m.step(&mut pad, &mut h);
+            rt.m.step(&mut self.pad, h);
         }
-        released |= rt.m.f[att]
+        self.released |= rt.m.f[att]
             .move_
             .as_ref()
             .is_some_and(|m| m.grasp_release.is_some());
+        self.tick += 1;
     }
-    Err("preview exceeded tick bound".into())
 }

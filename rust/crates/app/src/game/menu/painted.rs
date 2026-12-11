@@ -376,7 +376,9 @@ impl GameApp {
                 "Stock"
             };
             let locked = slot < side;
-            let portrait = art.get(p, &self.root, Art::Bust(id));
+            let portrait = self.showcase.as_ref().and_then(|s| s.portrait.as_ref())
+                .filter(|_| self.cli.tour && slot == 0)
+                .or_else(|| art.get(p, &self.root, Art::Bust(id)));
             fighter_panel(
                 &c,
                 &p.with_clip_rect(rect),
@@ -677,6 +679,12 @@ pub(super) struct VersusIntro {
     phase: VersusPhase,
 }
 
+impl VersusIntro {
+    pub(super) fn showcase(setup: MatchSetup) -> Self {
+        Self { setup, queued_at: 0., phase: VersusPhase::Ready { since: Some(0.) } }
+    }
+}
+
 enum VersusPhase {
     Preview { loading_drawn: bool },
     Ready { since: Option<f64> },
@@ -749,7 +757,7 @@ impl GameApp {
     }
 }
 
-fn draw_versus(
+pub(super) fn draw_versus(
     ui: &egui::Ui,
     root: &Path,
     art: &mut MenuArt,

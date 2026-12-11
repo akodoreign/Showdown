@@ -115,6 +115,7 @@ struct GameApp {
     start: Instant,
     frames: u64,
     tour: tour::Tour,
+    showcase: Option<tour::showcase::Showcase>,
     window_activity: bool,
     current_seed: u32,
     step_request: bool,
@@ -152,7 +153,7 @@ impl GameApp {
         hub: InputHub,
     ) -> Result<Self, String> {
         let asset_root = rokugan_audio::AssetRoot::discover();
-        let engine = if cli.no_audio {
+        let engine = if cli.silent() {
             AudioEngine::headless(save.settings.audio.clone(), asset_root)
         } else {
             AudioEngine::new(save.settings.audio.clone(), asset_root)
@@ -162,11 +163,13 @@ impl GameApp {
         }
         let ui = Ui::init(&root).map_err(|e| format!("ui init: {}", e.0))?;
         let current_seed = save.seed;
+        let showcase = cli.tour.then(|| tour::showcase::Showcase::new(cli, &root, ui.context()));
         Ok(Self {
             cli: cli.clone(),
             root,
             save,
-            save_file,
+            save_file: if cli.tour { None } else { save_file },
+            showcase,
             flow: Flow::new(),
             menus: Menus::default(),
             boss: None,
@@ -264,7 +267,9 @@ impl GameApp {
     }
 
     fn start_cli_match(&mut self) {
-        if self.cli.training {
+        if self.cli.tour {
+            self.start_showcase();
+        } else if self.cli.training {
             self.apply_ui_action(rokugan_ui::FrameAction::Start(MatchSetup {
                 mode: Mode::Training,
                 fighters: self.cli.fighters.clone(),
@@ -451,6 +456,11 @@ impl GameApp {
     // ---- fixed tick ----
 
     fn sim_tick(&mut self) {
+        if self.cli.tour {
+            self.tick_showcase();
+            self.tick_count += 1;
+            return;
+        }
         self.hub.poll();
         let nav = self.hub.menu_nav();
         let window_activity = std::mem::take(&mut self.window_activity);
@@ -583,7 +593,7 @@ impl GameApp {
             self.acc = 0.0;
         }
 
-        self.resolve_results();
+        if !self.cli.tour { self.resolve_results(); }
 
         // Menu pulses outside combat get host-side sounds (the ui is silent).
         let nav = std::mem::take(&mut self.pending_nav);
@@ -606,9 +616,13 @@ impl GameApp {
             world.render(frame,&self.root,self.renderer.as_mut().expect("renderer checked"),&mut self.render_cache)
         });
         self.staged_overlay = story_img.is_some();
+        if self.cli.tour { self.showcase_portrait(); }
 
         // Feed egui, then render the ui from a snapshot of host state.
         let mut raw = self.bridge.as_mut().map(|b| b.take_egui_input(&window)).unwrap_or_default();
+        if self.cli.tour {
+            raw.events.clear();
+        }
         if self.flow.story.is_some() {
             raw.events.retain(|e| !matches!(e, egui::Event::Key { key: egui::Key::Enter, repeat: true, .. }));
         }
@@ -637,13 +651,13 @@ impl GameApp {
         };
         let action = self.ui.render(&flow);
         let out = self.ui.take_output();
-        self.apply_ui_action(action);
+        if !self.cli.tour { self.apply_ui_action(action); }
         out
         };
 
         // 3D pass: headless render → readback (the composite blits it).
         let dt32 = dt.min(0.1) as f32;
-        let img = if let Some((image,_)) = story_img { Some(image) } else if let (Some(rt), Some(r)) = (self.runtime.as_mut(), self.renderer.as_mut()) {
+        let img = if self.showcase_select() { None } else if let Some((image,_)) = story_img { Some(image) } else if let (Some(rt), Some(r)) = (self.runtime.as_mut(), self.renderer.as_mut()) {
             let mut camera = rt.update_camera(r.aspect(), dt32);
             let (mut instances, body_count) = rt.render_instances();
             let mut blood_mist = None;
@@ -745,6 +759,14 @@ impl ApplicationHandler for GameApp {
     }
 
     fn window_event(&mut self, el: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
+        if self.cli.tour && let WindowEvent::KeyboardInput { event, is_synthetic, .. } = &event {
+            if !is_synthetic && event.state == ElementState::Pressed && !event.repeat
+                && matches!(event.physical_key, PhysicalKey::Code(KeyCode::Space | KeyCode::ArrowRight))
+            {
+                self.skip_showcase();
+            }
+            return;
+        }
         let command = match &event {
             WindowEvent::KeyboardInput { event, is_synthetic, .. } => {
                 !is_synthetic && event.state == ElementState::Pressed && !event.repeat

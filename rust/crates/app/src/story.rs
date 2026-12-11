@@ -199,6 +199,20 @@ impl StoryRun {
         })
     }
 
+    /// Read-only showcase excerpt: keep the authored dialogue and staging,
+    /// then use the story player's own Wan fallback cards.
+    pub(crate) fn showcase_steppe() -> Option<Self> {
+        let mut run = Self::new("tamotsu")?;
+        let mut beats: Vec<_> = run.chapter.prologue.beats.iter().take(3).cloned().collect();
+        beats.extend([
+            Beat::WanClip { clip: rokugan_story::wan::IRON_BOX },
+            Beat::WanClip { clip: rokugan_story::wan::MASKS_SWIRL },
+        ]);
+        run.pages.clear();
+        sequence(&mut run.pages, "Unicorn Steppe · Persimmon", run.chapter.prologue.loc.stage, None, &[], beats, 13);
+        Some(run)
+    }
+
     pub fn page(&self) -> Option<&Page> {
         self.pages.get(self.index)
     }

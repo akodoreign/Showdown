@@ -63,6 +63,7 @@ pub(super) fn selectable_stages(
 
 mod menu_theme;
 mod painted;
+mod showcase;
 mod road_ui;
 mod wardrobe;
 #[cfg(test)]
@@ -199,6 +200,7 @@ impl GameApp {
         nav: MenuNav,
         masks: &[crate::runtime::story_stage::MaskMark],
     ) {
+        if self.cli.tour && self.draw_showcase_page(root, masks) { return; }
         let nav = read_nav(root, nav);
         if self.boss.is_some() && self.flow.screen == Screen::Match {
             self.boss_hud(root);

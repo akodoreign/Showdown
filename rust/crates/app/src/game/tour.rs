@@ -2,6 +2,8 @@
 use rokugan_render::ARENAS;
 use rokugan_ui::Screen;
 
+pub(super) mod showcase;
+
 const IDLE_TICKS: u32 = 15 * 60;
 // Match-end is the normal transition. Cap a stalled bout at JS tour's 200 s.
 const BOUT_TICKS: u32 = 200 * 60;

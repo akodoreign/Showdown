@@ -178,6 +178,8 @@ impl Catalog {
         }
         grid.insert(d.super_move.id.into(), Cue::Special(&d.super_move, true));
         aliases.insert("super".into(), d.super_move.id.into());
+        // Standing-heavy shorthand used by the tour spotlight example.
+        aliases.insert("stHeavy".into(), "heavy".into());
         for e in &manifest.entries {
             if manifest.available(&e.folder, d.id) {
                 let key = if grid.contains_key(&e.folder) {
