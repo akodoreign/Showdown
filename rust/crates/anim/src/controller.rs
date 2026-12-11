@@ -288,7 +288,7 @@ pub struct AnimationController {
     // Clocks + pick memory.
     clocks: Clocks,
     frozen: Option<Pick>,
-    last_key: Option<(u64, u64, State, HitRole, u64)>,
+    last_key: Option<(u64, u64, State, HitRole, u64, Option<neutral::SpecialTick>)>,
     cached: Option<PoseFrame>,
     sel: SelInfo,
     neutral: Option<neutral::NeutralPose>,
@@ -552,7 +552,10 @@ impl AnimationController {
         };
         // Idempotent re-render guard.
         let previous_key = self.last_key;
-        let key = (ctx.pf.to_bits(), f.sf.to_bits(), f.state, ctx.hit_role, if f.state == State::Hitstun { f.hp.to_bits() } else { u64::from(f.state == State::Blockstun && f.crouch_guard) });
+        let special = neutral::SpecialRoute::select(f);
+        let key = (ctx.pf.to_bits(), f.sf.to_bits(), f.state, ctx.hit_role,
+            if f.state == State::Hitstun { f.hp.to_bits() } else { u64::from(f.state == State::Blockstun && f.crouch_guard) },
+            special.map(|route| route.receipt(f)));
         if self.last_key == Some(key) {
             if let Some(cached) = &self.cached {
                 return Ok(cached.clone());
@@ -564,7 +567,9 @@ impl AnimationController {
         self.clocks.pf_seen = Some(ctx.pf);
 
         // --- resolve the source ----------------------------------------------
-        let mut pick = self.resolve(f, ctx, new_tick);
+        let mut pick = self.resolve(f, ctx, new_tick, special);
+        let special = special.filter(|route| pick.id == route.source ||
+            pick.clip.as_ref().is_some_and(|clip| Some(clip.folder.as_str()) == route.overlay));
         // Nodachi guard overlay params (clock ticks every frame like the JS
         // playUpper pass, :935-945); applied to the sampled target below.
         let guard_ov = self.guard_overlay(f, new_tick);
@@ -595,7 +600,8 @@ impl AnimationController {
                 pick.seam_t = prev.seam_t;
                 pick.seam_w = prev.seam_w;
             }
-        } else if pick.clip.is_some() {
+        } else if pick.clip.is_some() && special.is_none() {
+            // A masked record must never be retained as a full-body gap fallback.
             self.frozen = Some(pick.clone());
         }
 
@@ -703,6 +709,17 @@ impl AnimationController {
                 support = snap.skinned_min_y(&self.current, &snap.foot_probes);
             }
             composite = Some(mode.key());
+        } else if let Some(route) = special {
+            let n = self.neutral.as_mut().unwrap();
+            n.local_special(route, f, self.cached.as_ref(), &snap, &self.bone_ix, &mut self.current);
+            if f.grounded() {
+                support = snap.skinned_min_y(&self.current, &snap.foot_probes);
+            }
+            if let Some(clip) = &pick.clip {
+                n.special_overlay(route, clip, pick.t, pick.env, pick.lead.as_ref(), &snap, &self.bone_ix, &mut self.current);
+            } else {
+                composite = Some(route.source);
+            }
         } else if let Some((heavy, clip)) = neutral::standing_heavy(f).zip(pick.clip.as_deref()).filter(|_| !pick.hold) {
             let idle = (f.mf >= heavy.total - 10.).then(|| self.load("2hand-idle")).flatten();
             let previous = self.cached.as_ref();
@@ -724,7 +741,7 @@ impl AnimationController {
             // Flight uses only the sim arc. The new air keys are model-local,
             // so carry the same fixed bind-floor offset as animateBase, even
             // for hip-origin rigs; do not seat the moving feet in flight.
-            if local_posture.is_some() { fy - snap.floor } else { fy }
+            if local_posture.is_some() || special.is_some() { fy - snap.floor } else { fy }
         } else {
             match &sampled {
                 Some(clip) => {
@@ -757,7 +774,7 @@ impl AnimationController {
         self.sel = SelInfo {
             folder: folder.clone(),
             source: composite.unwrap_or(&pick.id).to_owned(),
-            clip_time: if sampled.is_some() || local_heavy.is_some() || local_posture.is_some() { pick.t } else { 0.0 },
+            clip_time: if sampled.is_some() || local_heavy.is_some() || local_posture.is_some() || special.is_some() { pick.t } else { 0.0 },
             gap: pick.gap_note != "",
             note: pick.gap_note,
         };
@@ -880,7 +897,7 @@ impl AnimationController {
     /// `combatPlayback` (round poses → grounded kicks/sweep → evades), then
     /// mapped moves/punch/hitstun/guard overlays (`playUpper`), then
     /// locomotion + idle (`clubLayer`/`playNeutral`).
-    fn resolve(&mut self, f: &Fighter, ctx: &MatchContext, new_tick: bool) -> Pick {
+    fn resolve(&mut self, f: &Fighter, ctx: &MatchContext, new_tick: bool, special: Option<neutral::SpecialRoute>) -> Pick {
         let idx = (f.side.max(1) - 1) as usize;
 
         // Disarmed fighters skip the intro round pose (humanoid-playback.js:758
@@ -991,6 +1008,18 @@ impl AnimationController {
         // In particular, do not claim airborne reactions or unknown air moves.
         if let Some(mode) = LocalPosture::select(f) {
             return Pick { id: mode.key().into(), t: (mode.clock(f) / 60.) as f32, hold: false, ..Pick::gap("") };
+        }
+
+        // Named stock specials share the move-clock base, in air as well as
+        // on the ground. Only the six audited donors use the mapped branch.
+        if let Some(route) = special {
+            if f.grounded() && route.overlay.is_some()
+                && let Some(pick) = self.resolve_mapped(f, f.move_.as_ref().unwrap())
+                && pick.clip.as_ref().is_some_and(|clip| Some(clip.folder.as_str()) == route.overlay)
+            {
+                return pick;
+            }
+            return Pick { id: route.source.into(), t: (f.mf / 60.) as f32, hold: false, ..Pick::gap("") };
         }
 
         // --- grounded attacks (four-kicks / leg-sweep / gameplay / punch) ----------

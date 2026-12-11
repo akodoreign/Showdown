@@ -45,6 +45,8 @@ mod hit_fit;
 mod legacy_hit;
 mod local_heavies;
 pub(super) use local_heavies::{LocalHeavy, LocalPosture};
+mod local_specials;
+pub(super) use local_specials::{Route as SpecialRoute, Tick as SpecialTick};
 mod recovery;
 
 pub(super) struct NeutralPose {
@@ -52,6 +54,7 @@ pub(super) struct NeutralPose {
     yari: fight_motion::YariRock,
     hop: Option<legacy_hit::Binding<1>>,
     posture: local_heavies::PosturePlayback,
+    special: local_specials::Playback,
     recovery: recovery::Layer,
     fitted_hit: Option<MotionClip>,
     hit: hit::HitHistory,
@@ -76,6 +79,7 @@ impl NeutralPose {
             yari: Default::default(),
             hop: None,
             posture: Default::default(),
+            special: Default::default(),
             recovery: recovery::Layer::default(),
             fitted_hit: None,
             hit: hit::HitHistory::default(),

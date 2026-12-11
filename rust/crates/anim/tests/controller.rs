@@ -32,6 +32,8 @@ mod fight_motion;
 mod local_heavies;
 #[path = "controller/local_posture.rs"]
 mod local_posture;
+#[path = "controller/local_specials.rs"]
+mod local_specials;
 
 // --- helpers ------------------------------------------------------------------
 
@@ -93,7 +95,13 @@ fn expect_pose(ctrl: &AnimationController, frame: &PoseFrame, label: &str) {
         assert_eq!(sel.folder, "-");
         assert_eq!(sel.source, frame.clip);
     } else if frame.clip.starts_with("fight:") || frame.clip.starts_with("stance:")
-        || matches!(frame.clip.as_str(), "attack:crHeavy" | "attack:jHeavy" | "attack:crLight" | "attack:crMedium" | "attack:jLight" | "attack:jKick" | "attack:risingMid") {
+        || matches!(frame.clip.as_str(), "attack:crHeavy" | "attack:jHeavy" | "attack:crLight" | "attack:crMedium" | "attack:jLight" | "attack:jKick" | "attack:risingMid")
+        || (sel.folder == "-" && frame.clip.strip_prefix("attack:").is_some_and(|cue| {
+            let def = data::fighter_def(ctrl.fighter_id());
+            def.specials.iter().chain(std::iter::once(&def.super_move)).any(|s| {
+                cue == s.id || (s.mv_type == "counter" && cue.strip_suffix("-counter") == Some(s.id))
+            })
+        })) {
         assert_eq!(sel.source, frame.clip, "{label}: procedural playback receipt");
     } else if sel.folder == "-" {
         assert!(sel.source.starts_with("neutral-base"), "{label}: only procedural neutral can be gap-free without a donor");

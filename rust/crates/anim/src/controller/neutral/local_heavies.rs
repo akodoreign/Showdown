@@ -277,7 +277,7 @@ fn air_home(mut p: Key, calm: Key, f: &Fighter, scale: f32, fists: bool) -> Key 
 
 // The blade and saya are unchanged. These are the stock local hilt and
 // withdrawal stations used by the body sampler (live-fighter.js::nativeSayaFit).
-fn saya_fit(weapon: &str, id: &str) -> Option<(Vec3, f32)> {
+pub(super) fn saya_fit(weapon: &str, id: &str) -> Option<(Vec3, f32)> {
     if !matches!(weapon, "katana" | "kodachi" | "tanto") {
         return None;
     }
