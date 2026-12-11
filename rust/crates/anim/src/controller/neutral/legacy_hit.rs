@@ -36,9 +36,9 @@ struct Take {
     keys: Vec<Key>,
     duration: f64,
 }
-struct Binding {
+pub(super) struct Binding<const N: usize = 2> {
     joints: [Option<usize>; 20],
-    takes: [Take; 2],
+    takes: [Take; N],
 }
 
 // humanoid-playback.js:38–44,502–554. Decode on the actual fighter's bind
@@ -53,6 +53,33 @@ fn basis(x: Vec3, up: Vec3) -> Quat {
 }
 impl Binding {
     fn new(ix: &HashMap<String, usize>, bind: &[Mat4], hip_parent: Quat) -> Self {
+        Self::from_records(
+            ix,
+            bind,
+            hip_parent,
+            [
+                (
+                    include_bytes!(concat!(env!("OUT_DIR"), "/hit-174.bin")),
+                    include!(concat!(env!("OUT_DIR"), "/hit-174-duration.rs")),
+                ),
+                (
+                    include_bytes!(concat!(env!("OUT_DIR"), "/hit-171.bin")),
+                    include!(concat!(env!("OUT_DIR"), "/hit-171-duration.rs")),
+                ),
+            ],
+        )
+    }
+    fn apply(&self, lower: bool, phase: f64, weight: f32, out: &mut [Transform]) {
+        self.sample(usize::from(lower), phase, weight, out);
+    }
+}
+impl<const N: usize> Binding<N> {
+    pub(super) fn from_records(
+        ix: &HashMap<String, usize>,
+        bind: &[Mat4],
+        hip_parent: Quat,
+        records: [(&[u8], f64); N],
+    ) -> Self {
         let joints = NAMES.map(|n| ix.get(n).copied());
         let limb_ends = [
             "LeftArm",
@@ -144,20 +171,11 @@ impl Binding {
         };
         Self {
             joints,
-            takes: [
-                decode(
-                    include_bytes!(concat!(env!("OUT_DIR"), "/hit-174.bin")),
-                    include!(concat!(env!("OUT_DIR"), "/hit-174-duration.rs")),
-                ),
-                decode(
-                    include_bytes!(concat!(env!("OUT_DIR"), "/hit-171.bin")),
-                    include!(concat!(env!("OUT_DIR"), "/hit-171-duration.rs")),
-                ),
-            ],
+            takes: records.map(|(rows, duration)| decode(rows, duration)),
         }
     }
-    fn apply(&self, lower: bool, phase: f64, weight: f32, out: &mut [Transform]) {
-        let take = &self.takes[usize::from(lower)];
+    pub(super) fn sample(&self, take: usize, phase: f64, weight: f32, out: &mut [Transform]) {
+        let take = &self.takes[take];
         let ms = phase * take.duration * 1000.;
         let a = take
             .keys

@@ -148,7 +148,7 @@ fn natsuko_equipped_idle_selects_one_hand_yari_carry() {
 }
 
 #[test]
-fn equipped_idle_does_not_feed_attack_fall_or_jump_history() {
+fn equipped_idle_does_not_feed_legacy_clip_history() {
     // A fight-phase idle is visible equipped neutral. The same idle in a KO
     // context without participants is the legacy path, with identical sim state.
     for id in ["natsuko", "rensei", "katsuo"] {
@@ -169,8 +169,11 @@ fn equipped_idle_does_not_feed_attack_fall_or_jump_history() {
             (State::Idle, 45),
             (State::Jump, 12),
             (State::Idle, 24),
-            (State::Knockdown, 20),
-            (State::Getup, 12),
+            // These are display-independent legacy selections. ImpactRecovery instead
+            // intentionally captures the displayed idle and its shoulder heading;
+            // its source-dependent handoff has a separate controller regression.
+            (State::Walk, 20),
+            (State::Backstep, 12),
         ] {
             f.state = state;
             f.y = if state == State::Jump { 0.6 } else { 0.0 };

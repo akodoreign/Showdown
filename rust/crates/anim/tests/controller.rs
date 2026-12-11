@@ -12,7 +12,7 @@
 
 use glam::Quat;
 use rokugan_anim::controller::{
-    AnimationController, GAP_AIR, GAP_ATTACK, GAP_CONTENT, GAP_CROUCH, GAP_NOTES, HitRole, MatchContext,
+    AnimationController, GAP_AIR, GAP_ATTACK, GAP_CROUCH, GAP_NOTES, HitRole, MatchContext,
 };
 use rokugan_anim::library::{MotionLibrary, RosterReceipt};
 use rokugan_anim::pose::{blend_quat, PoseFrame};
@@ -23,6 +23,9 @@ use rokugan_sim::input::{InputSource, RawPad};
 use rokugan_sim::matchsim::{EmitPayload, Match, MatchHooks, MatchOpts};
 use std::path::PathBuf;
 use std::sync::Arc;
+
+#[path = "controller/impact.rs"]
+mod impact;
 
 // --- helpers ------------------------------------------------------------------
 
@@ -80,6 +83,9 @@ fn expect_pose(ctrl: &AnimationController, frame: &PoseFrame, label: &str) {
     let sel = ctrl.selection();
     if sel.gap {
         assert!(GAP_NOTES.contains(&sel.note), "{label}: unknown gap note {:?}", sel.note);
+    } else if frame.clip.starts_with("impact:") {
+        assert_eq!(sel.folder, "-");
+        assert_eq!(sel.source, frame.clip);
     } else if sel.folder == "-" {
         assert!(sel.source.starts_with("neutral-base"), "{label}: only procedural neutral can be gap-free without a donor");
     } else {
@@ -279,18 +285,17 @@ fn every_sim_state_maps_for_every_fighter() {
         f.state = State::Knockdown;
         f.sf = 5.0;
         pf = step_at(&mut ctrl, &mut f, pf, "fight", HitRole::Standing, &format!("{id}/knockdown"));
-        assert_eq!(ctrl.selection().folder, "fall-flat", "{id}: knockdown prone fallback");
+        assert!(ctrl.selection().source.starts_with("impact:fall"), "{id}: knockdown composite");
 
         f.state = State::Down;
         f.sf = 40.0;
         pf = step_at(&mut ctrl, &mut f, pf, "fight", HitRole::Standing, &format!("{id}/down"));
-        assert_eq!(ctrl.selection().folder, "fall-flat", "{id}: down prone fallback");
+        assert_eq!(ctrl.selection().source, "impact:down-supine-to-#350", "{id}: seated wake");
 
         f.state = State::Getup;
         f.sf = 10.0;
         pf = step_at(&mut ctrl, &mut f, pf, "fight", HitRole::Standing, &format!("{id}/getup"));
-        // Documented approximation: shares the idle clock (no getup clip).
-        assert!(!ctrl.selection().gap || ctrl.selection().note == GAP_CONTENT, "{id}: getup selection");
+        assert_eq!(ctrl.selection().source, "impact:rise-#350-seat-to-kneel", "{id}: getup selection");
 
         f.state = State::Taunt;
         f.sf = 30.0;

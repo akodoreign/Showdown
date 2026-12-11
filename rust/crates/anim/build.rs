@@ -1,4 +1,4 @@
-//! Embed only the two grounded-hit records from the existing bundled JS bank.
+//! Embed the named ImpactRecovery records from the existing bundled JS bank.
 //! Keep ID/offset/count discovery with the manifest, not in gameplay code.
 use std::{env, fs, path::PathBuf};
 fn main() {
@@ -10,13 +10,19 @@ fn main() {
     println!("cargo:rerun-if-changed={}", binary.display());
     let entries: serde_json::Value = serde_json::from_slice(&fs::read(manifest).unwrap()).unwrap();
     let data = fs::read(binary).unwrap();
-    for (id, name) in [(171, "Hit_Reaction_to_Waist"), (174, "Face_Punch_Reaction")] {
+    for (id, name) in [
+        (171, "Hit_Reaction_to_Waist"),
+        (174, "Face_Punch_Reaction"),
+        (7, "BeHit_FlyUp"),
+        (366, "falling_down"),
+        (350, "Stand_Up7"),
+    ] {
         let entry = entries
             .as_array()
             .unwrap()
             .iter()
             .find(|e| e["id"] == id)
-            .expect("grounded reaction absent");
+            .expect("required bundled impact record absent");
         assert_eq!(entry["name"], name);
         let start = entry["offset"].as_u64().unwrap() as usize;
         let count = entry["count"].as_u64().unwrap() as usize;

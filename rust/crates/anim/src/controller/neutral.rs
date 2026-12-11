@@ -38,8 +38,10 @@ pub(super) fn base_key(f: &Fighter) -> &'static str {
 mod hit;
 mod hit_fit;
 mod legacy_hit;
+mod recovery;
 
 pub(super) struct NeutralPose {
+    recovery: recovery::Layer,
     fitted_hit: Option<MotionClip>,
     hit: hit::HitHistory,
     legacy: legacy_hit::HitLayer,
@@ -57,6 +59,7 @@ impl NeutralPose {
         let mut bind_worlds = vec![Mat4::IDENTITY; snap.bone_count];
         snap.compose_worlds(&snap.rest, &mut bind_worlds);
         Self {
+            recovery: recovery::Layer::default(),
             fitted_hit: None,
             hit: hit::HitHistory::default(),
             legacy: legacy_hit::HitLayer::default(),

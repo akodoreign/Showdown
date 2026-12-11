@@ -21,7 +21,7 @@
 //! * **Hitstun default.** JS skips the reaction overlay when `visualHitRole`
 //!   is unset (:970); here [`MatchContext::hit_role`] defaults to Standing so
 //!   every hitstun maps to a clip.
-//! * **Full-body scene/getup fallback.** Non-fight presentations and the
+//! * **Full-body scene fallback.** Non-fight presentations and the
 //!   previous-source gap path retain the former stand-in `2hand-idle` where
 //!   applicable. Fight-phase neutral does not use it for yari or bo.
 //! * **Uniform foot grounding.** JS seats only inside specific layers; here
@@ -30,11 +30,10 @@
 //!   (local-motions.js:88-118).
 //! * **Documented gaps** (no suitable clip exists in the 68-entry pack; each
 //!   falls back to holding the previous source frozen — JS shows its
-//!   procedural base pose): crouch, all airborne states (jump arcs, air
-//!   attacks), unmapped attack moves (e.g. katana `heavy` outside Sachiko,
-//!   every special without a gameplay row), stunned, grasp hold/grasped, and
-//!   the knocked-down settle (JS has an `ImpactRecovery` solver). `Getup`
-//!   shares the idle clock (no getup clip exists); `Backstep` approximates with
+//!   procedural base pose): crouch, ordinary jump arcs, air attacks, unmapped
+//!   attacks (e.g. katana `heavy` outside Sachiko), stunned and grasp states.
+//!   Living knockdown/down/getup instead evaluate the bundled ImpactRecovery
+//!   anchors and body support. `Backstep` approximates with
 //!   the retreat walk. [`SelInfo`] exposes folder/source/time/gap for tests and
 //!   renderer debug overlays.
 //!
@@ -652,7 +651,15 @@ impl AnimationController {
         let reaction = f.state == State::Hitstun && f.grounded() && pick.id.starts_with("hitstun:");
         let mut hit_offset = Vec3::ZERO;
         let mut support = None;
-        if reaction {
+        let mut composite = None;
+        if pick.id == "impact-recovery" {
+            let entering = changed || (f.state == State::Knockdown && previous_key.is_none_or(|k| k.2 != State::Knockdown || f.sf < f64::from_bits(k.1)));
+            let (offset, phase) = self.neutral.as_mut().unwrap().recovery(f, entering, self.cached.as_ref(), &snap, &self.bone_ix, &mut self.current);
+            hit_offset = offset;
+            support = Some(snap.skinned_min_y(&self.current, snap.impact_probes()).unwrap_or(snap.floor));
+            composite = Some(phase);
+            self.frozen = None;
+        } else if reaction {
             let entering = previous_key.is_none_or(|k| k.2 != State::Hitstun || f.sf < f64::from_bits(k.1) || k.4 != f.hp.to_bits() || k.3 != ctx.hit_role);
             let neutral = self.neutral.as_mut().unwrap();
             let px = neutral.hit_base(f, ctx.hit_role, entering, &snap, &self.bone_ix, &mut self.current);
@@ -703,7 +710,7 @@ impl AnimationController {
         let folder = pick.clip.as_ref().map(|c| c.folder.clone()).unwrap_or_else(|| "-".to_owned());
         self.sel = SelInfo {
             folder: folder.clone(),
-            source: pick.id.clone(),
+            source: composite.unwrap_or(&pick.id).to_owned(),
             clip_time: if sampled.is_some() { pick.t } else { 0.0 },
             gap: pick.gap_note != "",
             note: pick.gap_note,
@@ -712,7 +719,7 @@ impl AnimationController {
             bones: self.current.clone(),
             skinning,
             root: RootPlacement { position: Vec3::new(f.x as f32, root_y, f.z as f32) + hit_offset, facing: f.facing as f32, yaw: MODEL_YAW },
-            clip: folder,
+            clip: composite.map_or(folder, str::to_owned),
         };
         self.cached = Some(frame.clone());
         Ok(frame)
@@ -969,11 +976,8 @@ impl AnimationController {
                 self.resolve_gait(folder, f, new_tick)
             }
             State::Dash if f.grounded() => self.resolve_gait(GAIT_DASH, f, new_tick),
-            // Idle loop (playNeutral): fight/ko phases only — the intro phase is
-            // covered by round poses above. Getup shares the clock so the rise
-            // flows into the standing loop without a seam (documented: no getup
-            // clip exists; JS shows its procedural base).
-            State::Idle | State::Getup if f.grounded() && !f.hidden && ctx.phase != "intro" => {
+            // Getup never advances the neutral clock.
+            State::Idle if f.grounded() && !f.hidden && ctx.phase != "intro" => {
                 let folder = self.idle_folder(f);
                 if let Some(clip) = self.load(folder) {
                     if new_tick {
@@ -1030,8 +1034,10 @@ impl AnimationController {
                 }
                 Pick::gap(GAP_BACKSTEP)
             }
-            // Grounded knockdown settle → prone one-shot (fall-flat is
-            // body-supported; JS settles procedurally with ImpactRecovery).
+            // Round takes have priority above. Leave lethal fallback choreography alone.
+            State::Knockdown | State::Down | State::Getup if f.hp > 0. => Pick {
+                id: "impact-recovery".into(), hold: false, ..Pick::gap("")
+            },
             State::Knockdown | State::Down | State::Ko if f.grounded() => {
                 if let Some(clip) = self.load(DOWN_FOLDER) {
                     let t = ((f.sf / 60.0).min(1.0) * clip.duration as f64) as f32;

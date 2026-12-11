@@ -282,6 +282,26 @@ impl RigSnapshot {
         })
     }
 
+    /// Partition the existing impact hull once when fitting a rig's supine pose.
+    /// Region order: trunk, head, left/right heel, left/right forearm/hand.
+    pub(crate) fn rest_regions(&self) -> [Vec<usize>; 6] {
+        let top = self.positions.iter().map(|p| p.y).fold(self.floor, f32::max);
+        let mut result: [Vec<usize>; 6] = Default::default();
+        for &v in self.impact_probes() {
+            let weights = self.weights[v];
+            let best = (1..4).fold(0, |a,b| if weights[b]>weights[a] { b } else { a });
+            let Some((name, _)) = self.index.get(self.joints[v][best] as usize) else { continue };
+            let right = usize::from(!name.starts_with("Left"));
+            let region = if name == "Hips" || name.contains("Spine") { 0 }
+                else if name.contains("Head") { 1 }
+                else if (name.contains("Leg") || name.contains("Foot") || name.contains("Toe")) && self.positions[v].y < self.floor + 0.08*(top-self.floor) { 2+right }
+                else if name.contains("ForeArm") || name.contains("Hand") { 4+right }
+                else { continue };
+            result[region].push(v);
+        }
+        result
+    }
+
     /// Fighter-space orientation of the parent basis for a driven joint.
     pub(crate) fn pose_parent_rotation(&self, locals: &[Transform], mut i: usize) -> Quat {
         let mut rotation = Quat::IDENTITY;
