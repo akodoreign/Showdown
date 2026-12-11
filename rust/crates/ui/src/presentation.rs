@@ -328,9 +328,13 @@ impl Ui {
             f.def.name.to_owned()
         };
         let x = inner.right() + 18. * scale;
+        // The JS plaque renders this line inside a <q> and css/style.css:209
+        // sets quotes: '“' '”' — the browser wraps it in curly glyphs. Match
+        // that plate language here (the results ribbon keeps its bare
+        // blockquote line, ui.js results()).
         let text = styled_text(
             p,
-            quote,
+            &format!("“{quote}”"),
             theme::sans(20. * scale),
             alpha(theme::INK),
             true,

@@ -531,6 +531,15 @@ pub struct Match {
     /// null — P10c; koStep reads them, P10d).
     pub ko_winner: Option<usize>,
     pub ko_loser: Option<usize>,
+    /// Round-scoped super-finish discriminator — native-only retention with no
+    /// JS field behind it. `ko()` writes the lethal move's `super_move` here
+    /// (JS keeps that cause event-only: the game.js:494 branch between 一閃
+    /// ISSEN and 一本！Ippon! never lands on the object), `start_round()`
+    /// clears it and `time_up()` forces it false. It never enters the recorded
+    /// frame schema, so every parity gate still compares exactly what JS
+    /// produced — while a snapshot-only renderer can tell a super finish from
+    /// an ordinary lethal KO without an event tap.
+    pub super_finish: bool,
     /// Match-end winner index (game.js:534 `this.winner = w || null`). JS leaves
     /// it `undefined` until the match resolves; `None` mirrors that.
     pub winner: Option<usize>,
@@ -627,6 +636,8 @@ impl Match {
             over: false,
             ko_winner: None,
             ko_loser: None,
+            // Native-only retention; round-scoped (see the field docs).
+            super_finish: false,
             winner: None,
             quote: None,
             punch: 0.0,
@@ -667,6 +678,9 @@ impl Match {
         self.pillars.clear();
         // (:54 scene.remove loops are render-only)
         self.drops.clear();
+        // Native-only (no JS counterpart): the finish discriminator is
+        // round-scoped — a fresh round never inherits the previous KO's cause.
+        self.super_finish = false;
         self.f[0].reset(-2.2);
         self.f[1].reset(2.2);
         // emoteCue is a render cue (game.js:57) — not modelled (P12).
@@ -934,6 +948,11 @@ impl Match {
         self.slow = 120.0;
         self.ko_winner = Some(att_idx);
         self.ko_loser = Some(def_idx);
+        // Native-only retention (no JS counterpart — game.js leaves the cause
+        // event-only): keep the finish discriminator beside ko_winner/ko_loser.
+        // Pure field write: no rng draw, no hook traffic — the announce below
+        // still reads `is_super` exactly as before, so the ko parity pins hold.
+        self.super_finish = is_super;
         self.hitstop = 26.0;
         self.punch = 1.4;
         // fx.impact (game.js:493) — render-only particle; dropped.
@@ -984,6 +1003,10 @@ impl Match {
         // this.finishRoundClothes(); — game.js:501 + :509-511. Sprite
         // clothing wear (round===2) is render-only; dropped, same as ko()'s
         // :488.
+        // Native-only (no JS counterpart): a timeout is never a super finish —
+        // force the retained discriminator false so no stale KO cause can leak
+        // into the Time! plate.
+        self.super_finish = false;
         // this.hud.announce('Time!', 'ko'); — game.js:503.
         hooks.announce("Time!", "ko");
         // const [a, b] = this.f;

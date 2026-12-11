@@ -389,7 +389,12 @@ fn wave3_final_quote_rises_before_results_and_results_keep_rematch() {
     bout.pf = 140.;
     bout.ko_step(&mut hooks);
     bout.pf = 167.;
-    let quote = bout.quote.clone().unwrap();
+    // The Match-screen plaque wraps the winner's quote in the JS glyphs: js/ui.js
+    // victory() renders the line in a <q> and css/style.css:209 sets
+    // quotes: '“' '”'. The results ribbon keeps the bare blockquote line (ui.js
+    // results()).
+    let raw_quote = bout.quote.clone().unwrap();
+    let quote = format!("“{raw_quote}”");
     ui.render(&AppFlow {
         screen: Screen::Match,
         bout: Some(&bout),
@@ -410,7 +415,7 @@ fn wave3_final_quote_rises_before_results_and_results_keep_rematch() {
     frame.textures_delta.clear();
     let rematch = label_rect(&frame, "Rematch");
     assert!((rematch.center().x - 640.).abs() < 3.);
-    assert!(label_rect(&frame, &quote).max.y < rematch.min.y);
+    assert!(label_rect(&frame, &raw_quote).max.y < rematch.min.y);
     let character_select = label_rect(&frame, "Character select").center();
     flow.nav.confirm = true;
     assert!(matches!(ui.render(&flow), FrameAction::Rematch));
@@ -500,4 +505,103 @@ fn super_cut_in_uses_activating_slot_and_expires_with_freeze() {
             }
         }
     }
+}
+
+#[test]
+fn ko_brush_tracks_the_retained_finish_cause() {
+    // The KO brush language is event-sourced in JS (game.js announces 一閃 ISSEN
+    // only for m.super finishes); the port retains the cause on Match so a
+    // snapshot-only HUD can tell the three plates apart. Same brush geometry and
+    // color family as menu_parity_tests' ippon-ink gate — same slot, new text.
+    use rokugan_audio::{AudioEngine, AudioSettings, hooks::AudioMatchHooks};
+    use rokugan_sim::matchsim::{Match, MatchOpts};
+    fn labels_for(bout: &Match) -> Vec<String> {
+        let mut ui = Ui::init(&data::repo_root().unwrap()).unwrap();
+        ui.render(&AppFlow {
+            screen: Screen::Match,
+            bout: Some(bout),
+            ..Default::default()
+        });
+        let mut out = ui.take_output().unwrap();
+        out.textures_delta.clear();
+        out.shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                rokugan_ui::egui::Shape::Text(t) => Some(t.galley.job.text.clone()),
+                _ => None,
+            })
+            .collect()
+    }
+    // Super finish -> 一閃 ISSEN (never the Ippon brush). hitstop 1 puts the
+    // cue at elapsed 25/60 s — mid-brush, alpha 1, same window the app-side
+    // ippon-ink gate renders in.
+    let mut m = Match::new(
+        &mut AudioMatchHooks::new(&mut AudioEngine::headless(AudioSettings::default(), None)),
+        MatchOpts::new("natsuko", "sachiko", 42),
+    );
+    m.phase = "ko";
+    m.ko_winner = Some(0);
+    m.super_finish = true;
+    m.hitstop = 1.;
+    let labels = labels_for(&m);
+    assert!(labels.iter().any(|l| l == "一閃 ISSEN"), "{labels:?}");
+    assert!(!labels.iter().any(|l| l.contains("Ippon")), "{labels:?}");
+
+    // Ordinary lethal finish -> 一本！ Ippon! (unchanged).
+    let mut m = Match::new(
+        &mut AudioMatchHooks::new(&mut AudioEngine::headless(AudioSettings::default(), None)),
+        MatchOpts::new("natsuko", "sachiko", 42),
+    );
+    m.phase = "ko";
+    m.ko_winner = Some(0);
+    m.hitstop = 1.;
+    let labels = labels_for(&m);
+    assert!(labels.iter().any(|l| l == "一本！ Ippon!"), "{labels:?}");
+    assert!(!labels.iter().any(|l| l.contains("ISSEN")), "{labels:?}");
+
+    // Timeout draw -> Time! (unchanged): a dead clock makes the cue non-lethal,
+    // which reads elapsed from pf — 30 fight frames put it fully entered.
+    let mut m = Match::new(
+        &mut AudioMatchHooks::new(&mut AudioEngine::headless(AudioSettings::default(), None)),
+        MatchOpts::new("natsuko", "sachiko", 42),
+    );
+    m.phase = "ko";
+    m.ko_winner = None;
+    m.clock = 0.;
+    m.pf = 30.;
+    let labels = labels_for(&m);
+    assert!(labels.iter().any(|l| l == "Time!"), "{labels:?}");
+}
+
+#[test]
+fn victory_plate_wraps_the_winner_quote_in_the_js_glyphs() {
+    // js/ui.js victory() renders the winner's line inside a <q>, and
+    // css/style.css:209 sets quotes: '“' '”' — the native plate must match,
+    // while the results ribbon keeps the bare blockquote line (ui.js results()).
+    use rokugan_audio::{AudioEngine, AudioSettings, hooks::AudioMatchHooks};
+    use rokugan_sim::matchsim::{Match, MatchOpts};
+    let mut ui = Ui::init(&data::repo_root().unwrap()).unwrap();
+    let mut audio = AudioEngine::headless(AudioSettings::default(), None);
+    let mut hooks = AudioMatchHooks::new(&mut audio);
+    let mut m = Match::new(&mut hooks, MatchOpts::new("natsuko", "sachiko", 42));
+    m.phase = "ko";
+    m.ko_winner = Some(0);
+    m.pf = 167.;
+    m.quote = Some("The Wall stands.".into());
+    ui.render(&AppFlow {
+        screen: Screen::Match,
+        bout: Some(&m),
+        ..Default::default()
+    });
+    let mut out = ui.take_output().unwrap();
+    out.textures_delta.clear();
+    let labels: Vec<String> = out
+        .shapes
+        .iter()
+        .filter_map(|s| match &s.shape {
+            rokugan_ui::egui::Shape::Text(t) => Some(t.galley.job.text.clone()),
+            _ => None,
+        })
+        .collect();
+    assert!(labels.iter().any(|l| l == "“The Wall stands.”"), "{labels:?}");
 }

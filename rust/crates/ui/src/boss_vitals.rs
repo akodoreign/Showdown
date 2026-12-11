@@ -115,13 +115,36 @@ impl Ui {
             } else {
                 // No authored true-form bust: a blank, cracked lacquer mask;
                 // do not show the retired donor or invent a roster entry.
+                // Code-level polish only (no new art): a dark rim ring seats
+                // the disc in the portrait slot like painted bone instead of a
+                // flat sticker, a top-lit mid-tone breaks up the two-tone
+                // block, and the crack becomes a wide-under/dark-core tapered
+                // pass with a hairline branch so it reads at sheet scale.
                 let center = portrait.center();
-                p.circle_filled(center, 24. * s, Color32::from_rgb(215, 196, 174));
+                let r = 25. * s;
+                p.circle_filled(center, r + 1.8 * s, Color32::from_rgb(58, 14, 10));
+                p.circle_filled(center, r, Color32::from_rgb(215, 196, 174));
+                p.circle_filled(
+                    center + vec2(0., -r * 0.22),
+                    r * 0.68,
+                    Color32::from_rgba_unmultiplied(244, 231, 210, 70),
+                );
+                let crack = [[-2., -23.], [4., -8.], [-1., 1.], [7., 13.], [4., 23.]]
+                    .map(|[x, y]| center + vec2(x, y) * s)
+                    .to_vec();
                 p.add(egui::Shape::line(
-                    [[-2., -23.], [4., -8.], [-1., 1.], [7., 13.], [4., 23.]]
+                    crack.clone(),
+                    Stroke::new(3.6 * s, Color32::from_rgb(74, 16, 12)),
+                ));
+                p.add(egui::Shape::line(
+                    crack,
+                    Stroke::new(1.5 * s, Color32::from_rgb(196, 30, 26)),
+                ));
+                p.add(egui::Shape::line(
+                    [[4., -8.], [10.5, -3.5], [13.5, 3.]]
                         .map(|[x, y]| center + vec2(x, y) * s)
                         .to_vec(),
-                    Stroke::new(2. * s, theme::RED),
+                    Stroke::new(1.1 * s, Color32::from_rgb(122, 24, 18)),
                 ));
             }
             let life = rect(edge + 84. * s, w * 0.43, 24. * s, 26. * s);

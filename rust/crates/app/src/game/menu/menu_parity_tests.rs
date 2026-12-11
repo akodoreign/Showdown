@@ -401,7 +401,9 @@ fn boss_overlay_pairs_stable_identity_with_mask_portraits_and_shared_ko_quote() 
     m.pf = 160.;
     m.quote = Some("The Wall stands.".into());
     let (labels, _) = frame(&mut app, MenuNav::default(), vec![]);
-    assert!(labels.contains(&"The Wall stands.".into()));
+    // The shared KO plate follows the JS nameplate language: quotes wrapped in
+    // the “ ” glyphs around the raw winner line.
+    assert!(labels.contains(&"“The Wall stands.”".into()));
 }
 
 #[test]

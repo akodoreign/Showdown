@@ -495,6 +495,11 @@ impl Ui {
 struct KoCue {
     time: f32,
     lethal: bool,
+    /// The retained super-finish discriminator (Match::super_finish): picks
+    /// the 一閃 ISSEN brush over 一本！Ippon! on a lethal finish. JS sources
+    /// this from the announce event (game.js:494); the snapshot-only HUD reads
+    /// the Match field instead — same brush language, geometry and colors.
+    super_finish: bool,
 }
 
 impl KoCue {
@@ -515,6 +520,7 @@ impl KoCue {
         Some(Self {
             time: elapsed.max(0.) as f32 / 60.,
             lethal,
+            super_finish: bout.super_finish,
         })
     }
 
@@ -566,10 +572,12 @@ impl KoCue {
         let scale = (screen.width() / 1280.).min(screen.height() / 720.);
         let size = 110. * scale * (1. + 1.2 * (1. - enter).powi(3));
         let at = pos2(screen.center().x, screen.top() + screen.height() * 0.198);
-        let text = if self.lethal {
-            "一本！ Ippon!"
-        } else {
+        let text = if !self.lethal {
             "Time!"
+        } else if self.super_finish {
+            "一閃 ISSEN"
+        } else {
+            "一本！ Ippon!"
         };
         let font = theme::brush(size);
         for (x, y) in [(-3., 1.), (3., 1.), (0., -3.), (0., 4.)] {
