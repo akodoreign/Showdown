@@ -189,6 +189,30 @@ impl HeldProp {
         Self::load_with(a, f, |path| upload(path, root, r, cache.as_deref_mut()))
     }
 
+    /// Headless CPU capture loads the same asset and bind as the GPU path,
+    /// using local packet IDs instead of allocating renderer resources.
+    pub(super) fn load_cpu(
+        root: &Path,
+        a: &FighterAsset,
+        f: &Fighter,
+        next: &mut usize,
+    ) -> Result<Self, String> {
+        Self::load_with(a, f, |path| {
+            let model = RigidAsset::load(&root.join(path)).map_err(|e| e.to_string())?;
+            let handle = FighterId(*next);
+            *next += 1;
+            Ok(Uploaded::new(path, handle, &model))
+        })
+    }
+
+    pub(super) fn blade_capture(&self, f: &Fighter) -> Option<(FighterId, FighterId, f32)> {
+        if let Mount::Blade(s) = &self.mount {
+            Some((self.art.handle, s.handle, draw(f)))
+        } else {
+            None
+        }
+    }
+
     // Production and the socketless mount contract share this resolution path.
     fn load_with(
         a: &FighterAsset,
@@ -388,7 +412,7 @@ fn rigid<'a>(id: FighterId, transform: Mat4, tint: Vec3) -> FighterInstance<'a> 
 pub(super) struct DropPose {
     id: u64,
     x0: f32,
-    ticks: u8,
+    pub(super) ticks: u8,
 }
 impl MatchRuntime {
     pub(super) fn apply_idle_equipment(&mut self) {

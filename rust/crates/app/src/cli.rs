@@ -124,6 +124,9 @@ Rokugan Showdown (native port, U8)
 Usage: rokugan-app [flags]
 
 Flags:
+  --weapon-capture ID [--facing left|right|both] [--seed N]
+                     run seeded sheathed-blade scenarios (default both facings, seed 7)
+                     use --receipt-dir DIR for CPU only OR --png-dir DIR for GPU strips
   --preview ID CLIP   capture a gallery move, native folder, or numeric manifest id
   --preview-all       capture the roster gallery (both facings by default)
   --facing left|right  preview orientation (single default right); restrict grid to one side

@@ -6,7 +6,9 @@ use rokugan_sim::{data::ROSTER, model::FighterDef};
 use std::{fs, path::PathBuf};
 mod catalog;
 mod playback;
+mod weapons;
 pub use catalog::Request;
+pub use weapons::capture_from_args;
 use catalog::{Catalog, Cue, Facing};
 const ASPECT: f32 = 1280. / 720.;
 fn stage(

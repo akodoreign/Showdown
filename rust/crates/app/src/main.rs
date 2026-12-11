@@ -9,6 +9,16 @@ fn main() {
         println!("{}", cli::HELP);
         return;
     }
+    if let Some(result) = rokugan_app::preview::capture_from_args(&args) {
+        match result {
+            Ok(count) => println!("weapon capture: {count} sampled frames"),
+            Err(e) => {
+                eprintln!("weapon capture failed: {e}");
+                std::process::exit(1);
+            }
+        }
+        return;
+    }
     if let Some(request) = rokugan_app::preview::Request::parse(&args) {
         match request.and_then(|request| {
             let count = rokugan_app::preview::run(&request)?;
