@@ -671,7 +671,7 @@ live-window acceptance, arena-only KO dim renderer seam, and the standing human
 gates (scene-player sign-off, story endgame capture, ears pass). Final ZIP rebuild
 owed at the true final SHA.
 
-## State (latest — HEAD `8d38230`)
+## State (2026-12-11 — HEAD `8d38230`, pre-wave-8)
 
 Wave 7.5 — acceptance item 8 CLOSED. The one real defect found by the new
 weapon-state harness is fixed, gated and re-witnessed; suite trajectory
@@ -710,3 +710,43 @@ Sachiko mf53 return beat + crHeavy/jHeavy routes, hair-auto-finish (optional),
 Chihaya ponytail deformation (anim-owned), UI live-window acceptance, arena-only
 KO dim renderer seam, the standing human gates, and the final ZIP rebuild at the
 true final SHA.
+
+## State (latest — HEAD `4bd5706`)
+
+Wave 8 closed — both code lanes merged with exact stacked predictions and GPU
+witnesses; the audit lane's verdict reshapes the remaining attack-route work.
+Suite trajectory 513 → **515** (`42b78b0`) → **517** (`4bd5706`), every gate
+predicted before running and matched exactly (68 summaries throughout).
+
+- `42b78b0` Sachiko standing-Heavy follow-through (lane `deleg_882b917f` sa-0,
+  3 files +113/−27): the bare idle donor's upper-body rotation was composited
+  on top of the slash at mf53, pointing the club into the camera; frozen JS
+  composites the club layer UNDER a fading idle underlay. Ported that order —
+  signed forward −0.16371 → −0.88057 (exact JS value), club pixels 229→892 /
+  227→897 both facings, mf21/mf42 and all 48 yari rows byte-identical. The
+  mf0–10 wind-up residual does not reproduce on the pin (native matches JS to
+  5 decimals at mf0); pitch/timing deltas documented, not re-timed. Hardware
+  re-witness (`--preview sachiko heavy --frames 6`, exe `c85eebe2…`): vision
+  PASS both facings vs the frozen gallery — club visible/mounted at all beats,
+  no distortion or clipping.
+- `4bd5706` arena KO dim (lane sa-2, 10 files +178/−10): deterministic
+  painted-backdrop seam; factor from existing freeze/slow-mo state at exactly
+  1/6 per fixed tick (JS wall-dt easing removed). GPU witness: normal play
+  bit-identical (0 changed px), freeze factor 0.6799 (+840,307 px), ko-slow
+  0.5500 (+845,908 px); vision PASS both modes — stage dims and stays readable,
+  fighters untouched, no bars or banding. Story/VN, 3D arenas, props excluded.
+- Audit (`showdown-crouching-jumping-audit/`, report-only): crHeavy/jHeavy
+  opponent targeting is correctly absent (native = JS on 30/30 pairs; the
+  standing-Heavy chest solver must not be extended), but pose playback stalls
+  on all 30 pairs — prior source held at 0.250 s across 2,044 ticks vs JS
+  0.217–0.873 m body-shape change. Wave 9 dispatched (`deleg_3515b65b`, pin
+  `42b78b0`): shared-pose port (anim-only scope, red-first Δshape packets,
+  kit mounts deferred) + Tamotsu scimitar branch-provenance probe (report-only).
+- CI: `cee91c5`, `683268a`, `8d38230`, `a1dbd17` all success; runs for
+  `42b78b0`/`4bd5706` queued at push time.
+
+Remaining queue: wave-9 lanes (shared crHeavy/jHeavy pose + Tamotsu probe),
+wave-10 kit mounts if the audit leftovers hold, Chihaya ponytail deformation
+(anim-owned, separately authorized), hair-auto-finish (optional ADR-012),
+UI live-window acceptance + sheet-scale emblem/brush check (human gate), the
+standing human gates, and the final ZIP rebuild at the true final SHA.
