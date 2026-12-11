@@ -711,7 +711,7 @@ Chihaya ponytail deformation (anim-owned), UI live-window acceptance, arena-only
 KO dim renderer seam, the standing human gates, and the final ZIP rebuild at the
 true final SHA.
 
-## State (latest — HEAD `4bd5706`)
+## State (2026-12-11 — HEAD `4bd5706`, wave 8)
 
 Wave 8 closed — both code lanes merged with exact stacked predictions and GPU
 witnesses; the audit lane's verdict reshapes the remaining attack-route work.
@@ -750,3 +750,51 @@ wave-10 kit mounts if the audit leftovers hold, Chihaya ponytail deformation
 (anim-owned, separately authorized), hair-auto-finish (optional ADR-012),
 UI live-window acceptance + sheet-scale emblem/brush check (human gate), the
 standing human gates, and the final ZIP rebuild at the true final SHA.
+
+## State (latest — HEAD `d56d120`)
+
+Wave 9 closed — the crHeavy/jHeavy pose gap is fixed, gated and witnessed; the
+Tamotsu provenance question is settled. Suite trajectory 517 → **519** with the
+stacked prediction written before the gate and matched exactly (68 summaries).
+
+- `d56d120` crHeavy/jHeavy body playback (lane `deleg_3515b65b` sa-0, 5 files
+  +761/−10, anim-only): crHeavy had no grounded gameplay row and fell into
+  GAP_ATTACK; jHeavy went to GAP_AIR — both held the prior source frozen at
+  0.250 s. Two procedural sources now select before the gap fallbacks: crouch
+  home → load → contact at startup+1 → follow-through → return over the real
+  move clock, jump keys over a y/vy-driven air home, per-rig two-bone IK,
+  grounded poses only; Akuro/Yosai keep the fists-uppercut distinction, Sachiko
+  gets her local crouch tetsubo key + shared armed air key. Red-first: both
+  packet tests failed on the pin with thresholds fixed at 0.12/0.14 m before
+  implementation. Mounted CPU packets: 30/30 pairs, 60/60 traces, 2,044/2,044
+  ticks gap-free; Δshape crHeavy 0→0.142–0.563 m, jHeavy ≤5e-7→0.279–0.742 m;
+  saya blades seated/drawn to palm-local ≤9.54e-7; Katsuo/Gendo sockets stable.
+- GPU witness at `d56d120` (exe `0029168a…`, `showdown-crouching-jumping-poses/
+  lead-gpu/` + boards): 16 strips, all rc=0; receipts prove
+  source=attack:crHeavy / attack:jHeavy with gap=false and mf/60 clocks on every
+  capture. Full-resolution vision PASS for crHeavy crouch development (rensei
+  drawn katana clean, akuro coiled uppercut bare-fisted by design, mitsue deep
+  lunge); mitsue's recovery-beat tanto absence MATCHES the frozen-JS gallery
+  beat-for-beat (draw moment between samples; CPU packets cover it). Sachiko's
+  crouch renders but her tetsubo alignment floats low vs raised hands (left
+  beat 3) with slight floor penetration (right beat 3) — wave-10 two-palm-mount
+  carry-over, exactly the prop-side scope the lane excluded. jHeavy sampled
+  beats match frozen JS's grounded-low downward-sword pattern in both engines;
+  air apex not covered by gallery sampling → live-window human gate.
+- Tamotsu probe (report-only): actor-bound overhead `one-hand-sword-combo` ran
+  on 24/24 archived crHeavy/jHeavy samples (864/864 vertex coordinates matched
+  at gallery precision; withholding the record diverges every frame). Floor
+  rule fires only crHeavy mf20–23 (tilts .054–.219 rad), never jHeavy. Do not
+  early-out at weight zero. horsearcher is STOCK-relevant: Ranged_Yumi visible
+  12/12 ticks, Nocked_Arrow only mf0/8. Full anchor tables in
+  `showdown-tamotsu-probe/REPORT.md` for the wave-10 brief.
+- CI: green through `a1dbd17`; runs for `42b78b0` (48769183325) / `4bd5706`
+  (48771082734) / `d56d120` queued at close.
+
+Remaining queue: wave-10 kit mounts (Natsuko handoff, Haruki grounded stroke,
+Tamotsu overhead mapping + horsearcher, Sachiko two-palm), Chihaya ponytail
+deformation (anim-owned ADR-012), gap census across remaining normal routes
+(kicks/directional normals/KD air phases — same class the audit excluded),
+hair-auto-finish (optional), UI live-window acceptance + emblem/brush + KO-dim
+in motion + jHeavy arc observation (human gate), standing human gates, final
+ZIP rebuild at the true final SHA.
