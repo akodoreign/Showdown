@@ -89,8 +89,12 @@ impl TextureImage {
     /// Full mip chain (level 0 first), box-filtered in linear light so the
     /// sRGB texture does not darken as it minifies.
     pub fn mip_chain(&self) -> Vec<TextureImage> {
+        self.filtered_mips(true)
+    }
+
+    pub(crate) fn filtered_mips(&self, srgb: bool) -> Vec<TextureImage> {
         let mut out = vec![self.clone()];
-        let to_lin: Vec<f32> = (0..256).map(|i| crate::arenas::srgb_to_linear(i as f32 / 255.0)).collect();
+        let to_lin: Vec<f32> = (0..256).map(|i| { let c = i as f32 / 255.; if srgb { crate::arenas::srgb_to_linear(c) } else { c } }).collect();
         while out.last().is_some_and(|m| m.width > 1 || m.height > 1) {
             let src = out.last().unwrap();
             let (w, h) = ((src.width / 2).max(1), (src.height / 2).max(1));
@@ -111,7 +115,8 @@ impl TextureImage {
                     }
                     let o = ((y * w + x) * 4) as usize;
                     for c in 0..3 {
-                        rgba[o + c] = (linear_to_srgb(acc[c] / n) * 255.0 + 0.5) as u8;
+                        let value = acc[c] / n;
+                        rgba[o + c] = ((if srgb { linear_to_srgb(value) } else { value }) * 255.0 + 0.5) as u8;
                     }
                     rgba[o + 3] = (acc[3] / n * 255.0 + 0.5) as u8;
                 }
@@ -223,7 +228,11 @@ pub struct StaticVertex {
     pub uv: [f32; 2],
 }
 
+mod companion;
+pub(crate) use companion::CompanionMaterial;
 mod rigid;
+#[cfg(test)]
+mod companion_tests;
 pub use rigid::RigidAsset;
 mod stock;
 mod wardrobe;
@@ -234,6 +243,7 @@ struct SkinPart {
     vertices: Vec<SkinVertex>,
     indices: Vec<u32>,
     base_color: TextureImage,
+    companion: Option<CompanionMaterial>,
     fall: Vec<crate::garment::GarmentFallVertex>,
 }
 
@@ -241,6 +251,7 @@ pub struct SkinSurface<'a> {
     pub vertices: &'a [SkinVertex],
     pub indices: &'a [u32],
     pub base_color: &'a TextureImage,
+    pub(crate) companion: Option<&'a CompanionMaterial>,
     pub garment: bool,
     /// Sparse relative position modes; empty for Stock and skin-only batches.
     pub fall: &'a [crate::garment::GarmentFallVertex],
@@ -346,11 +357,11 @@ impl FighterAsset {
     /// Stock body first, then independent stock attachments and any chosen wardrobe.
     pub fn surfaces(&self) -> impl Iterator<Item = SkinSurface<'_>> {
         std::iter::once(SkinSurface {
-            vertices: &self.vertices, indices: &self.indices, base_color: &self.base_color, garment: false, fall: &[],
+            vertices: &self.vertices, indices: &self.indices, base_color: &self.base_color, companion: None, garment: false, fall: &[],
         }).chain(self.stock.parts(self.outfit.is_some()).map(|part| SkinSurface {
-            vertices: &part.vertices, indices: &part.indices, base_color: &part.base_color, garment: false, fall: &[],
+            vertices: &part.vertices, indices: &part.indices, base_color: &part.base_color, companion: part.companion.as_ref(), garment: false, fall: &[],
         })).chain(self.wardrobe.iter().map(|part| SkinSurface {
-            vertices: &part.vertices, indices: &part.indices, base_color: &part.base_color, garment: true, fall: &part.fall,
+            vertices: &part.vertices, indices: &part.indices, base_color: &part.base_color, companion: None, garment: true, fall: &part.fall,
         }))
     }
 

@@ -15,6 +15,7 @@ impl RigidAsset {
             vertices: &p.vertices,
             indices: &p.indices,
             base_color: &p.base_color,
+            companion: p.companion.as_ref(),
             fall: &[],
             garment: false,
         })
@@ -38,7 +39,7 @@ impl RigidAsset {
 
     pub fn load(path: &Path) -> Result<Self, AssetError> {
         let glb = Glb::load(path)?;
-        let mut batches = BTreeMap::<Option<usize>, (Vec<SkinVertex>, Vec<u32>)>::new();
+        let mut batches = BTreeMap::<(Option<usize>, bool), (Vec<SkinVertex>, Vec<u32>)>::new();
         let mut stack: Vec<_> = glb
             .scene_nodes(glb.scene())?
             .into_iter()
@@ -124,7 +125,7 @@ impl RigidAsset {
                 if normals.len() != positions.len() || uv.len() != positions.len() {
                     return aerr("rigid accessory vertex attributes differ in size");
                 }
-                let (v, ix) = batches.entry(idx(p, "material")).or_default();
+                let (v, ix) = batches.entry((idx(p, "material"), attr("NORMAL").is_none())).or_default();
                 ix.extend(indices.into_iter().map(|j| j + v.len() as u32));
                 v.extend(
                     positions
@@ -146,11 +147,12 @@ impl RigidAsset {
         }
         let parts = batches
             .into_iter()
-            .map(|(m, (vertices, indices))| {
+            .map(|((m, flat), (vertices, indices))| {
                 Ok(SkinPart {
                     vertices,
                     indices,
                     base_color: material_base_color(&glb, m, path.parent())?,
+                    companion: Some(CompanionMaterial::load(&glb, m, path.parent(), flat)?),
                     fall: Vec::new(),
                 })
             })

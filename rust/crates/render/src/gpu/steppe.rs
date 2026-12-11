@@ -133,6 +133,7 @@ impl GpuSteppe {
             ),
             index_count: mesh.indices.len() as u32,
             material: renderer.upload_texture(label, &mesh.base_color),
+            companion: None,
         };
         Self {
             horse,

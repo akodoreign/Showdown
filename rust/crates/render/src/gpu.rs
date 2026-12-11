@@ -21,6 +21,7 @@ use blood_script::{BloodScriptFrame, BloodScriptPass};
 use crate::steppe::SteppeFrame;
 
 mod steppe;
+mod companion;
 mod wardrobe;
 mod wire_overlay;
 pub use wire_overlay::WireRect;
@@ -205,6 +206,7 @@ struct GpuSubmesh {
     indices: wgpu::Buffer,
     index_count: u32,
     material: wgpu::BindGroup,
+    companion: Option<wgpu::BindGroup>,
 }
 
 struct GpuArena {
@@ -277,6 +279,10 @@ pub struct Renderer {
     fighter_pipeline: wgpu::RenderPipeline,
     mirrored_pipeline: wgpu::RenderPipeline,
     wardrobe_pipeline: wgpu::RenderPipeline,
+    companion_layout: wgpu::BindGroupLayout,
+    companion_pipeline: wgpu::RenderPipeline,
+    mirrored_companion_pipeline: wgpu::RenderPipeline,
+    unit_data: std::sync::OnceLock<wgpu::TextureView>,
     shadow_pipeline: wgpu::RenderPipeline,
     post_pipeline: wgpu::RenderPipeline,
     wire_overlay_pipeline: Option<wgpu::RenderPipeline>,
@@ -510,6 +516,12 @@ impl Renderer {
             bind_group_layouts: &[Some(&frame_layout), Some(&material_layout), Some(&draw_layout)],
             immediate_size: 0,
         });
+        let companion_layout = companion::layout(&device);
+        let companion_pipe_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("stock companion"),
+            bind_group_layouts: &[Some(&frame_layout), Some(&material_layout), Some(&draw_layout), Some(&companion_layout)],
+            immediate_size: 0,
+        });
         let painted_pipe_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("painted backdrop"),
             bind_group_layouts: &[Some(&frame_layout), Some(&painted_layout)],
@@ -564,6 +576,9 @@ impl Renderer {
         // Facing is a mirror (scale.x = -1, as in js/live-fighter.js), which
         // flips the winding: draw mirrored fighters with clockwise fronts.
         let mirrored_pipeline = make("fighter-mirrored", &main_layout, "vs_fighter", "fs_fighter", &[Some(skin_layout.clone())], Some(wgpu::Face::Back), wgpu::FrontFace::Cw, depth(true, wgpu::CompareFunction::GreaterEqual));
+        let stock = |front| make("stock companion", &companion_pipe_layout, "vs_fighter", "fs_companion", &[Some(skin_layout.clone())], None, front, depth(true, wgpu::CompareFunction::GreaterEqual));
+        let companion_pipeline = stock(wgpu::FrontFace::Ccw);
+        let mirrored_companion_pipeline = stock(wgpu::FrontFace::Cw);
         let wardrobe_pipeline = make("wardrobe", &main_layout, "vs_fighter", "fs_wardrobe", &[Some(skin_layout)], None, wgpu::FrontFace::Ccw, depth(true, wgpu::CompareFunction::GreaterEqual));
         let shadow_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
             label: Some("shadow"),
@@ -630,6 +645,10 @@ impl Renderer {
             fighter_pipeline,
             mirrored_pipeline,
             wardrobe_pipeline,
+            companion_layout,
+            companion_pipeline,
+            mirrored_companion_pipeline,
+            unit_data: Default::default(),
             shadow_pipeline,
             post_pipeline,
             wire_overlay_pipeline: None,
@@ -659,14 +678,18 @@ impl Renderer {
     }
 
     fn color_view(&self, label: &str, img: &TextureImage) -> wgpu::TextureView {
-        let chain = img.mip_chain();
+        self.image_view(label, img, true)
+    }
+
+    fn image_view(&self, label: &str, img: &TextureImage, srgb: bool) -> wgpu::TextureView {
+        let chain = img.filtered_mips(srgb);
         let tex = self.device.create_texture(&wgpu::TextureDescriptor {
             label: Some(label),
             size: wgpu::Extent3d { width: img.width, height: img.height, depth_or_array_layers: 1 },
             mip_level_count: chain.len() as u32,
             sample_count: 1,
             dimension: wgpu::TextureDimension::D2,
-            format: wgpu::TextureFormat::Rgba8UnormSrgb,
+            format: if srgb { wgpu::TextureFormat::Rgba8UnormSrgb } else { wgpu::TextureFormat::Rgba8Unorm },
             usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
             view_formats: &[],
             texture_binding_view_dimension: None,
@@ -762,6 +785,7 @@ impl Renderer {
             indices: self.buffer(label, bytemuck::cast_slice(surface.indices), wgpu::BufferUsages::INDEX),
             index_count: surface.indices.len() as u32,
             material,
+            companion: surface.companion.map(|m| self.upload_companion(label, m)),
         }
     }
 
@@ -775,6 +799,7 @@ impl Renderer {
                 indices: self.buffer(&asset.id, bytemuck::cast_slice(&s.indices), wgpu::BufferUsages::INDEX),
                 index_count: s.indices.len() as u32,
                 material: self.upload_texture(&asset.id, &s.base_color),
+                companion: None,
             })
             .collect();
         let slot = self.draw_slot();
@@ -1016,10 +1041,17 @@ impl Renderer {
             }
             for (i, f) in scene.fighters.iter().enumerate() {
                 let g = &self.fighters[f.fighter.0];
-                pass.set_pipeline(if f.transform.determinant() < 0.0 { &self.mirrored_pipeline } else { &self.fighter_pipeline });
+                let mirror = f.transform.determinant() < 0.0;
                 pass.set_bind_group(2, &self.slots[i].bind, &[]);
                 for (part, s) in g.submeshes.iter().enumerate() {
-                    if (part == 0 && g.feet_y.is_none()) || part == 1 { pass.set_pipeline(&self.wardrobe_pipeline); }
+                    if let Some(inputs) = &s.companion {
+                        pass.set_pipeline(if mirror { &self.mirrored_companion_pipeline } else { &self.companion_pipeline });
+                        pass.set_bind_group(3, inputs, &[]);
+                    } else if part == 0 {
+                        pass.set_pipeline(if mirror { &self.mirrored_pipeline } else { &self.fighter_pipeline });
+                    } else {
+                        pass.set_pipeline(&self.wardrobe_pipeline);
+                    }
                     pass.set_bind_group(1, &s.material, &[]);
                     pass.set_vertex_buffer(0, self.slots[i].skin_vertices(part, s, f).slice(..));
                     pass.set_index_buffer(s.indices.slice(..), wgpu::IndexFormat::Uint32);

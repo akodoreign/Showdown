@@ -30,6 +30,7 @@ pub(crate) use layered::{FarSlot, LayerView, LayeredUniform};
 
 /// The exact shader module passed to wgpu; validated offline by the render tests.
 pub const SCENE_SHADER: &str = concat!(include_str!("shaders/scene.wgsl"), "\n",
+    include_str!("shaders/companion.wgsl"), "\n",
     include_str!("shaders/backdrop.wgsl"), "\n", include_str!("shaders/layered.wgsl"), "\n",
     include_str!("../../../../assets/stages/tomb_of_iuchiban_gauntlet.wgsl"), "\n",
     include_str!("shaders/kaiu_siege.wgsl"));

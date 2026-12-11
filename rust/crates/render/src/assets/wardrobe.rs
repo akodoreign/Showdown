@@ -77,6 +77,7 @@ impl FighterAsset {
                         vertices: Vec::new(),
                         indices: Vec::new(),
                         base_color: wardrobe_color(&glb, material)?,
+                        companion: None,
                         fall: Vec::new(),
                     }),
                 };
