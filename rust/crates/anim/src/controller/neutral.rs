@@ -43,6 +43,8 @@ pub(super) use fight_motion::Motion;
 mod hit;
 mod hit_fit;
 mod legacy_hit;
+mod local_heavies;
+pub(super) use local_heavies::LocalHeavy;
 mod recovery;
 
 pub(super) struct NeutralPose {
@@ -863,9 +865,12 @@ fn solve_two_bone(root: Vec3, goal: Vec3, first: f32, second: f32, pole: Vec3) -
 }
 
 fn curl_yari(ix: &HashMap<String, usize>, rest: &[Transform], out: &mut [Transform]) {
-    // Same wrist-local palm frame as the JS carry: primary wraps, free hand
-    // keeps a relaxed partial curl. These are skeletal poses, not prop mounts.
-    for (side, amount) in [("Right", 1.), ("Left", 0.20)] {
+    // Primary wraps, free hand keeps a relaxed partial curl.
+    curl_hands(ix, rest, out, [1., 0.20]);
+}
+
+fn curl_hands(ix: &HashMap<String, usize>, rest: &[Transform], out: &mut [Transform], amounts: [f32; 2]) {
+    for (side, amount) in ["Right", "Left"].into_iter().zip(amounts) {
         let at = |d: &str| {
             ix.get(&format!("{side}Hand{d}1"))
                 .map(|i| rest[*i].translation)

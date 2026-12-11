@@ -49,7 +49,7 @@ use crate::library::{MotionClip, MotionLibrary};
 use crate::native::MotionError;
 use crate::pose::{MODEL_YAW, PoseFrame, RigSnapshot, RootPlacement, blend_transform};
 use glam::{Quat, Vec3};
-use neutral::Motion;
+use neutral::{LocalHeavy, Motion};
 use rokugan_scene::rig::{Rig, Transform};
 use rokugan_sim::data;
 use rokugan_sim::fighter::{Fighter, Move, State};
@@ -180,11 +180,11 @@ pub struct SelInfo {
     /// Change-detection key: unique per authored selection (`"round:..."`,
     /// `"gait:..."`, `"mapped:..."`, ...); `""` for a bare rest pose.
     pub source: String,
-    /// Clip seconds the target was sampled at this frame.
+    /// Clip or procedural source seconds sampled at this frame.
     pub clip_time: f32,
-    /// True when no pack clip covers the state (see [`SelInfo::note`]).
+    /// True when no animation source covers the state (see [`SelInfo::note`]).
     pub gap: bool,
-    /// Documented fallback reason for gaps; empty for real clips.
+    /// Documented fallback reason for gaps; empty for authored sources.
     pub note: &'static str,
 }
 
@@ -600,6 +600,7 @@ impl AnimationController {
         }
 
         let motion = Motion::select(f).filter(|m| m.key() == pick.id);
+        let local_heavy = LocalHeavy::select(f).filter(|m| m.key() == pick.id);
         let guard_ov = guard_ov.filter(|(_, _, w)| *w > 0.0
             && matches!(f.state, State::Idle | State::Walk | State::Blockstun)
             && (motion.is_some() || pick.clip.is_some())
@@ -680,6 +681,21 @@ impl AnimationController {
             support = snap.skinned_min_y(&self.current, &snap.foot_probes);
             composite = Some(mode.key());
             self.frozen = None;
+        } else if let Some(mode) = local_heavy {
+            self.neutral.as_ref().unwrap().local_heavy(mode, f, &snap, &self.bone_ix, &mut self.current);
+            // JS ordinary attack entry: smooth(1/2) on the first tick, fully
+            // on the move on the second. Do not blend the held-idle air gap
+            // into jHeavy: its own velocity-driven air home is the entry.
+            if mode == LocalHeavy::Crouch && f.mf == 0. && let Some(previous) = &self.cached {
+                for (to, from) in self.current.iter_mut().zip(&previous.bones) {
+                    *to = blend_transform(from, to, 0.5);
+                }
+            }
+            // Only a grounded pose is seated; the sim owns the jump arc.
+            if f.grounded() {
+                support = snap.skinned_min_y(&self.current, &snap.foot_probes);
+            }
+            composite = Some(mode.key());
         } else if let Some((heavy, clip)) = neutral::standing_heavy(f).zip(pick.clip.as_deref()).filter(|_| !pick.hold) {
             let idle = (f.mf >= heavy.total - 10.).then(|| self.load("2hand-idle")).flatten();
             let previous = self.cached.as_ref();
@@ -732,7 +748,7 @@ impl AnimationController {
         self.sel = SelInfo {
             folder: folder.clone(),
             source: composite.unwrap_or(&pick.id).to_owned(),
-            clip_time: if sampled.is_some() { pick.t } else { 0.0 },
+            clip_time: if sampled.is_some() || local_heavy.is_some() { pick.t } else { 0.0 },
             gap: pick.gap_note != "",
             note: pick.gap_note,
         };
@@ -954,6 +970,12 @@ impl AnimationController {
                     return self.mk_pick(format!("evade:{slug}"), clip, t, Some(env), false);
                 }
             }
+        }
+
+        // These two tagged normals are authored key poses, not idle holds or
+        // mapped pack clips. Resolve before either the grounded or air gap.
+        if let Some(mode) = LocalHeavy::select(f) {
+            return Pick { id: mode.key().into(), t: (f.mf / 60.) as f32, hold: false, ..Pick::gap("") };
         }
 
         // --- grounded attacks (four-kicks / leg-sweep / gameplay / punch) ----------

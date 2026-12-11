@@ -28,6 +28,8 @@ use std::sync::Arc;
 mod impact;
 #[path = "controller/fight_motion.rs"]
 mod fight_motion;
+#[path = "controller/local_heavies.rs"]
+mod local_heavies;
 
 // --- helpers ------------------------------------------------------------------
 
@@ -88,8 +90,8 @@ fn expect_pose(ctrl: &AnimationController, frame: &PoseFrame, label: &str) {
     } else if frame.clip.starts_with("impact:") {
         assert_eq!(sel.folder, "-");
         assert_eq!(sel.source, frame.clip);
-    } else if frame.clip.starts_with("fight:") {
-        assert_eq!(sel.source, frame.clip, "{label}: composite receipt");
+    } else if frame.clip.starts_with("fight:") || matches!(frame.clip.as_str(), "attack:crHeavy" | "attack:jHeavy") {
+        assert_eq!(sel.source, frame.clip, "{label}: procedural playback receipt");
     } else if sel.folder == "-" {
         assert!(sel.source.starts_with("neutral-base"), "{label}: only procedural neutral can be gap-free without a donor");
     } else {
