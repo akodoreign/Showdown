@@ -23,6 +23,7 @@ use crate::steppe::SteppeFrame;
 mod steppe;
 mod companion;
 mod wardrobe;
+mod ponytail;
 mod wire_overlay;
 pub use wire_overlay::WireRect;
 
@@ -57,6 +58,7 @@ pub struct FighterInstance<'a> {
     /// World-from-model transform (see [`FighterAsset::placement`]).
     pub transform: Mat4,
     /// Skinning matrices (`world * inverse_bind`, model space), one per joint.
+    /// Tagged Chihaya draw packets can append three CPU-only holder transforms.
     pub palette: &'a [Mat4],
     /// Linear multiplier on the albedo (1 = authored colours).
     pub tint: Vec3,
@@ -200,6 +202,7 @@ pub fn draw_uniform_bytes(model: Mat4, tint: Vec3, flash: f32, palette: &[Mat4],
 struct GpuFighter {
     submeshes: Vec<GpuSubmesh>,
     falls: Vec<Option<wardrobe::Source>>,
+    ponytail: Option<ponytail::Source>,
     joints: usize,
     feet_y: Option<f32>,
 }
@@ -230,6 +233,7 @@ struct DrawSlot {
     buffer: wgpu::Buffer,
     bind: wgpu::BindGroup,
     fall: Option<wardrobe::MorphedDraw>,
+    ponytail: Option<ponytail::Draw>,
 }
 
 struct Targets {
@@ -736,7 +740,7 @@ impl Renderer {
             layout: &self.draw_layout,
             entries: &[wgpu::BindGroupEntry { binding: 0, resource: buffer.as_entire_binding() }],
         });
-        DrawSlot { buffer, bind, fall: None }
+        DrawSlot { buffer, bind, fall: None, ponytail: None }
     }
 
     /// Upload a fighter mesh + texture. The returned id is drawn with any
@@ -753,7 +757,13 @@ impl Renderer {
             });
             (mesh, fall)
         }).unzip();
-        let f = GpuFighter { submeshes, falls, joints: asset.joint_count(), feet_y: Some(asset.feet_y) };
+        let ponytail = asset.ponytail_rig().map(|rig| ponytail::Source {
+            head: rig.head,
+            parts: asset.surfaces().map(|s| (!s.ponytail.is_empty()).then(|| ponytail::Part {
+                rest: s.vertices.to_vec(), modes: s.ponytail.to_vec(),
+            })).collect(),
+        });
+        let f = GpuFighter { submeshes, falls, ponytail, joints: asset.joint_count(), feet_y: Some(asset.feet_y) };
         self.fighters.push(f);
         Ok(FighterId(self.fighters.len() - 1))
     }
@@ -774,7 +784,7 @@ impl Renderer {
             self.upload_skin_geometry(label, &s, material)
         }).collect();
         let falls = (0..submeshes.len()).map(|_| None).collect();
-        self.fighters.push(GpuFighter { submeshes, falls, joints: 1, feet_y: None });
+        self.fighters.push(GpuFighter { submeshes, falls, ponytail: None, joints: 1, feet_y: None });
         FighterId(self.fighters.len() - 1)
     }
 
@@ -910,9 +920,11 @@ impl Renderer {
         }
         for (i, f) in scene.fighters.iter().enumerate() {
             let g = self.fighters.get(f.fighter.0).ok_or_else(|| RenderError(format!("unknown fighter {:?}", f.fighter)))?;
-            let bytes = draw_uniform_bytes(f.transform, f.tint, f.flash, f.palette, g.joints)?;
+            let palette = if g.ponytail.is_some() { f.palette.get(..g.joints).unwrap_or(f.palette) } else { f.palette };
+            let bytes = draw_uniform_bytes(f.transform, f.tint, f.flash, palette, g.joints)?;
             self.queue.write_buffer(&self.slots[i].buffer, 0, &bytes);
             self.slots[i].prepare_fall(&self.device, &self.queue, g, f);
+            self.slots[i].prepare_ponytail(&self.device, &self.queue, g, f);
         }
         if let Some(a) = scene.arena {
             if a.0 >= self.arenas.len() {
@@ -969,7 +981,7 @@ impl Renderer {
                 let g = &self.fighters[f.fighter.0];
                 pass.set_bind_group(1, &self.slots[i].bind, &[]);
                 for (part, s) in g.submeshes.iter().enumerate() {
-                    pass.set_vertex_buffer(0, self.slots[i].skin_vertices(part, s, f).slice(..));
+                    pass.set_vertex_buffer(0, self.slots[i].fighter_vertices(part, s, f).slice(..));
                     pass.set_index_buffer(s.indices.slice(..), wgpu::IndexFormat::Uint32);
                     pass.draw_indexed(0..s.index_count, 0, 0..1);
                 }
@@ -1056,7 +1068,7 @@ impl Renderer {
                         pass.set_pipeline(&self.wardrobe_pipeline);
                     }
                     pass.set_bind_group(1, &s.material, &[]);
-                    pass.set_vertex_buffer(0, self.slots[i].skin_vertices(part, s, f).slice(..));
+                    pass.set_vertex_buffer(0, self.slots[i].fighter_vertices(part, s, f).slice(..));
                     pass.set_index_buffer(s.indices.slice(..), wgpu::IndexFormat::Uint32);
                     pass.draw_indexed(0..s.index_count, 0, 0..1);
                 }

@@ -245,6 +245,7 @@ struct SkinPart {
     base_color: TextureImage,
     companion: Option<CompanionMaterial>,
     fall: Vec<crate::garment::GarmentFallVertex>,
+    ponytail: Vec<crate::ponytail::VertexMode>,
 }
 
 pub struct SkinSurface<'a> {
@@ -255,6 +256,7 @@ pub struct SkinSurface<'a> {
     pub garment: bool,
     /// Sparse relative position modes; empty for Stock and skin-only batches.
     pub fall: &'a [crate::garment::GarmentFallVertex],
+    pub(crate) ponytail: &'a [crate::ponytail::VertexMode],
 }
 
 /// The stock body and rig, plus any body-free garment surfaces sharing that rig.
@@ -354,14 +356,19 @@ impl FighterAsset {
         Some((j, self.rig.bones[j].inverse_bind.inverse().w_axis.truncate()))
     }
 
+    /// The frozen Head/Spine2/Spine1 binding, only for tagged Chihaya hair.
+    pub fn ponytail_rig(&self) -> Option<crate::ponytail::PonytailRig> {
+        self.stock.ponytail
+    }
+
     /// Stock body first, then independent stock attachments and any chosen wardrobe.
     pub fn surfaces(&self) -> impl Iterator<Item = SkinSurface<'_>> {
         std::iter::once(SkinSurface {
-            vertices: &self.vertices, indices: &self.indices, base_color: &self.base_color, companion: None, garment: false, fall: &[],
+            vertices: &self.vertices, indices: &self.indices, base_color: &self.base_color, companion: None, garment: false, fall: &[], ponytail: &[],
         }).chain(self.stock.parts(self.outfit.is_some()).map(|part| SkinSurface {
-            vertices: &part.vertices, indices: &part.indices, base_color: &part.base_color, companion: part.companion.as_ref(), garment: false, fall: &[],
+            vertices: &part.vertices, indices: &part.indices, base_color: &part.base_color, companion: part.companion.as_ref(), garment: false, fall: &[], ponytail: &part.ponytail,
         })).chain(self.wardrobe.iter().map(|part| SkinSurface {
-            vertices: &part.vertices, indices: &part.indices, base_color: &part.base_color, companion: None, garment: true, fall: &part.fall,
+            vertices: &part.vertices, indices: &part.indices, base_color: &part.base_color, companion: None, garment: true, fall: &part.fall, ponytail: &[],
         }))
     }
 
@@ -797,6 +804,7 @@ mod tests {
         ] {
             let asset = FighterAsset::load_id(&root, id).unwrap();
             assert_eq!(asset.outfit_id(), None, "{id}: no package on Stock");
+            assert_eq!(asset.ponytail_rig().is_some(), id == "chihaya", "{id}: portrait flow ownership");
             let mut surfaces = asset.surfaces().skip(1);
             for (present, path, bone, joint_local) in [
                 (hair, format!("hair/{id}/portrait.glb"), "Head", false),

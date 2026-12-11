@@ -19,6 +19,7 @@ use rokugan_render::backdrop::{ArenaDim, FarEffectFrame, StageBackdrop};
 use rokugan_render::camera::{Camera, FightCamera, FighterFrame, Framing, frame_fighters};
 use rokugan_render::garment::FallState;
 use rokugan_render::gpu::{ArenaId, FighterId, FighterInstance, FrameScene, Renderer};
+use rokugan_render::ponytail::PonytailState;
 use rokugan_render::skin::test_pose;
 use rokugan_sim::data::{STAGE_DEPTH, STAGE_HALF};
 use rokugan_sim::input::{InputSource, RawPad};
@@ -123,6 +124,7 @@ pub struct MatchRuntime {
     stills: [Option<Vec<Mat4>>; 2],
     head_hits: [Option<head_hit::HeadHit>; 2],
     wardrobe_falls: [FallState; 2],
+    ponytails: [PonytailState; 2],
     camera: FightCamera,
     /// Seconds of animation time (drives the fallback pose).
     anim_t: f32,
@@ -528,6 +530,7 @@ impl MatchRuntime {
             stills: [None, None],
             head_hits: [None;2],
             wardrobe_falls: Default::default(),
+            ponytails: Default::default(),
             camera,
             anim_t: 0.0,
             far_effect_ticks: 0,
@@ -561,6 +564,7 @@ impl MatchRuntime {
         self.poses[1] = None;
         self.stills[1] = None;
         self.wardrobe_falls[1] = FallState::default();
+        self.ponytails[1] = PonytailState::default();
     }
 
     pub(crate) fn show_true_form(&mut self) {
@@ -681,10 +685,23 @@ impl MatchRuntime {
         self.apply_head_hits();
         self.apply_heavy_equipment();
         self.sync_club_grips();
+        self.finish_ponytails();
         if self.show_true_form && let Some(body) = &mut self.true_form {
             let donor = self.assets[1].as_ref().zip(self.poses[1].as_ref());
             let gap = self.ctrls[1].as_ref().is_none_or(|c| c.selection().gap);
             body.pose(&self.m.f[1], donor, gap, self.anim_t);
+        }
+    }
+
+    fn finish_ponytails(&mut self) {
+        for i in 0..2 {
+            let Some(asset) = &self.assets[i] else { continue };
+            let Some(rig) = asset.ponytail_rig() else { continue };
+            let mut flow = std::mem::take(&mut self.ponytails[i]);
+            if let Some((model, base)) = self.seated_actor_pose(i, asset) {
+                flow.update(rig, self.m.time, model, base);
+            }
+            self.ponytails[i] = flow;
         }
     }
 
@@ -779,7 +796,8 @@ impl MatchRuntime {
                 wardrobe_offset: self.wardrobe_falls[i].offset(),
             };
             if with_props { self.collect_props(i, &body, &mut carried); }
-            out.push(body);
+            let palette = if a.ponytail_rig().is_some() { self.ponytails[i].draw_palette(palette) } else { palette };
+            out.push(FighterInstance { palette, ..body });
         }
         let body_count = out.len();
         out.extend(carried);

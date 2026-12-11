@@ -10,6 +10,8 @@ use rokugan_sim::{
 };
 use rokugan_story::{bracket::run_for, iuchiban::BossSetup};
 
+mod ponytail;
+
 #[test]
 fn far_effect_clock_holds_during_freeze_hitstop_and_ko_slow() {
     let root = app_root().unwrap();

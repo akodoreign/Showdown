@@ -3,6 +3,9 @@
 use std::collections::BTreeMap;
 
 use super::*;
+use crate::ponytail::VertexMode;
+
+type RigidBatch = (Vec<SkinVertex>, Vec<u32>, Vec<VertexMode>);
 
 #[derive(Debug, Clone)]
 pub struct RigidAsset {
@@ -17,6 +20,7 @@ impl RigidAsset {
             base_color: &p.base_color,
             companion: p.companion.as_ref(),
             fall: &[],
+            ponytail: &[],
             garment: false,
         })
     }
@@ -38,8 +42,12 @@ impl RigidAsset {
     }
 
     pub fn load(path: &Path) -> Result<Self, AssetError> {
+        Self::load_stock(path, false)
+    }
+
+    pub(super) fn load_stock(path: &Path, chihaya_portrait: bool) -> Result<Self, AssetError> {
         let glb = Glb::load(path)?;
-        let mut batches = BTreeMap::<(Option<usize>, bool), (Vec<SkinVertex>, Vec<u32>)>::new();
+        let mut batches = BTreeMap::<(Option<usize>, bool), RigidBatch>::new();
         let mut stack: Vec<_> = glb
             .scene_nodes(glb.scene())?
             .into_iter()
@@ -68,6 +76,9 @@ impl RigidAsset {
             }
             stack.extend(node.children.iter().map(|&child| (child, world)));
             let Some(mesh) = node.mesh else { continue };
+            // The tagged authored pieces are directly in holder bind space.
+            let flow = chihaya_portrait && world == Mat4::IDENTITY
+                && glb.json["nodes"][i]["extras"]["chihayaFlow"].as_bool() == Some(true);
             let mesh = glb.mesh(mesh)?;
             let primitives = mesh["primitives"]
                 .as_array()
@@ -125,7 +136,10 @@ impl RigidAsset {
                 if normals.len() != positions.len() || uv.len() != positions.len() {
                     return aerr("rigid accessory vertex attributes differ in size");
                 }
-                let (v, ix) = batches.entry((idx(p, "material"), attr("NORMAL").is_none())).or_default();
+                let (v, ix, modes) = batches.entry((idx(p, "material"), attr("NORMAL").is_none())).or_default();
+                if flow {
+                    modes.extend(positions.iter().enumerate().map(|(i, p)| VertexMode::new(v.len() + i, p.y)));
+                }
                 ix.extend(indices.into_iter().map(|j| j + v.len() as u32));
                 v.extend(
                     positions
@@ -147,13 +161,14 @@ impl RigidAsset {
         }
         let parts = batches
             .into_iter()
-            .map(|((m, flat), (vertices, indices))| {
+            .map(|((m, flat), (vertices, indices, ponytail))| {
                 Ok(SkinPart {
                     vertices,
                     indices,
                     base_color: material_base_color(&glb, m, path.parent())?,
                     companion: Some(CompanionMaterial::load(&glb, m, path.parent(), flat)?),
                     fall: Vec::new(),
+                    ponytail,
                 })
             })
             .collect::<Result<_, AssetError>>()?;

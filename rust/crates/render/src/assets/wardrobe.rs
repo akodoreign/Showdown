@@ -79,6 +79,7 @@ impl FighterAsset {
                         base_color: wardrobe_color(&glb, material)?,
                         companion: None,
                         fall: Vec::new(),
+                        ponytail: Vec::new(),
                     }),
                 };
                 let mut g = Rig::read_primitive(&glb, mesh, p, lookup.len())?;
