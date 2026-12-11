@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "profile": "release-names",
+  "bind_tolerance": 1e-05,
+  "weight_sum_tolerance": 1e-06,
+  "models": [
+    {
+      "id": "true-form",
+      "path": "art/True3d/bosses/iuchiban/true-form.glb",
+      "receipt_sha256": null,
+      "issues": {
+        "release_name": {
+          "count": 65,
+          "examples": [
+            "skin 0 node 64: Hips",
+            "skin 0 node 4: LeftUpLeg",
+            "skin 0 node 3: LeftLeg",
+            "skin 0 node 2: LeftFoot",
+            "skin 0 node 1: LeftToeBase"
+          ]
+        }
+      },
+      "sha256": "90cd9b29ddb0cb8ef9aa4f75456e7049e0919ba1316b3e264aa050c90e5d5133",
+      "bytes": 558324,
+      "skins": [
+        {
+          "skin": 0,
+          "joints": 65,
+          "form": "Full",
+          "max_bind_error": 9.660677702900092e-07
+        }
+      ],
+      "primitives": [
+        {
+          "node": 65,
+          "mesh": 0,
+          "primitive": 0,
+          "skin": 0,
+          "vertices": 6460,
+          "max_sum_error": 2.9802322387695312e-08,
+          "max_influences": 2
+        }
+      ],
+      "passed": false
+    }
+  ]
+}

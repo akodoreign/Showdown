@@ -1,0 +1,428 @@
+{
+  "schema": 1,
+  "profile": "release-names",
+  "bind_tolerance": 1e-05,
+  "weight_sum_tolerance": 1e-06,
+  "models": [
+    {
+      "id": "natsuko",
+      "path": "art/True3d/natsuko/natsuko_base.glb",
+      "receipt_sha256": "cf16b67cc535b9331b55fa810f6d56c00b6957724f35610b47802d0a5772b5d5",
+      "issues": {},
+      "sha256": "cf16b67cc535b9331b55fa810f6d56c00b6957724f35610b47802d0a5772b5d5",
+      "bytes": 1439228,
+      "skins": [
+        {
+          "skin": 0,
+          "joints": 65,
+          "form": "Full",
+          "max_bind_error": 2.0861625538159956e-08
+        }
+      ],
+      "primitives": [
+        {
+          "node": 0,
+          "mesh": 0,
+          "primitive": 0,
+          "skin": 0,
+          "vertices": 12596,
+          "max_sum_error": 2.9802322387695312e-08,
+          "max_influences": 4
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "rensei",
+      "path": "art/True3d/rensei/rensei_base.glb",
+      "receipt_sha256": "8d4e1ca141ecf6c4a0b26a452abc4d4585a43c3f8e27b56b732a9f5039ab11df",
+      "issues": {},
+      "sha256": "8d4e1ca141ecf6c4a0b26a452abc4d4585a43c3f8e27b56b732a9f5039ab11df",
+      "bytes": 1482800,
+      "skins": [
+        {
+          "skin": 0,
+          "joints": 65,
+          "form": "Full",
+          "max_bind_error": 2.759718320533011e-08
+        }
+      ],
+      "primitives": [
+        {
+          "node": 0,
+          "mesh": 0,
+          "primitive": 0,
+          "skin": 0,
+          "vertices": 12046,
+          "max_sum_error": 2.9802322387695312e-08,
+          "max_influences": 4
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "gendo",
+      "path": "art/True3d/gendo/gendo_base.glb",
+      "receipt_sha256": "106ae8c79027c0f74d380b566178d717a424f8beea83e1fcd987da207456afc4",
+      "issues": {},
+      "sha256": "106ae8c79027c0f74d380b566178d717a424f8beea83e1fcd987da207456afc4",
+      "bytes": 1454564,
+      "skins": [
+        {
+          "skin": 0,
+          "joints": 65,
+          "form": "Full",
+          "max_bind_error": 2.95639037695139e-08
+        }
+      ],
+      "primitives": [
+        {
+          "node": 0,
+          "mesh": 0,
+          "primitive": 0,
+          "skin": 0,
+          "vertices": 11963,
+          "max_sum_error": 2.9802322387695312e-08,
+          "max_influences": 4
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "shizue",
+      "path": "art/True3d/shizue/shizue_base.glb",
+      "receipt_sha256": "8db49779e7a9e9b44f3aabe0bae52fe8a806384af456ff0b6fe5592b8c96757c",
+      "issues": {},
+      "sha256": "8db49779e7a9e9b44f3aabe0bae52fe8a806384af456ff0b6fe5592b8c96757c",
+      "bytes": 1487596,
+      "skins": [
+        {
+          "skin": 0,
+          "joints": 65,
+          "form": "Full",
+          "max_bind_error": 2.5621980981327397e-08
+        }
+      ],
+      "primitives": [
+        {
+          "node": 0,
+          "mesh": 0,
+          "primitive": 0,
+          "skin": 0,
+          "vertices": 12048,
+          "max_sum_error": 2.9802322387695312e-08,
+          "max_influences": 4
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "haruki",
+      "path": "art/True3d/haruki/haruki_base.glb",
+      "receipt_sha256": "05010dd44db3194cae44861c4dd3bdd51f98f989244db1e72339952bc5536a85",
+      "issues": {},
+      "sha256": "05010dd44db3194cae44861c4dd3bdd51f98f989244db1e72339952bc5536a85",
+      "bytes": 1380416,
+      "skins": [
+        {
+          "skin": 0,
+          "joints": 65,
+          "form": "Full",
+          "max_bind_error": 2.442989455175848e-08
+        }
+      ],
+      "primitives": [
+        {
+          "node": 0,
+          "mesh": 0,
+          "primitive": 0,
+          "skin": 0,
+          "vertices": 12245,
+          "max_sum_error": 2.9802322387695312e-08,
+          "max_influences": 4
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "mitsue",
+      "path": "art/True3d/mitsue/mitsue_base.glb",
+      "receipt_sha256": "556c262cde5a7ad1b8fa29f0a7276405a32373ae80e7820dcce6d1f1ee528841",
+      "issues": {},
+      "sha256": "556c262cde5a7ad1b8fa29f0a7276405a32373ae80e7820dcce6d1f1ee528841",
+      "bytes": 1537248,
+      "skins": [
+        {
+          "skin": 0,
+          "joints": 65,
+          "form": "Full",
+          "max_bind_error": 2.4795532072019455e-08
+        }
+      ],
+      "primitives": [
+        {
+          "node": 0,
+          "mesh": 0,
+          "primitive": 0,
+          "skin": 0,
+          "vertices": 12146,
+          "max_sum_error": 2.9802322387695312e-08,
+          "max_influences": 4
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "tamotsu",
+      "path": "art/True3d/tamotsu/tamotsu_base.glb",
+      "receipt_sha256": "28f3169714ccd174a0e8319706ac40692051eaf59bda41542c31f617fd2dcdb8",
+      "issues": {},
+      "sha256": "28f3169714ccd174a0e8319706ac40692051eaf59bda41542c31f617fd2dcdb8",
+      "bytes": 1502568,
+      "skins": [
+        {
+          "skin": 0,
+          "joints": 65,
+          "form": "Full",
+          "max_bind_error": 2.4266937237449326e-08
+        }
+      ],
+      "primitives": [
+        {
+          "node": 0,
+          "mesh": 0,
+          "primitive": 0,
+          "skin": 0,
+          "vertices": 12507,
+          "max_sum_error": 2.9802322387695312e-08,
+          "max_influences": 4
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sayo",
+      "path": "art/True3d/sayo/sayo_base.glb",
+      "receipt_sha256": "b834ecb60f241ff1e2e3eef26e1243a02209478c926955242c2718412bdb8ec7",
+      "issues": {},
+      "sha256": "b834ecb60f241ff1e2e3eef26e1243a02209478c926955242c2718412bdb8ec7",
+      "bytes": 1439684,
+      "skins": [
+        {
+          "skin": 0,
+          "joints": 65,
+          "form": "Full",
+          "max_bind_error": 2.8543439611894428e-08
+        }
+      ],
+      "primitives": [
+        {
+          "node": 0,
+          "mesh": 0,
+          "primitive": 0,
+          "skin": 0,
+          "vertices": 12003,
+          "max_sum_error": 2.9802322387695312e-08,
+          "max_influences": 4
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "yosai",
+      "path": "art/True3d/yosai/yosai_base.glb",
+      "receipt_sha256": "c84a6123207928102e227f7cd71a749264d355ce50c840b3c0588a25372a60ec",
+      "issues": {},
+      "sha256": "c84a6123207928102e227f7cd71a749264d355ce50c840b3c0588a25372a60ec",
+      "bytes": 2485976,
+      "skins": [
+        {
+          "skin": 0,
+          "joints": 65,
+          "form": "Full",
+          "max_bind_error": 5.817413328834675e-08
+        }
+      ],
+      "primitives": [
+        {
+          "node": 0,
+          "mesh": 0,
+          "primitive": 0,
+          "skin": 0,
+          "vertices": 12277,
+          "max_sum_error": 2.9802322387695312e-08,
+          "max_influences": 4
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sachiko",
+      "path": "art/True3d/sachiko/sachiko_base.glb",
+      "receipt_sha256": "1ab1efbde89d54eeaf14cdf26633ff7f3ac4e638b6b3ad6197d33a7ae3288704",
+      "issues": {},
+      "sha256": "1ab1efbde89d54eeaf14cdf26633ff7f3ac4e638b6b3ad6197d33a7ae3288704",
+      "bytes": 1485348,
+      "skins": [
+        {
+          "skin": 0,
+          "joints": 65,
+          "form": "Full",
+          "max_bind_error": 5.841255168448356e-08
+        }
+      ],
+      "primitives": [
+        {
+          "node": 0,
+          "mesh": 0,
+          "primitive": 0,
+          "skin": 0,
+          "vertices": 11997,
+          "max_sum_error": 2.9802322387695312e-08,
+          "max_influences": 4
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "yasurugi",
+      "path": "art/True3d/yasurugi/yasurugi_base.glb",
+      "receipt_sha256": "bd06f261d0b8ed6e152b095c182746e5c3c1967ed6e9e7579cb3c11aa0c015b1",
+      "issues": {},
+      "sha256": "bd06f261d0b8ed6e152b095c182746e5c3c1967ed6e9e7579cb3c11aa0c015b1",
+      "bytes": 1407024,
+      "skins": [
+        {
+          "skin": 0,
+          "joints": 65,
+          "form": "Full",
+          "max_bind_error": 5.7220459037665705e-08
+        }
+      ],
+      "primitives": [
+        {
+          "node": 0,
+          "mesh": 0,
+          "primitive": 0,
+          "skin": 0,
+          "vertices": 12017,
+          "max_sum_error": 2.9802322387695312e-08,
+          "max_influences": 4
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "shogen",
+      "path": "art/True3d/shogen/shogen_base.glb",
+      "receipt_sha256": "30af27ed575c941271b15920996591a0ffa18b814e3f75701ad58dd5c45ed80f",
+      "issues": {},
+      "sha256": "30af27ed575c941271b15920996591a0ffa18b814e3f75701ad58dd5c45ed80f",
+      "bytes": 1487164,
+      "skins": [
+        {
+          "skin": 0,
+          "joints": 65,
+          "form": "Full",
+          "max_bind_error": 2.6687985155149363e-08
+        }
+      ],
+      "primitives": [
+        {
+          "node": 0,
+          "mesh": 0,
+          "primitive": 0,
+          "skin": 0,
+          "vertices": 12560,
+          "max_sum_error": 2.9802322387695312e-08,
+          "max_influences": 4
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "akuro",
+      "path": "art/True3d/akuro/akuro_base.glb",
+      "receipt_sha256": "49dfc14c6d3a9e6293a190ceaa98400724d0776f7454f30bb26b83dd855cc392",
+      "issues": {},
+      "sha256": "49dfc14c6d3a9e6293a190ceaa98400724d0776f7454f30bb26b83dd855cc392",
+      "bytes": 1484224,
+      "skins": [
+        {
+          "skin": 0,
+          "joints": 65,
+          "form": "Full",
+          "max_bind_error": 5.7220459037665705e-08
+        }
+      ],
+      "primitives": [
+        {
+          "node": 0,
+          "mesh": 0,
+          "primitive": 0,
+          "skin": 0,
+          "vertices": 12655,
+          "max_sum_error": 2.9802322387695312e-08,
+          "max_influences": 4
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "chihaya",
+      "path": "art/True3d/chihaya/chihaya_base.glb",
+      "receipt_sha256": "c6a1f2c48ae538e366f5095fa96fde70839c8e15240d36a220094fec06496cd0",
+      "issues": {},
+      "sha256": "c6a1f2c48ae538e366f5095fa96fde70839c8e15240d36a220094fec06496cd0",
+      "bytes": 1479288,
+      "skins": [
+        {
+          "skin": 0,
+          "joints": 65,
+          "form": "Full",
+          "max_bind_error": 4.336490633249923e-08
+        }
+      ],
+      "primitives": [
+        {
+          "node": 0,
+          "mesh": 0,
+          "primitive": 0,
+          "skin": 0,
+          "vertices": 12546,
+          "max_sum_error": 2.9802322387695312e-08,
+          "max_influences": 4
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "katsuo",
+      "path": "art/True3d/katsuo/katsuo_base.glb",
+      "receipt_sha256": "dbe47907e4fa10eb0ce28557833866169ceab537a5ed92852de35557c9fcb7af",
+      "issues": {},
+      "sha256": "dbe47907e4fa10eb0ce28557833866169ceab537a5ed92852de35557c9fcb7af",
+      "bytes": 1441060,
+      "skins": [
+        {
+          "skin": 0,
+          "joints": 65,
+          "form": "Full",
+          "max_bind_error": 5.7220459037665705e-08
+        }
+      ],
+      "primitives": [
+        {
+          "node": 0,
+          "mesh": 0,
+          "primitive": 0,
+          "skin": 0,
+          "vertices": 11984,
+          "max_sum_error": 2.9802322387695312e-08,
+          "max_influences": 4
+        }
+      ],
+      "passed": true
+    }
+  ]
+}
