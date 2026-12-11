@@ -165,11 +165,24 @@ pub(super) fn title(
 impl GameApp {
     pub(super) fn choose_fighter(&mut self, ui: &egui::Ui, nav: MenuNav, mode: Mode) {
         let side = self.menus.side;
-        let ids: Vec<_> = rokugan_sim::data::ROSTER
+        let ids: Vec<_> = rokugan_sim::data::ROSTER.iter().map(|def| def.id).collect();
+        // Frozen JS displays these bosses in the third row. Native's story
+        // roster policy still excludes them from all lock and browse paths.
+        let playable = ids
             .iter()
-            .map(|def| def.id)
-            .filter(|id| rokugan_story::roster::is_playable(id))
-            .collect();
+            .filter(|&&id| rokugan_story::roster::is_playable(id))
+            .count();
+        debug_assert!(
+            ids[..playable]
+                .iter()
+                .all(|&id| rokugan_story::roster::is_playable(id))
+        );
+        debug_assert!(
+            ids[playable..]
+                .iter()
+                .all(|&id| rokugan_story::roster::is_boss_only_roster(id))
+        );
+
         let initial_p2 = ids.iter().position(|&id| id == "haruki").unwrap_or(0);
         if nav.back {
             if side == 1 {
@@ -199,7 +212,7 @@ impl GameApp {
                 Mode::Training => "Training Dojo — you, then your partner",
             },
         );
-        self.menus.cursor = move_cursor(self.menus.cursor, ids.len(), CHAR_COLUMNS, nav);
+        self.menus.cursor = move_cursor(self.menus.cursor, playable, CHAR_COLUMNS, nav);
         let grid_left = 640. - CHAR_GRID_WIDTH / 2.;
         let grid_top = (PANEL_Y + 711.) / 2.
             - (ids.len().div_ceil(CHAR_COLUMNS) as f32 * (CHAR_TILE_H + CHAR_GRID_GAP)
@@ -217,20 +230,22 @@ impl GameApp {
             let info = roster
                 .get(id)
                 .expect("UI data covers the simulation roster");
-            let response = control(
-                ui,
-                rect,
-                ui.scope_id().with(("fighter-cell", i)),
-                &info.name,
-                i == self.menus.cursor,
-            );
-            if activated(&response, nav) {
-                // Stock select clicks move first, then lock on the selected cell.
-                chosen =
-                    i == self.menus.cursor || !response.clicked_by(egui::PointerButton::Primary);
-                self.menus.cursor = i;
-            }
-            cells.push((rect, info, response.has_focus()));
+            let key = ui.scope_id().with(("fighter-cell", i));
+            let focused = if i < playable {
+                let response = control(ui, rect, key, &info.name, i == self.menus.cursor);
+                if activated(&response, nav) {
+                    // Stock select clicks move first, then lock on the selected cell.
+                    chosen = i == self.menus.cursor
+                        || !response.clicked_by(egui::PointerButton::Primary);
+                    self.menus.cursor = i;
+                }
+                response.has_focus()
+            } else {
+                ui.interact(rect, key, egui::Sense::hover())
+                    .on_hover_text(format!("{} — boss, not selectable", info.name));
+                false
+            };
+            cells.push((rect, info, focused));
         }
         let active = ids[self.menus.cursor];
         let p1 = if side == 0 {
@@ -272,33 +287,41 @@ impl GameApp {
                     false,
                     Color32::WHITE,
                 );
-            } else {
+            }
+            if info.boss {
+                let tag = Rect::from_min_size(
+                    inside.right_top() + vec2(-37., 3.) * c.scale,
+                    vec2(34., 14.) * c.scale,
+                );
+                tile.rect_filled(tag, 0, theme::RED);
                 c.label(
                     &tile,
-                    inside.center(),
+                    tag.center(),
                     Align2::CENTER_CENTER,
-                    info.mon,
-                    Face::brush(42.),
-                    INK,
+                    "BOSS",
+                    Face::bold(9.),
+                    Color32::WHITE,
                 );
             }
             let label = Rect::from_min_max(
-                pos2(inside.left(), inside.bottom() - 19. * c.scale),
+                pos2(inside.left(), inside.bottom() - 22. * c.scale),
                 inside.max,
             );
             tile.rect_filled(label, 0, TILE_LABEL);
-            let short = info
-                .name
-                .split_whitespace()
-                .next_back()
-                .unwrap_or(&info.name);
+            let mut words = info.name.split_whitespace();
+            let short = if info.name.contains(" the ") {
+                words.next()
+            } else {
+                words.next_back()
+            }
+            .unwrap_or(&info.name);
             c.label(
                 &tile,
                 label.center(),
                 Align2::CENTER_CENTER,
                 short,
-                Face::body(12.),
-                INK,
+                Face::bold(12.),
+                Color32::WHITE,
             );
             c.rim(p, rect, 2., rim);
         }
@@ -365,14 +388,6 @@ impl GameApp {
                 locked,
             );
         }
-        let hint = if mode == Mode::Arcade {
-            "Move: stick / arrows   ·   Confirm: choose traveler   ·   Back"
-        } else if side == 0 {
-            "Move: stick / arrows   ·   Confirm: lock P1   ·   Back"
-        } else {
-            "Move: stick / arrows   ·   Confirm: lock P2   ·   Back: unlock P1"
-        };
-        c.hint(p, c.rect(640., 687., 0., 0.).min, hint, SELECT_HINT);
         if chosen {
             if mode == Mode::Arcade {
                 self.choose_road(active);
@@ -447,14 +462,6 @@ impl GameApp {
             "Random: pick the first tile",
             DIM,
         );
-        if !self.save.story.unlocks.tomb_stage_versus {
-            c.hint(
-                p,
-                c.rect(640., 695., 0., 0.).min,
-                "Clear a story chapter to unlock the Tomb of Iuchiban.",
-                DIM,
-            );
-        }
         if let Some(i) = clicked.or_else(|| nav.confirm.then_some(self.menus.cursor)) {
             let index = if i == 0 {
                 let rng = self.menus.stage_rng.get_or_insert_with(|| {
@@ -464,12 +471,20 @@ impl GameApp {
             } else {
                 i - 1
             };
-            self.apply_ui_action(FrameAction::Start(MatchSetup {
+            let setup = MatchSetup {
                 mode,
                 fighters: self.menus.fighters.clone(),
                 outfits: self.menus.wardrobe.picks(&self.menus.fighters),
                 arena: stages[index].0.into(),
-            }));
+            };
+            self.handle_effect(FlowEffect::StopMatch);
+            self.menus.versus = Some(VersusIntro {
+                setup,
+                queued_at: ui.input(|i| i.time),
+                phase: VersusPhase::Preview {
+                    loading_drawn: false,
+                },
+            });
         }
     }
 }
@@ -546,9 +561,9 @@ fn fighter_panel(
             p,
             portrait_rect.center(),
             Align2::CENTER_CENTER,
-            info.mon,
-            Face::brush(82.),
-            clan,
+            "Fighter preview unavailable",
+            Face::body(13.),
+            DIM,
         );
     }
     let at = |y| c.rect(x, y, 0., 0.).min;
@@ -586,17 +601,6 @@ fn fighter_panel(
         Face::bold(13.),
         clan,
     );
-    let badge = c.rect(x + w - 24., 378., 24., 24.);
-    p.rect_filled(badge, 0, OUTFIT_FIELD);
-    c.rim(p, badge, 1., clan);
-    c.label(
-        p,
-        badge.center(),
-        Align2::CENTER_CENTER,
-        info.mon,
-        Face::brush(17.),
-        clan,
-    );
     let weapon = if info.weapon == "fists" {
         "bare hands (kiho)"
     } else {
@@ -630,6 +634,7 @@ fn fighter_panel(
         Face::body(13.),
         field_ink,
     );
+    colour_key(c, p, x, clan, slot, locked);
     let def = rokugan_sim::data::fighter_def(&info.id);
     for (i, special) in def
         .specials
@@ -661,6 +666,267 @@ fn fighter_panel(
             GOLD,
         );
     }
+}
+
+// The source presents VS and loading in one panel (css/style.css .vs;
+// js/main.js startMatch). The native loader owns the renderer on this thread,
+// so report an indeterminate load, then 100% only after it returns.
+pub(super) struct VersusIntro {
+    setup: MatchSetup,
+    queued_at: f64,
+    phase: VersusPhase,
+}
+
+enum VersusPhase {
+    Preview { loading_drawn: bool },
+    Ready { since: Option<f64> },
+    Failed,
+}
+
+impl GameApp {
+    pub(super) fn versus_intro(&mut self, ui: &egui::Ui, nav: MenuNav) {
+        const LOAD_AT: f64 = 0.8;
+        const MIN_READY: f64 = 1.5;
+        const MIN_TOTAL: f64 = 2.4;
+        let Some(mut intro) = self.menus.versus.take() else {
+            return;
+        };
+        let now = ui.input(|i| i.time);
+        let elapsed = now - intro.queued_at;
+        let loading = matches!(intro.phase, VersusPhase::Preview { .. }) && elapsed >= 0.62;
+        let setup = &intro.setup;
+        if nav.back
+            && matches!(
+                intro.phase,
+                VersusPhase::Preview { .. } | VersusPhase::Failed
+            )
+        {
+            self.apply_ui_action(FrameAction::Navigate(Screen::Stages(setup.mode)));
+            return;
+        }
+        draw_versus(
+            ui,
+            &self.root,
+            &mut self.menus.painted,
+            self.ui.roster(),
+            self.ui.arenas(),
+            &intro,
+            elapsed as f32,
+            loading,
+        );
+        match &mut intro.phase {
+            VersusPhase::Preview {
+                loading_drawn: true,
+            } if elapsed >= LOAD_AT => {
+                // Preserve the ordinary setup/seed/wardrobe path. Keep the
+                // screen non-simulating until the fully loaded panel has shown.
+                self.apply_ui_action(FrameAction::Start(setup.clone()));
+                self.flow.screen = Screen::Stages(setup.mode);
+                self.pending_nav = MenuNav::default();
+                intro.phase = if self.runtime.is_some() {
+                    VersusPhase::Ready { since: None }
+                } else {
+                    if let Some(error) = self.error.take() {
+                        eprintln!("{error}");
+                    }
+                    VersusPhase::Failed
+                };
+            }
+            VersusPhase::Preview { loading_drawn } => *loading_drawn |= loading,
+            VersusPhase::Ready { since } => {
+                let ready = *since.get_or_insert(now);
+                if now - ready >= MIN_READY && elapsed >= MIN_TOTAL {
+                    self.pending_nav = MenuNav::default();
+                    self.discard_ui_edges = true;
+                    self.flow.screen = Screen::Match;
+                    return;
+                }
+            }
+            _ => {}
+        }
+        self.menus.versus = Some(intro);
+        ui.ctx().request_repaint();
+    }
+}
+
+fn draw_versus(
+    ui: &egui::Ui,
+    root: &Path,
+    art: &mut MenuArt,
+    roster: &rokugan_ui::data::RosterData,
+    arenas: &ArenaTable,
+    intro: &VersusIntro,
+    elapsed: f32,
+    loading: bool,
+) {
+    let area = ui.max_rect();
+    let c = Canvas::new(area);
+    let p = ui.painter();
+    p.rect_filled(area, 0, Color32::from_rgb(8, 6, 10));
+    if let Some(tex) = art.get(p, root, Art::VersusPlate(&intro.setup.arena)) {
+        cover(p, tex, area);
+    }
+    let split_at = area.center().x;
+    let skew = area.height() * 0.088;
+    let seam = 7. * c.scale;
+    let tl = pos2(split_at + skew - seam, area.top());
+    let tr = tl + vec2(seam * 2., 0.);
+    let bl = pos2(split_at - skew - seam, area.bottom());
+    let br = bl + vec2(seam * 2., 0.);
+    for (corners, wash) in [
+        (
+            [area.left_top(), tl, bl, area.left_bottom()],
+            Color32::from_rgba_unmultiplied(120, 10, 10, 217),
+        ),
+        ([tl, tr, br, bl], Color32::BLACK),
+        (
+            [tr, area.right_top(), area.right_bottom(), br],
+            Color32::from_rgba_unmultiplied(10, 30, 90, 217),
+        ),
+    ] {
+        p.add(egui::Shape::convex_polygon(
+            corners.to_vec(),
+            wash,
+            egui::Stroke::NONE,
+        ));
+    }
+    let slide = (1. - elapsed / 0.5).clamp(0., 1.).powi(3);
+    for (i, id) in intro.setup.fighters.iter().enumerate() {
+        let right = i == 1;
+        if let Some(tex) = art.get(p, root, Art::VersusBust(id)) {
+            let s = tex.resolution_vec2();
+            let h = 518. * (1. - slide * 0.04);
+            let w = s.x / s.y * h;
+            let x = if right {
+                1254. - w + slide * w * 0.6
+            } else {
+                26. - slide * w * 0.6
+            };
+            portrait(
+                p,
+                tex,
+                c.rect(x, 590. - h, w, h),
+                right,
+                Color32::from_white_alpha((255. * (1. - slide)) as u8),
+            );
+        }
+        if let Some(info) = roster.get(id) {
+            let (x, name_anchor, title_anchor) = if right {
+                (1242., Align2::RIGHT_BOTTOM, Align2::RIGHT_TOP)
+            } else {
+                (38., Align2::LEFT_BOTTOM, Align2::LEFT_TOP)
+            };
+            c.shadow(
+                p,
+                c.rect(x, 610., 0., 0.).min,
+                name_anchor,
+                &info.name,
+                Face::brush(46.),
+                INK,
+                Color32::BLACK,
+            );
+            c.label(
+                p,
+                c.rect(x, 615., 0., 0.).min,
+                title_anchor,
+                info.title,
+                Face::body(16.),
+                DIM,
+            );
+        }
+    }
+    let pop = (1. - elapsed / 0.6).clamp(0., 1.).powi(3);
+    c.shadow(
+        p,
+        c.rect(640., 288., 0., 0.).min,
+        Align2::CENTER_CENTER,
+        "VS",
+        Face::brush(130. * (1. + 2. * pop)),
+        Color32::from_white_alpha((255. * (1. - pop)) as u8),
+        MENU_GLOW.gamma_multiply(0.55 * (1. - pop)),
+    );
+    let arena = arenas
+        .get(&intro.setup.arena)
+        .map_or("Tomb of Iuchiban", |row| row.name);
+    c.label(
+        p,
+        c.rect(640., 668., 0., 0.).min,
+        Align2::CENTER_CENTER,
+        arena,
+        Face::body(18.).track(0.10),
+        INK,
+    );
+    let bar = c.rect(490., 687., 300., 4.);
+    p.rect_filled(bar, 0, Color32::from_gray(51));
+    if matches!(intro.phase, VersusPhase::Ready { .. }) {
+        p.rect_filled(bar, 0, GOLD);
+        c.hint(p, c.rect(640., 641., 0., 0.).min, "Ready", GOLD);
+    } else if matches!(intro.phase, VersusPhase::Failed) {
+        c.hint(
+            p,
+            c.rect(640., 641., 0., 0.).min,
+            "Could not load match · Back",
+            GOLD,
+        );
+    } else if loading {
+        let x = 490. + elapsed.rem_euclid(0.8) / 0.8 * 244.;
+        p.rect_filled(c.rect(x, 687., 56., 4.), 0, GOLD);
+        c.hint(p, c.rect(640., 641., 0., 0.).min, "Loading…", DIM);
+    }
+}
+
+fn colour_key(c: &Canvas, p: &Painter, x: f32, clan: Color32, slot: usize, locked: bool) {
+    // JS .pv .colours: the first swatch uses the clan colour, the three
+    // alternates are HSL(198/248/61, 55%, 58%). Native displays this as a
+    // legend only; it does not intercept native bindings or select a palette.
+    let keys = [["J", "L", ";", "Esc"], [",", "/", "Num0", "Bksp"]][slot];
+    let widths = [[37., 38., 35., 54.], [35., 35., 66., 59.]][slot];
+    let swatches = [
+        clan,
+        Color32::from_rgb(89, 172, 207),
+        Color32::from_rgb(105, 89, 207),
+        Color32::from_rgb(205, 207, 89),
+    ];
+    let mut left = x;
+    for (i, ((key, width), swatch)) in keys.into_iter().zip(widths).zip(swatches).enumerate() {
+        let chip = c.rect(left, 483., width, 24.);
+        p.rect_filled(chip, 0, OUTFIT_FIELD);
+        c.rim(
+            p,
+            chip,
+            1.,
+            if locked && i == 0 {
+                GOLD
+            } else {
+                Color32::from_rgb(74, 58, 42)
+            },
+        );
+        let swatch = if locked && i != 0 {
+            theme::mix(swatch, OUTFIT_FIELD, 0.55)
+        } else {
+            swatch
+        };
+        let box_rect = c.rect(left + 4., 487., 16., 16.);
+        p.rect_filled(box_rect, 0, swatch);
+        c.rim(p, box_rect, 1., Color32::BLACK);
+        c.label(
+            p,
+            c.rect(left + 24., 495., 0., 0.).min,
+            Align2::LEFT_CENTER,
+            key,
+            Face::body(12.),
+            if locked && i != 0 { DIM } else { INK },
+        );
+        left += width + 6.;
+    }
+    c.label(
+        p,
+        c.rect(left + 3., 495., 0., 0.).min,
+        Align2::LEFT_CENTER,
+        "colour · Stock only",
+        Face::body(12.),
+        DIM,
+    );
 }
 
 fn move_notation(input: &str, button: Option<&str>) -> String {

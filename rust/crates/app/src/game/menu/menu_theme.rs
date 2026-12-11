@@ -33,6 +33,8 @@ pub(super) enum Art<'a> {
     Plate(Plate),
     Bust(&'a str),
     TitleBust(&'a str),
+    VersusBust(&'a str),
+    VersusPlate(&'a str),
     Stage(&'a str),
 }
 
@@ -50,6 +52,8 @@ impl MenuArt {
             Art::Bust(id) => format!("menu/bust/{id}"),
             Art::TitleBust(id) => format!("menu/title-bust/{id}"),
             Art::Stage(id) => format!("menu/stage/{id}"),
+            Art::VersusBust(id) => format!("menu/versus/bust/{id}"),
+            Art::VersusPlate(id) => format!("menu/versus/plate/{id}"),
         };
         self.textures
             .entry(label.clone())
@@ -60,6 +64,12 @@ impl MenuArt {
                         (data::bust_path(root, id, "neutral"), 420)
                     }
                     Art::Stage(id) => (data::stage_thumb_path(root, id), 512),
+                    Art::VersusPlate(id) => (data::stage_thumb_path(root, id), 1600),
+                    Art::VersusBust(id) => (
+                        data::bust_path(root, id, "determined")
+                            .or_else(|| data::bust_path(root, id, "neutral")),
+                        640,
+                    ),
                 };
                 let src = image::open(path?).ok()?;
                 let mut pixels = src.thumbnail(limit, limit).into_rgba8();
@@ -111,7 +121,13 @@ fn shade_plate(pixels: &mut image::RgbaImage, plate: Plate) {
                 )
             }
             Plate::Characters => (SCRIM_RGB, SELECT_SCRIM),
-            Plate::Stages => (SCRIM_RGB, STAGE_SCRIM),
+            Plate::Stages => {
+                // Keep the lightning and paved foreground visible, but leave the
+                // stage card and footer text over stable darker edges.
+                let edge = ((x as f32 / w - 0.5).abs() * 2.).powi(2);
+                let floor = (1. - (y as f32 / h - 0.66).abs() / 0.28).max(0.);
+                (SCRIM_RGB, STAGE_SCRIM + 0.045 * edge - 0.06 * floor)
+            }
         };
         for (c, ink) in pixel.0[..3].iter_mut().zip(rgb) {
             *c = ((*c as f32) * (1. - alpha) + ink as f32 * alpha).round() as u8;
@@ -339,13 +355,12 @@ pub(super) fn row_gradient(p: &Painter, rect: Rect, selected: bool) {
 }
 
 pub(super) const MENU_GLOW: Color32 = Color32::from_rgb(255, 106, 74);
-pub(super) const SELECT_HINT: Color32 = Color32::from_rgb(179, 163, 130);
 pub(super) const STAGE_SUB: Color32 = Color32::from_rgb(201, 180, 142);
 pub(super) const CELL_RIM: Color32 = Color32::from_rgb(58, 48, 48);
 pub(super) const STAGE_RIM: Color32 = Color32::from_gray(51);
 pub(super) const STAGE_EMPTY: Color32 = Color32::from_gray(34);
 pub(super) const OUTFIT_FIELD: Color32 = Color32::from_rgb(26, 18, 12);
-pub(super) const TILE_LABEL: Color32 = Color32::from_black_alpha(179);
+pub(super) const TILE_LABEL: Color32 = Color32::from_black_alpha(222);
 pub(super) const TILE_TOP: Color32 = Color32::from_gray(17);
 pub(super) const TILE_BOTTOM: Color32 = Color32::from_rgb(12, 10, 10);
 

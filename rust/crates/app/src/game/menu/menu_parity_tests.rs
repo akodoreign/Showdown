@@ -12,6 +12,15 @@ fn fixture() -> GameApp {
 }
 
 fn frame(app: &mut GameApp, nav: MenuNav, events: Vec<egui::Event>) -> (Vec<String>, usize) {
+    frame_at(app, nav, events, None)
+}
+
+fn frame_at(
+    app: &mut GameApp,
+    nav: MenuNav,
+    events: Vec<egui::Event>,
+    time: Option<f64>,
+) -> (Vec<String>, usize) {
     let ctx = app.ui.context().clone();
     let raw = egui::RawInput {
         screen_rect: Some(egui::Rect::from_min_size(
@@ -19,6 +28,7 @@ fn frame(app: &mut GameApp, nav: MenuNav, events: Vec<egui::Event>) -> (Vec<Stri
             egui::vec2(1280., 720.),
         )),
         events,
+        time,
         ..Default::default()
     };
     let mut out = ctx.run_ui(raw, |ui| app.draw_app_overlay(ui, nav, &[]));
@@ -46,6 +56,19 @@ fn title_draws_painted_plate_and_pointer_takes_mode_cursor() {
     let mut app = fixture();
     let (labels, images) = frame(&mut app, MenuNav::default(), vec![]);
     assert!(labels.iter().any(|s| s == "剣風録"));
+    for title in [
+        "Arcade — Road of Blades",
+        "Versus — 2 Players",
+        "Story Mode",
+        "Wardrobe",
+        "Attract tour",
+        "Quit",
+    ] {
+        assert!(
+            labels.iter().any(|s| s == title),
+            "missing title row {title}"
+        );
+    }
     assert!(
         images >= 3,
         "expected a painted plate and both static travelers"
@@ -71,8 +94,8 @@ fn title_draws_painted_plate_and_pointer_takes_mode_cursor() {
 fn character_grid_moves_by_five_and_keeps_locked_traveler_visible() {
     let mut app = fixture();
     app.apply_ui_action(FrameAction::Navigate(Screen::Characters(Mode::VersusCpu)));
-    let count = travelers().count();
-    let (_, images) = frame(
+    let count = rokugan_sim::data::ROSTER.len();
+    let (grid, images) = frame(
         &mut app,
         MenuNav {
             down: true,
@@ -83,8 +106,12 @@ fn character_grid_moves_by_five_and_keeps_locked_traveler_visible() {
     assert_eq!(
         images,
         1 + count + 2,
-        "expected the filtered tiles, backdrop and both busts"
+        "expected all 15 grid tiles, backdrop and both busts"
     );
+    assert_eq!(grid.iter().filter(|s| *s == "BOSS").count(), 5);
+    assert!(grid.iter().any(|s| s == "Yasurugi"));
+    assert!(grid.iter().any(|s| s == "Num0"));
+    assert!(!grid.iter().any(|s| s.contains("Move: stick") || s == "蟹"));
     assert_eq!(app.menus.cursor, 5);
     frame(
         &mut app,
@@ -119,6 +146,8 @@ fn stage_grid_draws_all_painted_tiles_and_random_respects_unlocks() {
     app.apply_ui_action(FrameAction::Navigate(Screen::Stages(Mode::Versus)));
     let (labels, images) = frame(&mut app, MenuNav::default(), vec![]);
     assert!(labels.iter().any(|s| s == "運"));
+    assert!(labels.iter().any(|s| s == "Random: pick the first tile"));
+    assert!(!labels.iter().any(|s| s.contains("Clear a story chapter")));
     assert!(labels.iter().any(|s| s == "Crab battlements at dusk"));
     assert_eq!(images, 1 + rokugan_render::ARENAS.len());
     frame(
@@ -135,4 +164,168 @@ fn stage_grid_draws_all_painted_tiles_and_random_respects_unlocks() {
     let (unlocked, images) = frame(&mut app, MenuNav::default(), vec![]);
     assert!(unlocked.iter().any(|s| s == "Tomb of Iuchiban"));
     assert_eq!(images, 2 + rokugan_render::ARENAS.len());
+}
+
+#[test]
+fn boss_tiles_are_visible_without_expanding_the_traveler_pool() {
+    let mut app = fixture();
+    app.apply_ui_action(FrameAction::Navigate(Screen::Characters(Mode::Arcade)));
+    let idle = MenuNav::default();
+    let (labels, _) = frame(&mut app, idle, vec![]);
+    assert_eq!(labels.iter().filter(|s| *s == "BOSS").count(), 5);
+    let pos = egui::pos2(420., 516.);
+    frame(
+        &mut app,
+        idle,
+        vec![
+            egui::Event::PointerMoved(pos),
+            egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed: true,
+                modifiers: egui::Modifiers::NONE,
+            },
+        ],
+    );
+    frame(
+        &mut app,
+        idle,
+        vec![egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed: false,
+            modifiers: egui::Modifiers::NONE,
+        }],
+    );
+    assert_eq!(app.menus.cursor, 0);
+    assert!(app.flow.road.is_none());
+    frame(&mut app, MenuNav { up: true, ..idle }, vec![]);
+    assert_eq!(
+        app.menus.cursor, 5,
+        "keyboard must wrap among the two playable rows"
+    );
+}
+
+#[test]
+fn stage_confirm_presents_versus_and_loading_before_combat() {
+    let mut app = fixture();
+    let mode = Mode::VersusCpu;
+    let idle = MenuNav::default();
+    app.apply_ui_action(FrameAction::Navigate(Screen::Stages(mode)));
+    app.menus.fighters = ["natsuko".into(), "haruki".into()];
+    frame_at(
+        &mut app,
+        MenuNav {
+            right: true,
+            confirm: true,
+            ..idle
+        },
+        vec![],
+        Some(10.),
+    );
+    assert!(
+        app.runtime.is_none(),
+        "stage confirmation must not block on the loader before VS is drawn"
+    );
+    assert!(!app.flow.sim_active());
+    let (opening, art) = frame_at(&mut app, idle, vec![], Some(10.5));
+    for item in ["VS", "Hiruma Natsuko", "Isawa Haruki", "The Kaiu Wall"] {
+        assert!(opening.iter().any(|s| s == item), "missing VS label {item}");
+    }
+    assert_eq!(art, 3, "arena plate plus two portraits");
+    let (loading, _) = frame_at(&mut app, idle, vec![], Some(10.65));
+    assert!(loading.iter().any(|s| s == "Loading…"));
+    assert!(
+        app.runtime.is_none(),
+        "a loading frame must draw before synchronous startup"
+    );
+    frame_at(&mut app, idle, vec![], Some(10.85));
+    assert!(app.runtime.is_some());
+    assert!(
+        !app.flow.sim_active(),
+        "loaded runtime must not tick behind the transition"
+    );
+    let (ready, _) = frame_at(&mut app, idle, vec![], Some(11.));
+    assert!(ready.iter().any(|s| s == "Ready"));
+    frame_at(&mut app, idle, vec![], Some(12.61));
+    assert_eq!(app.flow.screen, Screen::Match);
+    assert_eq!(app.flow.setup.as_ref().unwrap().arena, "kaiu_wall");
+    assert_eq!(app.runtime.as_ref().unwrap().m.pf, 0.);
+}
+
+#[test]
+fn hud_lethal_ko_draws_the_high_brush_without_a_center_panel() {
+    let mut app = fixture();
+    app.apply_ui_action(FrameAction::Start(MatchSetup {
+        mode: Mode::Versus,
+        fighters: ["natsuko".into(), "haruki".into()],
+        outfits: [None, None],
+        arena: "kaiu_wall".into(),
+    }));
+    let bout = &mut app.runtime.as_mut().unwrap().m;
+    bout.f[1].hp = 0.;
+    let mut hooks = TickHooks::new(
+        Some(AudioMatchHooks::new(&mut app.engine)),
+        &mut app.hud,
+        &mut app.counts,
+        0,
+    );
+    bout.ko(0, 1, None, &mut hooks);
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280., 720.));
+    let flash = |app: &mut GameApp, settings: &Settings| {
+        app.ui.render(&AppFlow {
+            screen: Screen::Match,
+            bout: app.runtime.as_ref().map(|rt| &rt.m),
+            settings: Some(settings),
+            ..Default::default()
+        });
+        let mut out = app.ui.take_output().unwrap();
+        let hit = out.shapes.iter().any(|s| matches!(&s.shape, egui::Shape::Rect(r) if r.rect == screen && r.fill.a() > 200 && r.fill.r() == r.fill.g()));
+        out.textures_delta.clear();
+        hit
+    };
+    let off: Settings =
+        serde_json::from_value(serde_json::json!({"video": {"screen_flash": false}})).unwrap();
+    let flashed = flash(&mut app, &Settings::default());
+    let opted_out = !flash(&mut app, &off);
+    for _ in 0..25 {
+        app.sim_tick();
+    }
+    let bout = &app.runtime.as_ref().unwrap().m;
+    app.ui.render(&AppFlow {
+        screen: Screen::Match,
+        bout: Some(bout),
+        ..Default::default()
+    });
+    let mut out = app.ui.take_output().unwrap();
+    let center = screen.center();
+    let mut brush = egui::Rect::NOTHING;
+    let mut wash = false;
+    let mut centered = None;
+    for entry in &out.shapes {
+        match &entry.shape {
+            egui::Shape::Text(g) if g.galley.job.text == "一本！ Ippon!" => {
+                brush = brush.union(g.visual_bounding_rect());
+            }
+            egui::Shape::Rect(r) if r.rect == screen && r.fill.a() > 0 => wash = true,
+            egui::Shape::Rect(r) if r.rect.contains(center) && r.rect.width() < screen.width() => {
+                centered = Some(r.rect);
+            }
+            _ => {}
+        }
+    }
+    out.textures_delta.clear();
+    assert!(
+        centered.is_none(),
+        "a panel still covers the fighters at screen center: {centered:?}"
+    );
+    assert!(
+        brush.is_positive() && brush.top() >= 75. && brush.bottom() <= 225.,
+        "Ippon ink must stay in the upper strip (including the Latin descenders): {brush:?}"
+    );
+    assert!(wash, "the slow-motion wash must be separate from the brush");
+    assert!(
+        flashed && opted_out,
+        "the first KO frame must flash only when enabled"
+    );
 }

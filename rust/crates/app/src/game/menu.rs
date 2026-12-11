@@ -26,6 +26,7 @@ pub(super) struct Menus {
     fighters: [String; 2],
     painted: menu_theme::MenuArt,
     stage_rng: Option<rokugan_sim::rng::Rng>,
+    versus: Option<painted::VersusIntro>,
     wardrobe: wardrobe::WardrobeMenu,
     story_ui: StoryUi,
     road_unavailable: bool,
@@ -85,8 +86,11 @@ mod tests {
         let fighter = travelers().next().unwrap().fighter;
         let look = app.ui.outfits().outfits_for(fighter)[0].id.clone();
         let ctx = app.ui.context().clone();
-        let frame = |app: &mut GameApp, nav| {
-            let mut output = ctx.run_ui(egui::RawInput::default(), |ui| app.app_menu(ui, nav));
+        let mut t = 0.;
+        let mut frame = |app: &mut GameApp, nav| {
+            t += 1.;
+            let raw = egui::RawInput { time: Some(t), ..Default::default() };
+            let mut output = ctx.run_ui(raw, |ui| app.app_menu(ui, nav));
             output.textures_delta.clear(); // no painter in this CPU test
             assert!(!output.shapes.is_empty());
         };
@@ -105,7 +109,11 @@ mod tests {
         app.apply_ui_action(FrameAction::Navigate(Screen::Characters(Mode::Training)));
         frame(&mut app, confirm);
         frame(&mut app, confirm);
-        frame(&mut app, confirm); // stage confirm runs the CPU-only loader
+        frame(&mut app, confirm); // stage confirm queues the VS screen
+        for _ in 0..5 {
+            frame(&mut app, MenuNav::default());
+        }
+        assert_eq!(app.flow.screen, Screen::Match);
         let setup = app.flow.setup.as_ref().unwrap();
         assert_eq!(setup.fighters[0], fighter);
         assert_eq!(setup.outfits, [Some(look.clone()), None]);
@@ -143,6 +151,9 @@ impl GameApp {
     }
 
     pub(super) fn apply_ui_action(&mut self, action: FrameAction) {
+        if matches!(action, FrameAction::Navigate(_) | FrameAction::Quit) {
+            self.menus.versus = None;
+        }
         if matches!(action, FrameAction::Navigate(Screen::Tour)) {
             // An egui click/key can select Tour on a redraw with no fixed
             // ticks. That input belongs to the title, not the next Tour tick.
@@ -397,6 +408,7 @@ impl GameApp {
         match self.flow.screen {
             Screen::Title => self.title_menu(ui, nav),
             Screen::Characters(mode) => self.choose_fighter(ui, nav, mode),
+            Screen::Stages(_) if self.menus.versus.is_some() => self.versus_intro(ui, nav),
             Screen::Stages(mode) => self.choose_stage(ui, nav, mode),
             Screen::Wardrobe => self.wardrobe(ui, nav),
             _ => {}
@@ -414,8 +426,8 @@ impl GameApp {
             Menu::Title => {
                 let mut entries = vec![
                     "Story Mode",
-                    "Arcade · Road of Blades",
-                    "Versus · Two players",
+                    "Arcade — Road of Blades",
+                    "Versus — 2 Players",
                     "Versus CPU",
                     "Training Dojo",
                     "Wardrobe",

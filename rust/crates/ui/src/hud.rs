@@ -9,6 +9,14 @@ impl Ui {
         };
         let screen = root.max_rect();
         let p = root.painter();
+        let ko = KoCue::from_bout(bout);
+        if let Some(ko) = ko {
+            ko.wash(
+                p,
+                screen,
+                flow.settings.is_none_or(|s| s.video.screen_flash),
+            );
+        }
         let width = ((screen.width() - 90.) * 0.5).clamp(1.0, 540.0);
         let top = screen.min.y + 25.;
         let center = screen.center().x;
@@ -136,11 +144,6 @@ impl Ui {
             }
             "intro" => Some(format!("ROUND {}", bout.round)),
             "fight" if (100.0..116.0).contains(&bout.pf) => Some("FIGHT".into()),
-            "ko" => Some(if bout.ko_winner.is_some() {
-                "K.O.".into()
-            } else {
-                "DRAW".into()
-            }),
             _ => None,
         };
         if let Some(banner) = banner {
@@ -153,6 +156,9 @@ impl Ui {
                 theme::brush(48.),
                 theme::GOLD,
             );
+        }
+        if let Some(ko) = ko {
+            ko.brush(p, screen);
         }
     }
     pub(crate) fn match_actions(
@@ -234,6 +240,167 @@ impl Ui {
         action
     }
 }
+// CSS .announce.ko / @keyframes ann, brush. pf stalls during hitstop
+// and advances only every third slow tick; reconstruct display time from
+// the three existing sim clocks, without advancing or mutating the bout.
+#[derive(Clone, Copy)]
+struct KoCue {
+    time: f32,
+    lethal: bool,
+}
+
+impl KoCue {
+    fn from_bout(bout: &Match) -> Option<Self> {
+        if bout.phase != "ko" {
+            return None;
+        }
+        let lethal = bout.opts.timer <= 0. || bout.clock > 0.;
+        let elapsed = if !lethal {
+            bout.pf
+        } else if bout.hitstop > 0. {
+            26. - bout.hitstop
+        } else if bout.slow > 0. {
+            146. - bout.slow
+        } else {
+            146. + (bout.pf - 40.).max(0.)
+        };
+        Some(Self {
+            time: elapsed.max(0.) as f32 / 60.,
+            lethal,
+        })
+    }
+
+    fn wash(self, p: &egui::Painter, screen: Rect, flash: bool) {
+        if !self.lethal {
+            return;
+        }
+        // The native compositor receives an already combined 3D scene.
+        // Treat dimming as a scene wash under vitals, not a badge/panel over
+        // the fighters. A backdrop-only mask would need a renderer seam.
+        let slow_end = 146. / 60.;
+        let dim = if self.time < slow_end {
+            1. - (-self.time * 10.).exp()
+        } else {
+            (1. - (self.time - slow_end) / 0.28).max(0.).powi(2)
+        };
+        if dim > 0. {
+            p.rect_filled(
+                screen,
+                0,
+                Color32::from_rgba_unmultiplied(36, 4, 7, (82. * dim) as u8),
+            );
+        }
+        if flash && self.time < 0.35 {
+            let alpha = 0.9 * (1. - self.time / 0.35).powi(2);
+            p.rect_filled(
+                screen,
+                0,
+                Color32::from_white_alpha((255. * alpha).round() as u8),
+            );
+        }
+    }
+
+    fn brush(self, p: &egui::Painter, screen: Rect) {
+        let enter = (self.time / 0.21).clamp(0., 1.);
+        let exit = ((1.4 - self.time) / 0.28).clamp(0., 1.);
+        let alpha = (1. - (1. - enter).powi(3)) * exit;
+        if alpha <= 0. {
+            return;
+        }
+        let grow = 1. - (1. - (self.time / 0.35).clamp(0., 1.)).powi(3);
+        // The native fight framing is tighter than JS (heads sit higher).
+        // Keep the brush/text in the strip immediately below the clock.
+        let rect = Rect::from_min_size(
+            screen.min + screen.size() * vec2(0.08, 0.135),
+            screen.size() * vec2(0.84, 0.136),
+        );
+        p.add(egui::Shape::mesh(ko_brush_mesh(rect, grow, alpha)));
+        let scale = (screen.width() / 1280.).min(screen.height() / 720.);
+        let size = 110. * scale * (1. + 1.2 * (1. - enter).powi(3));
+        let at = pos2(screen.center().x, screen.top() + screen.height() * 0.198);
+        let text = if self.lethal {
+            "一本！ Ippon!"
+        } else {
+            "Time!"
+        };
+        let font = theme::brush(size);
+        for (x, y) in [(-3., 1.), (3., 1.), (0., -3.), (0., 4.)] {
+            p.text(
+                at + vec2(x, y) * scale,
+                Align2::CENTER_CENTER,
+                text,
+                font.clone(),
+                Color32::from_rgba_unmultiplied(129, 15, 7, (105. * alpha) as u8),
+            );
+        }
+        p.text(
+            at,
+            Align2::CENTER_CENTER,
+            text,
+            font,
+            Color32::from_white_alpha((255. * alpha) as u8),
+        );
+    }
+}
+
+fn ko_brush_mesh(r: Rect, grow: f32, opacity: f32) -> egui::Mesh {
+    // The clip polygon's upper/lower outlines plus the CSS gradient stops.
+    const TOP: [(f32, f32); 5] = [
+        (0., 0.30),
+        (0.06, 0.08),
+        (0.40, 0.14),
+        (0.70, 0.),
+        (1., 0.22),
+    ];
+    const BOTTOM: [(f32, f32); 6] = [
+        (0., 0.30),
+        (0.02, 1.),
+        (0.20, 0.84),
+        (0.60, 0.92),
+        (0.96, 0.70),
+        (1., 0.22),
+    ];
+    const FADE: [(f32, f32); 6] = [
+        (0., 0.),
+        (0.03, 0.),
+        (0.08, 0.85),
+        (0.70, 0.85),
+        (0.85, 0.5),
+        (0.97, 0.),
+    ];
+    fn lerp(points: &[(f32, f32)], at: f32) -> f32 {
+        for segment in points.windows(2) {
+            let [(a, y), (b, z)] = [segment[0], segment[1]];
+            if at <= b {
+                return y + (z - y) * ((at - a) / (b - a)).clamp(0., 1.);
+            }
+        }
+        points.last().unwrap().1
+    }
+    let mut mesh = egui::Mesh::default();
+    for (i, x) in [
+        0., 0.02, 0.03, 0.06, 0.08, 0.20, 0.40, 0.60, 0.70, 0.85, 0.96, 0.97, 1.,
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        for outline in [&TOP[..], &BOTTOM[..]] {
+            let y = lerp(outline, x);
+            let a = lerp(&FADE, x + (y - 0.5) * 0.017);
+            mesh.colored_vertex(
+                pos2(r.left() + r.width() * x * grow, r.top() + r.height() * y),
+                Color32::from_rgba_unmultiplied(150, 10, 10, (255. * a * opacity) as u8),
+            );
+        }
+        if i > 0 {
+            let a = 2 * (i as u32 - 1);
+            mesh.add_triangle(a, a + 1, a + 2);
+            mesh.add_triangle(a + 1, a + 3, a + 2);
+        }
+    }
+    mesh
+}
+
 fn meter(p: &egui::Painter, r: Rect, value: f32, reverse: bool, tint: Color32) {
     p.rect_filled(r, 3, theme::PANEL_DEEP);
     let w = r.width() * value.clamp(0., 1.);

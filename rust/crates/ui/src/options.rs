@@ -10,6 +10,7 @@ pub struct Video {
     pub resolution: [u32; 2],
     pub vsync: bool,
     pub shadows: bool,
+    pub screen_flash: bool,
 }
 impl Default for Video {
     fn default() -> Self {
@@ -18,6 +19,7 @@ impl Default for Video {
             resolution: [1280, 720],
             vsync: true,
             shadows: true,
+            screen_flash: true,
         }
     }
 }
@@ -50,7 +52,7 @@ const RES: [[u32; 2]; 5] = [
     [1920, 1080],
     [2560, 1440],
 ];
-const FIXED: usize = 11;
+const FIXED: usize = 12;
 impl Ui {
     pub(crate) fn options(
         &mut self,
@@ -147,6 +149,10 @@ impl Ui {
         if hit || d != 0 {
             v.shadows = !v.shadows;
         }
+        let (hit, d) = activate(ui, 4, format!("Screen flash  ·  {}", yes(v.screen_flash)).into());
+        if hit || d != 0 {
+            v.screen_flash = !v.screen_flash;
+        }
         ui.heading("Audio");
         let a = &mut self.settings.audio;
         for (i, (name, value)) in [
@@ -160,7 +166,7 @@ impl Ui {
         {
             let (hit, d) = activate(
                 ui,
-                i + 4,
+                i + 5,
                 format!("{name}  ·  {:.0}%", *value * 100.).into(),
             );
             if hit || d != 0 {
@@ -173,7 +179,7 @@ impl Ui {
         }
         let (hit, d) = activate(
             ui,
-            8,
+            9,
             format!("Voice language  ·  {:?}", a.voice_lang).into(),
         );
         if hit || d != 0 {
@@ -185,7 +191,7 @@ impl Ui {
         let input = &mut self.settings.input;
         let (hit, d) = activate(
             ui,
-            9,
+            10,
             format!("Pad preset  ·  {:?}", input.pad_preset).into(),
         );
         if hit || d != 0 {
@@ -197,7 +203,7 @@ impl Ui {
             input.pad_preset =
                 presets[cycle(i, d, hit, if input.custom_pad.is_some() { 3 } else { 2 })];
         }
-        let (hit, _) = activate(ui, 10, "Reset keyboard bindings".into());
+        let (hit, _) = activate(ui, 11, "Reset keyboard bindings".into());
         if hit {
             input.keys_p1.clear();
             input.keys_p2.clear();

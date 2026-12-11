@@ -112,10 +112,19 @@ fn title_layout_and_scripted_options_click() {
         ..Default::default()
     };
     assert!(matches!(ui.render(&flow), FrameAction::None)); // toggle fullscreen
+    flow.nav = MenuNav { down: true, ..Default::default() };
+    for _ in 0..4 {
+        ui.render(&flow); // navigate to Screen flash in the Video section
+    }
+    flow.nav = MenuNav { confirm: true, ..Default::default() };
+    assert!(matches!(ui.render(&flow), FrameAction::None)); // disable flash
     flow.nav = MenuNav {
         up: true,
         ..Default::default()
     };
+    for _ in 0..4 {
+        ui.render(&flow); // return to Display
+    }
     ui.render(&flow); // wrap to Back
     ui.render(&flow); // Apply
     flow.nav = MenuNav {
@@ -126,8 +135,10 @@ fn title_layout_and_scripted_options_click() {
         panic!("expected settings commit");
     };
     assert!(settings.video.fullscreen);
+    assert!(!settings.video.screen_flash);
     let json = serde_json::to_string(&settings).unwrap();
     let round_trip: rokugan_ui::Settings = serde_json::from_str(&json).unwrap();
+    assert!(!round_trip.video.screen_flash);
     assert_eq!(round_trip.audio, settings.audio);
 }
 
@@ -144,7 +155,8 @@ fn rebinding_ignores_reserved_key_and_applies_physical_key() {
         },
         ..Default::default()
     };
-    for _ in 0..11 {
+    // The new Screen flash row lives before the input bindings.
+    for _ in 0..12 {
         ui.render(&flow);
     }
     flow.nav = MenuNav {
