@@ -39,6 +39,18 @@ For the live batch, review `runs/<timestamp>/batch-report.json`, each `job.log`,
 
 Table 1 in the original CVPR paper reports about **0.5 s on an 8k-vertex test mesh**; that is not a cold v2 CLI, FBX export or strip benchmark.[6] The README's A100 80G setting is for **training**, not an inference requirement or promise.[2] No local inference time or peak RAM/VRAM is claimed. The first successful runs record elapsed seconds, Windows peak process working set and PyTorch peak allocated/reserved memory; the latter excludes other GPU processes/driver allocation. The 12 GB RTX 5070 shares memory with Basalt: the batch admits one job at a time only after at least **10,500 MiB free VRAM**, **10 GiB available physical RAM** via `GlobalMemoryStatusEx`, and no cargo/rustc/nvcc/MSVC compiler/linker. It retries a busy Basalt unload and wakes by API on exit, including errors. An OOM is still possible. Do not kill Basalt or start another heavy build to work around a failed admission check.
 
+## GPU acceptance run (2026-12-11)
+
+The first full batch (`runs/20261211-104238`, RTX 5070 shared with Basalt via the batch-while-asleep pattern) completed 3/3 jobs, `verified_skin_joints=65` each, peak process working set ~3.8 GB, PyTorch reserved 2.84 GB, `motion-qa.json` clean (no large-step flags). Inference elapsed: natsuko_base 18.2 s, shared_male_source 74.3 s, persimmon horse 12.4 s.
+
+Vision review of the QA strips (`strip.png`, six sampled frames each):
+
+- **natsuko_base — PASS.** Limbs connected, no exploded/inverted vertices or spikes, feet grounded, coherent fighting idle on all six frames; only mild armpit shading pinch (normal skinning).
+- **shared_male_source — PASS.** Same criteria clean on all six frames.
+- **setpiece_persimmon_horse_00001_ — FAIL.** The tail/hind region collapses into flat blade-like spikes in every frame; frame 118.8f shows a detached floating hoof and a mis-aimed hind limb; frame 158.4f bends a limb backwards toward the head with the body tilted off the ground.
+
+Verdict: MIA v2 auto-rig is production-ready for **humanoid** meshes only. Quadruped/set-piece meshes need a different rig path (hand-painted weights, repair of the MIA output under `mixamo-motion-qa`, or a bespoke rig) before they can ship as scenery — do not feed their `animated.glb` straight into a stage.
+
 ## Sources
 
 [2] https://github.com/jasongzy/Make-It-Animatable/tree/v2
