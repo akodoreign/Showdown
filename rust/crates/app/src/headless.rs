@@ -141,11 +141,25 @@ pub fn run_smoke(cli: &Cli) -> Result<SmokeReport, String> {
         }
     }
 
+    // Headless witness only: `on` records the natural mix; `off` changes only
+    // the uploaded color factor, not the runtime or selected replay tick.
+    let dim_witness = match std::env::var("ROKUGAN_SMOKE_ARENA_DIM").as_deref() {
+        Ok("on") => Some(true),
+        Ok("off") => Some(false),
+        Ok(_) => return Err("ROKUGAN_SMOKE_ARENA_DIM: expected on or off".into()),
+        Err(_) => None,
+    };
+    if let Some(on) = dim_witness {
+        notes.push(format!("arena dim: mode={} factor={:.9} freeze={} hitstop={} slow={} super_finish={}",
+            if on { "on" } else { "off" }, if on { rt.arena_dim() } else { 0.0 },
+            rt.m.freeze, rt.m.hitstop, rt.m.slow, rt.m.super_finish));
+    }
     let mut png = None;
     if let (Some(r), Some(path)) = (renderer.as_mut(), cli.png.as_ref()) {
         let camera = rt.smoke_camera(r.aspect());
         let (instances, _) = rt.render_instances();
-        let scene = rt.scene(camera, &instances, ticks as f32 / 60.0);
+        let mut scene = rt.scene(camera, &instances, ticks as f32 / 60.0);
+        if dim_witness == Some(false) { scene.environment.paint_dim = 0.0; }
         match r.render_to_png_with_steppe(&scene, path, rt.steppe_frame().as_ref()) {
             Ok(img) => {
                 png = Some(path.clone());

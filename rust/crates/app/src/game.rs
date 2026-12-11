@@ -363,7 +363,8 @@ impl GameApp {
                 outfits.map(|picks| (self.ui.outfits(), picks)))
         };
         match res {
-            Ok(rt) => {
+            Ok(mut rt) => {
+                if self.flow.story.is_some() { rt.disable_arena_dim(); }
                 self.runtime = Some(rt);
             }
             Err(e) => self.error = Some(format!("match start: {e}")),

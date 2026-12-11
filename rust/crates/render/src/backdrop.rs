@@ -6,6 +6,22 @@ use image::{GrayImage, ImageFormat};
 
 use crate::{assets::TextureImage, gpu::RenderError};
 
+/// Frozen JS `arena.js` flash easing, evaluated once per 60 Hz presentation
+/// tick from the POST-step counters (including held ticks). No draw-side clock.
+#[derive(Debug, Default)]
+pub struct ArenaDim(f64);
+
+impl ArenaDim {
+    pub fn advance(&mut self, frozen: bool, ko_slow: bool) {
+        let target = if frozen { 0.75 } else if ko_slow { 0.55 } else { 0.0 };
+        self.0 += (target - self.0) * (10.0 / 60.0);
+    }
+
+    pub fn factor(&self) -> f32 {
+        self.0 as f32
+    }
+}
+
 pub struct PaintedBackdrop {
     pub(crate) paint: TextureImage,
     pub(crate) depth: GrayImage,

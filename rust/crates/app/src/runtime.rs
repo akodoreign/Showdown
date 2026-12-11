@@ -15,7 +15,7 @@ use rokugan_anim::library::MotionLibrary;
 use rokugan_anim::pose::PoseFrame;
 use rokugan_render::arenas::{ArenaDef, Environment, arena_def};
 use rokugan_render::assets::{ArenaAsset, ArenaSubmesh, FighterAsset, LaneSupport, StaticVertex, TextureImage};
-use rokugan_render::backdrop::{FarEffectFrame, StageBackdrop};
+use rokugan_render::backdrop::{ArenaDim, FarEffectFrame, StageBackdrop};
 use rokugan_render::camera::{Camera, FightCamera, FighterFrame, Framing, frame_fighters};
 use rokugan_render::garment::FallState;
 use rokugan_render::gpu::{ArenaId, FighterId, FighterInstance, FrameScene, Renderer};
@@ -127,6 +127,7 @@ pub struct MatchRuntime {
     /// Seconds of animation time (drives the fallback pose).
     anim_t: f32,
     far_effect_ticks: u64,
+    arena_dim: Option<ArenaDim>,
     tomb_wake: f32,
     blood_script: blood_script::BloodScript,
     scenery_half: f32,
@@ -456,9 +457,11 @@ impl MatchRuntime {
         // presentation and the diorama both an opt-in switch and the automatic
         // fallback. Retain only a CPU support index after uploading the mesh.
         let mut steppe = None;
+        let mut arena_dim = None;
         let (arena_id, environment, scenery_half, floor) = match p.arena.and_then(arena_def) {
             Some(def) => {
                 let res = catalog_stage(p.root, def, p.stage_mode);
+                if res.art.is_some() && boss.is_none() { arena_dim = Some(ArenaDim::default()); }
                 for warning in &res.warnings { eprintln!("{warning}"); }
                 if def.id == STEPPE_ID && matches!(res.art, Some(StageBackdrop::Layered(_))) {
                     steppe = Some(Steppe::new(&setpieces));
@@ -523,6 +526,7 @@ impl MatchRuntime {
             camera,
             anim_t: 0.0,
             far_effect_ticks: 0,
+            arena_dim,
             tomb_wake: 0.0,
             blood_script: blood_script::BloodScript::new(p.seed),
             scenery_half,
@@ -609,6 +613,11 @@ impl MatchRuntime {
         self.setpieces.begin_step(paused);
         let mut hooks = ObserveHooks::new(hooks, (!paused).then_some(&mut self.setpieces));
         step(&mut self.m, &mut hooks);
+        // Independent of the suspended far-effects clock: JS eases even on
+        // held frames and reads the counters after they have decremented.
+        if let Some(dim) = &mut self.arena_dim {
+            dim.advance(self.m.freeze > 0.0, self.m.phase == "ko" && self.m.slow > 0.0);
+        }
         self.advance_drops();
         if !hold_blood_script {
             self.blood_script.advance(&self.m, self.floor.as_ref());
@@ -771,9 +780,18 @@ impl MatchRuntime {
         (out, body_count)
     }
 
+    pub(crate) fn disable_arena_dim(&mut self) {
+        self.arena_dim = None;
+    }
+
+    pub(crate) fn arena_dim(&self) -> f32 {
+        self.arena_dim.as_ref().map_or(0.0, ArenaDim::factor)
+    }
+
     /// Assemble a renderable scene from an advanced camera + built instances.
     pub fn scene<'a>(&'a self, camera: Camera, instances: &'a [FighterInstance<'a>], time: f32) -> FrameScene<'a> {
         let mut environment = self.environment;
+        environment.paint_dim = self.arena_dim();
         if self.steppe.is_some() {
             let light = self.setpieces.time_of_day().lighting();
             environment.key_color *= light.key_rgb;

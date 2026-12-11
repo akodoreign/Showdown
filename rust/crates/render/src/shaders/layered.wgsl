@@ -78,6 +78,6 @@ fn fs_layered(in: SkyOut) -> PaintedOut {
     } else {
         color = max((mix(gray, color, 1.12) - 0.5) * 1.06 + 0.5, vec3<f32>(0.0));
     }
-    out.color = vec4<f32>(apply_blood_mist(color * shade, world), 1.0);
+    out.color = vec4<f32>(apply_blood_mist(apply_arena_dim(color, gray.x, 0.05) * shade, world), 1.0);
     return out;
 }

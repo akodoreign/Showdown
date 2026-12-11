@@ -80,6 +80,9 @@ pub struct Environment {
     /// Strength of direct lighting on the arena's baked-light textures
     /// (0 = unlit albedo, 1 = fully lit like the fighters).
     pub arena_lit: f32,
+    /// Dramatic color mix for the painted plate and floor only (0 = off).
+    /// This does not change lights, fog, exposure or fighter shading.
+    pub paint_dim: f32,
 }
 
 impl Environment {
@@ -125,6 +128,7 @@ impl Environment {
             exposure: if night { 1.25 } else if dark { 1.1 } else { 1.0 },
             fighter_light: if night { 1.35 } else if dark { 1.15 } else { 1.0 },
             arena_lit: 0.65,
+            paint_dim: 0.0,
         }
     }
 }

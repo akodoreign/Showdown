@@ -49,6 +49,67 @@ fn far_effect_clock_holds_during_freeze_hitstop_and_ko_slow() {
 }
 
 #[test]
+fn arena_dim_tracks_post_step_freeze_and_ordinary_ko_during_held_ticks() {
+    let root = app_root().unwrap();
+    let motion = motion_root(&root);
+    let mut hud = HudState::default();
+    let mut counts = Counts::default();
+    let mut hooks = TickHooks::<kira::DefaultBackend>::new(None, &mut hud, &mut counts, 0);
+    let mut start = |stage_mode| MatchRuntime::start(StartParams {
+        root: &root,
+        motion_root: &motion,
+        fighters: ["natsuko".into(), "haruki".into()],
+        arena: Some("kakita_garden"),
+        stage_mode,
+        seed: 1,
+        difficulty: 2.0,
+        cpu: [false, false],
+        training: Training::Off,
+        renderer: None,
+        aspect: 16.0 / 9.0,
+    }, &mut hooks).unwrap();
+    let mut rt = start(StageMode::Painted);
+    let mut diorama = start(StageMode::Diorama);
+    let sample = |rt: &MatchRuntime, t| rt.scene(Camera::default(), &[], t).environment.paint_dim;
+    let assert_mix = |rt: &MatchRuntime, expected: f32| {
+        let mix = sample(rt, 0.0);
+        assert!((mix - expected).abs() < 1e-6, "got {mix}, expected {expected}");
+        assert_eq!(mix.to_bits(), sample(rt, 123.0).to_bits());
+    };
+    let mut step = |rt: &mut MatchRuntime| rt.tick(&mut NullInput, &mut hooks);
+
+    step(&mut rt);
+    assert_eq!(sample(&rt, 0.0), 0.0);
+    rt.m.phase = "ko";
+    rt.m.freeze = 2.0;
+    rt.m.hitstop = 1.0;
+    rt.m.slow = 2.0;
+    assert!(!rt.m.super_finish); // Dim is not conditional on a super lethal move.
+    step(&mut rt);
+    assert_eq!((rt.m.freeze, rt.m.hitstop, rt.m.slow), (1.0, 1.0, 2.0));
+    assert_mix(&rt, 0.125);
+    step(&mut rt); // Last held freeze tick: post-step freeze == 0.
+    assert_mix(&rt, 0.195_833_33);
+    step(&mut rt); // Hitstop expires, but KO dim already ramps.
+    assert_eq!((rt.m.hitstop, rt.m.slow), (0.0, 2.0));
+    assert_mix(&rt, 0.254_861_12);
+    step(&mut rt); // Slow 2 -> 1, skips full combat.
+    assert_mix(&rt, 0.304_050_92);
+    step(&mut rt); // Slow 1 -> 0, begins release while phase is still KO.
+    assert_eq!((rt.m.phase, rt.m.slow), ("ko", 0.0));
+    assert_mix(&rt, 0.253_375_77);
+    for _ in 0..8 { step(&mut rt); }
+    assert!(sample(&rt, 0.0) < 0.06);
+
+    rt.disable_arena_dim();
+    for outside in [&mut rt, &mut diorama] {
+        outside.m.freeze = 48.0;
+        step(outside);
+        assert_eq!(sample(outside, 0.0), 0.0);
+    }
+}
+
+#[test]
 fn catalog_painted_ladder_and_explicit_diorama_use_the_right_floor() {
     use std::fs;
     struct Fixture(std::path::PathBuf);

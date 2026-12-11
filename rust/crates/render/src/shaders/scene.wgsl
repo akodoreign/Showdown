@@ -22,6 +22,7 @@ struct Frame {
     lane: vec4<f32>,            // x: lane z, y: lane y, z: enabled, w: debug view (1 = shadow term)
     contacts: array<vec4<f32>, 4>, // fighter feet xyz, w: radius (0 = unused)
     blood_mist: vec4<f32>,      // story boss feet xyz, w: enabled
+    stage_paint: vec4<f32>,    // x: arena dim mix, unused yzw
 };
 
 struct Draw {

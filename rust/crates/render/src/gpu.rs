@@ -117,6 +117,8 @@ pub struct FrameUniform {
     pub contacts: [[f32; 4]; MAX_CONTACTS],
     /// Story mist origin in world space; w = 0 when no effect is requested.
     pub blood_mist: [f32; 4],
+    /// x = painted stage dim; yzw reserved for uniform alignment.
+    pub stage_paint: [f32; 4],
 }
 
 /// Fighters that get a contact shadow blob.
@@ -157,6 +159,7 @@ impl FrameUniform {
             lane: [LANE_Z, LANE_Y, if lane_cut { 1.0 } else { 0.0 }, 0.0],
             contacts: [[0.0; 4]; MAX_CONTACTS],
             blood_mist: [0.0; 4],
+            stage_paint: [env.paint_dim, 0.0, 0.0, 0.0],
         }
     }
 }
@@ -1232,9 +1235,49 @@ mod tests {
 
     #[test]
     fn frame_uniform_matches_wgsl_layout() {
-        // 3 mat4 + 15 vec4 + 4 contacts, no padding (matches `Frame` in scene.wgsl).
-        assert_eq!(std::mem::size_of::<FrameUniform>(), 3 * 64 + 15 * 16 + 4 * 16 + 16);
+        // 3 mat4 + 17 vec4 + 4 contacts, no padding (matches `Frame` in scene.wgsl).
+        assert_eq!(std::mem::size_of::<FrameUniform>(), 3 * 64 + 17 * 16 + 4 * 16);
         assert_eq!(DRAW_UNIFORM_BYTES, 8272);
+        let mut env = Environment::neutral();
+        let upload = |env: &Environment| {
+            FrameUniform::new(&Camera::default(), 1.0, env, Mat4::IDENTITY, 0.0, true).stage_paint
+        };
+        assert_eq!(upload(&env), [0.0; 4]);
+        env.paint_dim = 0.55;
+        assert_eq!(upload(&env), [0.55, 0.0, 0.0, 0.0]);
+    }
+
+    #[test]
+    fn arena_dim_is_reachable_from_only_the_painted_fragment_entries() {
+        use wgpu::naga::{Statement, front::wgsl::parse_str, valid};
+        let shader = parse_str(&steppe::shader_source()).unwrap();
+        valid::Validator::new(valid::ValidationFlags::all(), valid::Capabilities::default())
+            .validate(&shader).unwrap();
+        let (dim, _) = shader.functions.iter()
+            .find(|(_, f)| f.name.as_deref() == Some("apply_arena_dim"))
+            .expect("the stage pipeline must provide the KO color mix");
+        let frame = shader.global_variables.iter().find(|(_, g)| g.name.as_deref() == Some("frame")).unwrap().1;
+        let wgpu::naga::TypeInner::Struct { members, span } = &shader.types[frame.ty].inner else {
+            panic!("Frame uniform must be a struct");
+        };
+        let field = members.iter().find(|m| m.name.as_deref() == Some("stage_paint")).unwrap();
+        assert_eq!(field.offset as usize, std::mem::offset_of!(FrameUniform, stage_paint));
+        assert_eq!(*span as usize, std::mem::size_of::<FrameUniform>());
+
+        fn calls(block: &wgpu::naga::Block, dim: wgpu::naga::Handle<wgpu::naga::Function>) -> bool {
+            block.iter().any(|s| match s {
+                Statement::Call { function, .. } => *function == dim,
+                Statement::Block(b) => calls(b, dim),
+                Statement::If { accept, reject, .. } => calls(accept, dim) || calls(reject, dim),
+                Statement::Switch { cases, .. } => cases.iter().any(|c| calls(&c.body, dim)),
+                Statement::Loop { body, continuing, .. } => calls(body, dim) || calls(continuing, dim),
+                _ => false,
+            })
+        }
+        assert!(shader.functions.iter().all(|(_, f)| !calls(&f.body, dim)));
+        for entry in &shader.entry_points {
+            assert_eq!(calls(&entry.function.body, dim), matches!(entry.name.as_str(), "fs_painted" | "fs_layered"), "{}", entry.name);
+        }
     }
 
     #[test]

@@ -97,6 +97,13 @@ struct PaintedOut {
     @builtin(frag_depth) depth: f32,
 };
 
+// JS backdrop.js flash: mix the plate toward a dark red silhouette.
+// Preserve the exact ordinary-fight color and do not touch depth or lights.
+fn apply_arena_dim(c: vec3<f32>, lightness: f32, blue: f32) -> vec3<f32> {
+    if (frame.stage_paint.x == 0.0) { return c; }
+    return mix(c, lightness * vec3<f32>(0.25, 0.05, blue), frame.stage_paint.x);
+}
+
 @fragment
 fn fs_painted(in: SkyOut) -> PaintedOut {
     let eye = frame.camera_pos.xyz;
@@ -116,17 +123,20 @@ fn fs_painted(in: SkyOut) -> PaintedOut {
                 out.depth = clamp(clip.z / clip.w, 0.0, 1.0);
             }
             let floor = apply_blood_mist(paint_floor(ground), ground);
-            if (floor_weight >= 1.0 || direction.z >= -0.001) {
-                out.color = vec4<f32>(floor, 1.0);
-            } else {
-                out.color = vec4<f32>(mix(paint_scenery(eye, direction), floor, floor_weight), 1.0);
+            var color = floor;
+            if (floor_weight < 1.0 && direction.z < -0.001) {
+                color = mix(paint_scenery(eye, direction), floor, floor_weight);
             }
+            let lightness = dot(color, vec3<f32>(0.2126, 0.7152, 0.0722));
+            out.color = vec4<f32>(apply_arena_dim(color, lightness, 0.04), 1.0);
             return out;
         }
     }
     var c = sky_color(direction);
     if (direction.z < -0.001) {
         c = apply_blood_mist(paint_scenery(eye, direction), eye + direction * 60.0);
+        let lightness = dot(c, vec3<f32>(0.2126, 0.7152, 0.0722));
+        c = apply_arena_dim(c, lightness, 0.04);
     }
     out.color = vec4<f32>(c, 1.0);
     return out;
