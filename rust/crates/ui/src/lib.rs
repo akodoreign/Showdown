@@ -1,5 +1,7 @@
 //! Native Showdown UI. See README.md for the U8 contract.
 pub mod data;
+mod boss_vitals;
+mod cut_in;
 mod hud;
 mod menus;
 mod options;
@@ -102,6 +104,8 @@ pub struct Ui {
     busts: Vec<Option<TextureHandle>>,
     art_root: std::path::PathBuf,
     expressions: std::collections::HashMap<(usize, bool), Option<TextureHandle>>,
+    boss_trail: boss_vitals::DamageTrail,
+    fight_moods: std::collections::HashMap<(&'static str, &'static str), Option<TextureHandle>>,
     options_plate: Option<TextureHandle>,
     stages: Vec<Option<TextureHandle>>,
     screen: Option<Screen>,
@@ -156,6 +160,8 @@ impl Ui {
             busts,
             art_root: root.to_owned(),
             expressions: Default::default(),
+            boss_trail: Default::default(),
+            fight_moods: Default::default(),
             options_plate: None,
             stages,
             screen: None,

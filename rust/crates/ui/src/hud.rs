@@ -7,16 +7,62 @@ impl Ui {
         let Some(bout) = flow.bout else {
             return;
         };
+        self.fight_hud(
+            root,
+            bout,
+            flow.settings.is_none_or(|s| s.video.screen_flash),
+            |ui| ui.ordinary_vitals(root, bout, flow),
+        );
+    }
+
+    /// Paint boss vitals and the same round, cut-in, KO and victory timeline
+    /// as a roster fight inside the existing Story overlay's egui pass.
+    pub fn draw_boss_hud(&mut self, root: &egui::Ui, bout: &Match, phase: &str, flash: bool) {
+        self.fight_hud(root, bout, flash, |ui| ui.boss_vitals(root, bout, phase));
+    }
+
+    fn fight_hud(
+        &mut self,
+        root: &egui::Ui,
+        bout: &Match,
+        flash: bool,
+        vitals: impl FnOnce(&mut Self),
+    ) {
         let screen = root.max_rect();
         let p = root.painter();
         let ko = KoCue::from_bout(bout);
         if let Some(ko) = ko {
-            ko.wash(
-                p,
-                screen,
-                flow.settings.is_none_or(|s| s.video.screen_flash),
+            ko.wash(p, screen, flash);
+        }
+        vitals(self);
+        let banner = match bout.phase {
+            "intro" if bout.round >= bout.opts.rounds * 2.0 - 1.0 && bout.opts.rounds > 1.0 => {
+                Some("FINAL ROUND".into())
+            }
+            "intro" => Some(format!("ROUND {}", bout.round)),
+            "fight" if (100.0..116.0).contains(&bout.pf) => Some("FIGHT".into()),
+            _ => None,
+        };
+        if let Some(banner) = banner {
+            let r = Rect::from_center_size(screen.center(), vec2(screen.width() * 0.55, 90.));
+            theme::panel(p, r, 8.);
+            p.text(
+                r.center(),
+                Align2::CENTER_CENTER,
+                banner,
+                theme::brush(48.),
+                theme::GOLD,
             );
         }
+        self.cut_in(root, bout);
+        if let Some(ko) = ko {
+            ko.brush(p, screen);
+        }
+        self.victory_quote(root, bout);
+    }
+    fn ordinary_vitals(&self, root: &egui::Ui, bout: &Match, flow: &AppFlow<'_>) {
+        let screen = root.max_rect();
+        let p = root.painter();
         let width = ((screen.width() - 90.) * 0.5).clamp(1.0, 540.0);
         let top = screen.min.y + 25.;
         let center = screen.center().x;
@@ -162,29 +208,6 @@ impl Ui {
                 );
             }
         }
-        let banner = match bout.phase {
-            "intro" if bout.round >= bout.opts.rounds * 2.0 - 1.0 && bout.opts.rounds > 1.0 => {
-                Some("FINAL ROUND".into())
-            }
-            "intro" => Some(format!("ROUND {}", bout.round)),
-            "fight" if (100.0..116.0).contains(&bout.pf) => Some("FIGHT".into()),
-            _ => None,
-        };
-        if let Some(banner) = banner {
-            let r = Rect::from_center_size(screen.center(), vec2(screen.width() * 0.55, 90.));
-            theme::panel(p, r, 8.);
-            p.text(
-                r.center(),
-                Align2::CENTER_CENTER,
-                banner,
-                theme::brush(48.),
-                theme::GOLD,
-            );
-        }
-        if let Some(ko) = ko {
-            ko.brush(p, screen);
-        }
-        self.victory_quote(root, bout);
     }
     pub(crate) fn match_actions(
         &mut self,

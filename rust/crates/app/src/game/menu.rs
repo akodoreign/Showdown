@@ -226,16 +226,17 @@ impl GameApp {
         };
         let gold = rokugan_ui::theme::GOLD;
         let red = rokugan_ui::theme::RED;
-        let width = root.max_rect().width();
-        let bar = (width - 120.0).max(120.0) * 0.46;
+        let flash = self.save.settings.video.screen_flash;
+        if boss.telegraphing() && flash {
+            root.painter().rect_filled(
+                root.max_rect(),
+                0.,
+                egui::Color32::from_rgba_unmultiplied(200, 10, 28, (boss.kick() * 110.) as u8),
+            );
+        }
+        self.ui.draw_boss_hud(root, &rt.m, &boss.label(), flash);
         if boss.telegraphing() {
             let rect = root.max_rect();
-            // A single red wash, then a persistent cracked-mask tell (no strobing).
-            root.painter().rect_filled(
-                rect,
-                0.0,
-                egui::Color32::from_rgba_unmultiplied(200, 10, 28, (boss.kick() * 110.0) as u8),
-            );
             let c = rect.center() + egui::vec2(0.0, -72.0);
             root.painter().circle(
                 c,
@@ -249,72 +250,40 @@ impl GameApp {
                     .to_vec(),
                 egui::Stroke::new(2.5, gold),
             ));
-            root.painter().text(
+            rokugan_ui::theme::shadow_text(
+                root.painter(),
                 c + egui::vec2(0.0, 47.0),
                 egui::Align2::CENTER_TOP,
                 "THE MASK CRACKS",
-                egui::FontId::proportional(22.0),
+                &egui::FontId::proportional(22.0),
                 gold,
             );
         }
-        egui::Panel::top("boss-vitals")
-            .frame(
-                egui::Frame::new()
-                    .fill(rokugan_ui::theme::PANEL)
-                    .inner_margin(10),
-            )
-            .show(root, |ui| {
-                ui.horizontal(|ui| {
-                    for i in 0..2 {
-                        if i == 1 {
-                            ui.label(
-                                egui::RichText::new(format!("{:02}", rt.m.clock.ceil() as i32))
-                                    .size(24.0),
-                            );
-                        }
-                        let f = &rt.m.f[i];
-                        ui.vertical(|ui| {
-                            ui.colored_label(gold, if i == 0 { f.def.name } else { "Iuchiban" });
-                            ui.add(
-                                egui::ProgressBar::new((f.hp / f.max_hp) as f32)
-                                    .desired_width(bar)
-                                    .fill(if i == 0 { gold } else { red }),
-                            );
-                            ui.add(
-                                egui::ProgressBar::new((f.rage / 100.0) as f32)
-                                    .desired_width(bar)
-                                    .desired_height(5.0)
-                                    .fill(rokugan_ui::theme::RAGE_FILL),
-                            );
-                            if i == 1 {
-                                ui.label(boss.label());
-                            }
-                        });
-                    }
-                });
-                if rt.m.phase == "intro" {
-                    ui.label("The Tomb of Iuchiban");
-                }
-                if rt.m.phase == "ko" {
-                    ui.label("Ippon!");
-                }
-            });
-        if let Some(l) = boss.taunt() {
-            egui::Panel::bottom("boss-taunt")
-                .frame(
-                    egui::Frame::new()
-                        .fill(rokugan_ui::theme::PANEL)
-                        .inner_margin(12),
-                )
-                .show(root, |ui| {
+        if rt.m.phase == "fight"
+            && let Some(l) = boss.taunt()
+        {
+            // Keep both bottom rage rails exposed while the Mirror speaks.
+            let r = root.max_rect();
+            let width = (r.width() * 0.8).min(760.);
+            let rect = egui::Rect::from_min_size(
+                egui::pos2(r.center().x - width / 2., r.bottom() - 158.),
+                egui::vec2(width, 80.),
+            );
+            let mut child =
+                root.new_child(egui::UiBuilder::new().id_salt("boss-taunt").max_rect(rect));
+            egui::Frame::new()
+                .fill(rokugan_ui::theme::PANEL_DEEP)
+                .inner_margin(8)
+                .show(&mut child, |ui| {
+                    ui.set_min_width((width - 16.).max(0.));
                     self.menus.story_ui.dialogue(
                         ui,
                         &self.root,
                         l,
                         (l.speaker.fighter_id() == Some(rokugan_story::roster::IUCHIBAN_ID))
                             .then_some("Iuchiban"),
-                        false,
-                    )
+                        true,
+                    );
                 });
         }
     }

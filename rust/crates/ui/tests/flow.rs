@@ -428,3 +428,76 @@ fn wave3_final_quote_rises_before_results_and_results_keep_rematch() {
         FrameAction::Navigate(Screen::Characters(Mode::Versus))
     ));
 }
+
+#[test]
+fn super_cut_in_uses_activating_slot_and_expires_with_freeze() {
+    use rokugan_audio::{AudioEngine, AudioSettings, hooks::AudioMatchHooks};
+    use rokugan_sim::{
+        fighter::{BufferedIntent, Intent},
+        matchsim::{Match, MatchOpts},
+    };
+    let mut ui = Ui::init(&data::repo_root().unwrap()).unwrap();
+    let mut audio = AudioEngine::headless(AudioSettings::default(), None);
+    let mut hooks = AudioMatchHooks::new(&mut audio);
+    for slot in 0..2 {
+        let mut m = Match::new(&mut hooks, MatchOpts::new("natsuko", "yasurugi", 42));
+        m.phase = "fight";
+        let sp = &m.f[slot].def.super_move;
+        let f = &mut m.f[slot];
+        f.to_neutral();
+        f.rage_t = 600.;
+        f.rage = 100.;
+        f.buffer = Some(BufferedIntent {
+            intent: Intent {
+                super_req: true,
+                btn: Some("C"),
+                ..Intent::neutral()
+            },
+            t: 10.,
+            rising: false,
+        });
+        let mut input = rokugan_input::ScriptedInput::new();
+        input.commit();
+        m.step(&mut input, &mut hooks);
+        assert_eq!(m.freeze, 48.);
+        assert_eq!(
+            m.f[slot].move_.as_ref().and_then(|mv| mv.def).unwrap().name,
+            sp.name
+        );
+        for elapsed in 0..=48 {
+            if elapsed != 0 {
+                input.commit();
+                m.step(&mut input, &mut hooks);
+            }
+            let freeze = m.freeze;
+            let visible = freeze > 0. && freeze < 48.;
+            if ![48., 47., 30., 1., 0.].contains(&freeze) {
+                continue;
+            }
+            ui.render(&AppFlow {
+                screen: Screen::Match,
+                bout: Some(&m),
+                ..Default::default()
+            });
+            let mut out = ui.take_output().unwrap();
+            out.textures_delta.clear();
+            let title = out
+                .shapes
+                .iter()
+                .filter_map(|s| match &s.shape {
+                    rokugan_ui::egui::Shape::Text(t) if t.galley.text() == sp.name => Some(t),
+                    _ => None,
+                })
+                .last();
+            assert_eq!(
+                title.is_some(),
+                visible,
+                "slot {slot} freeze {freeze}: {}",
+                sp.name
+            );
+            if let Some(t) = title {
+                assert!(t.pos.y > 65. && t.pos.y < 246.);
+            }
+        }
+    }
+}

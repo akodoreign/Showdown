@@ -368,3 +368,82 @@ fn wave3_wardrobe_distinguishes_browsing_from_equipping() {
     );
     assert_eq!(app.menus.wardrobe.picks(&fighters), [Some(look.id), None]);
 }
+
+fn boss_fixture() -> GameApp {
+    let mut app = fixture();
+    let run = rokugan_story::bracket::run_for("natsuko").unwrap();
+    app.apply_ui_action(FrameAction::Start(MatchSetup {
+        mode: Mode::Versus,
+        fighters: [run.player.into(), run.final_opponent().into()],
+        arena: BOSS_STAGE.into(),
+        outfits: [None, None],
+    }));
+    app.boss = Some(BossBout::new(run));
+    let m = &mut app.runtime.as_mut().unwrap().m;
+    m.phase = "fight";
+    m.f[1].max_hp = rokugan_story::iuchiban::SHARED_HP_POOL;
+    m.f[1].hp = m.f[1].max_hp;
+    app
+}
+
+#[test]
+fn boss_overlay_pairs_stable_identity_with_mask_portraits_and_shared_ko_quote() {
+    let mut app = boss_fixture();
+    assert!(app.uses_app_overlay());
+    let (labels, images) = frame(&mut app, MenuNav::default(), vec![]);
+    assert!(
+        labels.contains(&"Iuchiban".into()) && labels.contains(&app.boss.as_ref().unwrap().label())
+    );
+    assert_eq!(images, 2, "player and active mask portraits");
+    let m = &mut app.runtime.as_mut().unwrap().m;
+    m.phase = "ko";
+    m.ko_winner = Some(0);
+    m.pf = 160.;
+    m.quote = Some("The Wall stands.".into());
+    let (labels, _) = frame(&mut app, MenuNav::default(), vec![]);
+    assert!(labels.contains(&"The Wall stands.".into()));
+}
+
+#[test]
+fn boss_shared_damage_trail_holds_and_drains_once_per_tick_not_redraw() {
+    let mut app = boss_fixture();
+    let ctx = app.ui.context().clone();
+    let observe = |app: &mut GameApp| {
+        let raw = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(1280., 720.),
+            )),
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(raw, |ui| app.draw_app_overlay(ui, MenuNav::default(), &[]));
+        out.textures_delta.clear();
+        let mut xs = Vec::new();
+        for s in &out.shapes {
+            if let egui::Shape::Mesh(mesh) = &s.shape {
+                for v in &mesh.vertices {
+                    if v.pos.x > 640. && v.color == egui::Color32::from_rgb(200, 32, 32) {
+                        xs.push(v.pos.x);
+                    }
+                }
+            }
+        }
+        xs.into_iter()
+            .reduce(f32::max)
+            .expect("right-side damage trail")
+    };
+    observe(&mut app);
+    let m = &mut app.runtime.as_mut().unwrap().m;
+    m.f[1].hp *= 0.2;
+    m.f[1].flash = 6.;
+    m.time += 1. / 60.;
+    let damaged = observe(&mut app);
+    let m = &mut app.runtime.as_mut().unwrap().m;
+    m.f[1].flash = 0.;
+    m.time += 29. / 60.;
+    assert_eq!(damaged, observe(&mut app));
+    app.runtime.as_mut().unwrap().m.time += 10. / 60.;
+    let drained = observe(&mut app);
+    assert!(drained < damaged - 20. && drained > damaged - 35.);
+    assert_eq!(drained, observe(&mut app));
+}
