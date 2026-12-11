@@ -91,7 +91,7 @@ impl NeutralPose {
             ix,
             out,
         );
-        self.cap_heavy_lean(snap, ix, out);
+        self.cap_club_lean(snap, ix, out, 12., 18.);
         let enter = self.club_entry.as_deref().filter(|_| mf < 8.);
         for (i, b) in out
             .iter_mut()
@@ -118,7 +118,14 @@ impl NeutralPose {
         }
     }
 
-    fn cap_heavy_lean(&mut self, snap: &RigSnapshot, ix: &Index, out: &mut [Transform]) {
+    pub(super) fn cap_club_lean(
+        &mut self,
+        snap: &RigSnapshot,
+        ix: &Index,
+        out: &mut [Transform],
+        start_deg: f32,
+        range_deg: f32,
+    ) {
         let [Some(&hip), Some(&spine), Some(&neck)] =
             [ix.get("Hips"), ix.get("Spine"), ix.get("Neck")]
         else {
@@ -128,8 +135,8 @@ impl NeutralPose {
         let [h, s, n] = [hip, spine, neck].map(|j| self.worlds[j].w_axis.truncate());
         let forward = Quat::from_rotation_y(-MODEL_YAW) * Vec3::X;
         let pitch = (n - h).dot(forward).atan2((n - h).y);
-        let start = 12f32.to_radians();
-        let range = 18f32.to_radians();
+        let start = start_deg.to_radians();
+        let range = range_deg.to_radians();
         let d = n - s;
         let x = d.dot(forward);
         let radius = x.hypot(d.y);

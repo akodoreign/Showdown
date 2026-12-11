@@ -660,6 +660,7 @@ impl MatchRuntime {
                 self.wardrobe_falls[i].update(ctx.pf, f.facing < 0.0, model, neck, asset.height);
             }
         }
+        self.apply_idle_equipment();
         self.apply_club_contact();
         self.apply_head_hits();
         self.sync_club_grips();

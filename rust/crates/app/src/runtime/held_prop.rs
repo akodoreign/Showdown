@@ -391,6 +391,26 @@ pub(super) struct DropPose {
     ticks: u8,
 }
 impl MatchRuntime {
+    pub(super) fn apply_idle_equipment(&mut self) {
+        if self.m.phase != "fight" {
+            return;
+        }
+        for i in 0..2 {
+            let f = &self.m.f[i];
+            if f.state != State::Idle || !f.grounded() || f.hidden || f.disarmed {
+                continue;
+            }
+            let (Some(prop), Some(c), Some(p)) =
+                (&self.held_props[i], &mut self.ctrls[i], &mut self.poses[i])
+            else {
+                continue;
+            };
+            if f.def.id == "haruki" {
+                c.apply_haruki_idle_staff(p, prop.scale);
+            }
+        }
+    }
+
     pub(super) fn apply_club_contact(&mut self) {
         if self.m.phase != "fight" { return; }
         // Collect both targets before either actor's equipment layer runs. Even
@@ -799,6 +819,8 @@ mod blade_tests {
 
 #[cfg(test)]
 mod contact_tests;
+#[cfg(test)]
+mod idle_mount_tests;
 
 #[cfg(test)]
 mod stock_props_tests {

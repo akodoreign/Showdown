@@ -772,12 +772,22 @@ impl AnimationController {
         }
     }
 
+    /// Display-only armed idle, using the original right-wrist mount and the
+    /// staff's finite support mark. Do not capture it in the donor cache.
+    pub fn apply_haruki_idle_staff(&mut self, frame: &mut PoseFrame, bind_scale: f32) {
+        if let Some((snap, n)) = self.snap.as_ref().zip(self.neutral.as_mut())
+            && n.haruki_idle_staff(snap, &self.bone_ix, &mut frame.bones, bind_scale)
+        {
+            frame.skinning = snap.skin_from(&frame.bones);
+        }
+    }
+
     fn equipped_idle(&mut self, f: &Fighter, snap: &RigSnapshot, new_tick: bool, guard: Option<&GuardSample>) -> PoseFrame {
         let donor = self.boxing_guard().filter(|_| !f.disarmed).and_then(|folder| self.load(folder).map(|clip| (folder, clip)))
             .or_else(|| neutral::donor_folder(f).and_then(|folder| self.load(folder).map(|clip| (folder, clip))));
         let neutral = self.neutral.as_mut().unwrap();
         neutral.base(f, snap, &self.bone_ix, &mut self.a);
-        let t = neutral.overlay(f, donor.as_ref().map(|(folder, clip)| (*folder, &**clip)), self.cached.as_ref(), new_tick, &self.bone_ix, &mut self.a);
+        let t = neutral.overlay(f, donor.as_ref().map(|(folder, clip)| (*folder, &**clip)), self.cached.as_ref(), new_tick, snap, &self.bone_ix, &mut self.a);
         if let Some((clip, time, weight)) = guard {
             neutral::guard(clip, *time, *weight, &self.bone_ix, &mut self.a);
         }

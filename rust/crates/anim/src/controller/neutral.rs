@@ -37,6 +37,7 @@ pub(super) fn base_key(f: &Fighter) -> &'static str {
 
 mod club;
 pub(super) use club::standing_heavy;
+mod idle_equipment;
 mod fight_motion;
 pub(super) use fight_motion::Motion;
 mod hit;
@@ -309,6 +310,7 @@ impl NeutralPose {
         donor: Option<(&'static str, &MotionClip)>,
         previous: Option<&PoseFrame>,
         new_tick: bool,
+        snap: &RigSnapshot,
         ix: &HashMap<String, usize>,
         out: &mut [Transform],
     ) -> f32 {
@@ -321,9 +323,7 @@ impl NeutralPose {
             self.take = Some(folder);
             self.age = 0;
             self.has_entry = previous.is_some();
-            if let Some(frame) = previous {
-                self.entry.copy_from_slice(&frame.bones);
-            }
+            self.entry.copy_from_slice(previous.map_or(&*out, |p| p.bones.as_slice()));
         }
         if new_tick || entering {
             self.age = self.age.saturating_add(1);
@@ -341,6 +341,27 @@ impl NeutralPose {
         } else {
             smoothstep(f64::from(self.age), 0., 10.)
         };
+        if sac && folder == "2hand-idle" {
+            // JS bindStandingUpper(stance=true, upright=true): carry the
+            // donor's facing on the lumbar boundary, not on Hips or the legs.
+            // Sampling plain upper keys dropped that turn: both palms followed
+            // the take, but the club pointed nearly down the camera ray.
+            sample_upper(clip, time, 0., 1., None, UpperMask::All, ix, out);
+            if let (Some(&hips), Some(&spine), Some(track)) = (
+                ix.get("Hips"), ix.get("Spine"),
+                clip.tracks.iter().find(|t| t.name == "Hips.quaternion"),
+            ) {
+                let mut q = [0.; 4];
+                track.evaluate(time, &mut q);
+                out[spine].rotation = (out[hips].rotation.inverse()
+                    * Quat::from_array(q).normalize() * out[spine].rotation).normalize();
+            }
+            self.cap_club_lean(snap, ix, out, 0., 4.);
+            for (i,b) in out.iter_mut().enumerate().filter(|(i,_)| snap.upper_mask[*i]) {
+                b.rotation = blend_quat(self.entry[i].rotation, b.rotation, entry);
+            }
+            return time as f32;
+        }
         let keep_thumb =
             f.def.id == "chihaya" && folder == "pro-sword-and-shield--sword-and-shield-idle-4";
         sample_upper(
