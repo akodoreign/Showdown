@@ -28,10 +28,18 @@ pending build are picked up at the next successful launch.
 
 Builds use `cargo build --release -p rokugan-app --locked --offline -j 2` at
 below-normal priority, in the private cache `rust/target/live-demo/cargo`
-so Cargo never overwrites the in-use executable. The first build in that cache
-can take longer; later builds reuse it. Only a successful build replaces the
-normal release executable. A failed build leaves the running demo alone and
-prints an error summary; details are in `rust/target/live-demo/build.log`.
+so Cargo never overwrites the in-use executable. Before each build, the watcher
+requires at least 10 GiB of available physical RAM and skips the poll if it sees
+another `cargo.exe` or `rustc.exe` outside its process tree. It retries on the
+next poll and refreshes the RAM wait message at most once a minute. While
+building it holds `rust/target/.live_demo_build.lock`, with a once-a-minute
+heartbeat; a dead owner or a heartbeat at least 15 minutes old can be reclaimed.
+These checks do not reserve RAM or prevent a manual build from starting later.
+
+The first build in that cache can take longer; later builds reuse it. Only a
+successful build replaces the normal release executable. A failed build leaves
+the running demo alone and prints an error summary; details are in
+`rust/target/live-demo/build.log`.
 `rust/tour-build-status.json` is generated status for the tour overlay, not a file
 to commit. Press Ctrl-C in the watcher console to close its demo and cancel any
 running build. Do not run another build to the normal release output or open the

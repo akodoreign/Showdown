@@ -4,7 +4,7 @@ import json
 import os
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import nullcontext, redirect_stdout
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -118,7 +118,11 @@ class WatcherLoopTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.win = Mock()
+        self.win.available_ram.return_value = 16 * 1024**3
+        self.win.processes.return_value = []
+        self.win.build_admission.side_effect = nullcontext
         self.watcher = demo.Watcher(Path(tmp.name), self.win)
+        self.lock_path = self.watcher.rust / "target" / ".live_demo_build.lock"
         self.watcher.exe.parent.mkdir(parents=True)
         self.now = 0
         self.head = self.sha = "1234567890abcdef1234567890abcdef12345678"
@@ -134,6 +138,7 @@ class WatcherLoopTests(unittest.TestCase):
     def spawn(self, argv, cwd, output, *, low_priority=False):
         if argv[1] == "build":
             self.assertTrue(low_priority)
+            self.assertEqual(argv[argv.index("-j") + 1], "2")
             snapshot = self.watcher.state.snapshot
             assert snapshot is not None
             self.events.append(("build", self.now, snapshot.head))
@@ -199,6 +204,126 @@ class WatcherLoopTests(unittest.TestCase):
         self.assertEqual(self.events, [("build", 0, self.sha)])
         self.assertTrue(lines[0].startswith("watching"))
         self.assertTrue(lines[1].startswith(f"building {self.sha[:12]}"))
+
+    def test_ram_gate_retries_next_poll_and_refreshes_status_at_most_once_per_minute(self):
+        gib = 1024**3
+        self.win.available_ram.side_effect = lambda: (5 if self.now < 60 else 7 if self.now < 80 else 8) * gib
+        with patch.object(demo, "MIN_FREE_RAM_BYTES", 8 * gib):
+            lines = self.run_until(81)
+        self.assertEqual(self.events, [("build", 80, self.sha)])
+        self.assertEqual(lines, ["watching Git HEAD and tour-spotlight.json",
+                                "waiting for RAM: 5.0 GB free", "waiting for RAM: 7.0 GB free",
+                                f"building {self.sha[:12]} (-j 2, below normal)"])
+
+    def test_foreign_compilers_skip_each_cycle_but_own_tree_does_not(self):
+        me = os.getpid()
+        own = [(me + 2, me + 1, "rustc.exe"), (me + 1, me, "cargo.exe"), (me, 0, "rustc.exe")]
+
+        def processes():
+            foreign = ([(me + 3, 0, "RUSTC.EXE")] if self.now < 20 else
+                       [(me + 4, 0, "CARGO.EXE")] if self.now < 40 else [])
+            return own + foreign + [(me + 5, 0, "cargo-helper.exe")]
+
+        self.win.processes.side_effect = processes
+        lines = self.run_until(41)
+        self.assertEqual(self.events, [("build", 40, self.sha)])
+        self.assertEqual(self.win.processes.call_count, 3)
+        self.assertEqual(lines, ["watching Git HEAD and tour-spotlight.json",
+                                "skipping build: another cargo build is running",
+                                f"building {self.sha[:12]} (-j 2, below normal)"])
+
+    def test_failed_process_probe_does_not_start_cargo(self):
+        self.win.processes.side_effect = OSError("snapshot failed")
+        lines = self.run_until(41)
+        self.assertEqual(self.events, [])
+        self.assertEqual(self.win.processes.call_count, 3)
+        self.assertEqual(lines, ["watching Git HEAD and tour-spotlight.json",
+                                "skipping build: cannot list processes: snapshot failed"])
+
+    def test_build_lock_serializes_two_watchers_through_build_completion(self):
+        claim = demo.WatchState(snapshot=demo.Snapshot(self.sha, None), generation=1, attempted=True)
+        self.watcher.state = claim
+        other = demo.Watcher(self.watcher.root, self.win)
+        other.state = demo.replace(claim, generation=2)
+        pid = os.getpid()
+        other_pid = pid + 1
+        self.win.processes.return_value = [(pid, 0, "python.exe"), (other_pid, 0, "python.exe")]
+        with redirect_stdout(io.StringIO()) as out:
+            self.watcher.start_build()
+            with patch.object(demo.os, "getpid", return_value=other_pid):
+                other.start_build()
+            self.assertEqual(len(self.events), 1)
+            payload = json.loads(self.lock_path.read_bytes())
+            self.assertEqual((payload["pid"], payload["generation"]), (pid, 1))
+            self.build_code = 101
+            with patch.object(self.watcher, "sample"):
+                self.assertTrue(self.watcher.finish_build())
+            self.assertFalse(self.lock_path.exists())
+            with patch.object(demo.os, "getpid", return_value=other_pid):
+                other.start_build()
+            self.assertEqual(len(self.events), 2)
+            payload = json.loads(self.lock_path.read_bytes())
+            self.assertEqual((payload["pid"], payload["generation"]), (other_pid, 2))
+            with patch.object(other, "sample"):
+                self.assertTrue(other.finish_build())
+        self.assertIn("skipping build: another watcher holds the build lock", out.getvalue().splitlines())
+        self.assertFalse(self.lock_path.exists())
+
+    def test_reclaims_dead_owner_and_expired_live_owner(self):
+        pid = os.getpid() + 1
+        for age, owners in ((0, []), (901, [(pid, 0, "python.exe")])):
+            with self.subTest(age=age, owners=owners):
+                epoch = 1_700_000_000
+                self.lock_path.write_text(json.dumps({"pid": pid, "generation": 5}), encoding="utf-8")
+                os.utime(self.lock_path, (epoch - age, epoch - age))
+                self.win.processes.return_value = owners
+                self.watcher = demo.Watcher(self.watcher.root, self.win)
+                self.now = 0
+                self.events.clear()
+                with patch.object(demo.time, "time", lambda: epoch + self.now):
+                    lines = self.run_until(1)
+                self.assertEqual(self.events, [("build", 0, self.sha)])
+                self.assertEqual(lines, ["watching Git HEAD and tour-spotlight.json",
+                                         f"reclaimed stale build lock: PID {pid}",
+                                         f"building {self.sha[:12]} (-j 2, below normal)"])
+                self.assertFalse(self.lock_path.exists())
+
+    def test_lock_heartbeat_refreshes_while_build_runs_and_cleanup_releases_it(self):
+        epoch = 1_700_000_000
+        observed = []
+
+        def update():
+            if self.now == 1 and self.lock_path.exists():
+                os.utime(self.lock_path, (epoch, epoch))
+            if self.now in (60, 61):
+                observed.append(self.lock_path.stat().st_mtime if self.lock_path.exists() else None)
+
+        with patch.object(demo.time, "time", lambda: epoch + self.now):
+            self.run_until(62, update)
+        self.assertEqual(observed, [epoch, epoch + 60])
+        self.assertFalse(self.lock_path.exists())
+
+    def test_lock_is_released_when_spawn_raises(self):
+        observed = []
+
+        def fail_spawn(*args, **kwargs):
+            observed.append(self.lock_path.exists())
+            raise OSError("cannot spawn")
+
+        self.win.spawn.side_effect = fail_spawn
+        lines = self.run_until(1)
+        self.assertEqual(observed, [True])
+        self.assertFalse(self.lock_path.exists())
+        self.assertIn("build failed: cannot spawn", lines)
+
+    def test_cleanup_cannot_remove_replacement_lease(self):
+        replacement = b'{"pid": 2, "generation": 42, "token": "replacement"}'
+        def replace_lease():
+            self.assertTrue(self.lock_path.exists())
+            self.lock_path.write_bytes(replacement)
+
+        self.run_until(1, replace_lease)
+        self.assertEqual(self.lock_path.read_bytes(), replacement)
 
     def test_old_exe_with_tour_related_help_but_no_tour_flag_is_not_launched(self):
         self.watcher.exe.write_bytes(b"pre-tour image")

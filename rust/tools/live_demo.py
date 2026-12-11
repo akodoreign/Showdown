@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from contextlib import contextmanager
 from ctypes import wintypes as w
 from dataclasses import dataclass, replace
 from enum import Enum, auto
@@ -20,6 +21,11 @@ POLL_SECONDS = 20
 DEBOUNCE_SECONDS = 60
 MAX_DEBOUNCE_SECONDS = 300
 HELP_TIMEOUT_MS = 2000
+GIB = 1024**3
+MIN_FREE_RAM_BYTES = 10 * GIB
+RAM_STATUS_SECONDS = 60
+BUILD_HEARTBEAT_SECONDS = 60
+BUILD_LOCK_STALE_SECONDS = 15 * 60
 
 
 @dataclass(frozen=True)
@@ -46,7 +52,7 @@ class Action(Enum):
     RESTART = auto()
 
 
-def observe(state, snapshot, now, *, busy=False, has_demo=False):
+def observe(state, snapshot, now, *, busy=False, has_demo=False, retry_generation=None):
     """A failed read is not an observation; the caller can pass its last good state."""
     previous = state.snapshot
     initial = previous is None
@@ -60,7 +66,8 @@ def observe(state, snapshot, now, *, busy=False, has_demo=False):
     if busy:
         return state, Action.WAIT
     if not state.attempted:
-        if (initial and not has_demo) or now >= state.build_deadline():
+        if ((initial and not has_demo) or state.generation == retry_generation
+                or now >= state.build_deadline()):
             return replace(state, attempted=True), Action.BUILD
     elif has_demo and previous.spotlight != snapshot.spotlight:
         return state, Action.RESTART
@@ -128,6 +135,19 @@ class JobLimits(c.Structure):
                 ("memory_counters", c.c_size_t * 4)]
 
 
+class MemoryStatus(c.Structure):
+    _fields_ = [("length", w.DWORD), ("load", w.DWORD),
+                ("total_phys", c.c_uint64), ("avail_phys", c.c_uint64),
+                ("other", c.c_uint64 * 5)]
+
+
+class ProcessEntry(c.Structure):
+    _fields_ = [("size", w.DWORD), ("usage", w.DWORD), ("pid", w.DWORD),
+                ("heap", c.c_size_t), ("module", w.DWORD), ("threads", w.DWORD),
+                ("parent", w.DWORD), ("priority", w.LONG), ("flags", w.DWORD),
+                ("name", w.WCHAR * w.MAX_PATH)]
+
+
 class Windows:
     def __init__(self):
         kernel = c.WinDLL("kernel32", use_last_error=True)
@@ -140,6 +160,7 @@ class Windows:
             setattr(self, name, api)
 
         bind(kernel, "CreateMutexW", w.HANDLE, w.LPVOID, w.BOOL, w.LPCWSTR)
+        bind(kernel, "ReleaseMutex", w.BOOL, w.HANDLE)
         bind(kernel, "CreateJobObjectW", w.HANDLE, w.LPVOID, w.LPCWSTR)
         bind(kernel, "SetInformationJobObject", w.BOOL, w.HANDLE, c.c_int, w.LPVOID, w.DWORD)
         bind(kernel, "AssignProcessToJobObject", w.BOOL, w.HANDLE, w.HANDLE)
@@ -150,10 +171,57 @@ class Windows:
         bind(kernel, "GetExitCodeProcess", w.BOOL, w.HANDLE, c.POINTER(w.DWORD))
         bind(kernel, "TerminateProcess", w.BOOL, w.HANDLE, w.UINT)
         bind(kernel, "CloseHandle", w.BOOL, w.HANDLE)
+        bind(kernel, "GlobalMemoryStatusEx", w.BOOL, c.POINTER(MemoryStatus))
+        bind(kernel, "CreateToolhelp32Snapshot", w.HANDLE, w.DWORD, w.DWORD)
+        bind(kernel, "Process32FirstW", w.BOOL, w.HANDLE, c.POINTER(ProcessEntry))
+        bind(kernel, "Process32NextW", w.BOOL, w.HANDLE, c.POINTER(ProcessEntry))
         bind(user, "EnumWindows", w.BOOL, self.callback, w.LPARAM)
         bind(user, "IsWindowVisible", w.BOOL, w.HWND)
         bind(user, "GetWindowThreadProcessId", w.DWORD, w.HWND, c.POINTER(w.DWORD))
         bind(user, "PostMessageW", w.BOOL, w.HWND, w.UINT, w.WPARAM, w.LPARAM)
+
+    def available_ram(self):
+        status = MemoryStatus(length=c.sizeof(MemoryStatus))
+        if not self.GlobalMemoryStatusEx(c.byref(status)):
+            raise c.WinError(c.get_last_error())
+        return status.avail_phys
+
+    def processes(self):
+        snapshot = self.CreateToolhelp32Snapshot(0x2, 0)  # TH32CS_SNAPPROCESS
+        if snapshot == c.c_void_p(-1).value:
+            raise c.WinError(c.get_last_error())
+        try:
+            entry = ProcessEntry(size=c.sizeof(ProcessEntry))
+            if not self.Process32FirstW(snapshot, c.byref(entry)):
+                raise c.WinError(c.get_last_error())  # even we should be in the snapshot
+            rows = [(entry.pid, entry.parent, entry.name)]
+            while self.Process32NextW(snapshot, c.byref(entry)):
+                rows.append((entry.pid, entry.parent, entry.name))
+            if c.get_last_error() != 18:  # ERROR_NO_MORE_FILES
+                raise c.WinError(c.get_last_error())
+            return rows
+        finally:
+            self.CloseHandle(snapshot)
+
+    @contextmanager
+    def build_admission(self):
+        # Serialize snapshot-to-spawn across watchers (even in different checkouts).
+        # Also serialize the per-checkout lease's inspect/replace/delete operations.
+        handle = self.CreateMutexW(None, False, "Global\\ShowdownLiveDemoBuildAdmission")
+        if not handle:
+            raise c.WinError(c.get_last_error())
+        try:
+            result = self.WaitForSingleObject(handle, 5000)
+            if result == 0x102:  # WAIT_TIMEOUT
+                raise OSError("build admission mutex is busy")
+            if result not in (0, 0x80):  # WAIT_OBJECT_0 or WAIT_ABANDONED (we own it)
+                raise c.WinError(c.get_last_error())
+            try:
+                yield
+            finally:
+                self.ReleaseMutex(handle)
+        finally:
+            self.CloseHandle(handle)
 
     def lock(self, root):
         key = hashlib.sha256(os.path.normcase(str(root)).encode()).hexdigest()
@@ -266,6 +334,21 @@ def say(message):
     print(message, flush=True)
 
 
+def foreign_build_running(processes, own_pid):
+    children = {}
+    for pid, parent, _ in processes:
+        children.setdefault(parent, []).append(pid)
+    owned = {own_pid}
+    pending = [own_pid]
+    while pending:
+        for pid in children.get(pending.pop(), ()):
+            if pid not in owned:
+                owned.add(pid)
+                pending.append(pid)
+    return any(pid not in owned and name.lower() in {"cargo.exe", "rustc.exe", "cargo", "rustc"}
+               for pid, _, name in processes)
+
+
 def read_head(root):
     git = shutil.which("git.exe" if os.name == "nt" else "git")
     if not git:
@@ -310,6 +393,14 @@ def write_json(path, payload):
             temporary.unlink(missing_ok=True)
 
 
+def read_build_owner(path):
+    try:
+        owner = json.loads(path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        return {}
+    return owner if isinstance(owner, dict) else {}
+
+
 def error_summary(path):
     with path.open("rb") as f:
         f.seek(max(0, f.seek(0, os.SEEK_END) - 32768))
@@ -325,6 +416,9 @@ class Watcher:
         self.rust = root / "rust"
         self.exe = self.rust / "target" / "release" / "rokugan-app.exe"
         self.cache = self.rust / "target" / "live-demo"
+        self.build_lock_path = self.cache.parent / ".live_demo_build.lock"
+        self.build_lock_owner = None
+        self.next_heartbeat = 0
         self.target = self.cache / "cargo"
         self.log = self.cache / "build.log"
         self.published = self.cache / "published-image.json"
@@ -338,6 +432,9 @@ class Watcher:
         self.good_sha = None
         self.head_error = False
         self.spotlight_error = False
+        self.deferred_generation = None
+        self.deferred_reason = None
+        self.last_deferred_notice = 0
 
     def sample(self, *, busy):
         try:
@@ -359,7 +456,8 @@ class Watcher:
             self.spotlight_error = False
         has_demo = self.demo is not None or self.good_sha is not None
         self.state, action = observe(self.state, Snapshot(head, digest), time.monotonic(),
-                                     busy=busy, has_demo=has_demo)
+                                     busy=busy, has_demo=has_demo,
+                                     retry_generation=self.deferred_generation)
         return action
 
     def supports_cached_tour(self):
@@ -403,10 +501,111 @@ class Watcher:
         except OSError as exc:
             say(f"Cannot update {self.status.name}: {exc}")
 
+    def defer_build(self, reason, message, *, refresh=None):
+        now = time.monotonic()
+        if (self.deferred_generation != self.state.generation or self.deferred_reason != reason
+                or (refresh is not None and now >= self.last_deferred_notice + refresh)):
+            say(message)
+            self.last_deferred_notice = now
+        self.deferred_generation = self.state.generation
+        self.deferred_reason = reason
+        self.state = replace(self.state, attempted=False)
+
+    def claim_build_lock(self, processes):
+        # Caller holds the admission mutex, so another watcher cannot replace
+        # a stale lease between inspection and removal.
+        path = self.build_lock_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        owner = {"pid": os.getpid(), "generation": self.state.generation,
+                 "token": os.urandom(16).hex()}
+        for _ in range(2):
+            try:
+                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            except FileExistsError:
+                try:
+                    age = time.time() - path.stat().st_mtime
+                except FileNotFoundError:
+                    continue
+                pid = read_build_owner(path).get("pid")
+                known = type(pid) is int and pid > 0
+                dead = known and not any(row[0] == pid for row in processes)
+                if not dead and age < BUILD_LOCK_STALE_SECONDS:
+                    return False
+                path.unlink(missing_ok=True)
+                label = f"PID {pid}" if known else "owner unknown"
+                say(f"reclaimed stale build lock: {label}")
+                continue
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as file:
+                    json.dump(owner, file)
+            except BaseException:
+                path.unlink(missing_ok=True)
+                raise
+            self.build_lock_owner = owner
+            self.next_heartbeat = time.monotonic() + BUILD_HEARTBEAT_SECONDS
+            return True
+        return False
+
+    def maintain_build_lock(self, *, release=False):
+        if self.build_lock_owner is None:
+            return
+        now = time.monotonic()
+        if not release and now < self.next_heartbeat:
+            return
+        self.next_heartbeat = now + BUILD_HEARTBEAT_SECONDS
+        try:
+            with self.win.build_admission():
+                if read_build_owner(self.build_lock_path) != self.build_lock_owner:
+                    # An expired/replaced lease belongs to someone else now.
+                    self.build_lock_owner = None
+                elif release:
+                    self.build_lock_path.unlink(missing_ok=True)
+                else:
+                    stamp = time.time()
+                    os.utime(self.build_lock_path, (stamp, stamp))
+        except OSError as exc:
+            operation = "release" if release else "refresh"
+            say(f"cannot {operation} build lock: {exc}")
+        finally:
+            if release:
+                self.build_lock_owner = None
+
     def start_build(self):
         snapshot = self.state.snapshot
         assert snapshot is not None
-        sha = snapshot.head
+        try:
+            with self.win.build_admission():
+                self.admit_build(snapshot.head)
+        except OSError as exc:
+            self.defer_build("build-admission", f"skipping build: cannot secure build admission: {exc}")
+        finally:
+            if self.running_build is None:
+                self.maintain_build_lock(release=True)
+
+    def admit_build(self, sha):
+        try:
+            processes = self.win.processes()
+        except OSError as exc:
+            self.defer_build("process-probe", f"skipping build: cannot list processes: {exc}")
+            return
+        if foreign_build_running(processes, os.getpid()):
+            self.defer_build("foreign-cargo", "skipping build: another cargo build is running")
+            return
+        try:
+            available = self.win.available_ram()
+        except OSError as exc:
+            self.defer_build("ram-probe", f"skipping build: cannot check RAM: {exc}")
+            return
+        if available < MIN_FREE_RAM_BYTES:
+            self.defer_build("ram", f"waiting for RAM: {available / GIB:.1f} GB free",
+                             refresh=RAM_STATUS_SECONDS)
+            return
+        if self.stopping:
+            return
+        if not self.claim_build_lock(processes):
+            self.defer_build("build-lock", "skipping build: another watcher holds the build lock")
+            return
+        self.deferred_generation = None
         say(f"building {sha[:12]} (-j 2, below normal)")
         try:
             cargo = Path.home() / ".cargo" / "bin" / "cargo.exe"
@@ -506,12 +705,20 @@ class Watcher:
         child, sha, generation = self.running_build
         code = child.poll()
         if code is None:
+            self.maintain_build_lock()
             return False
         self.running_build = None
+        try:
+            self.complete_build(child, sha, generation, code)
+        finally:
+            self.maintain_build_lock(release=True)
+        return True
+
+    def complete_build(self, child, sha, generation, code):
         child.dispose()
         self.sample(busy=True)  # verify again before attributing/promoting a result
         if self.stopping:
-            return True
+            return
         current = None if self.head_error else self.state.generation
         action = build_action(code == 0, generation, current)
         if action is BuildAction.DISCARD:
@@ -527,7 +734,6 @@ class Watcher:
             self.report_build_failure(sha, f"cargo exit {code}", summary)
         else:
             self.publish(sha)
-        return True
 
     def run(self):
         next_poll = 0
@@ -554,6 +760,7 @@ class Watcher:
                         self.stop_demo()
                         self.launch(self.good_sha)
                 settling = (self.state.snapshot is not None and not self.state.attempted
+                            and self.deferred_generation != self.state.generation
                             and not self.head_error and self.running_build is None)
                 if settling:
                     next_poll = min(next_poll, self.state.build_deadline())
@@ -566,7 +773,10 @@ class Watcher:
                 if self.running_build:
                     self.running_build[0].dispose()
             finally:
-                self.stop_demo()
+                try:
+                    self.maintain_build_lock(release=True)
+                finally:
+                    self.stop_demo()
 
 
 def main(argv=None):
