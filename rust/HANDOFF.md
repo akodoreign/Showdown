@@ -563,7 +563,7 @@ runtime-prop defects (`sachiko-contact`, `weapons-runtime-prop-gpu`), super-KO
 discriminator seam, ISSEN/HUD UI follow-ups, UI wave-3 live-window acceptance,
 and the standing human gates.
 
-## State (latest — HEAD `b5ecd7c`)
+## State (2026-12-11 — HEAD `b5ecd7c`)
 
 Fight-parity wave closed on every lane it opened: the GPU outfits witness at
 `f33b2fc` was adjudicated (11/15 fighters clean PASS, exe `4d48788f…`), then the
@@ -619,3 +619,54 @@ Sachiko mf53 return beat + crHeavy/jHeavy routes, sheet-scale emblem/brush visua
 check after `b5ecd7c`, UI wave-2/3 live-window acceptance, arena-only KO dim renderer
 seam, and the standing human gates (scene-player sign-off, story endgame capture, ears
 pass). Final ZIP rebuild owed at the true final SHA.
+
+## State (latest — HEAD `cee91c5`)
+
+Weapon-state acceptance harness and the companion material pass both merged with
+exactly predicted gates, then ran their GPU witnesses. Suite trajectory
+507 → **509** (`f6fe6dd`, 68 summaries) → **512** (`cee91c5`), every gate
+predicted before the run and matched exactly; CI green through `cee91c5`.
+
+- `f6fe6dd` weapon-state capture harness (lane `deleg_cc717b7b` task-0, sha
+  `4c2e7336…`): opt-in `--weapon-capture ID --facing left|right|both --seed N`,
+  sibling of --preview with CPU (`--receipt-dir`) or headless-GPU (`--png-dir`)
+  output. Two six-frame strips per actor — weapon-draw-resheath (Heavy whiff
+  from C: seated → draw-blend → right-hand → resheath) and weapon-drop-pickup
+  (real landed super disarm mirroring game.js:355-359/416/473-485, knockdown →
+  arc apex → landed → walk-back → pickup). No direct hit/disarm calls; receipts
+  carry signed facing, drop owner/id, both progress clocks, posed blade/saya
+  transforms. CPU evidence: 28 strips / 168 frames all seven hip-saya fighters
+  both facings, 8× byte-identical seeded receipts, 1,200-record non-invocation
+  neutrality vs the pin. Evidence: `showdown-weaponstates/`.
+- **GPU weapon-state acceptance at `cee91c5`** (exe `64f11b61…`, artifacts
+  `showdown-weaponstates/gpu-accept/` — 28 receipts / 168 PNGs): rensei PASS
+  deep both strips + left spot-check; chihaya PASS both facings; sayo PASS
+  key-beats clean; shizue/shogen/yasurugi PASS after duplication flags were
+  re-adjudicated as saya-stub misreads at 1.2× body-window resolution (apex
+  blades positively confirmed at receipt `blade_screen`; rensei left beat-4
+  'vanished sword' resolved by native-frame scan). **One defect found — the
+  harness earning its keep:** mitsue's tanto never renders in held/sheath
+  states though her receipts track moving transforms through every beat, while
+  her sim-drop ground state does render (triple native-resolution confirmation;
+  `find art -iname '*tanto*'` is empty despite the `("mitsue","tanto")` arm at
+  held_prop.rs:174). Diagnosis lane `deleg_a1f3b3a9` pinned `cee91c5`,
+  JS-parity-gated first (honest non-fix allowed), plus a steered programmatic
+  instance-count check across all hip-saya fighters during sim-drop beats.
+- `cee91c5` companion material pass (lane `deleg_cc717b7b` task-1, sha
+  `b9dc64cc…`, render-only): stock companions select a companion-specific main-pass
+  shader by material presence — authored alpha cutoff (.5 only when omitted; Gendo
+  +4,130 texels at MASK .375), tangent normals (UV-derivative frame), linear packed
+  roughness/metallic × scalars (Natsuko's guard = first packed-MR user), GGX by
+  metalness, mirrored winding. **Matched-lighting A/B witness** (`lead-witness.sh`,
+  pin `0b7c7c0` vs candidate exports; 136 receipt/frame pairs; receipts identical →
+  no pose drift): vision-PASS gendo/natsuko/chihaya/sachiko both facings — jitte
+  marginally more legible (no authored MR maps on the prop GLB), guard glint
+  tightened, hair edges fuller with zero tone shift, Sachiko's auburn unchanged,
+  no regressions anywhere. Evidence: `showdown-material-pass/matched-witness/`.
+
+Open items queue: mitsue held/sheath tanto gap (lane running — may become a fix or
+a JS-parity non-fix), sheet-scale emblem/brush visual check, Sachiko mf53 return
+beat + crHeavy/jHeavy routes, Chihaya ponytail deformation (anim-owned), UI wave-2/3
+live-window acceptance, arena-only KO dim renderer seam, and the standing human
+gates (scene-player sign-off, story endgame capture, ears pass). Final ZIP rebuild
+owed at the true final SHA.
