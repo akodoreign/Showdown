@@ -22,9 +22,17 @@ impl RigidAsset {
 
     /// Authored, node-transformed bounds for seating the dropped mesh on its side.
     pub fn bounds(&self) -> (Vec3, Vec3) {
+        self.bounds_with_transform(Mat4::IDENTITY)
+    }
+
+    /// Bounds of the actual vertices after applying a per-prop grip correction.
+    pub fn bounds_with_transform(&self, transform: Mat4) -> (Vec3, Vec3) {
         self.parts.iter().flat_map(|p| &p.vertices).fold(
             (Vec3::splat(f32::INFINITY), Vec3::splat(f32::NEG_INFINITY)),
-            |(lo, hi), v| { let p = Vec3::from_array(v.position); (lo.min(p), hi.max(p)) },
+            |(lo, hi), v| {
+                let p = transform.transform_point3(Vec3::from_array(v.position));
+                (lo.min(p), hi.max(p))
+            },
         )
     }
 

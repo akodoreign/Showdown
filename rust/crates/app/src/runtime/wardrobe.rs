@@ -90,6 +90,43 @@ mod tests {
     }
 
     #[test]
+    fn dressed_sockets_suppress_only_replaced_stock_layers() {
+        let root = root();
+        let catalog = OutfitCatalog::load(&root).unwrap();
+        let count = |id: &str, outfit: Option<&str>, socket: &str| {
+            let a = load(&root, id, outfit.and_then(|name| find(&catalog, id, name))).unwrap();
+            let joint = a.rig.bone_index(socket).unwrap() as u16;
+            a.surfaces()
+                .skip(1)
+                .filter(|s| !s.garment && s.vertices[0].joints[0] == joint)
+                .count()
+        };
+        let stock = count("natsuko", None, "RightArm");
+        assert_eq!(stock, 1, "one stock right guard material batch");
+        assert_eq!(count("natsuko", Some("01-indigo-lamellar"), "RightArm"), 0);
+        assert_eq!(
+            count("natsuko", Some("03-breakwater-watch"), "RightArm"),
+            stock
+        );
+        for (id, pick) in [
+            ("shizue", "01-gold-lamellar"),
+            ("sachiko", "01-wall-lamellar"),
+        ] {
+            let dressed = count(id, Some(pick), "Head");
+            assert!(dressed > 0, "{id}: keep portrait hair");
+            assert!(
+                dressed < count(id, None, "Head"),
+                "{id}: no second full band"
+            );
+        }
+        assert_eq!(
+            count("akuro", Some("02-showdown-default"), "Head"),
+            count("akuro", None, "Head")
+        );
+        assert!(count("akuro", None, "Head") > 0);
+    }
+
+    #[test]
     fn wardrobe_secondary_motion_matches_the_frozen_js_catalog() {
         use glam::Vec3;
         use rokugan_render::garment::apply_fall;
@@ -175,18 +212,31 @@ mod tests {
         let mut missing = catalog.outfits_for("gendo")[0].clone();
         missing.id = "missing".into();
         missing.file = "art/True3d/wardrobe/gendo/missing.glb".into();
-        let stock = load(&root, "gendo", Some(&missing)).unwrap();
-        assert_eq!(stock.outfit_id(), None);
-        assert_eq!(stock.surfaces().count(), 1);
+        let expected = load(&root, "gendo", None).unwrap();
+        let assert_stock = |stock: &FighterAsset| {
+            assert_eq!(stock.outfit_id(), None);
+            assert_eq!(stock.surfaces().count(), expected.surfaces().count());
+            assert!(
+                stock.surfaces().count() > 1,
+                "Stock keeps Gendo's portrait hair"
+            );
+            for (a, b) in stock.surfaces().zip(expected.surfaces()) {
+                assert!(!a.garment && a.fall.is_empty());
+                assert_eq!(a.vertices, b.vertices);
+                assert_eq!(a.indices, b.indices);
+                assert_eq!(a.base_color, b.base_color);
+            }
+        };
+        let mut stock = load(&root, "gendo", Some(&missing)).unwrap();
+        assert_stock(&stock);
         let natsuko = &catalog.outfits_for("natsuko")[0];
-        let mut stock = stock;
+        assert_stock(&load(&root, "gendo", Some(natsuko)).unwrap());
         assert!(
             stock
                 .equip_outfit(&natsuko.id, &root.join(&natsuko.file), &natsuko.primitives)
                 .is_err()
         );
-        assert_eq!(stock.outfit_id(), None);
-        assert_eq!(stock.surfaces().count(), 1);
+        assert_stock(&stock);
     }
 
     #[test]
@@ -327,22 +377,24 @@ mod tests {
         for (side, pick) in picks.iter().enumerate() {
             let actual = dressed.assets[side].as_ref().unwrap();
             assert_eq!(actual.outfit_id(), pick.as_deref());
-            assert!(actual.surfaces().count() > 1);
-            assert_eq!(stock.assets[side].as_ref().unwrap().surfaces().count(), 1);
+            assert!(actual.surfaces().any(|s| s.garment));
+            let plain = stock.assets[side].as_ref().unwrap();
+            assert_eq!(plain.outfit_id(), None);
+            assert!(!plain.surfaces().any(|s| s.garment));
         }
         assert_ne!(
             dressed.assets[0]
                 .as_ref()
                 .unwrap()
                 .surfaces()
-                .nth(1)
+                .find(|s| s.garment)
                 .unwrap()
                 .vertices,
             dressed.assets[1]
                 .as_ref()
                 .unwrap()
                 .surfaces()
-                .nth(1)
+                .find(|s| s.garment)
                 .unwrap()
                 .vertices
         );

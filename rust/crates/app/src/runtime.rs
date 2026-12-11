@@ -765,6 +765,7 @@ impl MatchRuntime {
         }
         let body_count = out.len();
         out.extend(carried);
+        if with_props { self.collect_stock_flights(&mut out); }
         (out, body_count)
     }
 

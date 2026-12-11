@@ -132,6 +132,11 @@ impl FighterAsset {
             }
         }
         self.wardrobe = parts.into_values().collect();
+        // Publish suppression only after the package really mounted. A bad or
+        // foreign package must not hide the single Stock right-arm guard.
+        self.stock.guard_replaced = ["shoulder_guard_left", "shoulder_guard_right"]
+            .into_iter()
+            .all(|slot| counts.contains_key(slot));
         self.outfit = Some(id.into());
         Ok(())
     }

@@ -225,6 +225,7 @@ pub struct StaticVertex {
 
 mod rigid;
 pub use rigid::RigidAsset;
+mod stock;
 mod wardrobe;
 mod wardrobe_fall;
 
@@ -260,7 +261,7 @@ pub struct FighterAsset {
     pub feet_y: f32,
     bind_scale: f32,
     outfit: Option<String>,
-    portrait_hair: Vec<SkinPart>,
+    stock: stock::StockAttachments,
     wardrobe: Vec<SkinPart>,
 }
 
@@ -286,23 +287,7 @@ impl FighterAsset {
     /// standing height.
     pub fn load_id(root: &Path, id: &str) -> Result<FighterAsset, AssetError> {
         let mut asset = FighterAsset::load(&fighter_path(root, id), id)?;
-        if id == "mitsue" {
-            // JS portrait-hair.js loads this textured bind-space companion
-            // separately. Body_Base alone is the bald, pale wardrobe base.
-            let path = root.join("art/True3d/hair/mitsue/portrait.glb");
-            if let Some(head) = asset.rig.bone_index("Head") && path.is_file() {
-                match RigidAsset::load(&path) {
-                    Ok(hair) => {
-                        asset.portrait_hair = hair.parts;
-                        for v in asset.portrait_hair.iter_mut().flat_map(|p| &mut p.vertices) {
-                            v.position = (Vec3::from_array(v.position) * asset.bind_scale).to_array();
-                            v.joints[0] = head as u16;
-                        }
-                    }
-                    Err(e) => eprintln!("render: Mitsue portrait hair unavailable ({e}); using the stock body"),
-                }
-            }
-        }
+        asset.stock = stock::StockAttachments::load(root, &asset);
         Ok(asset)
     }
 
@@ -337,7 +322,7 @@ impl FighterAsset {
         let feet_y = rig.bounds().min.y;
         let indices = rig.geometry.indices.clone();
         Ok(FighterAsset { id: id.to_string(), rig, vertices, indices, base_color, height, feet_y,
-            bind_scale, outfit: None, portrait_hair: Vec::new(), wardrobe: Vec::new() })
+            bind_scale, outfit: None, stock: stock::StockAttachments::default(), wardrobe: Vec::new() })
     }
 
     /// Ratio of native GLB bind units to the roster standing height.
@@ -358,12 +343,11 @@ impl FighterAsset {
         Some((j, self.rig.bones[j].inverse_bind.inverse().w_axis.truncate()))
     }
 
-    /// Stock body first, then authored stock accessories or the chosen wardrobe.
-    /// The outfit-specific portrait-hair fits are not part of this stock path.
+    /// Stock body first, then independent stock attachments and any chosen wardrobe.
     pub fn surfaces(&self) -> impl Iterator<Item = SkinSurface<'_>> {
         std::iter::once(SkinSurface {
             vertices: &self.vertices, indices: &self.indices, base_color: &self.base_color, garment: false, fall: &[],
-        }).chain(self.portrait_hair.iter().filter(|_| self.outfit.is_none()).map(|part| SkinSurface {
+        }).chain(self.stock.parts(self.outfit.is_some()).map(|part| SkinSurface {
             vertices: &part.vertices, indices: &part.indices, base_color: &part.base_color, garment: false, fall: &[],
         })).chain(self.wardrobe.iter().map(|part| SkinSurface {
             vertices: &part.vertices, indices: &part.indices, base_color: &part.base_color, garment: true, fall: &part.fall,
@@ -777,6 +761,61 @@ mod tests {
             assert!(!part.garment);
         }
         assert_eq!(body.surfaces().count(), 1, "standalone body without portrait input stays usable");
+    }
+
+    #[test]
+    fn stock_attachments_match_the_frozen_roster() {
+        // Frozen JS portrait-hair-index.js and roster-receipt.json; no wardrobe rows.
+        let root = repo_root().unwrap();
+        for (id, hair, band, guard) in [
+            ("rensei", true, false, false),
+            ("natsuko", true, false, true),
+            ("gendo", true, false, false),
+            ("shizue", true, true, false),
+            ("haruki", true, false, false),
+            ("mitsue", true, false, false),
+            ("tamotsu", true, false, false),
+            ("sayo", true, false, false),
+            ("yosai", false, false, false),
+            ("sachiko", true, true, false),
+            ("yasurugi", true, false, false),
+            ("shogen", true, false, false),
+            ("akuro", true, false, false),
+            ("chihaya", true, false, false),
+            ("katsuo", true, false, false),
+        ] {
+            let asset = FighterAsset::load_id(&root, id).unwrap();
+            assert_eq!(asset.outfit_id(), None, "{id}: no package on Stock");
+            let mut surfaces = asset.surfaces().skip(1);
+            for (present, path, bone, joint_local) in [
+                (hair, format!("hair/{id}/portrait.glb"), "Head", false),
+                (band, format!("hair/{id}/signature-band.glb"), "Head", false),
+                (guard, "natsuko/wardrobe/Armor_Shoulder_R.glb".into(), "RightArm", true),
+            ] {
+                if !present { continue; }
+                let joint = asset.rig.bone_index(bone).unwrap();
+                let size = Mat4::from_scale(Vec3::splat(asset.bind_scale()));
+                let bind = if joint_local {
+                    asset.rig.bones[joint].inverse_bind.inverse() * size
+                } else { size };
+                let source = RigidAsset::load(&root.join("art/True3d").join(&path)).unwrap();
+                for raw in source.surfaces() {
+                    let mounted = surfaces.next().unwrap_or_else(|| panic!("{id}: missing {path}"));
+                    assert_eq!(mounted.indices, raw.indices, "{id}/{path}");
+                    assert_eq!(mounted.base_color, raw.base_color, "{id}/{path}: authored finish");
+                    assert_eq!(mounted.vertices.len(), raw.vertices.len());
+                    assert!(!mounted.garment && mounted.fall.is_empty());
+                    for (m, v) in mounted.vertices.iter().zip(raw.vertices) {
+                        assert_eq!(m.joints[0] as usize, joint, "{id}/{path}: {bone}");
+                        assert_eq!(m.weights, [1.0, 0.0, 0.0, 0.0]);
+                        assert_eq!(m.uv, v.uv);
+                        assert!(Vec3::from_array(m.position).abs_diff_eq(
+                            bind.transform_point3(Vec3::from_array(v.position)), 1e-6));
+                    }
+                }
+            }
+            assert!(surfaces.next().is_none(), "{id}: unexpected Stock layer");
+        }
     }
 
     #[test]

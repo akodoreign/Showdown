@@ -3,6 +3,9 @@ use glam::Quat;
 use rokugan_render::assets::RigidAsset;
 use rokugan_sim::fighter::{Fighter, State};
 
+mod stock;
+use stock::{Extras, Palm};
+
 const YARI: &str = "art/True3d/natsuko/weapons/natsuko_yari.glb";
 const YARI_GRIP: Vec3 = Vec3::new(-0.02332, -0.11555, 0.03289);
 const YARI_BARREL: Vec3 = Vec3::new(0.8234, -0.5281, 0.2075);
@@ -12,6 +15,19 @@ const RIGID_PALETTE: &[Mat4] = &[Mat4::IDENTITY];
 pub(super) struct Uploaded {
     handle: FighterId,
     drop_center: Vec3,
+    source: Mat4,
+}
+impl Uploaded {
+    fn new(path: &str, handle: FighterId, model: &RigidAsset) -> Self {
+        let source = stock::source_transform(path);
+        let (lo, hi) = model.bounds_with_transform(source);
+        // Bounds after quarter-turn about Z: X=-Y, Y=X.
+        Self {
+            handle,
+            drop_center: Vec3::new((lo.y + hi.y) * 0.5, -lo.x, 0.),
+            source,
+        }
+    }
 }
 // Bind-space stations. Apply the final body placement exactly once, after all pose layers.
 #[derive(Clone, Copy)]
@@ -25,6 +41,40 @@ impl Socket {
         Some(Self(i, a.rig.bones[i].inverse_bind.inverse()))
     }
 }
+fn palm_grip(a: &FighterAsset, left: bool, scale: f32) -> Result<Socket, String> {
+    let (hand, middle, thumb, pinky) = if left {
+        (
+            "LeftHand",
+            "LeftHandMiddle1",
+            "LeftHandThumb1",
+            "LeftHandPinky1",
+        )
+    } else {
+        (
+            "RightHand",
+            "RightHandMiddle1",
+            "RightHandThumb1",
+            "RightHandPinky1",
+        )
+    };
+    let mut grip = Socket::new(a, hand).ok_or_else(|| format!("missing {hand}"))?;
+    let digit = |n| {
+        Socket::new(a, n)
+            .map(|s| grip.1.inverse().transform_point3(s.1.w_axis.truncate()))
+            .ok_or_else(|| format!("missing grip digit {n}"))
+    };
+    let pos = digit(middle)? * 0.83;
+    let dir = (digit(thumb)? - digit(pinky)?)
+        .try_normalize()
+        .ok_or("invalid palm axis")?;
+    grip.1 *= Mat4::from_scale_rotation_translation(
+        Vec3::splat(scale),
+        Quat::from_rotation_arc(Vec3::Y, dir),
+        pos,
+    );
+    Ok(grip)
+}
+
 struct Saya {
     handle: FighterId,
     hip: Socket,
@@ -32,13 +82,16 @@ struct Saya {
 }
 enum Mount {
     Yari { palms: Option<[Socket; 4]> },
-    Blade(Option<Saya>),
+    Blade(Saya),
+    Palm,
+    Club([Palm; 2]),
 }
 pub(super) struct HeldProp {
     art: Uploaded,
     grip: Socket,
     mount: Mount,
     scale: f32,
+    extra: Extras,
 }
 fn smooth(u: f64) -> f64 {
     let u = u.clamp(0., 1.);
@@ -87,11 +140,7 @@ fn upload(
         return Ok(*v);
     }
     let model = RigidAsset::load(&root.join(path)).map_err(|e| e.to_string())?;
-    let (lo, hi) = model.bounds(); // Bounds after quarter-turn about Z: X=-Y, Y=X.
-    let art = Uploaded {
-        handle: r.add_rigid_accessory(path, &model),
-        drop_center: Vec3::new((lo.y + hi.y) * 0.5, -lo.x, 0.),
-    };
+    let art = Uploaded::new(path, r.add_rigid_accessory(path, &model), &model);
     if let Some(c) = cache {
         c.held_props.insert(path.to_owned(), art);
     }
@@ -109,6 +158,9 @@ impl HeldProp {
                 | ("mitsue", "tanto")
                 | ("chihaya", "kodachi")
                 | ("katsuo", "nodachi")
+                | ("gendo" | "haruki", "bo")
+                | ("sachiko", "tetsubo")
+                | ("tamotsu", "yumi")
         )
     }
     pub(super) fn load(
@@ -118,23 +170,70 @@ impl HeldProp {
         r: &mut Renderer,
         mut cache: Option<&mut RenderCache>,
     ) -> Result<Self, String> {
+        Self::load_with(a, f, |path| upload(path, root, r, cache.as_deref_mut()))
+    }
+
+    // Production and the socketless mount contract share this resolution path.
+    fn load_with(
+        a: &FighterAsset,
+        f: &Fighter,
+        mut upload: impl FnMut(&str) -> Result<Uploaded, String>,
+    ) -> Result<Self, String> {
         let id = f.def.id;
         let weapon = f.def.weapon;
         if weapon == "yari" {
-            let art = upload(YARI, root, r, cache)?;
+            let art = upload(YARI)?;
             let socket = a.rig.bone_index("RightHand").ok_or("missing RightHand")?;
             let mut p = Self::yari(a, art.handle, socket);
             p.art = art;
             return Ok(p);
         }
-        let path = |part| format!("art/True3d/{id}/weapons/{id}_{part}.glb");
-        let art = upload(&path(weapon), root, r, cache.as_deref_mut())?;
-        let saya = if weapon == "nodachi" {
-            None
+        let path = |part: &str| format!("art/True3d/{id}/weapons/{id}_{part}.glb");
+        // Tamotsu's combat weapon remains yumi. The frozen Stock visual uses
+        // the scimitar unless the current special is horsearcher.
+        let art = if id == "tamotsu" {
+            upload(stock::SCIMITAR)?
         } else {
-            Some(upload(&path("saya"), root, r, cache)?.handle)
+            upload(&path(weapon))?
         };
-        Self::blade(a, id, art, saya)
+        let saya = if matches!(weapon, "katana" | "tanto" | "kodachi") {
+            Some(upload(&path("saya"))?.handle)
+        } else {
+            None
+        };
+        let mut prop = Self::blade(a, id, art, saya)?;
+        if id == "haruki" {
+            // The authored wrist-local station, independent of the later
+            // animation lane's two-hand contact correction.
+            prop.grip = Socket::new(a, "RightHand").ok_or("missing RightHand")?;
+            let center = Vec3::new(-0.027_117, -0.092_249, 0.022_275);
+            let axis = Vec3::new(-0.981_359, 0.158_894, 0.108_110).normalize();
+            prop.grip.1 *= Mat4::from_scale_rotation_translation(
+                Vec3::splat(prop.scale),
+                Quat::from_rotation_arc(Vec3::Y, axis),
+                center,
+            );
+        } else if id == "sachiko" {
+            // The JS club is authored in display metres, with the right palm
+            // closer to the studded end. Use the current palms, not a second rig.
+            prop.scale = 1.0;
+            prop.grip = palm_grip(a, false, prop.scale)?;
+            prop.mount = Mount::Club([
+                Palm::new(a, true).ok_or("missing left palm")?,
+                Palm::new(a, false).ok_or("missing right palm")?,
+            ]);
+        }
+        prop.extra = Extras::load(id, a, |part| {
+            let path = path(part);
+            match upload(&path) {
+                Ok(art) => Some(art.handle),
+                Err(e) => {
+                    eprintln!("app: {path} unavailable ({e}); skipping this stock prop");
+                    None
+                }
+            }
+        });
+        Ok(prop)
     }
     pub(super) fn yari(a: &FighterAsset, handle: FighterId, socket: usize) -> Self {
         let scale = a.bind_scale();
@@ -162,10 +261,12 @@ impl HeldProp {
             art: Uploaded {
                 handle,
                 drop_center: Vec3::ZERO,
+                source: Mat4::IDENTITY,
             },
             grip,
             mount: Mount::Yari { palms },
             scale,
+            extra: Extras::default(),
         }
     }
     fn blade(
@@ -175,20 +276,8 @@ impl HeldProp {
         saya: Option<FighterId>,
     ) -> Result<Self, String> {
         let scale = a.bind_scale();
-        let mut grip = Socket::new(a, "RightHand").ok_or("missing RightHand")?;
-        let digit = |n| {
-            Socket::new(a, n)
-                .map(|s| grip.1.inverse().transform_point3(s.1.w_axis.truncate()))
-                .ok_or("missing blade grip digit")
-        };
-        let pos = digit("RightHandMiddle1")? * 0.83;
-        let dir = (digit("RightHandThumb1")? - digit("RightHandPinky1")?).normalize();
-        grip.1 *= Mat4::from_scale_rotation_translation(
-            Vec3::splat(scale),
-            Quat::from_rotation_arc(Vec3::Y, dir),
-            pos,
-        );
-        let saya = if let Some(handle) = saya {
+        let grip = palm_grip(a, false, scale)?;
+        let mount = if let Some(handle) = saya {
             let (pos, withdrawal) = match id {
                 "mitsue" => (Vec3::new(0.225, 0.035, 0.074), 0.326),
                 "chihaya" => (Vec3::new(0.193, 0.045, 0.077), 0.495),
@@ -201,19 +290,20 @@ impl HeldProp {
                 Quat::from_rotation_x(-2.10),
                 pos * scale,
             );
-            Some(Saya {
+            Mount::Blade(Saya {
                 handle,
                 hip,
                 withdrawal,
             })
         } else {
-            None
+            Mount::Palm
         };
         Ok(Self {
             art,
             grip,
-            mount: Mount::Blade(saya),
+            mount,
             scale,
+            extra: Extras::default(),
         })
     }
     fn carried(&self, f: &Fighter, body: &FighterInstance<'_>) -> Option<Mat4> {
@@ -234,7 +324,7 @@ impl HeldProp {
                     right,
                 )
             }
-            Mount::Blade(Some(s)) => {
+            Mount::Blade(s) => {
                 let d = draw(f);
                 if d >= 0.999 {
                     held
@@ -251,9 +341,22 @@ impl HeldProp {
                     )
                 }
             }
+            Mount::Club([left, right]) => {
+                let right = right.at(body, 0.72)?;
+                let across = right - left.at(body, 0.72)?;
+                let axis = if (0.045..0.49).contains(&across.length()) {
+                    across.normalize()
+                } else {
+                    held.transform_vector3(Vec3::Y).normalize_or(Vec3::Y)
+                };
+                Mat4::from_rotation_translation(
+                    Quat::from_rotation_arc(Vec3::Y, axis),
+                    right - axis * 0.15,
+                )
+            }
             _ => held,
         };
-        Some(body.transform * local)
+        Some(body.transform * local * self.art.source)
     }
 }
 fn rigid<'a>(id: FighterId, transform: Mat4, tint: Vec3) -> FighterInstance<'a> {
@@ -322,16 +425,20 @@ impl MatchRuntime {
                     Vec3::splat(prop.scale),
                     Quat::from_rotation_z(std::f32::consts::FRAC_PI_2),
                     prop.art.drop_center * prop.scale - Vec3::Y * 0.11,
-                );
+                )
+                * prop.art.source;
             out.push(rigid(prop.art.handle, transform, body.tint));
         }
         if f.hidden {
             return;
         }
-        if let Mount::Blade(Some(s)) = &prop.mount
+        if let Mount::Blade(s) = &prop.mount
             && let Some(m) = s.hip.at(body)
         {
             out.push(rigid(s.handle, body.transform * m, body.tint));
+        }
+        if let Some(quiver) = &prop.extra.quiver {
+            quiver.draw(body, out);
         }
         if f.disarmed
             || (matches!(prop.mount, Mount::Yari { .. })
@@ -343,8 +450,26 @@ impl MatchRuntime {
         {
             return;
         }
+        if let Some(bow) = &prop.extra.bow
+            && bow.draw(f, body, prop.scale, out).is_some()
+        {
+            return;
+        }
         if let Some(m) = prop.carried(f, body) {
             out.push(rigid(prop.art.handle, m, body.tint));
+        }
+        if let Some(offhand) = &prop.extra.offhand {
+            offhand.draw(body, out);
+        }
+    }
+
+    pub(super) fn collect_stock_flights(&self, out: &mut Vec<FighterInstance<'_>>) {
+        // Projectiles outlive the attack, the string hand, and even a hidden
+        // owner. Their sim coordinates remain the only source of travel.
+        for p in self.m.projectiles.iter().filter(|p| !p.dead) {
+            if let Some(prop) = self.held_props.get(p.owner).and_then(Option::as_ref) {
+                prop.extra.flight(p, prop.scale, out);
+            }
         }
     }
 }
@@ -499,20 +624,16 @@ mod blade_tests {
         let a = rt.assets[0].as_ref().unwrap();
         let f = &rt.m.f[0];
         assert!(HeldProp::supported(f));
-        let path = root.join(format!("art/True3d/{id}/weapons/{id}_{}.glb", f.def.weapon));
-        let (lo, hi) = RigidAsset::load(&path).unwrap().bounds();
-        let art = Uploaded {
-            handle: FighterId(2),
-            drop_center: Vec3::new((lo.y + hi.y) / 2., -lo.x, 0.),
-        };
-        let saya = (id != "katsuo").then_some(FighterId(3));
-        if saya.is_some() {
-            assert!(
-                root.join(format!("art/True3d/{id}/weapons/{id}_saya.glb"))
-                    .is_file()
-            );
-        }
-        rt.held_props[0] = Some(HeldProp::blade(a, id, art, saya).unwrap());
+        let mut n = 2;
+        rt.held_props[0] = Some(
+            HeldProp::load_with(a, f, |path| {
+                let model = RigidAsset::load(&root.join(path)).unwrap();
+                let handle = FighterId(n);
+                n += 1;
+                Ok(Uploaded::new(path, handle, &model))
+            })
+            .unwrap(),
+        );
         rt.m.phase = "fight";
         rt
     }
@@ -596,5 +717,235 @@ mod blade_tests {
         let (ds, n) = rt.render_instances();
         assert_eq!(ds.len(), n + 2);
         assert!(ds[n].transform.abs_diff_eq(ds[n + 1].transform, 1e-5));
+    }
+}
+
+#[cfg(test)]
+mod stock_props_tests {
+    use super::*;
+
+    #[test]
+    fn frozen_stock_props_load_and_bind_on_every_native_rig() {
+        use crate::hooks::{Counts, HudState, TickHooks};
+        use rokugan_sim::fighter::NoopHooks;
+
+        // Independent oracle: (loaded GLB suffixes, visible draw order in idle).
+        let cases: [(&str, &[&str], &[usize]); 15] = [
+            ("tamotsu", &["scimitar", "yumi", "arrow", "quiver"], &[3, 0]),
+            ("gendo", &["bo", "jitte"], &[0, 1]),
+            ("haruki", &["bo"], &[0]),
+            ("sachiko", &["tetsubo"], &[0]),
+            ("natsuko", &["yari"], &[0]),
+            ("rensei", &["katana", "saya"], &[1, 0]),
+            ("shizue", &["katana", "saya"], &[1, 0]),
+            ("mitsue", &["tanto", "saya", "shuriken"], &[1, 0]),
+            ("sayo", &["katana", "saya"], &[1, 0]),
+            ("yosai", &[], &[]),
+            ("yasurugi", &["katana", "saya"], &[1, 0]),
+            ("shogen", &["katana", "saya"], &[1, 0]),
+            ("akuro", &[], &[]),
+            ("chihaya", &["kodachi", "saya"], &[1, 0]),
+            ("katsuo", &["nodachi"], &[0]),
+        ];
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        for (id, files, idle) in cases {
+            let mut hud = HudState::default();
+            let mut counts = Counts::default();
+            let mut hooks = TickHooks::<kira::DefaultBackend>::new(None, &mut hud, &mut counts, 0);
+            let mut rt = MatchRuntime::start(
+                StartParams {
+                    root: &root,
+                    motion_root: &crate::motion_root(&root),
+                    fighters: [id.into(), "yosai".into()],
+                    arena: None,
+                    stage_mode: StageMode::Painted,
+                    seed: 7,
+                    difficulty: 0.,
+                    cpu: [false; 2],
+                    training: Training::Off,
+                    renderer: None,
+                    aspect: 1.,
+                },
+                &mut hooks,
+            )
+            .unwrap();
+            rt.rid = [Some(FighterId(0)), Some(FighterId(1))];
+            let a = rt.assets[0].as_ref().unwrap();
+            assert_eq!(a.outfit_id(), None);
+            let f = &rt.m.f[0];
+            let mut seen = Vec::new();
+            let load = |path: &str| {
+                let handle = FighterId(seen.len() + 2);
+                let model = RigidAsset::load(&root.join(path)).unwrap();
+                let (lo, hi) = model.bounds();
+                assert!(
+                    lo.is_finite() && hi.is_finite() && hi.cmpgt(lo).all(),
+                    "{path}"
+                );
+                seen.push(path.to_owned());
+                Ok(Uploaded::new(path, handle, &model))
+            };
+            assert_eq!(HeldProp::supported(f), !files.is_empty(), "{id}");
+            if HeldProp::supported(f) {
+                rt.held_props[0] = Some(HeldProp::load_with(a, f, load).unwrap());
+            }
+            let want: Vec<_> = files
+                .iter()
+                .map(|s| format!("art/True3d/{id}/weapons/{id}_{s}.glb"))
+                .collect();
+            assert_eq!(seen, want, "{id}");
+            rt.m.phase = "fight";
+            let draws = |rt: &MatchRuntime, parts: &[usize]| {
+                let (draws, bodies) = rt.render_instances();
+                assert_eq!(bodies, 2, "{id}");
+                assert_eq!(draws.len(), bodies + parts.len(), "{id}: {:?}", parts);
+                for (inst, &n) in draws[bodies..].iter().zip(parts) {
+                    assert_eq!(inst.fighter, FighterId(n + 2), "{id}");
+                    assert!(
+                        inst.transform.is_finite() && inst.transform.determinant().abs() > 1e-6,
+                        "{id}"
+                    );
+                }
+                draws[bodies..]
+                    .iter()
+                    .map(|d| d.transform)
+                    .collect::<Vec<_>>()
+            };
+            for face in [-1., 1.] {
+                rt.m.f[0].to_neutral();
+                rt.m.f[0].facing = face;
+                rt.m.pf += 1.; // Native playback caches the displayed pose for the current tick.
+                rt.update_anim();
+                let mounted = draws(&rt, idle);
+                for matrix in &mounted {
+                    assert_eq!(matrix.determinant().signum(), face as f32, "{id}");
+                }
+                let asset = rt.assets[0].as_ref().unwrap();
+                let (scene, _) = rt.render_instances();
+                let body = &scene[0];
+                let socket = |name| {
+                    let j = asset.rig.bone_index(name).unwrap();
+                    body.transform * body.palette[j] * asset.rig.bones[j].inverse_bind.inverse()
+                };
+                let joint = |name| socket(name).w_axis.truncate();
+                let right = |w| joint("RightHand").lerp(joint("RightHandMiddle1"), w);
+                let close =
+                    |a: Vec3, b: Vec3| assert!(a.abs_diff_eq(b, 2e-5), "{id}/{face}: {a} != {b}");
+                match id {
+                    "tamotsu" => {
+                        close(
+                            mounted[0].w_axis.truncate(),
+                            socket("Spine2").transform_point3(
+                                Vec3::new(0.09, -0.04, -0.155) * asset.bind_scale(),
+                            ),
+                        );
+                        close(
+                            mounted[1].transform_point3(Vec3::new(
+                                0.580_110_9,
+                                0.598_701_5,
+                                0.022_705_49,
+                            )),
+                            right(0.83),
+                        );
+                    }
+                    "gendo" => {
+                        close(mounted[0].w_axis.truncate(), right(0.83));
+                        close(
+                            mounted[1].w_axis.truncate(),
+                            joint("LeftHand").lerp(joint("LeftHandMiddle1"), 0.83),
+                        );
+                    }
+                    "haruki" => close(
+                        mounted[0].w_axis.truncate(),
+                        socket("RightHand")
+                            .transform_point3(Vec3::new(-0.027_117, -0.092_249, 0.022_275)),
+                    ),
+                    "sachiko" => close(mounted[0].transform_point3(Vec3::Y * 0.15), right(0.72)),
+                    "natsuko" => close(
+                        mounted[0].w_axis.truncate(),
+                        socket("RightHand").transform_point3(YARI_GRIP * asset.bind_scale()),
+                    ),
+                    "katsuo" => close(mounted[0].w_axis.truncate(), right(0.83)),
+                    "yosai" | "akuro" => assert!(mounted.is_empty()),
+                    _ => {
+                        close(mounted[0].w_axis.truncate(), mounted[1].w_axis.truncate());
+                        assert!(
+                            mounted[0].w_axis.truncate().distance(joint("Hips")) < 0.30,
+                            "{id}"
+                        );
+                    }
+                }
+            }
+            if id == "gendo" || id == "tamotsu" {
+                rt.m.f[0].disarmed = true;
+                draws(&rt, if id == "tamotsu" { &[3] } else { &[] });
+                rt.m.f[0].disarmed = false;
+            }
+            if id == "gendo" {
+                let primary = rt.held_props[0].as_ref().unwrap().art;
+                rt.held_props[0] = Some(
+                    HeldProp::load_with(rt.assets[0].as_ref().unwrap(), &rt.m.f[0], |path| {
+                        if path.ends_with("gendo_jitte.glb") {
+                            Err("missing offhand fixture".into())
+                        } else {
+                            Ok(primary)
+                        }
+                    })
+                    .unwrap(),
+                );
+                draws(&rt, &[0]);
+            }
+            if id == "tamotsu" {
+                let shot = rt.m.f[0]
+                    .def
+                    .specials
+                    .iter()
+                    .find(|s| s.id == "horsearcher")
+                    .unwrap();
+                rt.m.f[0].start_special(shot, 1., false, &mut NoopHooks);
+                rt.m.f[0].mf = shot.startup - 1.;
+                rt.m.pf += 1.;
+                rt.update_anim();
+                let drawing = draws(&rt, &[3, 1, 2]);
+                let (scene, _) = rt.render_instances();
+                let a = rt.assets[0].as_ref().unwrap();
+                let at = |name| {
+                    let j = a.rig.bone_index(name).unwrap();
+                    (scene[0].transform
+                        * scene[0].palette[j]
+                        * a.rig.bones[j].inverse_bind.inverse())
+                    .w_axis
+                    .truncate()
+                };
+                let l = at("LeftHand").lerp(at("LeftHandMiddle1"), 0.76);
+                let r = at("RightHand").lerp(at("RightHandMiddle1"), 0.76);
+                assert!(drawing[1].w_axis.truncate().abs_diff_eq(l, 2e-5));
+                assert!(
+                    drawing[2]
+                        .transform_point3(Vec3::Y * -0.14)
+                        .abs_diff_eq(r, 2e-5)
+                );
+                assert_eq!(
+                    drawing,
+                    draws(&rt, &[3, 1, 2]),
+                    "duplicate render is stable"
+                );
+                rt.m.f[0].mf = shot.startup;
+                draws(&rt, &[3, 1]);
+                rt.m.spawn_projectile(0, &shot.proj.unwrap(), 1., false, false, &mut hooks);
+                let shots = draws(&rt, &[3, 1, 2]);
+                let projectile = &rt.m.projectiles[0];
+                assert!((shots[2].w_axis.z - (projectile.z as f32 + 0.3)).abs() < 1e-5);
+            } else if id == "mitsue" {
+                let throw = rt.m.f[0]
+                    .def
+                    .specials
+                    .iter()
+                    .find(|s| s.id == "shuriken")
+                    .unwrap();
+                rt.m.spawn_projectile(0, &throw.proj.unwrap(), 1., false, false, &mut hooks);
+                draws(&rt, &[1, 0, 2, 2, 2]);
+            }
+        }
     }
 }
