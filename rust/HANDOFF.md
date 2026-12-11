@@ -515,7 +515,7 @@ Open items queue: outfits-by-default implementation, Sachiko contact/palm stage,
 weapons GPU witness, blade/saya packaging allowlist, UI wave-3 live-window
 acceptance, and the standing human gates.
 
-## State (latest — HEAD `77c1a9c`)
+## State (2026-12-11 — HEAD `77c1a9c`)
 
 Fight-parity wave continued: the weapons GPU witness was adjudicated, then three
 lanes merged on one stacked gate (suite **494 passed / 0 failed / 6 ignored /
@@ -562,3 +562,60 @@ disarm strips), stock-companion packaging allowlist, Sachiko contact/palm spec +
 runtime-prop defects (`sachiko-contact`, `weapons-runtime-prop-gpu`), super-KO
 discriminator seam, ISSEN/HUD UI follow-ups, UI wave-3 live-window acceptance,
 and the standing human gates.
+
+## State (latest — HEAD `b5ecd7c`)
+
+Fight-parity wave closed on every lane it opened: the GPU outfits witness at
+`f33b2fc` was adjudicated (11/15 fighters clean PASS, exe `4d48788f…`), then the
+contact and idle-mount fixes merged with exactly predicted gates, re-witnessed on
+GPU, the packaging blocker cleared, and the super-KO seam shipped. Suite
+trajectory 494 → 497 → 499 → **507** (507 passed / 0 failed / 6 ignored /
+0 warnings across 67 summaries at `b5ecd7c`).
+
+- `f2eb3ab` Sachiko standing-Heavy CONTACT + Rensei belt fit (gate **497/0/6/0**
+  exact): mf21 signed forward −0.855 → **+0.568** both facings (JS +0.541) against
+  the opponent's same-frame posed Spine2, strict reach gates, clamped .13–.22 m palm
+  gap, 12°/18° tanh lean cap; mf42 lift retained (+51.698°). Rensei's idle saya was
+  forearm-occluded, not mis-seated (seated transforms agree 1e-5) — a Rensei-only
+  depth-tested belt fit lifts hilt visibility 1/3 → 2/3 both facings. Evidence:
+  `showdown-sachiko-runtime/`.
+- `7ebdd29` idle mount gaps (gate **499/0/6/0** exact): Haruki's bo gets an armed
+  grounded fight-idle display fit (tip-minus-Head −0.2441 → +0.3221 m, JS +0.3212;
+  display-only, not stored in donor history) and Sachiko's tetsubo a standing-upper
+  overlay under a 0°/4° tanh cap (hips translation/rotation and legs untouched; mf0
+  intentionally inherits the corrected ready pose). The Gendo "missing jitte" witness
+  call was CORRECTED by packet probes: present, seated <2e-5 m, low-contrast only.
+  Hair-tone trace: all three portrait GLBs hash-match frozen JS; the deltas are native
+  material seams (fixed .5 alpha cutoff vs authored MASK .375, no tangent-normal/
+  roughness/metallic inputs, no Chihaya ponytail deformation) → `hair-material-upgrade`,
+  no recolor. Evidence: `showdown-mount-gaps/`.
+- GPU RE-WITNESS at `7ebdd29` (exe `8473019b…`, boards `showdown-outfits-gpu/boards/rw-*.jpg`):
+  ALL PASS — heavy contact forward extension mf21–32 + mf42 lift, idle tetsubo gripped,
+  Haruki bo two-handed diagonal, Rensei sword hip-seated, Natsuko control intact.
+  Residuals: Sachiko mf53 return beat / mf0–10 transition (lane-documented open items),
+  Gendo jitte contrast (material pass).
+- `19deaba` stock-companion packaging (Python-only): 25 GLBs admitted to REQUIRED —
+  13 hair portraits, shizue+sachiko bands, Natsuko Armor_Shoulder_R, 9 prop-kit GLBs —
+  each audit-enforced (25/25 per-file rename probes per lane receipts); negatives
+  re-decided from code (`rensei_tanto` stays out: roster rensei = katana, no tanto arm
+  in `supported()`); unittests 13/13 re-verified on the live tree; payload 1,995 →
+  2,020 files, +74,251,860 B raw. RELEASE-CANDIDATE BLOCKER CLEARED. Evidence:
+  `showdown-pkg-companions/`.
+- `b5ecd7c` super-finish discriminator (gate **507/0/6/0** exact; prediction written
+  pre-gate): `Match::super_finish` retained round-scoped beside ko_winner (written in
+  ko() from the lethal move's super_move flag, cleared at start_round, forced false at
+  time_up; never in the recorded frame schema so JS-parity pins hold). The KO brush now
+  reads 一閃 ISSEN / 一本！Ippon! / Time! per cause; delayed-projectile KOs attribute to
+  the projectile's frozen cast move (game.js:580), gated both directions. Sheet
+  follow-ups closed in the same patch: victory-plate “ ” quote glyphs (ui.js `<q>` +
+  style.css:209) and cracked-mask emblem code-polish (no new art). Evidence:
+  `showdown-superko/`.
+
+CI green through `7ebdd29` incl macOS; `19deaba`/`b5ecd7c` runs in flight at write time.
+
+Open items queue: sheath draw/resheath + disarm drop/pickup GPU strips (harness —
+acceptance item 8), `hair-material-upgrade` incl the Gendo jitte contrast witness,
+Sachiko mf53 return beat + crHeavy/jHeavy routes, sheet-scale emblem/brush visual
+check after `b5ecd7c`, UI wave-2/3 live-window acceptance, arena-only KO dim renderer
+seam, and the standing human gates (scene-player sign-off, story endgame capture, ears
+pass). Final ZIP rebuild owed at the true final SHA.
