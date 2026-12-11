@@ -291,23 +291,18 @@ fn actual_draw_root_mirrors_yaw_without_double_turn_and_replays() {
 #[test]
 fn hit_and_block_aliases_match_the_frozen_js_donor_catalog() {
     // Frozen parity NAMING.md (roles/IDs/folders), joined to JS replay.js
-    // contacts and game.js::hit. Blocks pin the existing native shared donor,
-    // not JS guard-height or procedural-pose parity. hit-air has no JS hitstun
-    // donor: it goes through the airborne knockdown / ImpactRecovery path.
+    // contacts and game.js::hit. Hits pin the frozen shared donor catalog.
+    // Blocks are procedural fight composites at JS guard heights now: every
+    // fighter reports its own fight:block-high / fight:block-low stance with
+    // no manifest take behind it (block-gait parity wave). hit-air has no JS
+    // hitstun donor: it goes through the airborne knockdown / ImpactRecovery
+    // path.
     let oracle = [
-        ("hit-heavy", 10_024, "big-side-hit"),
-        ("hit-low", 10_021, "kick-to-the-groin"),
-        ("hit-light", 10_005, "reaction"),
-        (
-            "block-high",
-            3_051_171_176,
-            "great-sword--great-sword-blocking",
-        ),
-        (
-            "block-low",
-            3_051_171_176,
-            "great-sword--great-sword-blocking",
-        ),
+        ("hit-heavy", Some(10_024), "big-side-hit"),
+        ("hit-low", Some(10_021), "kick-to-the-groin"),
+        ("hit-light", Some(10_005), "reaction"),
+        ("block-high", None, "fight:block-high"),
+        ("block-low", None, "fight:block-low"),
     ];
     let lib = lib();
     let manifest = lib.manifest();
@@ -327,10 +322,10 @@ fn hit_and_block_aliases_match_the_frozen_js_donor_catalog() {
                     let pose = rt.poses[0].as_ref().unwrap();
                     let selection = rt.ctrls[0].as_ref().unwrap().selection();
                     let got_id = manifest.entry(&pose.clip).map(|entry| entry.id);
-                    if selection.gap || pose.clip != folder || got_id != Some(id) {
+                    if selection.gap || pose.clip != folder || got_id != id {
                         mismatch.get_or_insert_with(|| {
                             format!(
-                                "{}/{}/{alias}: expected {folder} #{id}, got {} {got_id:?}, gap={}",
+                                "{}/{}/{alias}: expected {folder} {id:?}, got {} {got_id:?}, gap={}",
                                 d.id,
                                 face.label(),
                                 pose.clip,

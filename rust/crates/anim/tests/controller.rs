@@ -26,6 +26,8 @@ use std::sync::Arc;
 
 #[path = "controller/impact.rs"]
 mod impact;
+#[path = "controller/fight_motion.rs"]
+mod fight_motion;
 
 // --- helpers ------------------------------------------------------------------
 
@@ -86,6 +88,8 @@ fn expect_pose(ctrl: &AnimationController, frame: &PoseFrame, label: &str) {
     } else if frame.clip.starts_with("impact:") {
         assert_eq!(sel.folder, "-");
         assert_eq!(sel.source, frame.clip);
+    } else if frame.clip.starts_with("fight:") {
+        assert_eq!(sel.source, frame.clip, "{label}: composite receipt");
     } else if sel.folder == "-" {
         assert!(sel.source.starts_with("neutral-base"), "{label}: only procedural neutral can be gap-free without a donor");
     } else {
@@ -200,25 +204,30 @@ fn every_sim_state_maps_for_every_fighter() {
         for _ in 0..8 {
             pf = step_at(&mut ctrl, &mut f, pf, "fight", HitRole::Standing, &format!("{id}/walk"));
         }
-        assert_eq!(ctrl.selection().folder, "great-sword--great-sword-walk", "{id}: advance walk");
+        assert_eq!(ctrl.selection().source, "fight:walk-forward", "{id}: advance walk");
+        assert_eq!(ctrl.selection().folder, if id == "sachiko" { "great-sword--great-sword-walk" } else { "-" });
 
         f.intent.x = -1.0;
         pf = step_at(&mut ctrl, &mut f, pf, "fight", HitRole::Standing, &format!("{id}/retreat"));
-        assert_eq!(ctrl.selection().folder, "great-sword--great-sword-walk-2", "{id}: retreat walk");
+        assert_eq!(ctrl.selection().source, "fight:walk-back", "{id}: retreat walk");
+        assert_eq!(ctrl.selection().folder, if id == "sachiko" { "great-sword--great-sword-walk-2" } else { "-" });
 
         f.vx = 0.0;
         f.vz = 0.06;
         pf = step_at(&mut ctrl, &mut f, pf, "fight", HitRole::Standing, &format!("{id}/strafe-near"));
-        assert_eq!(ctrl.selection().folder, "great-sword--great-sword-strafe-2", "{id}: near strafe");
+        assert_eq!(ctrl.selection().source, "fight:walk-near", "{id}: near strafe");
+        assert_eq!(ctrl.selection().folder, if id == "sachiko" { "great-sword--great-sword-strafe-2" } else { "-" });
 
         f.vz = -0.06;
         pf = step_at(&mut ctrl, &mut f, pf, "fight", HitRole::Standing, &format!("{id}/strafe-far"));
-        assert_eq!(ctrl.selection().folder, "great-sword--great-sword-strafe", "{id}: far strafe");
+        assert_eq!(ctrl.selection().source, "fight:walk-far", "{id}: far strafe");
+        assert_eq!(ctrl.selection().folder, if id == "sachiko" { "great-sword--great-sword-strafe" } else { "-" });
 
         f.state = State::Dash;
         f.vx = 0.3;
         pf = step_at(&mut ctrl, &mut f, pf, "fight", HitRole::Standing, &format!("{id}/dash"));
-        assert_eq!(ctrl.selection().folder, "great-sword--great-sword-run-2", "{id}: dash");
+        assert_eq!(ctrl.selection().source, "fight:dash", "{id}: dash");
+        assert_eq!(ctrl.selection().folder, if id == "sachiko" { "great-sword--great-sword-run-2" } else { "-" });
 
         // Attacks: kick routes + sweep are name-routed for everyone.
         f.state = State::Attack;
@@ -271,7 +280,8 @@ fn every_sim_state_maps_for_every_fighter() {
         for _ in 0..6 {
             pf = step_at(&mut ctrl, &mut f, pf, "fight", HitRole::Standing, &format!("{id}/blockstun"));
         }
-        assert_eq!(ctrl.selection().folder, "great-sword--great-sword-blocking", "{id}: blockstun guard clip");
+        assert_eq!(ctrl.selection().source, "fight:block-high", "{id}: blockstun guard clip");
+        assert_eq!(ctrl.selection().folder, if id == "sachiko" { "great-sword--great-sword-blocking" } else { "-" });
 
         for role in [HitRole::Standing, HitRole::Low, HitRole::Side] {
             f.state = State::Hitstun;
@@ -481,16 +491,18 @@ fn feet_are_grounded_on_idle_and_walk() {
     f.state = State::Walk;
     f.vx = 0.09;
     f.intent.x = 1.0;
-    let walk_dur = ctrl.library_mut().clip("great-sword--great-sword-walk", "natsuko").expect("walk clip").duration;
-    let mut pf = 0.0;
-    let mut last_t = -1.0f32;
-    let mut advancing = 0usize;
-    let mut pairs = 0usize;
+    let mut pf = 0.;
+    let rig = load_rig("natsuko");
+    let left = rig.bone_index("LeftFoot").unwrap();
+    let right = rig.bone_index("RightFoot").unwrap();
+    let mut previous = None;
+    let mut advancing = 0;
+    let mut pairs = 0;
     for _ in 0..150 {
         pf += 1.0;
         f.sf += 1.0;
         // Travel with the walk speed so the sim and animation agree.
-        f.x += f.vx / 60.0;
+        f.x += f.vx; // sim velocity is already in arena units/tick
         let frame = ctrl.update(&f, &ctx("fight", pf, HitRole::Standing)).expect("walk");
         if pf < 20.0 {
             continue;
@@ -498,13 +510,12 @@ fn feet_are_grounded_on_idle_and_walk() {
         let w = world_min_y(&ctrl, &frame);
         assert!(w.is_finite());
         assert!(w > -0.03, "walk frame {pf}: sole penetrates floor by {} m", -w);
-        let t = ctrl.selection().clip_time;
-        if pairs > 0 && (t > last_t || last_t - t > walk_dur * 0.5) {
-            // advancing, or wrapped around the loop (still moving).
-            advancing += 1;
+        let feet = [left,right].map(|i| (frame.skinning[i] * rig.bones[i].world).w_axis.truncate());
+        if let Some(old) = previous as Option<[glam::Vec3;2]> {
+            if feet[0].distance(old[0]).max(feet[1].distance(old[1])) > 0.002 { advancing += 1; }
+            pairs += 1;
         }
-        pairs += 1;
-        last_t = t;
+        previous = Some(feet);
     }
     eprintln!("walk phase advanced on {advancing}/{pairs} frame pairs");
     assert!(advancing as f32 / pairs.max(1) as f32 > 0.75, "gait phase must advance with travel");

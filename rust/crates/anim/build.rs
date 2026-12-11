@@ -1,4 +1,4 @@
-//! Embed the named ImpactRecovery records from the existing bundled JS bank.
+//! Embed the named fight animation records from the existing bundled JS bank.
 //! Keep ID/offset/count discovery with the manifest, not in gameplay code.
 use std::{env, fs, path::PathBuf};
 fn main() {
@@ -16,13 +16,14 @@ fn main() {
         (7, "BeHit_FlyUp"),
         (366, "falling_down"),
         (350, "Stand_Up7"),
+        (468, "Back_Jump"),
     ] {
         let entry = entries
             .as_array()
             .unwrap()
             .iter()
             .find(|e| e["id"] == id)
-            .expect("required bundled impact record absent");
+            .expect("required bundled motion record absent");
         assert_eq!(entry["name"], name);
         let start = entry["offset"].as_u64().unwrap() as usize;
         let count = entry["count"].as_u64().unwrap() as usize;

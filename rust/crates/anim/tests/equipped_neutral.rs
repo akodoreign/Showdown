@@ -162,6 +162,13 @@ fn equipped_idle_does_not_feed_legacy_clip_history() {
         kick.active = 5.;
         kick.recovery = 14.;
         kick.total = 27.;
+        // Walk alone captures arena plants from the displayed pose. This test's
+        // root is stationary, so each version must retain its own idle ankles.
+        let feet = |p: &rokugan_anim::pose::PoseFrame| ["LeftFoot", "RightFoot"].map(|name| {
+            let i = rig.bone_index(name).unwrap();
+            (p.skinning[i] * rig.bones[i].world).w_axis.truncate().with_y(0.)
+        });
+        let mut last_plants = None;
         let mut pf = 0;
         for (state, length) in [
             (State::Idle, 4),
@@ -192,7 +199,15 @@ fn equipped_idle_does_not_feed_legacy_clip_history() {
                         &context(pf, if state == State::Idle { "ko" } else { "fight" }),
                     )
                     .unwrap();
-                if state != State::Idle {
+                if state == State::Idle {
+                    last_plants = Some([feet(&got), feet(&expected)]);
+                } else if state == State::Walk {
+                    for (here, prior) in [feet(&got), feet(&expected)].into_iter().zip(last_plants.unwrap()) {
+                        for (a, b) in here.into_iter().zip(prior) {
+                            assert!(a.distance(b) < 0.012, "{id}/rail/{sf}: {}", a.distance(b));
+                        }
+                    }
+                } else {
                     assert_eq!(
                         equipped.selection(),
                         legacy.selection(),

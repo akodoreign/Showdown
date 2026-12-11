@@ -35,12 +35,16 @@ pub(super) fn base_key(f: &Fighter) -> &'static str {
     }
 }
 
+mod fight_motion;
+pub(super) use fight_motion::Motion;
 mod hit;
 mod hit_fit;
 mod legacy_hit;
 mod recovery;
 
 pub(super) struct NeutralPose {
+    step: fight_motion::Stepper,
+    hop: Option<legacy_hit::Binding<1>>,
     recovery: recovery::Layer,
     fitted_hit: Option<MotionClip>,
     hit: hit::HitHistory,
@@ -59,6 +63,8 @@ impl NeutralPose {
         let mut bind_worlds = vec![Mat4::IDENTITY; snap.bone_count];
         snap.compose_worlds(&snap.rest, &mut bind_worlds);
         Self {
+            step: Default::default(),
+            hop: None,
             recovery: recovery::Layer::default(),
             fitted_hit: None,
             hit: hit::HitHistory::default(),
@@ -120,6 +126,7 @@ impl NeutralPose {
             let root = at(r) + hip_shift;
             let lift = p.lift[usize::from(sign < 0.)];
             let goal = at(a)
+                + p.offsets[usize::from(sign < 0.)]
                 + p.scale * Vec3::new(sign * 0.027, (lift - 0.05).max(0.) * 0.86, stride * 0.72);
             let (knee, ankle) = solve_two_bone(
                 root,
@@ -333,7 +340,11 @@ impl NeutralPose {
             seam,
             entry,
             self.has_entry.then_some(self.entry.as_slice()),
-            keep_thumb,
+            if keep_thumb {
+                UpperMask::KeepThumb
+            } else {
+                UpperMask::All
+            },
             ix,
             out,
         );
@@ -512,7 +523,44 @@ pub(super) fn guard(
     ix: &HashMap<String, usize>,
     out: &mut [Transform],
 ) {
-    sample_upper(clip, f64::from(time), 0., weight, None, false, ix, out);
+    sample_upper(
+        clip,
+        f64::from(time),
+        0.,
+        weight,
+        None,
+        UpperMask::All,
+        ix,
+        out,
+    );
+}
+
+enum UpperMask {
+    All,
+    KeepThumb,
+    ClubArms,
+}
+
+/// A full-body sword donor relies on its discarded pelvis. Carry its arm
+/// rotations on the fighter's upright club torso; leaving the wrists at the
+/// world goals of the folded donor would pull the hands down to the knees.
+pub(super) fn club_arms(
+    clip: &MotionClip,
+    time: f32,
+    weight: f64,
+    ix: &HashMap<String, usize>,
+    out: &mut [Transform],
+) {
+    sample_upper(
+        clip,
+        f64::from(time),
+        0.,
+        weight,
+        None,
+        UpperMask::ClubArms,
+        ix,
+        out,
+    );
 }
 
 fn sample_upper(
@@ -521,7 +569,7 @@ fn sample_upper(
     seam: f64,
     weight: f64,
     entry: Option<&[Transform]>,
-    keep_thumb: bool,
+    mask: UpperMask,
     ix: &HashMap<String, usize>,
     out: &mut [Transform],
 ) {
@@ -533,7 +581,9 @@ fn sample_upper(
         let upper = crate::native::is_upper_body(name);
         if !upper
             || !matches!(track.kind, TrackKind::Quaternion)
-            || (keep_thumb
+            || (matches!(mask, UpperMask::ClubArms)
+                && !(name.starts_with("Left") || name.starts_with("Right")))
+            || (matches!(mask, UpperMask::KeepThumb)
                 && matches!(name, "LeftHandThumb1" | "LeftHandThumb2" | "LeftHandThumb3"))
         {
             continue;
@@ -564,6 +614,7 @@ fn stowed_width(f: &Fighter) -> Option<f32> {
 
 #[derive(Clone, Copy)]
 struct Stance {
+    offsets: [Vec3; 2], // model-space offsets from arena-space foot plants
     lift: [f32; 2],
     head_yaw: f32,
     gaze: f32,
@@ -720,6 +771,7 @@ impl Stance {
         right[1] += 0.012 * (ph - 0.4).sin() * b;
         left[1] += 0.01 * (ph - 0.55).sin() * b;
         Self {
+            offsets: [Vec3::ZERO; 2],
             lift: [0.05; 2],
             head_yaw: 12.,
             gaze: 1.,

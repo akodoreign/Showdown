@@ -9,15 +9,9 @@
 //! fallback; nodachi hold-guard overlays upper bones over locomotion.
 //! Deliberate deviations (ADR-012 upgrade-first), verified against JS:
 //!
-//! * **Locomotion for everyone.** JS drives Sachiko's walk/dash from the
-//!   `clubEntries` clips with a distance-locked phase and gives every other
-//!   fighter a procedural IK gait (WalkingFeet). Here the same clip
-//!   locomotion (advance/retreat/far/near/dash, humanoid-playback.js:919-925)
-//!   applies to all 15 fighters. The club layer's heavy-attack upper-body
-//!   slerp accent (:905-913) is not ported — single-source model.
-//! * **Blockstun for everyone.** JS shows blockstun procedurally outside the
-//!   club layer; here every fighter plays `great-sword--great-sword-blocking`
-//!   at the club guard rate (1/30 s per tick, :922) during blockstun.
+//! * Walk/dash use arena-space stepping with the fighter's equipped guard.
+//!   Only Sachiko uses the sword locomotion takes, on upper rotations only.
+//!   Blockstun reads the defender's guard latch over a grounded two-leg stance.
 //! * **Hitstun default.** JS skips the reaction overlay when `visualHitRole`
 //!   is unset (:970); here [`MatchContext::hit_role`] defaults to Standing so
 //!   every hitstun maps to a clip.
@@ -33,8 +27,7 @@
 //!   procedural base pose): crouch, ordinary jump arcs, air attacks, unmapped
 //!   attacks (e.g. katana `heavy` outside Sachiko), stunned and grasp states.
 //!   Living knockdown/down/getup instead evaluate the bundled ImpactRecovery
-//!   anchors and body support. `Backstep` approximates with
-//!   the retreat walk. [`SelInfo`] exposes folder/source/time/gap for tests and
+//!   anchors and body support. `Backstep` mixes bank #468 into the procedural air pose. [`SelInfo`] exposes folder/source/time/gap for tests and
 //!   renderer debug overlays.
 //!
 //! Root motion policy: combat clips bind with `travel: false` — horizontal
@@ -56,6 +49,7 @@ use crate::library::{MotionClip, MotionLibrary};
 use crate::native::MotionError;
 use crate::pose::{MODEL_YAW, PoseFrame, RigSnapshot, RootPlacement, blend_transform};
 use glam::{Quat, Vec3};
+use neutral::Motion;
 use rokugan_scene::rig::{Rig, Transform};
 use rokugan_sim::data;
 use rokugan_sim::fighter::{Fighter, Move, State};
@@ -94,8 +88,8 @@ const DODGE_RIGHT: &str = "pro-longbow--standing-dodge-right";
 const DODGE_LEFT: &str = "pro-longbow--standing-dodge-left";
 const ROLL_FOLDER: &str = "downloads--running-dive-roll-b46b9a1f49";
 
-/// Locomotion clips (`clubEntries`, humanoid-playback.js:662-671), generalised
-/// from Sachiko's club layer to the whole roster. Retreat is `walk-2`.
+/// Locomotion clips (`clubEntries`, humanoid-playback.js:662-671), for
+/// Sachiko's equipped upper body. Retreat is `walk-2`.
 const GAIT_ADVANCE: &str = "great-sword--great-sword-walk";
 const GAIT_RETREAT: &str = "great-sword--great-sword-walk-2";
 const GAIT_FAR: &str = "great-sword--great-sword-strafe";
@@ -119,12 +113,11 @@ pub const GAP_AIR: &str = "no airborne clip in the local pack; holding previous 
 pub const GAP_ATTACK: &str = "attack move has no gameplay-tagged or routed clip; holding previous source (JS: procedural base pose)";
 pub const GAP_STUNNED: &str = "no stunned clip in the local pack; holding previous source (JS: procedural base pose)";
 pub const GAP_GRASP: &str = "no grasp clips in the local pack; holding previous source (JS: procedural base pose)";
-pub const GAP_BACKSTEP: &str = "backstep has no local clip (JS bank poses are not in the pack); approximated with the retreat walk when available";
 pub const GAP_CONTENT: &str = "manifest entry unavailable for this fighter; holding previous source";
 pub const GAP_DISARMED_INTRO: &str = "disarmed fighters skip the intro round pose (humanoid-playback.js:758); holding";
 
 /// Every gap note this runtime can produce — tests assert notes come from here.
-pub const GAP_NOTES: [&str; 8] = [GAP_CROUCH, GAP_AIR, GAP_ATTACK, GAP_STUNNED, GAP_GRASP, GAP_BACKSTEP, GAP_CONTENT, GAP_DISARMED_INTRO];
+pub const GAP_NOTES: [&str; 7] = [GAP_CROUCH, GAP_AIR, GAP_ATTACK, GAP_STUNNED, GAP_GRASP, GAP_CONTENT, GAP_DISARMED_INTRO];
 
 // --- math helpers (three.js MathUtils semantics) ------------------------------
 
@@ -260,7 +253,6 @@ struct Clocks {
     neutral_age: f64,
     gait_folder: String,
     gait_phase: f32,
-    blockstun_phase: f32,
     guard_ticks: f64,
 }
 
@@ -560,7 +552,7 @@ impl AnimationController {
         };
         // Idempotent re-render guard.
         let previous_key = self.last_key;
-        let key = (ctx.pf.to_bits(), f.sf.to_bits(), f.state, ctx.hit_role, if f.state == State::Hitstun { f.hp.to_bits() } else { 0 });
+        let key = (ctx.pf.to_bits(), f.sf.to_bits(), f.state, ctx.hit_role, if f.state == State::Hitstun { f.hp.to_bits() } else { u64::from(f.state == State::Blockstun && f.crouch_guard) });
         if self.last_key == Some(key) {
             if let Some(cached) = &self.cached {
                 return Ok(cached.clone());
@@ -575,9 +567,10 @@ impl AnimationController {
         // Nodachi guard overlay params (clock ticks every frame like the JS
         // playUpper pass, :935-945); applied to the sampled target below.
         let guard_ov = self.guard_overlay(f, new_tick);
+        if !matches!(f.state, State::Walk | State::Dash) { self.neutral.as_mut().unwrap().leave_gait(); }
         // A gap immediately following a reaction holds the composed frame, not the raw donor.
-        if pick.hold && self.src.starts_with("hitstun:") && let Some(mut frame) = self.cached.clone() {
-            let floor = if f.grounded() { snap.skinned_min_y(&self.current, &snap.foot_probes).unwrap_or(snap.floor) } else { 0. };
+        if pick.hold && (self.src.starts_with("hitstun:") || self.src.starts_with("fight:")) && let Some(mut frame) = self.cached.clone() {
+            let floor = if f.grounded() || self.src.starts_with("fight:") { snap.skinned_min_y(&self.current, &snap.foot_probes).unwrap_or(snap.floor) } else { 0. };
             frame.root.position = Vec3::new(f.x as f32, f.y as f32 - floor, f.z as f32);
             frame.root.facing = f.facing as f32;
             self.sel.gap = true;
@@ -605,9 +598,10 @@ impl AnimationController {
             self.frozen = Some(pick.clone());
         }
 
+        let motion = Motion::select(f).filter(|m| m.key() == pick.id);
         let guard_ov = guard_ov.filter(|(_, _, w)| *w > 0.0
-            && matches!(f.state, State::Idle | State::Walk)
-            && pick.clip.is_some()
+            && matches!(f.state, State::Idle | State::Walk | State::Blockstun)
+            && (motion.is_some() || pick.clip.is_some())
             && pick.gap_note.is_empty()
             && !pick.id.starts_with("round:"));
         let equipped_idle = ctx.phase == "fight" && f.state == State::Idle && f.grounded() && !f.hidden;
@@ -669,6 +663,21 @@ impl AnimationController {
                 neutral.hit_overlay(f, &snap, &self.bone_ix, clip, pick.t, pick.env, &mut self.current);
             }
             // The previous-source gap must never re-sample a full-body hit take.
+            self.frozen = None;
+        } else if let Some(mode) = motion {
+            let n = self.neutral.as_mut().unwrap();
+            n.movement(mode, f, &snap, &self.bone_ix, self.cached.as_ref(), &mut self.current);
+            if let Some(clip) = &pick.clip {
+                neutral::club_arms(clip, pick.t, f64::from(self.ramp), &self.bone_ix, &mut self.current);
+            }
+            if let Some((clip, t, weight)) = &guard_ov {
+                neutral::guard(clip, *t, *weight, &self.bone_ix, &mut self.current);
+            }
+            if f.grounded() && !f.crouching() && matches!(f.state, State::Walk | State::Blockstun) {
+                n.correct_standing_back(f, &snap, &self.bone_ix, &mut self.current);
+            }
+            support = snap.skinned_min_y(&self.current, &snap.foot_probes);
+            composite = Some(mode.key());
             self.frozen = None;
         } else {
             self.sample_target(&snap, &pick, guard_ov.as_ref());
@@ -945,37 +954,26 @@ impl AnimationController {
             return Pick { id: format!("hitstun:{role}"), hold: false, gap_note: "", ..Pick::gap(GAP_CONTENT) };
         }
 
-        // --- blockstun (club guard rate :922, generalised to all fighters) -----------
-        if f.state == State::Blockstun {
-            if let Some(clip) = self.load(GUARD_CLIP) {
-                if self.src != "blockstun" {
-                    // Re-entry restarts the guard clip (JS clubState switch :917).
-                    self.clocks.blockstun_phase = 0.0;
-                }
-                if new_tick {
-                    self.clocks.blockstun_phase = (self.clocks.blockstun_phase + 1.0 / 30.0).min(clip.duration);
-                }
-                return self.mk_pick("blockstun".to_owned(), clip, self.clocks.blockstun_phase, None, false);
-            }
-        }
-
-        // --- locomotion + idle (clubLayer / playNeutral, generalised) ------------------
-        match f.state {
-            State::Walk if f.grounded() => {
-                let folder = if f.vz.abs() > f.vx.abs() {
-                    if f.vz < 0.0 {
-                        GAIT_FAR
-                    } else {
-                        GAIT_NEAR
+        if let Some(mode) = Motion::select(f) {
+            let mut pick = Pick { id: mode.key().into(), hold: false, ..Pick::gap("") };
+            if f.def.id == "sachiko" && !f.disarmed && mode != Motion::Hop {
+                if matches!(mode, Motion::High | Motion::Low) {
+                    if let Some(clip) = self.load(GUARD_CLIP) {
+                        pick.t = ((f.sf as f32 + 1.) / 30.).min(clip.duration);
+                        pick.clip = Some(clip);
                     }
-                } else if f.intent.x < 0.0 {
-                    GAIT_RETREAT
                 } else {
-                    GAIT_ADVANCE
-                };
-                self.resolve_gait(folder, f, new_tick)
+                    let folder = match mode { Motion::Near => GAIT_NEAR, Motion::Far => GAIT_FAR,
+                        Motion::Retreat => GAIT_RETREAT, Motion::Dash => GAIT_DASH, _ => GAIT_ADVANCE };
+                    if self.src != mode.key() { self.clocks.gait_folder.clear(); }
+                    let upper = self.resolve_gait(folder, f, new_tick);
+                    pick.clip = upper.clip;
+                    pick.t = upper.t;
+                }
             }
-            State::Dash if f.grounded() => self.resolve_gait(GAIT_DASH, f, new_tick),
+            return pick;
+        }
+        match f.state {
             // Getup never advances the neutral clock.
             State::Idle if f.grounded() && !f.hidden && ctx.phase != "intro" => {
                 let folder = self.idle_folder(f);
@@ -1022,17 +1020,6 @@ impl AnimationController {
                     }
                     None => Pick::gap(GAP_CONTENT),
                 }
-            }
-            // Backstep approximation (documented gap: JS uses bank poses that are
-            // not in the local pack): the retreat walk clip time-scaled over
-            // ~15 frames.
-            State::Backstep => {
-                if let Some(clip) = self.load(GAIT_RETREAT) {
-                    let t = ((f.sf / 15.0).clamp(0.0, 1.0) * clip.duration as f64) as f32;
-                    let env = smoothstep(f.sf, 0.0, 2.0) * (1.0 - smoothstep(f.sf, 11.0, 15.0));
-                    return self.mk_pick("backstep-approx".to_owned(), clip, t, Some(env), false);
-                }
-                Pick::gap(GAP_BACKSTEP)
             }
             // Round takes have priority above. Leave lethal fallback choreography alone.
             State::Knockdown | State::Down | State::Getup if f.hp > 0. => Pick {

@@ -11,7 +11,7 @@ pub(in crate::controller) struct HitHistory {
     gaze: f32,
 }
 impl Stance {
-    fn mix(mut self, b: Self, u: f32) -> Self {
+    pub(super) fn mix(mut self, b: Self, u: f32) -> Self {
         let mix = |x: f32, y: f32| x + (y - x) * u;
         macro_rules! fields {($($f:ident),+) => {$(self.$f=mix(self.$f,b.$f);)+};}
         fields!(lean, twist, drop, shift, head, head_yaw, tilt, px, gaze);
