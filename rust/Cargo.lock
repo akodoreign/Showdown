@@ -2486,6 +2486,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "rokugan-motion-parity"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "rokugan-anim",
+ "rokugan-scene",
+ "rokugan-sim",
+ "serde_json",
+]
+
+[[package]]
 name = "rokugan-render"
 version = "0.1.0"
 dependencies = [
