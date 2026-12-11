@@ -661,6 +661,7 @@ impl MatchRuntime {
             }
         }
         self.apply_idle_equipment();
+        self.apply_mitsue_heavy_arm();
         self.apply_club_contact();
         self.apply_head_hits();
         self.sync_club_grips();

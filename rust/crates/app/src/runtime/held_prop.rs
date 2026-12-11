@@ -3,6 +3,7 @@ use glam::Quat;
 use rokugan_render::assets::RigidAsset;
 use rokugan_sim::fighter::{Fighter, State};
 
+mod mitsue;
 mod stock;
 use stock::{Extras, Palm};
 
@@ -113,6 +114,10 @@ fn smooth(u: f64) -> f64 {
     let u = u.clamp(0., 1.);
     u * u * (3. - 2. * u)
 }
+fn hand_blend(amount: f32) -> f32 {
+    smooth(f64::from((amount - 0.55) / 0.45)) as f32
+}
+
 fn draw(f: &Fighter) -> f32 {
     if f.state == State::Win {
         let (open, close, span) = match f.def.id {
@@ -376,7 +381,7 @@ impl HeldProp {
                 } else {
                     let seated =
                         s.hip.at(body)? * Mat4::from_translation(-Vec3::Y * (d * s.withdrawal));
-                    let w = smooth(f64::from((d - 0.55) / 0.45)) as f32;
+                    let w = hand_blend(d);
                     let (_, a, p) = seated.to_scale_rotation_translation();
                     let (_, b, q) = held.to_scale_rotation_translation();
                     Mat4::from_scale_rotation_translation(
@@ -811,6 +816,83 @@ mod blade_tests {
             }
         }
     }
+    #[test]
+    fn mitsue_heavy_draw_keeps_one_authored_blade_on_the_reaching_hand() {
+        let mut faults = Vec::new();
+        for face in [1., -1.] {
+            let mut rt = setup("mitsue");
+            for (i, f) in rt.m.f.iter_mut().enumerate() {
+                f.to_neutral();
+                f.facing = if i == 0 { face } else { -face };
+                f.x = -2.2 * f.facing;
+            }
+            let mut hud = HudState::default();
+            let mut counts = Counts::default();
+            let mut hooks = TickHooks::<kira::DefaultBackend>::new(None, &mut hud, &mut counts, 0);
+            for _ in 0..15 {
+                rt.tick(&mut NullInput, &mut hooks);
+            }
+            let seated = |rt: &MatchRuntime| {
+                let (ds, n) = rt.render_instances();
+                assert_eq!(ds.len(), n + 2);
+                assert_eq!(ds[n].fighter, FighterId(3)); // authored saya
+                assert_eq!(ds[n + 1].fighter, FighterId(2)); // authored tanto
+                assert!(ds[n].transform.abs_diff_eq(ds[n + 1].transform, 2e-5));
+            };
+            seated(&rt);
+            rt.m.f[0].start_normal("heavy", 1., &mut NoopHooks);
+            let mut samples = 0;
+            for _ in 0..60 {
+                let f = &rt.m.f[0];
+                if f.state == State::Idle {
+                    break;
+                }
+                if [5., 12., 20., 40.].contains(&f.mf) {
+                    samples += 1;
+                    let (ds, n) = rt.render_instances();
+                    assert_eq!(ds.len(), n + 2);
+                    let prop = rt.held_props[0].as_ref().unwrap();
+                    let (blade, saya, amount) = prop.blade_capture(f).unwrap();
+                    assert_eq!((blade, saya), (FighterId(2), FighterId(3)));
+                    let actual = &ds[n + 1];
+                    assert_eq!(actual.fighter, blade);
+                    assert_eq!(actual.palette, RIGID_PALETTE);
+                    assert_eq!(ds[n].fighter, saya);
+                    if amount == 1. {
+                        let expected = ds[0].transform * prop.grip.at(&ds[0]).unwrap();
+                        assert!(actual.transform.abs_diff_eq(expected, 2e-5));
+                    } else {
+                        assert!((0. ..0.55).contains(&amount));
+                        let Mount::Blade(s) = &prop.mount else { unreachable!() };
+                        let expected = ds[n].transform * Mat4::from_translation(-Vec3::Y * (amount * s.withdrawal));
+                        assert!(actual.transform.abs_diff_eq(expected, 2e-5));
+                    }
+                    if [12., 20.].contains(&f.mf) {
+                        // Once clear of the saya, the reverse-grip edge reads
+                        // down from the reaching hand, not up the frozen body
+                        // or straight down the camera ray.
+                        let tip = actual.transform.transform_point3(Vec3::new(0.008, 0.377, 0.));
+                        let origin = actual.transform.w_axis.truncate();
+                        let axis = (tip - origin).normalize();
+                        let a = rt.assets[0].as_ref().unwrap();
+                        let hips = (ds[0].transform * Socket::new(a, "Hips").unwrap().at(&ds[0]).unwrap()).w_axis.truncate();
+                        let reach = (origin.x - hips.x) * face as f32;
+                        let pitch_limit = if f.mf == 12. { -0.20 } else { -0.35 };
+                        eprintln!("Mitsue {face:+} mf{}: handle {:?}, grip {origin:?}, tip {tip:?}, reach {reach:.4}", f.mf, actual.fighter);
+                        if !(reach > 0.18 && axis.y < pitch_limit && axis.z > 0.20) {
+                            faults.push(format!("{face:+}/mf{}: unreadable draw geometry: reach {reach:.4}, mounted +Y {axis:?}", f.mf));
+                        }
+                    }
+                }
+                rt.tick(&mut NullInput, &mut hooks);
+            }
+            assert_eq!(samples, 4);
+            assert_eq!(rt.m.f[0].state, State::Idle);
+            seated(&rt);
+        }
+        assert!(faults.is_empty(), "{faults:?}");
+    }
+
     #[test]
     fn disarm_keeps_the_saya_and_draws_one_drop_until_pickup() {
         let mut rt = setup("rensei");
