@@ -63,3 +63,7 @@ fade on every state change (with JS's fade lengths per transition), the head-lag
 and easing helpers (`pose-math.js`: smooth, easeOut, easeIn, backOut, coilEase), and `humanoid-playback.js` (1,052
 lines) where it drives clip playback. Gate: the section-1 checker shows the hand-off pops gone, and per-frame parity
 with the JS skeleton at every transition (section 3).
+
+## Replacing animations
+
+Animation replacements are allowed (user, 2026-12-11): parity with the JS game does not mean copying its animations one for one. If a better clip exists (in the bank, the Hugging Face Mixamo catalogue, or a new Mixamo download), use it, as long as it is a COMPLETE replacement: every phase of the move (startup, active, recovery, and its transitions in and out), both facings, every fighter that uses it, timed to the frame data so contact still lands on the first active frame, continuity-checked frame by frame, and at least as readable as the JS version. No half-swaps that mix old and new pieces of the same move. Mark it "better" (replaced, with the clip used) in CHECKLIST.md.
