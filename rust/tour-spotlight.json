@@ -1,6 +1,6 @@
 {
   "fighter": "chihaya",
-  "clips": ["heavy", "crHeavy", "jHeavy"],
+  "clips": ["crouch", "jump"],
   "stage": "scorpion_rooftops",
-  "note": "Wave-10: Chihaya ponytail spring (88e1eec) + kit mounts — Sachiko crouch club floor fix, Tamotsu source-seconds overhead, Natsuko yari handoff, Haruki grounded bo stroke (972bfb1)."
+  "note": "Crouch and jump now play their own poses instead of holding the previous animation (5d8456b)."
 }
