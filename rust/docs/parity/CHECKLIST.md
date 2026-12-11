@@ -10,6 +10,8 @@ Verification levels: **MEASURED** = numeric comparison against frozen JS traces/
 merged HEAD and vision-reviewed by the lead. Anything not marked GPU-ACCEPTED still owes a
 live-window/GPU pass (RAM reserve gated at the time of writing).
 
+**Motion acceptance gate:** The [motion-continuity brief](../briefs/2026-12-11-motion-continuity.md) takes priority over the remaining parity work. Earlier motion verdicts based on sampled frames, including GPU reviews, are evidence only—not passes. Mark a motion entry **pass (continuity-checked)** only after its full 60 Hz clip and transition checks are clean, including reference parity or explicitly accepted deviations. For flagged windows, compare every consecutive frame against frozen JS; a sparse contact sheet cannot clear the gate.
+
 ## §2 Foundations (brief order)
 
 | # | Item | Status | Evidence / commits |
