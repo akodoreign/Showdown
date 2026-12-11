@@ -3,7 +3,9 @@ use glam::Quat;
 use rokugan_render::assets::RigidAsset;
 use rokugan_sim::fighter::{Fighter, State};
 
+mod heavy_mounts;
 mod mitsue;
+mod tamotsu;
 mod stock;
 use stock::{Extras, Palm};
 
@@ -109,6 +111,8 @@ pub(super) struct HeldProp {
     mount: Mount,
     scale: f32,
     extra: Extras,
+    sweep: Option<(u64, Mat4)>,
+    scimitar: Option<tamotsu::Scimitar>,
 }
 fn smooth(u: f64) -> f64 {
     let u = u.clamp(0., 1.);
@@ -191,7 +195,7 @@ impl HeldProp {
         r: &mut Renderer,
         mut cache: Option<&mut RenderCache>,
     ) -> Result<Self, String> {
-        Self::load_with(a, f, |path| upload(path, root, r, cache.as_deref_mut()))
+        Self::load_with(root, a, f, |path| upload(path, root, r, cache.as_deref_mut()))
     }
 
     /// Headless CPU capture loads the same asset and bind as the GPU path,
@@ -202,7 +206,7 @@ impl HeldProp {
         f: &Fighter,
         next: &mut usize,
     ) -> Result<Self, String> {
-        Self::load_with(a, f, |path| {
+        Self::load_with(root, a, f, |path| {
             let model = RigidAsset::load(&root.join(path)).map_err(|e| e.to_string())?;
             let handle = FighterId(*next);
             *next += 1;
@@ -220,6 +224,7 @@ impl HeldProp {
 
     // Production and the socketless mount contract share this resolution path.
     fn load_with(
+        root: &Path,
         a: &FighterAsset,
         f: &Fighter,
         mut upload: impl FnMut(&str) -> Result<Uploaded, String>,
@@ -251,7 +256,7 @@ impl HeldProp {
             // The authored wrist-local station, independent of the later
             // animation lane's two-hand contact correction.
             prop.grip = Socket::new(a, "RightHand").ok_or("missing RightHand")?;
-            let center = Vec3::new(-0.027_117, -0.092_249, 0.022_275);
+            let center = heavy_mounts::BO_RIGHT;
             let axis = Vec3::new(-0.981_359, 0.158_894, 0.108_110).normalize();
             prop.grip.1 *= Mat4::from_scale_rotation_translation(
                 Vec3::splat(prop.scale),
@@ -268,6 +273,9 @@ impl HeldProp {
                 right: Palm::new(a, false).ok_or("missing right palm")?,
                 wrist_axis: Vec3::Y,
             });
+        }
+        if id == "tamotsu" {
+            prop.scimitar = Some(tamotsu::Scimitar::new(root));
         }
         prop.extra = Extras::load(id, a, |part| {
             let path = path(part);
@@ -313,6 +321,8 @@ impl HeldProp {
             mount: Mount::Yari { palms },
             scale,
             extra: Extras::default(),
+            sweep: None,
+            scimitar: None,
         }
     }
     fn blade(
@@ -354,13 +364,26 @@ impl HeldProp {
             mount,
             scale,
             extra: Extras::default(),
+            sweep: None,
+            scimitar: None,
         })
     }
+    pub(super) fn preload_scimitar(&mut self, c: &mut AnimationController, a: &FighterAsset) {
+        if let Some(s) = &mut self.scimitar {
+            s.prepare(c.library_mut(), a);
+        }
+    }
+
     fn carried(&self, f: &Fighter, body: &FighterInstance<'_>) -> Option<Mat4> {
         let held = self.grip.at(body)?;
+        let route = heavy_mounts::variant(f);
         let local = match &self.mount {
+            Mount::Yari { .. } if f.grounded() && route.is_some_and(|m| m.name == "crHeavy") => {
+                self.sweep.filter(|(serial, _)| *serial == f.move_serial).map_or(held, |(_, mount)| mount)
+            }
             Mount::Yari { palms: Some(palms) }
-                if matches!(f.state, State::Dash | State::Backstep) =>
+                if matches!(f.state, State::Dash | State::Backstep)
+                    || route.is_some_and(|m| m.name == "jHeavy" || !f.grounded()) =>
             {
                 let p = |i: usize| palms[i].at(body).map(|m| m.w_axis.truncate());
                 let right = p(0)?.lerp(p(1)?, 0.76);
@@ -420,6 +443,44 @@ pub(super) struct DropPose {
     pub(super) ticks: u8,
 }
 impl MatchRuntime {
+    pub(super) fn allow_heavy_equipment_underlay(&self, i: usize) -> bool {
+        let f = &self.m.f[i];
+        self.m.phase == "fight" && self.held_props[i].is_some()
+            && matches!(f.def.id, "natsuko" | "haruki" | "sachiko" | "tamotsu")
+            && heavy_mounts::variant(f).is_some()
+    }
+
+    pub(super) fn apply_heavy_equipment(&mut self) {
+        if self.m.phase != "fight" { return; }
+        for i in 0..2 {
+            let f = &self.m.f[i];
+            let (Some(prop), Some(asset), Some(frame)) = (
+                &mut self.held_props[i], &self.assets[i], &mut self.poses[i],
+            ) else { continue; };
+            prop.sweep = None;
+            let mut pose = heavy_mounts::Pose { asset, frame };
+            if let Some(scimitar) = &mut prop.scimitar {
+                if let Some(c) = &mut self.ctrls[i]
+                    && scimitar.apply(f, &mut pose, prop.grip, prop.art.source, c.library_mut())
+                {
+                    pose.finish();
+                }
+                continue;
+            }
+            let Some(m) = heavy_mounts::variant(f) else { continue; };
+            match (f.def.id, m.name, f.grounded(), &prop.mount) {
+                ("natsuko", "crHeavy", true, Mount::Yari { .. }) => {
+                    let shaft = heavy_mounts::yari(f, m, prop.scale, prop.grip, &mut pose);
+                    prop.sweep = Some((f.move_serial, shaft));
+                }
+                ("haruki", "crHeavy", true, Mount::Palm) => heavy_mounts::bo(f, m, prop.scale, &mut pose),
+                ("sachiko", _, _, Mount::Club(club)) => heavy_mounts::club(f, club.wrist_axis, &mut pose),
+                _ => continue,
+            }
+            pose.finish();
+        }
+    }
+
     pub(super) fn apply_idle_equipment(&mut self) {
         if self.m.phase != "fight" {
             return;
@@ -752,7 +813,7 @@ mod blade_tests {
         assert!(HeldProp::supported(f));
         let mut n = 2;
         rt.held_props[side] = Some(
-            HeldProp::load_with(a, f, |path| {
+            HeldProp::load_with(&root, a, f, |path| {
                 let model = RigidAsset::load(&root.join(path)).unwrap();
                 let handle = FighterId(n);
                 n += 1;
@@ -926,6 +987,8 @@ mod blade_tests {
 #[cfg(test)]
 mod contact_tests;
 #[cfg(test)]
+mod heavy_mount_packets;
+#[cfg(test)]
 mod idle_mount_tests;
 
 #[cfg(test)]
@@ -995,7 +1058,7 @@ mod stock_props_tests {
             };
             assert_eq!(HeldProp::supported(f), !files.is_empty(), "{id}");
             if HeldProp::supported(f) {
-                rt.held_props[0] = Some(HeldProp::load_with(a, f, load).unwrap());
+                rt.held_props[0] = Some(HeldProp::load_with(&root, a, f, load).unwrap());
             }
             let want: Vec<_> = files
                 .iter()
@@ -1092,7 +1155,7 @@ mod stock_props_tests {
             if id == "gendo" {
                 let primary = rt.held_props[0].as_ref().unwrap().art;
                 rt.held_props[0] = Some(
-                    HeldProp::load_with(rt.assets[0].as_ref().unwrap(), &rt.m.f[0], |path| {
+                    HeldProp::load_with(&root, rt.assets[0].as_ref().unwrap(), &rt.m.f[0], |path| {
                         if path.ends_with("gendo_jitte.glb") {
                             Err("missing offhand fixture".into())
                         } else {

@@ -495,7 +495,12 @@ impl MatchRuntime {
             if HeldProp::supported(f)
                 && let (Some(a), Some(r)) = (&assets[i], p.renderer.as_deref_mut()) {
                 match HeldProp::load(p.root, a, f, r, cache.as_deref_mut()) {
-                    Ok(prop) => held_props[i] = Some(prop),
+                    Ok(mut prop) => {
+                        if let Some(c) = &mut ctrls[i] {
+                            prop.preload_scimitar(c, a);
+                        }
+                        held_props[i] = Some(prop);
+                    }
                     Err(e) => eprintln!("app: {} equipment unavailable ({e}); drawing the fighter without it", f.def.id),
                 }
             }
@@ -642,7 +647,8 @@ impl MatchRuntime {
                 ko_loser: self.m.ko_loser,
                 hit_role: f.visual_hit_role,
             };
-            if let Some(c) = self.ctrls[i].as_mut().filter(|c| !c.library().manifest().entries.is_empty() || (f.state == rokugan_sim::fighter::State::Hitstun && f.grounded())) {
+            let heavy_equipment = self.allow_heavy_equipment_underlay(i);
+            if let Some(c) = self.ctrls[i].as_mut().filter(|c| !c.library().manifest().entries.is_empty() || heavy_equipment || (f.state == rokugan_sim::fighter::State::Hitstun && f.grounded())) {
                 let attacker_low = self.m.f[1-i].move_.as_ref().is_some_and(|m| m.crouch || m.guard == "low");
                 match c.update_with_hit_height(f, &ctx, attacker_low) {
                     Ok(p) => self.poses[i] = Some(p),
@@ -673,6 +679,7 @@ impl MatchRuntime {
         self.apply_mitsue_heavy_arm();
         self.apply_club_contact();
         self.apply_head_hits();
+        self.apply_heavy_equipment();
         self.sync_club_grips();
         if self.show_true_form && let Some(body) = &mut self.true_form {
             let donor = self.assets[1].as_ref().zip(self.poses[1].as_ref());
