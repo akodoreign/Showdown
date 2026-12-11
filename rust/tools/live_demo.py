@@ -1,0 +1,525 @@
+#!/usr/bin/env python3
+"""Watch Showdown's current checkout and run one owned Windows tour demo."""
+import argparse
+import ctypes as c
+import hashlib
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from ctypes import wintypes as w
+from dataclasses import dataclass, replace
+from enum import Enum, auto
+from pathlib import Path
+
+POLL_SECONDS = 20
+DEBOUNCE_SECONDS = 60
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    head: str
+    spotlight: str | None
+
+
+@dataclass(frozen=True)
+class WatchState:
+    snapshot: Snapshot | None = None
+    stable_since: float = 0
+    generation: int = 0
+    attempted: bool = False
+
+
+class Action(Enum):
+    WAIT = auto()
+    BUILD = auto()
+    RESTART = auto()
+
+
+def observe(state, snapshot, now, *, busy=False, has_demo=False):
+    """A failed read is not an observation; the caller can pass its last good state."""
+    previous = state.snapshot
+    if previous is None or snapshot.head != previous.head:
+        return WatchState(snapshot, now, state.generation + 1), Action.WAIT
+    state = replace(state, snapshot=snapshot)
+    if busy:
+        return state, Action.WAIT
+    if not state.attempted:
+        if now - state.stable_since >= DEBOUNCE_SECONDS:
+            return replace(state, attempted=True), Action.BUILD
+    elif has_demo and previous.spotlight != snapshot.spotlight:
+        return state, Action.RESTART
+    return state, Action.WAIT
+
+
+class BuildAction(Enum):
+    RELAUNCH = auto()
+    KEEP_OLD = auto()
+    DISCARD = auto()
+
+
+def build_action(ok, built_generation, current_generation):
+    if built_generation != current_generation:
+        return BuildAction.DISCARD
+    return BuildAction.RELAUNCH if ok else BuildAction.KEEP_OLD
+
+
+def owns_window(owned_pid, still_running, window_pid):
+    return bool(owned_pid and still_running and owned_pid == window_pid)
+
+
+def spotlight_digest(path):
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except FileNotFoundError:
+        return None
+
+
+# Win32 structures must match the native layout on both 32- and 64-bit Python.
+class StartupInfo(c.Structure):
+    _fields_ = [
+        ("cb", w.DWORD), ("reserved", w.LPWSTR), ("desktop", w.LPWSTR), ("title", w.LPWSTR),
+        *((name, w.DWORD) for name in (
+            "x", "y", "width", "height", "cols", "rows", "fill", "flags"
+        )),
+        ("show", w.WORD), ("reserved_count", w.WORD), ("reserved_data", w.LPVOID),
+        ("stdin", w.HANDLE), ("stdout", w.HANDLE), ("stderr", w.HANDLE),
+    ]
+
+
+class ProcessInfo(c.Structure):
+    _fields_ = [("process", w.HANDLE), ("thread", w.HANDLE), ("pid", w.DWORD), ("tid", w.DWORD)]
+
+
+class BasicJobLimits(c.Structure):
+    _fields_ = [
+        ("process_time", c.c_int64), ("job_time", c.c_int64), ("flags", w.DWORD),
+        ("min_working_set", c.c_size_t), ("max_working_set", c.c_size_t),
+        ("active_processes", w.DWORD), ("affinity", c.c_size_t),
+        ("priority", w.DWORD), ("scheduling", w.DWORD),
+    ]
+
+
+class JobLimits(c.Structure):
+    _fields_ = [("basic", BasicJobLimits), ("io_counters", c.c_uint64 * 6),
+                ("memory_counters", c.c_size_t * 4)]
+
+
+class Windows:
+    def __init__(self):
+        kernel = c.WinDLL("kernel32", use_last_error=True)
+        user = c.WinDLL("user32", use_last_error=True)
+        self.callback = c.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
+        # ctypes defaults to C int; explicitly declare the pointer-sized APIs.
+        def bind(dll, name, result, *args):
+            api = getattr(dll, name)
+            api.restype, api.argtypes = result, args
+            setattr(self, name, api)
+
+        bind(kernel, "CreateMutexW", w.HANDLE, w.LPVOID, w.BOOL, w.LPCWSTR)
+        bind(kernel, "CreateJobObjectW", w.HANDLE, w.LPVOID, w.LPCWSTR)
+        bind(kernel, "SetInformationJobObject", w.BOOL, w.HANDLE, c.c_int, w.LPVOID, w.DWORD)
+        bind(kernel, "AssignProcessToJobObject", w.BOOL, w.HANDLE, w.HANDLE)
+        bind(kernel, "CreateProcessW", w.BOOL, w.LPCWSTR, w.LPWSTR, w.LPVOID, w.LPVOID,
+             w.BOOL, w.DWORD, w.LPVOID, w.LPCWSTR, c.POINTER(StartupInfo), c.POINTER(ProcessInfo))
+        bind(kernel, "ResumeThread", w.DWORD, w.HANDLE)
+        bind(kernel, "WaitForSingleObject", w.DWORD, w.HANDLE, w.DWORD)
+        bind(kernel, "GetExitCodeProcess", w.BOOL, w.HANDLE, c.POINTER(w.DWORD))
+        bind(kernel, "TerminateProcess", w.BOOL, w.HANDLE, w.UINT)
+        bind(kernel, "CloseHandle", w.BOOL, w.HANDLE)
+        bind(user, "EnumWindows", w.BOOL, self.callback, w.LPARAM)
+        bind(user, "IsWindowVisible", w.BOOL, w.HWND)
+        bind(user, "GetWindowThreadProcessId", w.DWORD, w.HWND, c.POINTER(w.DWORD))
+        bind(user, "PostMessageW", w.BOOL, w.HWND, w.UINT, w.WPARAM, w.LPARAM)
+
+    def lock(self, root):
+        key = hashlib.sha256(os.path.normcase(str(root)).encode()).hexdigest()
+        c.set_last_error(0)
+        handle = self.CreateMutexW(None, False, f"Local\\ShowdownLiveDemo-{key}")
+        error = c.get_last_error()
+        if not handle:
+            raise c.WinError(error)
+        if error == 183:  # ERROR_ALREADY_EXISTS
+            self.CloseHandle(handle)
+            raise OSError("another live-demo watcher already owns this checkout")
+        return handle
+
+    def spawn(self, argv, cwd, output, *, low_priority=False):
+        import msvcrt
+
+        info = ProcessInfo()
+        job = self.CreateJobObjectW(None, None)
+        if not job:
+            raise c.WinError(c.get_last_error())
+        success = False
+        try:
+            limits = JobLimits()
+            limits.basic.flags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            priority = subprocess.BELOW_NORMAL_PRIORITY_CLASS if low_priority else 0
+            if priority:
+                limits.basic.flags |= 0x20  # JOB_OBJECT_LIMIT_PRIORITY_CLASS, including descendants
+                limits.basic.priority = priority
+            if not self.SetInformationJobObject(job, 9, c.byref(limits), c.sizeof(limits)):
+                raise c.WinError(c.get_last_error())  # JobObjectExtendedLimitInformation
+            startup = StartupInfo(cb=c.sizeof(StartupInfo), flags=0x100)  # STARTF_USESTDHANDLES
+            # Duplicate just the two redirected handles for inheritance, not the job/mutex.
+            with open(os.devnull, "rb") as null, os.fdopen(os.dup(output.fileno()), "wb") as child_out:
+                startup.stdin = msvcrt.get_osfhandle(null.fileno())
+                startup.stdout = startup.stderr = msvcrt.get_osfhandle(child_out.fileno())
+                os.set_handle_inheritable(startup.stdin, True)
+                os.set_handle_inheritable(startup.stdout, True)
+                flags = subprocess.CREATE_NO_WINDOW | 0x4 | priority  # CREATE_SUSPENDED
+                args = [os.fspath(arg) for arg in argv]
+                command = c.create_unicode_buffer(subprocess.list2cmdline(args))
+                if not self.CreateProcessW(args[0], command, None, None, True, flags,
+                                           None, str(cwd), c.byref(startup), c.byref(info)):
+                    raise c.WinError(c.get_last_error())
+            # Never let the child execute before its whole tree is in our job.
+            if not self.AssignProcessToJobObject(job, info.process):
+                raise c.WinError(c.get_last_error())
+            if self.ResumeThread(info.thread) == 0xFFFFFFFF:
+                raise c.WinError(c.get_last_error())
+            success = True
+            return Child(self, job, info.process, info.pid)
+        finally:
+            if info.thread:
+                self.CloseHandle(info.thread)
+            if not success:
+                self.CloseHandle(job)
+                if info.process:
+                    self.TerminateProcess(info.process, 1)
+                    self.WaitForSingleObject(info.process, 5000)
+                    self.CloseHandle(info.process)
+
+    def request_close(self, child):
+        posted = False
+
+        @self.callback
+        def visit(hwnd, _):
+            nonlocal posted
+            pid = w.DWORD()
+            self.GetWindowThreadProcessId(hwnd, c.byref(pid))
+            if self.IsWindowVisible(hwnd) and pid.value == child.pid:
+                if owns_window(child.pid, child.poll() is None, pid.value):
+                    posted |= bool(self.PostMessageW(hwnd, 0x0010, 0, 0))  # WM_CLOSE
+            return True
+
+        self.EnumWindows(visit, 0)
+        return posted
+
+
+@dataclass
+class Child:
+    win: Windows
+    job: int
+    handle: int
+    pid: int
+
+    def wait(self, milliseconds):
+        result = self.win.WaitForSingleObject(self.handle, milliseconds)
+        if result == 0x102:  # WAIT_TIMEOUT
+            return None
+        if result != 0:  # WAIT_OBJECT_0
+            raise c.WinError(c.get_last_error())
+        code = w.DWORD()
+        if not self.win.GetExitCodeProcess(self.handle, c.byref(code)):
+            raise c.WinError(c.get_last_error())
+        return code.value
+
+    def poll(self):
+        return self.wait(0)
+
+    def dispose(self):
+        """Close the job (kills any survivors), and confirm the owned root exited."""
+        self.win.CloseHandle(self.job)
+        try:
+            if self.wait(5000) is None:
+                raise OSError(f"owned process {self.pid} did not exit after job close")
+        finally:
+            self.win.CloseHandle(self.handle)
+
+
+def say(message):
+    print(message, flush=True)
+
+
+def read_head(root):
+    git = shutil.which("git.exe" if os.name == "nt" else "git")
+    if not git:
+        raise OSError("Git is not on PATH")
+    result = subprocess.run(
+        [git, "-C", str(root), "rev-parse", "--verify", "HEAD"],
+        stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace", timeout=5,
+        creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+    )
+    if result.returncode:
+        raise OSError(result.stderr.strip() or "unable to read Git HEAD")
+    return result.stdout.strip()
+
+
+def write_status(path, sha, failed):
+    status = {
+        "schema_version": 1,
+        "status": "failed" if failed else "ok",
+        "sha": sha,
+        "message": f"build failed at {sha[:12]}" if failed else "",
+    }
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                     prefix=path.name + ".", suffix=".tmp", delete=False) as f:
+        temporary = Path(f.name)
+        try:
+            json.dump(status, f)
+            f.write("\n")
+            f.close()
+            for attempt in range(4):
+                try:
+                    temporary.replace(path)
+                    return
+                except PermissionError:
+                    if attempt == 3:
+                        raise
+                    time.sleep(0.05)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def error_summary(path):
+    with path.open("rb") as f:
+        f.seek(max(0, f.seek(0, os.SEEK_END) - 32768))
+        lines = [line.strip()[:350] for line in f.read().decode("utf-8", "replace").splitlines()
+                 if line.strip()]
+    errors = [line for line in lines if line.startswith(("error:", "error["))]
+    return errors[-4:] or lines[-4:]
+
+
+class Watcher:
+    def __init__(self, root, win):
+        self.root = root
+        self.rust = root / "rust"
+        self.exe = self.rust / "target" / "release" / "rokugan-app.exe"
+        self.cache = self.rust / "target" / "live-demo"
+        self.target = self.cache / "cargo"
+        self.log = self.cache / "build.log"
+        self.spotlight = self.rust / "tour-spotlight.json"
+        self.status = self.rust / "tour-build-status.json"
+        self.win = win
+        self.state = WatchState()
+        self.stopping = False
+        self.demo = None
+        self.running_build = None
+        self.good_sha = None
+        self.head_error = False
+        self.spotlight_error = False
+
+    def sample(self, *, busy):
+        try:
+            head = read_head(self.root)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            if not self.head_error:
+                say(f"HEAD unavailable; waiting: {exc}")
+            self.head_error = True
+            return Action.WAIT
+        self.head_error = False
+        try:
+            digest = spotlight_digest(self.spotlight)
+        except OSError as exc:
+            if not self.spotlight_error:
+                say(f"Cannot read spotlight; retaining previous observation: {exc}")
+            self.spotlight_error = True
+            digest = self.state.snapshot.spotlight if self.state.snapshot else None
+        else:
+            self.spotlight_error = False
+        self.state, action = observe(self.state, Snapshot(head, digest), time.monotonic(),
+                                     busy=busy, has_demo=self.good_sha is not None)
+        return action
+
+    def set_status(self, sha, *, failed):
+        try:
+            write_status(self.status, sha, failed)
+        except OSError as exc:
+            say(f"Cannot update {self.status.name}: {exc}")
+
+    def start_build(self):
+        sha = self.state.snapshot.head
+        say(f"Building {sha[:12]} (-j 2, below normal)")
+        try:
+            cargo = Path.home() / ".cargo" / "bin" / "cargo.exe"
+            if not cargo.is_file():
+                cargo = shutil.which("cargo.exe")
+            if not cargo:
+                raise OSError("cargo.exe not found in ~/.cargo/bin or on PATH")
+            self.cache.mkdir(parents=True, exist_ok=True)
+            with self.log.open("wb") as output:
+                build = self.win.spawn(
+                    [cargo, "build", "--release", "-p", "rokugan-app", "--locked", "--offline",
+                     "-j", "2", "--target-dir", self.target],
+                    self.rust, output, low_priority=True,
+                )
+            self.running_build = (build, sha, self.state.generation)
+        except OSError as exc:
+            self.report_build_failure(sha, str(exc))
+
+    def report_build_failure(self, sha, reason, summary=()):
+        say(f"build failed at {sha[:12]} ({reason}); leaving the current demo alone")
+        for line in summary:
+            say(f"  {line}")
+        self.set_status(sha, failed=True)
+
+    def stop_demo(self):
+        child, self.demo = self.demo, None
+        if child is None:
+            return
+        try:
+            deadline = time.monotonic() + 8
+            posted = False
+            while child.poll() is None and time.monotonic() < deadline:
+                if not posted:
+                    posted = self.win.request_close(child)
+                if child.wait(200) is not None:
+                    break
+            if child.poll() is None:
+                say(f"Demo PID {child.pid} did not close in time; terminating its job")
+        finally:
+            child.dispose()
+
+    def launch(self, sha):
+        if self.stopping:
+            return
+        try:
+            with open(os.devnull, "wb") as output:
+                self.demo = self.win.spawn([self.exe, "--tour"], self.root, output)
+        except OSError as exc:
+            say(f"Cannot launch demo: {exc}")
+            return
+        say(f"Launched tour {sha[:12]} as PID {self.demo.pid}")
+
+    def publish(self, sha):
+        # Windows locks the loaded image. Cargo builds elsewhere; stage a complete
+        # replacement before asking the current demo to close, then switch paths.
+        staged = None
+        try:
+            try:
+                self.exe.parent.mkdir(parents=True, exist_ok=True)
+                with tempfile.NamedTemporaryFile(dir=self.exe.parent, prefix=".live-demo-",
+                                                 suffix=".tmp", delete=False) as f:
+                    staged = Path(f.name)
+                shutil.copyfile(self.target / "release" / self.exe.name, staged)
+            except OSError as exc:
+                say(f"Cannot stage {sha[:12]}; leaving the current demo alone: {exc}")
+                return
+            if self.stopping:
+                return
+            self.stop_demo()  # on an unconfirmed exit, propagate the error instead of launching
+            if self.stopping:
+                return
+            try:
+                staged.replace(self.exe)
+            except OSError as exc:
+                # For example, a manually launched tour may hold the image open.
+                # Do not adopt it, kill it, or start a second copy of its image.
+                self.good_sha = None
+                say(f"Cannot publish {sha[:12]} as {self.exe.name}: {exc}")
+                return
+            self.good_sha = sha
+            self.set_status(sha, failed=False)
+            self.launch(sha)
+        finally:
+            if staged is not None:
+                try:
+                    staged.unlink(missing_ok=True)
+                except OSError as exc:
+                    say(f"Cannot remove staged temporary image {staged.name}: {exc}")
+
+    def finish_build(self):
+        child, sha, generation = self.running_build
+        code = child.poll()
+        if code is None:
+            return False
+        self.running_build = None
+        child.dispose()
+        self.sample(busy=True)  # verify again before attributing/promoting a result
+        if self.stopping:
+            return True
+        current = None if self.head_error else self.state.generation
+        action = build_action(code == 0, generation, current)
+        if action is BuildAction.DISCARD:
+            say(f"Discarding build of {sha[:12]}: HEAD changed or could not be verified")
+            if self.head_error and generation == self.state.generation:
+                self.state = replace(self.state, stable_since=time.monotonic(), attempted=False)
+        elif action is BuildAction.KEEP_OLD:
+            try:
+                summary = error_summary(self.log)
+            except OSError:
+                summary = []
+            self.report_build_failure(sha, f"cargo exit {code}; see {self.log}", summary)
+        else:
+            self.publish(sha)
+        return True
+
+    def run(self):
+        next_poll = 0
+        say("Watching Git HEAD and tour-spotlight.json (20 s polls, 60 s commit debounce)")
+        try:
+            while not self.stopping:
+                if self.running_build and self.finish_build():
+                    next_poll = time.monotonic() + POLL_SECONDS
+                now = time.monotonic()
+                if now >= next_poll and not self.stopping:
+                    action = self.sample(busy=self.running_build is not None)
+                    next_poll = time.monotonic() + POLL_SECONDS
+                    if self.stopping:
+                        break
+                    if action is Action.BUILD:
+                        self.start_build()
+                    elif action is Action.RESTART:
+                        self.stop_demo()
+                        self.launch(self.good_sha)
+                time.sleep(0.2)
+        finally:
+            try:
+                if self.running_build:
+                    self.running_build[0].dispose()
+            finally:
+                self.stop_demo()
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--once", action="store_true", help="sample once, print plan, do not build or launch")
+    args = parser.parse_args(argv)
+    root = Path(__file__).resolve().parents[2]
+    if not (root / ".git").exists():
+        parser.error(f"expected a Git checkout at {root}")
+    try:
+        if args.once:
+            head = read_head(root)
+            digest = spotlight_digest(root / "rust" / "tour-spotlight.json")
+            _, action = observe(WatchState(), Snapshot(head, digest), time.monotonic())
+            say(f"HEAD {head}; spotlight {digest or 'missing'}; {action.name.lower()} "
+                f"({DEBOUNCE_SECONDS} s debounce; dry poll)")
+            return 0
+        if os.name != "nt":
+            parser.error("the live watcher requires Windows; --once is read-only and portable")
+        win = Windows()
+        lock = win.lock(root)
+        watcher = Watcher(root, win)
+        previous = signal.signal(signal.SIGINT, lambda *_: setattr(watcher, "stopping", True))
+        try:
+            watcher.run()
+        finally:
+            signal.signal(signal.SIGINT, previous)
+            win.CloseHandle(lock)
+        return 0
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        print(f"live_demo: {exc}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == "__main__":
+    sys.exit(main())
