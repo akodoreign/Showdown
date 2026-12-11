@@ -4,6 +4,7 @@ mod hud;
 mod menus;
 mod options;
 mod painter;
+mod presentation;
 mod select;
 pub mod theme;
 use data::{ArenaTable, DataError, OutfitCatalog, RosterData};
@@ -13,6 +14,7 @@ use egui::{Context, FullOutput, RawInput, Rect, TextureHandle, Vec2};
 pub use egui_winit;
 pub use options::{Settings, Video};
 pub use painter::Painter;
+pub use presentation::result_rows;
 use rokugan_input::{KeyAction, MenuNav};
 use rokugan_sim::matchsim::Match;
 use std::path::Path;
@@ -98,6 +100,9 @@ pub struct Ui {
     arenas: ArenaTable,
     outfits: OutfitCatalog,
     busts: Vec<Option<TextureHandle>>,
+    art_root: std::path::PathBuf,
+    expressions: std::collections::HashMap<(usize, bool), Option<TextureHandle>>,
+    options_plate: Option<TextureHandle>,
     stages: Vec<Option<TextureHandle>>,
     screen: Option<Screen>,
     cursor: usize,
@@ -149,6 +154,9 @@ impl Ui {
             arenas,
             outfits,
             busts,
+            art_root: root.to_owned(),
+            expressions: Default::default(),
+            options_plate: None,
             stages,
             screen: None,
             cursor: 0,
@@ -212,7 +220,7 @@ impl Ui {
     pub fn render(&mut self, flow: &AppFlow<'_>) -> FrameAction {
         if self.screen != Some(flow.screen) {
             if flow.screen == Screen::Options {
-                self.options_return = if self.screen == Some(Screen::Pause) {
+                self.options_return = if self.screen == Some(Screen::Pause) && flow.bout.is_some() {
                     Screen::Pause
                 } else {
                     Screen::Title
@@ -261,8 +269,28 @@ impl Ui {
                 }
                 nav.back |= i.key_pressed(Escape);
             });
-            if matches!(flow.screen, Screen::Match | Screen::Pause | Screen::Tour) {
+            if matches!(flow.screen, Screen::Match | Screen::Pause | Screen::Tour)
+                || flow.screen == Screen::Options && self.options_return == Screen::Pause
+            {
                 self.draw_hud(root, flow);
+                if flow.screen != Screen::Match {
+                    self.training_tools(root, flow, None);
+                }
+            }
+            match flow.screen {
+                Screen::Pause => {
+                    action = self.pause(root, flow, nav);
+                    return;
+                }
+                Screen::Options => {
+                    action = self.options(root, nav, flow.key_pressed, flow.bout.is_some());
+                    return;
+                }
+                Screen::Results => {
+                    action = self.results(root, flow, nav);
+                    return;
+                }
+                _ => {}
             }
             if flow.screen == Screen::Match {
                 action = self.match_actions(root, flow, nav);
@@ -279,14 +307,8 @@ impl Ui {
                     });
                 return;
             }
-            let overlay = flow.screen == Screen::Pause;
-            let fill = if overlay {
-                egui::Color32::from_black_alpha(158)
-            } else {
-                theme::PANEL_DEEP
-            };
             egui::CentralPanel::default()
-                .frame(egui::Frame::new().fill(fill).inner_margin(16))
+                .frame(egui::Frame::new().fill(theme::PANEL_DEEP).inner_margin(16))
                 .show(root, |ui| {
                     egui::ScrollArea::vertical()
                         .id_salt(flow.screen)
@@ -295,7 +317,6 @@ impl Ui {
                                 Screen::Characters(mode) => self.characters(ui, nav, mode),
                                 Screen::Stages(mode) => self.stage_select(ui, nav, mode),
                                 Screen::Wardrobe => self.wardrobe(ui, nav),
-                                Screen::Options => self.options(ui, nav, flow.key_pressed),
                                 _ => self.menu(ui, flow, nav),
                             };
                         });

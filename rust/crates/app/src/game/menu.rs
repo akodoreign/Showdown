@@ -204,6 +204,8 @@ impl GameApp {
             self.boss_hud(root);
         } else if self.flow.story.is_some() && self.flow.screen == Screen::Pause {
             self.story_pause(root, nav);
+        } else if matches!(self.flow.screen, Screen::Wardrobe | Screen::Results) {
+            self.app_menu(root, nav);
         } else if self.staged_overlay {
             crate::story_ui::masks(root, masks);
             egui::Panel::bottom("story-dialogue").frame(egui::Frame::new().fill(rokugan_ui::theme::PANEL_DEEP).inner_margin(10))
@@ -326,21 +328,12 @@ impl GameApp {
             self.apply_ui_action(FrameAction::Resume);
             return;
         }
-        panel(root, |ui| {
-            heading(ui, "Story paused");
-            let choice = buttons(
-                ui,
-                nav,
-                &mut self.menus.cursor,
-                &["Resume", "Restart bout", "Leave story run"],
-            );
-            match choice {
-                Some(0) => self.apply_ui_action(FrameAction::Resume),
-                Some(1) => self.apply_ui_action(FrameAction::Restart),
-                Some(2) => self.apply_ui_action(FrameAction::Quit),
-                _ => {}
-            }
-        });
+        match rokugan_ui::theme::pause_panel(root, "Story paused", &["Resume", "Restart bout", "Leave story run"], &mut self.menus.cursor, nav) {
+            Some(0) => self.apply_ui_action(FrameAction::Resume),
+            Some(1) => self.apply_ui_action(FrameAction::Restart),
+            Some(2) => self.apply_ui_action(FrameAction::Quit),
+            _ => {}
+        }
     }
 
     fn app_menu(&mut self, ui: &mut egui::Ui, nav: MenuNav) {
@@ -359,13 +352,14 @@ impl GameApp {
         }
         if let Some(run) = &self.flow.story {
             if self.flow.screen == Screen::Results {
-                heading(ui, if run.retry { "Try again?" } else { "Victory" });
+                let note = if run.retry { "Try again?" } else { "Victory" };
                 let labels = if run.retry {
                     ["Retry this bout", "Leave story run"]
                 } else {
                     ["Continue", "Leave story run"]
                 };
-                match buttons(ui, nav, &mut self.menus.cursor, &labels) {
+                let rect = self.ui.results_ribbon(ui, self.runtime.as_ref().map(|rt| &rt.m), Some(note), labels.len());
+                match rokugan_ui::result_rows(ui, rect, &labels, &mut self.menus.cursor, nav) {
                     _ if nav.back => self.leave_run(),
                     Some(0) => {
                         let effect = self.flow.advance_story();

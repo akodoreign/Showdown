@@ -51,22 +51,6 @@ impl GameApp {
                 &["Return to title"]
             }
             RoadPage::Won | RoadPage::Lost => {
-                heading(ui, &format!("Road of Blades · Stage {stage} / {total}"));
-                if let Some(rt) = &self.runtime {
-                    let m = &rt.m;
-                    ui.label(format!(
-                        "{}  {} — {}  {}",
-                        player.name, m.f[0].wins, m.f[1].wins, opponent.name
-                    ));
-                    if let Some(w) = m.winner {
-                        ui.heading(format!("{} wins", m.f[w].def.name));
-                    } else {
-                        ui.heading("Draw");
-                    }
-                    if let Some(q) = &m.quote {
-                        ui.label(q);
-                    }
-                }
                 if page == RoadPage::Lost {
                     &["Continue", "Give up"]
                 } else if stage == total {
@@ -77,7 +61,18 @@ impl GameApp {
             }
             RoadPage::Fighting => return,
         };
-        let choice = buttons(ui, nav, &mut self.menus.cursor, choices);
+        let choice = if matches!(page, RoadPage::Won | RoadPage::Lost) {
+            let note = format!("Road of Blades · Stage {stage} / {total}");
+            let rect = self.ui.results_ribbon(
+                ui,
+                self.runtime.as_ref().map(|rt| &rt.m),
+                Some(&note),
+                choices.len(),
+            );
+            rokugan_ui::result_rows(ui, rect, choices, &mut self.menus.cursor, nav)
+        } else {
+            buttons(ui, nav, &mut self.menus.cursor, choices)
+        };
         if page == RoadPage::Lost && (choice == Some(1) || nav.back) {
             self.apply_ui_action(FrameAction::Quit);
         } else if choice == Some(0)

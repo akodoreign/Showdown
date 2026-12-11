@@ -106,24 +106,37 @@ fn title_layout_and_scripted_options_click() {
     let mut flow = AppFlow {
         screen: Screen::Options,
         nav: MenuNav {
-            confirm: true,
+            down: true,
             ..Default::default()
         },
         ..Default::default()
     };
+    for _ in 0..5 {
+        ui.render(&flow);
+    } // Audio precedes Video
+    flow.nav = MenuNav {
+        confirm: true,
+        ..Default::default()
+    };
     assert!(matches!(ui.render(&flow), FrameAction::None)); // toggle fullscreen
-    flow.nav = MenuNav { down: true, ..Default::default() };
+    flow.nav = MenuNav {
+        down: true,
+        ..Default::default()
+    };
     for _ in 0..4 {
         ui.render(&flow); // navigate to Screen flash in the Video section
     }
-    flow.nav = MenuNav { confirm: true, ..Default::default() };
+    flow.nav = MenuNav {
+        confirm: true,
+        ..Default::default()
+    };
     assert!(matches!(ui.render(&flow), FrameAction::None)); // disable flash
     flow.nav = MenuNav {
         up: true,
         ..Default::default()
     };
-    for _ in 0..4 {
-        ui.render(&flow); // return to Display
+    for _ in 0..9 {
+        ui.render(&flow); // return to Music
     }
     ui.render(&flow); // wrap to Back
     ui.render(&flow); // Apply
@@ -221,5 +234,197 @@ fn training_hud_renders_bout_data_and_emits_pause() {
     assert!(matches!(
         ui.render(&flow),
         FrameAction::Navigate(Screen::Pause)
+    ));
+}
+
+#[test]
+fn wave3_pause_centers_actions_and_preserves_resume() {
+    let mut ui = Ui::init(&data::repo_root().unwrap()).unwrap();
+    let mut flow = AppFlow {
+        screen: Screen::Pause,
+        mode: Some(Mode::Training),
+        ..Default::default()
+    };
+    ui.render(&flow);
+    let mut frame = ui.take_output().unwrap();
+    frame.textures_delta.clear();
+    let title = label_rect(&frame, "Paused");
+    let resume = label_rect(&frame, "Resume");
+    assert!(
+        (title.center().x - 640.).abs() < 3. && title.min.y > 120.,
+        "{title:?}"
+    );
+    assert!((resume.center().x - 640.).abs() < 3. && title.max.y < resume.min.y);
+    flow.nav = MenuNav {
+        back: true,
+        ..Default::default()
+    };
+    assert!(matches!(ui.render(&flow), FrameAction::Resume));
+}
+
+#[test]
+fn wave3_options_shows_audio_video_and_gameplay_in_one_panel() {
+    let mut ui = Ui::init(&data::repo_root().unwrap()).unwrap();
+    ui.render(&AppFlow {
+        screen: Screen::Options,
+        ..Default::default()
+    });
+    let mut frame = ui.take_output().unwrap();
+    frame.textures_delta.clear();
+    let title = label_rect(&frame, "Options");
+    let audio = label_rect(&frame, "Audio");
+    let video = label_rect(&frame, "Video");
+    let flash = label_rect(&frame, "Screen flash");
+    let gameplay = label_rect(&frame, "Gameplay");
+    assert!((title.center().x - 640.).abs() < 3.);
+    assert!(title.max.y < audio.min.y && audio.max.y < video.min.y);
+    assert!(video.max.y < flash.min.y && flash.max.y < gameplay.min.y && gameplay.min.y < 640.);
+
+    use rokugan_ui::egui::{Event, Modifiers, PointerButton, RawInput, pos2};
+    let pos = pos2(670., label_rect(&frame, "Music").center().y);
+    let mut flow = AppFlow {
+        screen: Screen::Options,
+        ..Default::default()
+    };
+    for pressed in [true, false] {
+        ui.set_raw_input(RawInput {
+            events: vec![
+                Event::PointerMoved(pos),
+                Event::PointerButton {
+                    pos,
+                    button: PointerButton::Primary,
+                    pressed,
+                    modifiers: Modifiers::NONE,
+                },
+            ],
+            ..Default::default()
+        });
+        assert!(matches!(ui.render(&flow), FrameAction::None));
+    }
+    flow.nav.up = true;
+    ui.render(&flow); // Music -> Back
+    ui.render(&flow); // Back -> Apply
+    flow.nav = MenuNav {
+        confirm: true,
+        ..Default::default()
+    };
+    let FrameAction::ApplySettings(settings) = ui.render(&flow) else {
+        panic!("expected Apply");
+    };
+    assert!(
+        (0.20..=0.35).contains(&settings.audio.music),
+        "{}",
+        settings.audio.music
+    );
+}
+
+#[test]
+fn wave3_training_shows_live_tables_and_keeps_hitbox_hotkey() {
+    use rokugan_audio::{AudioEngine, AudioSettings, hooks::AudioMatchHooks};
+    use rokugan_sim::matchsim::{Adv, HistEntry, Match, MatchOpts, TrainInfo, Training};
+    let mut ui = Ui::init(&data::repo_root().unwrap()).unwrap();
+    let mut audio = AudioEngine::headless(AudioSettings::default(), None);
+    let mut opts = MatchOpts::new("natsuko", "sachiko", 42);
+    opts.training = Training::Basic;
+    let mut bout = Match::new(&mut AudioMatchHooks::new(&mut audio), opts);
+    let train = bout.train.as_mut().unwrap();
+    train.boxes = true;
+    train.hist.push(HistEntry {
+        tok: "6 A".into(),
+        f: 11.,
+    });
+    train.info = Some(TrainInfo {
+        name: "Measured strike",
+        startup: 8.,
+        active: 3.,
+        recovery: 13.,
+        on_block: Some(Adv::Num(-4.)),
+        on_hit: Some(Adv::Num(7.)),
+        dmg: 23.,
+    });
+    let flow = AppFlow {
+        screen: Screen::Match,
+        bout: Some(&bout),
+        ..Default::default()
+    };
+    for _ in 0..2 {
+        ui.render(&flow);
+    }
+    let mut frame = ui.take_output().unwrap();
+    frame.textures_delta.clear();
+    let history = label_rect(&frame, "6 A");
+    assert!((125. ..170.).contains(&history.min.y));
+    assert!(history.min.x < label_rect(&frame, "Measured strike").min.x);
+    for text in ["12", "−4", "+7", "Boxes: on", "Hurt", "Hit"] {
+        label_rect(&frame, text);
+    }
+    use rokugan_ui::egui::{Event, Key, Modifiers, RawInput};
+    ui.set_raw_input(RawInput {
+        events: vec![Event::Key {
+            key: Key::G,
+            physical_key: Some(Key::G),
+            pressed: true,
+            repeat: false,
+            modifiers: Modifiers::NONE,
+        }],
+        ..Default::default()
+    });
+    assert!(matches!(
+        ui.render(&flow),
+        FrameAction::Training(rokugan_ui::TrainingAction::ToggleHitboxes)
+    ));
+}
+
+#[test]
+fn wave3_final_quote_rises_before_results_and_results_keep_rematch() {
+    use rokugan_audio::{AudioEngine, AudioSettings, hooks::AudioMatchHooks};
+    use rokugan_sim::matchsim::{Match, MatchOpts};
+    let mut ui = Ui::init(&data::repo_root().unwrap()).unwrap();
+    let mut audio = AudioEngine::headless(AudioSettings::default(), None);
+    let mut hooks = AudioMatchHooks::new(&mut audio);
+    let mut bout = Match::new(&mut hooks, MatchOpts::new("natsuko", "sachiko", 42));
+    bout.phase = "ko";
+    bout.ko_winner = Some(0);
+    bout.f[0].wins = bout.opts.rounds - 1.;
+    bout.pf = 140.;
+    bout.ko_step(&mut hooks);
+    bout.pf = 167.;
+    let quote = bout.quote.clone().unwrap();
+    ui.render(&AppFlow {
+        screen: Screen::Match,
+        bout: Some(&bout),
+        ..Default::default()
+    });
+    let mut frame = ui.take_output().unwrap();
+    frame.textures_delta.clear();
+    assert!(label_rect(&frame, &quote).min.y > 520.);
+    bout.pf = 320.;
+    bout.ko_step(&mut hooks);
+    let mut flow = AppFlow {
+        screen: Screen::Results,
+        bout: Some(&bout),
+        ..Default::default()
+    };
+    ui.render(&flow);
+    let mut frame = ui.take_output().unwrap();
+    frame.textures_delta.clear();
+    let rematch = label_rect(&frame, "Rematch");
+    assert!((rematch.center().x - 640.).abs() < 3.);
+    assert!(label_rect(&frame, &quote).max.y < rematch.min.y);
+    let character_select = label_rect(&frame, "Character select").center();
+    flow.nav.confirm = true;
+    assert!(matches!(ui.render(&flow), FrameAction::Rematch));
+    flow.nav = MenuNav::default();
+    // First mouse entry has a PointerMoved event even when egui has no
+    // previous cursor position from which to compute a non-zero delta.
+    ui.set_raw_input(rokugan_ui::egui::RawInput {
+        events: vec![rokugan_ui::egui::Event::PointerMoved(character_select)],
+        ..Default::default()
+    });
+    assert!(matches!(ui.render(&flow), FrameAction::None));
+    flow.nav.confirm = true;
+    assert!(matches!(
+        ui.render(&flow),
+        FrameAction::Navigate(Screen::Characters(Mode::Versus))
     ));
 }

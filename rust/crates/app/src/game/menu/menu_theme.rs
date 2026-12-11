@@ -9,7 +9,7 @@ use rokugan_ui::{
         self, Align2, Color32, FontFamily, FontId, Painter, Pos2, Rect, Stroke, StrokeKind,
         TextureHandle, Vec2, pos2, vec2,
     },
-    theme::{self, INK, RED},
+    theme::{self, INK},
 };
 
 const REFERENCE: Vec2 = vec2(1280., 720.);
@@ -331,28 +331,7 @@ pub(super) fn move_cursor(
     (cursor as isize + horizontal + vertical * columns as isize).rem_euclid(count as isize) as usize
 }
 
-pub(super) fn row_gradient(p: &Painter, rect: Rect, selected: bool) {
-    const STOPS: [f32; 5] = [0., 0.14, 0.50, 0.86, 1.];
-    const DARK_ALPHA: [u8; 5] = [0, 128, 189, 128, 0];
-    let mut mesh = egui::Mesh::default();
-    for (i, stop) in STOPS.into_iter().enumerate() {
-        let x = rect.left() + rect.width() * stop;
-        let ink = if selected {
-            let alpha = (191. * (1. - (2. * stop - 1.).abs())).round() as u8;
-            Color32::from_rgba_unmultiplied(RED.r(), RED.g(), RED.b(), alpha)
-        } else {
-            Color32::from_black_alpha(DARK_ALPHA[i])
-        };
-        mesh.colored_vertex(pos2(x, rect.top()), ink);
-        mesh.colored_vertex(pos2(x, rect.bottom()), ink);
-        if i > 0 {
-            let a = (i as u32 - 1) * 2;
-            mesh.add_triangle(a, a + 1, a + 2);
-            mesh.add_triangle(a + 1, a + 3, a + 2);
-        }
-    }
-    p.add(egui::Shape::mesh(mesh));
-}
+pub(super) use rokugan_ui::theme::menu_gradient as row_gradient;
 
 pub(super) const MENU_GLOW: Color32 = Color32::from_rgb(255, 106, 74);
 pub(super) const STAGE_SUB: Color32 = Color32::from_rgb(201, 180, 142);

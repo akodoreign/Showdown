@@ -229,6 +229,225 @@ pub fn panel(painter: &egui::Painter, rect: egui::Rect, radius: f32) {
     );
 }
 
+/// CSS `.overlay` and `.panel` chrome shared by the host and UI routes.
+pub const PANEL_RIM: Color32 = Color32::from_rgb(0x5a, 0x4a, 0x3a);
+pub const CONTROL_RIM: Color32 = Color32::from_rgb(0x6a, 0x4a, 0x2a);
+pub const CONTROL_FILL: Color32 = Color32::from_rgb(0x2a, 0x1d, 0x14);
+pub const FIELD_FILL: Color32 = Color32::from_rgb(0x1a, 0x12, 0x0c);
+
+pub fn sans(size: f32) -> FontId {
+    FontId::new(size, FontFamily::Name(MENU_SANS.into()))
+}
+
+pub fn sans_bold(size: f32) -> FontId {
+    FontId::new(size, FontFamily::Name(MENU_SANS_BOLD.into()))
+}
+
+pub fn gradient(p: &egui::Painter, rect: egui::Rect, stops: &[(f32, Color32)], vertical: bool) {
+    let mut mesh = egui::Mesh::default();
+    for (i, &(at, color)) in stops.iter().enumerate() {
+        if vertical {
+            let y = rect.top() + rect.height() * at;
+            mesh.colored_vertex(egui::pos2(rect.left(), y), color);
+            mesh.colored_vertex(egui::pos2(rect.right(), y), color);
+        } else {
+            let x = rect.left() + rect.width() * at;
+            mesh.colored_vertex(egui::pos2(x, rect.top()), color);
+            mesh.colored_vertex(egui::pos2(x, rect.bottom()), color);
+        }
+        if i > 0 {
+            let j = (i as u32 - 1) * 2;
+            mesh.add_triangle(j, j + 1, j + 2);
+            mesh.add_triangle(j + 1, j + 3, j + 2);
+        }
+    }
+    p.add(egui::Shape::mesh(mesh));
+}
+
+pub fn menu_gradient(p: &egui::Painter, rect: egui::Rect, selected: bool) {
+    const STOPS: [f32; 5] = [0., 0.14, 0.50, 0.86, 1.];
+    const DARK_ALPHA: [u8; 5] = [0, 128, 189, 128, 0];
+    let colors = std::array::from_fn::<_, 5, _>(|i| {
+        let at = STOPS[i];
+        let color = if selected {
+            let alpha = (191. * (1. - (2. * at - 1.).abs())).round() as u8;
+            Color32::from_rgba_unmultiplied(RED.r(), RED.g(), RED.b(), alpha)
+        } else {
+            Color32::from_black_alpha(DARK_ALPHA[i])
+        };
+        (at, color)
+    });
+    gradient(p, rect, &colors, false);
+}
+
+/// CSS black scrim over the composited scene. Convert the transmitted
+/// sRGB white level to a linear blend weight for the native Painter.
+pub fn scrim(root: &egui::Ui, alpha: u8) {
+    let transmitted = 1. - f32::from(alpha) / 255.;
+    let light = if transmitted <= 0.04045 {
+        transmitted / 12.92
+    } else {
+        ((transmitted + 0.055) / 1.055).powf(2.4)
+    };
+    let opacity = ((1. - light) * 255.).round() as u8;
+    root.painter()
+        .rect_filled(root.max_rect(), 0, Color32::from_black_alpha(opacity));
+}
+
+pub fn lacquer(p: &egui::Painter, rect: egui::Rect, fill: Color32, rim: Color32) {
+    p.rect_filled(rect, 0, fill);
+    p.rect_stroke(
+        rect,
+        0,
+        egui::Stroke::new(1., rim),
+        egui::StrokeKind::Inside,
+    );
+}
+
+/// CSS `.menu`: fade the row to transparent on either side; keep only one
+/// navigation cursor for pointer, keyboard and pad. Never let an old egui
+/// keyboard focus consume the same Enter pulse as the current cursor.
+pub(crate) fn menu_rows(
+    ui: &mut egui::Ui,
+    labels: &[&str],
+    cursor: &mut usize,
+    nav: rokugan_input::MenuNav,
+    width: f32,
+    height: f32,
+) -> Option<usize> {
+    let movement =
+        i32::from(nav.down) + i32::from(nav.right) - i32::from(nav.up) - i32::from(nav.left);
+    *cursor = (*cursor as i32 + movement).rem_euclid(labels.len() as i32) as usize;
+    let width = width.min(ui.available_width());
+    let mut rows = Vec::with_capacity(labels.len());
+    let origin = ui.next_widget_position();
+    let pointer_moved = ui.input(|input| {
+        input.pointer.delta() != egui::Vec2::ZERO
+            || input.events.iter().any(|e| matches!(e, egui::Event::PointerMoved(_)))
+    });
+    ui.allocate_space(egui::vec2(width, labels.len() as f32 * (height + 4.) - 4.));
+    for (i, label) in labels.iter().enumerate() {
+        let rect = egui::Rect::from_min_size(
+            origin + egui::vec2(0., i as f32 * (height + 4.)),
+            egui::vec2(width, height),
+        );
+        let response = ui.interact(
+            rect,
+            ui.scope_id().with(("lacquer-menu", i)),
+            egui::Sense::click(),
+        );
+        if movement == 0 && pointer_moved && ui.rect_contains_pointer(rect) {
+            *cursor = i;
+        }
+        rows.push((
+            rect,
+            response.on_hover_cursor(egui::CursorIcon::PointingHand),
+            *label,
+        ));
+    }
+    let mut choice = None;
+    for (i, (rect, response, label)) in rows.into_iter().enumerate() {
+        let selected = *cursor == i;
+        response
+            .widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, label));
+        menu_gradient(ui.painter(), rect, selected);
+        let font = sans(19.0_f32.min(height * 0.64));
+        let anchor = egui::Align2::CENTER_CENTER;
+        if selected {
+            for offset in [-1.5, 1.5] {
+                ui.painter().text(
+                    rect.center() + egui::vec2(offset, 1.),
+                    anchor,
+                    label,
+                    font.clone(),
+                    Color32::from_rgba_unmultiplied(255, 106, 74, 110),
+                );
+            }
+        }
+        ui.painter().text(
+            rect.center(),
+            anchor,
+            label,
+            font,
+            if selected { Color32::WHITE } else { INK },
+        );
+        if response.clicked_by(egui::PointerButton::Primary) || (!nav.confirm && response.clicked())
+        {
+            choice = Some(i);
+        }
+    }
+    choice.or_else(|| nav.confirm.then_some(*cursor))
+}
+
+pub fn pause_panel(
+    root: &mut egui::Ui,
+    title: &str,
+    labels: &[&str],
+    cursor: &mut usize,
+    nav: rokugan_input::MenuNav,
+) -> Option<usize> {
+    scrim(root, 153);
+    let area = root.max_rect();
+    let row_height = ((area.height() - 92.) / labels.len() as f32 - 4.).clamp(18., 44.);
+    let body = labels.len() as f32 * (row_height + 4.) - 4.;
+    let rect = egui::Rect::from_center_size(
+        area.center(),
+        egui::vec2(378.0_f32.min(area.width() - 12.), 94. + body),
+    );
+    lacquer(root.painter(), rect, PANEL, PANEL_RIM);
+    shadow_text(
+        root.painter(),
+        egui::pos2(rect.center().x, rect.top() + 30.),
+        egui::Align2::CENTER_CENTER,
+        title,
+        &brush(24.),
+        INK,
+    );
+    let min = egui::pos2(rect.left() + 29., rect.top() + 74.);
+    let mut list = root.new_child(egui::UiBuilder::new().id_salt("pause-list").max_rect(
+        egui::Rect::from_min_max(min, rect.right_bottom() - egui::vec2(29., 20.)),
+    ));
+    menu_rows(
+        &mut list,
+        labels,
+        cursor,
+        nav,
+        rect.width() - 58.,
+        row_height,
+    )
+}
+
+/// A compact lacquer control shared by preferences, training and wardrobe.
+pub fn lacquer_button(ui: &mut egui::Ui, label: &str, selected: bool) -> egui::Response {
+    ui.scope(|ui| {
+        let v = ui.visuals_mut();
+        for state in [
+            &mut v.widgets.inactive,
+            &mut v.widgets.hovered,
+            &mut v.widgets.active,
+        ] {
+            state.corner_radius = egui::CornerRadius::ZERO;
+            state.expansion = 0.;
+        }
+        v.widgets.inactive.bg_fill = CONTROL_FILL;
+        v.widgets.inactive.weak_bg_fill = CONTROL_FILL;
+        v.widgets.inactive.bg_stroke =
+            egui::Stroke::new(1., if selected { GOLD } else { CONTROL_RIM });
+        v.widgets.hovered.bg_fill = FIELD_FILL;
+        v.widgets.hovered.weak_bg_fill = FIELD_FILL;
+        v.widgets.hovered.bg_stroke = egui::Stroke::new(1., GOLD);
+        ui.add(
+            egui::Button::new(
+                RichText::new(label)
+                    .font(sans(14.))
+                    .color(if ui.is_enabled() { INK } else { DIM }),
+            )
+            .min_size(egui::vec2(0., 24.)),
+        )
+    })
+    .inner
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -329,3 +329,42 @@ fn hud_lethal_ko_draws_the_high_brush_without_a_center_panel() {
         "the first KO frame must flash only when enabled"
     );
 }
+
+#[test]
+fn wave3_wardrobe_distinguishes_browsing_from_equipping() {
+    let mut app = fixture();
+    let fighter = travelers().next().unwrap().fighter;
+    let fighters = [fighter.to_owned(), fighter.to_owned()];
+    let look = app.ui.outfits().outfits_for(fighter)[0].clone();
+    app.apply_ui_action(FrameAction::Navigate(Screen::Wardrobe));
+    let (labels, images) = frame(&mut app, MenuNav::default(), vec![]);
+    for title in ["Choose a fighter", "Outfit", "Stock", "✓ Equipped"] {
+        assert!(
+            labels.iter().any(|s| s == title),
+            "missing wardrobe label {title}"
+        );
+    }
+    assert!(
+        images >= 4,
+        "painted stage, roster busts and software preview"
+    );
+    let (labels, _) = frame(
+        &mut app,
+        MenuNav {
+            right: true,
+            ..Default::default()
+        },
+        vec![],
+    );
+    assert!(labels.iter().any(|s| s == &look.name));
+    assert_eq!(app.menus.wardrobe.picks(&fighters), [None, None]);
+    frame(
+        &mut app,
+        MenuNav {
+            confirm: true,
+            ..Default::default()
+        },
+        vec![],
+    );
+    assert_eq!(app.menus.wardrobe.picks(&fighters), [Some(look.id), None]);
+}

@@ -31,7 +31,11 @@ impl Ui {
             } else {
                 format!("{clock:02}")
             },
-            theme::brush(36.),
+            if bout.train.is_some() || bout.opts.timer <= 0.0 {
+                theme::sans(36.)
+            } else {
+                theme::brush(36.)
+            },
             if clock <= 10 && bout.train.is_none() && bout.opts.timer > 0.0 {
                 theme::P1_HL
             } else {
@@ -126,11 +130,31 @@ impl Ui {
                     Feedback::Counter => ("COUNTER", theme::GOLD),
                     Feedback::Punish => ("PUNISH", theme::GOLD),
                 };
-                p.text(pos2(edge, top + 84.), anchor, s, FontId::monospace(15.), c);
+                p.text(
+                    pos2(
+                        edge,
+                        if bout.train.is_some() {
+                            screen.top() + screen.height() * 0.46
+                        } else {
+                            top + 84.
+                        },
+                    ),
+                    anchor,
+                    s,
+                    FontId::monospace(15.),
+                    c,
+                );
             }
             if bout.combo[i] >= 2. {
                 p.text(
-                    pos2(edge, top + 108.),
+                    pos2(
+                        edge,
+                        if bout.train.is_some() {
+                            screen.top() + screen.height() * 0.56
+                        } else {
+                            top + 108.
+                        },
+                    ),
                     anchor,
                     format!("{}  HITS", bout.combo[i] as u32),
                     theme::brush(24.),
@@ -160,6 +184,7 @@ impl Ui {
         if let Some(ko) = ko {
             ko.brush(p, screen);
         }
+        self.victory_quote(root, bout);
     }
     pub(crate) fn match_actions(
         &mut self,
@@ -170,73 +195,273 @@ impl Ui {
         if nav.pause || nav.back {
             return FrameAction::Navigate(Screen::Pause);
         }
+        self.training_tools(root, flow, Some(nav))
+    }
+
+    pub(crate) fn training_tools(
+        &mut self,
+        root: &mut egui::Ui,
+        flow: &AppFlow<'_>,
+        input: Option<MenuNav>,
+    ) -> FrameAction {
+        let nav = input.unwrap_or_default();
         let Some(train) = flow.bout.and_then(|b| b.train.as_ref()) else {
             return FrameAction::None;
         };
         let actions = [
-            ("Cycle dummy", TrainingAction::CycleDummy),
-            ("Hitboxes", TrainingAction::ToggleHitboxes),
-            ("Step frame", TrainingAction::Step),
-            ("Pause", TrainingAction::Step),
+            (
+                format!(
+                    "Dummy: {}",
+                    if train.dummy == "none" {
+                        "stand"
+                    } else {
+                        train.dummy
+                    }
+                ),
+                "T",
+                TrainingAction::CycleDummy,
+            ),
+            (
+                format!("Boxes: {}", if train.boxes { "on" } else { "off" }),
+                "G",
+                TrainingAction::ToggleHitboxes,
+            ),
+            ("Step 1f".into(), "F", TrainingAction::Step),
+            ("Pause".into(), "Esc", TrainingAction::Step),
         ];
-        self.move_cursor(Self::horizontal(nav) + Self::vertical(nav), actions.len());
-        let keys = root.input(|i| {
-            [
-                i.key_pressed(egui::Key::T),
-                i.key_pressed(egui::Key::G),
-                i.key_pressed(egui::Key::F),
-            ]
-        });
+        let keys = if input.is_some() {
+            self.move_cursor(Self::horizontal(nav) + Self::vertical(nav), actions.len());
+            root.input(|i| {
+                [
+                    i.key_pressed(egui::Key::T),
+                    i.key_pressed(egui::Key::G),
+                    i.key_pressed(egui::Key::F),
+                ]
+            })
+        } else {
+            [false; 3]
+        };
+        let p = root.painter();
+        let screen = root.max_rect();
+        let scale = (screen.width() / 510.).min(1.);
+        let origin = screen.min + vec2(screen.width() * 0.02, 130. * scale);
+        let rect = |x: f32, y: f32, w: f32, h: f32| {
+            Rect::from_min_size(origin + vec2(x, y) * scale, vec2(w, h) * scale)
+        };
+        let font = theme::sans(13. * scale);
+        let heading = theme::brush(18. * scale);
+        let table_label = Color32::from_rgb(168, 144, 112);
+        // The software readback through the real linear-sRGB painter showed
+        // washed-out table text on bright stages at the literal CSS alpha.
+        let dark = Color32::from_rgba_unmultiplied(8, 4, 2, 235);
+        let rim = theme::CONTROL_RIM;
+        let data_p = p.with_clip_rect(screen);
+        let p = &data_p;
+        let frame_h: f32 = if train.info.is_some() { 206. } else { 66. };
+        let history = rect(
+            0.,
+            0.,
+            92.,
+            frame_h.max(10. + 22. * train.hist.len().max(1) as f32),
+        );
+        theme::lacquer(p, history, dark, rim);
+        if train.hist.is_empty() {
+            p.text(
+                history.center(),
+                Align2::CENTER_CENTER,
+                "Input",
+                font.clone(),
+                table_label,
+            );
+        }
+        for (i, entry) in train.hist.iter().enumerate() {
+            let cell = rect(7., 5. + i as f32 * 22., 78., 22.);
+            p.hline(
+                cell.x_range(),
+                cell.bottom(),
+                Stroke::new(1., theme::CONTROL_FILL),
+            );
+            let tok = p.with_clip_rect(
+                cell.with_max_x(cell.right() - 20. * scale)
+                    .intersect(screen),
+            );
+            tok.text(
+                cell.left_center(),
+                Align2::LEFT_CENTER,
+                &entry.tok,
+                theme::sans_bold(13. * scale),
+                theme::INK,
+            );
+            p.text(
+                cell.right_center(),
+                Align2::RIGHT_CENTER,
+                format!("{:.0}", (entry.f + 1.).min(99.)),
+                font.clone(),
+                table_label,
+            );
+        }
+        let frame_rect = rect(
+            104.,
+            0.,
+            190.,
+            if train.info.is_some() { 206. } else { 66. },
+        );
+        theme::lacquer(p, frame_rect, dark, rim);
+        let title = train.info.as_ref().map_or("Frame data", |info| info.name);
+        p.with_clip_rect(frame_rect.shrink(6. * scale).intersect(screen))
+            .text(
+                rect(113., 7., 0., 0.).min,
+                Align2::LEFT_TOP,
+                title,
+                heading,
+                Color32::from_rgb(246, 226, 168),
+            );
+        if let Some(info) = &train.info {
+            let stats = [
+                ("Startup", format!("{:.0}", info.startup), theme::INK),
+                ("Active", format!("{:.0}", info.active), theme::INK),
+                ("Recovery", format!("{:.0}", info.recovery), theme::INK),
+                (
+                    "On block",
+                    advantage(info.on_block),
+                    advantage_color(info.on_block),
+                ),
+                (
+                    "On hit",
+                    advantage(info.on_hit),
+                    advantage_color(info.on_hit),
+                ),
+                (
+                    "Damage",
+                    if info.dmg == 0. {
+                        "—".into()
+                    } else {
+                        format!("{:.0}", info.dmg)
+                    },
+                    theme::INK,
+                ),
+                (
+                    "Combo",
+                    if train.combo == 0. {
+                        "—".into()
+                    } else {
+                        format!("{:.0} hits · {:.0}", train.combo, train.combo_dmg)
+                    },
+                    theme::INK,
+                ),
+            ];
+            for (i, (label, value, color)) in stats.into_iter().enumerate() {
+                let row = rect(113., 32. + i as f32 * 23., 172., 23.);
+                p.hline(
+                    row.x_range(),
+                    row.bottom(),
+                    Stroke::new(1., theme::CONTROL_FILL),
+                );
+                p.text(
+                    row.left_center(),
+                    Align2::LEFT_CENTER,
+                    label,
+                    font.clone(),
+                    table_label,
+                );
+                p.text(
+                    row.right_center(),
+                    Align2::RIGHT_CENTER,
+                    value,
+                    font.clone(),
+                    color,
+                );
+            }
+        } else {
+            p.text(
+                rect(113., 36., 0., 0.).min,
+                Align2::LEFT_TOP,
+                "Attack to see it.",
+                font.clone(),
+                table_label,
+            );
+        }
         let mut action = FrameAction::None;
-        egui::Area::new(egui::Id::unique("rokugan-ui-dojo"))
-            .anchor(Align2::LEFT_BOTTOM, vec2(12., -12.))
-            .show(root.ctx(), |ui| {
-                egui::Frame::new()
-                    .fill(theme::PANEL)
-                    .inner_margin(9)
-                    .corner_radius(6)
-                    .show(ui, |ui| {
-                        ui.colored_label(theme::GOLD, "TRAINING DOJO");
-                        ui.label(format!(
-                            "Dummy: {}   ·   {} hits / {:.0} damage",
-                            train.dummy, train.combo, train.combo_dmg
-                        ));
-                        if let Some(info) = &train.info {
-                            ui.label(format!(
-                                "{}   ·   startup {} / active {} / recovery {}",
-                                info.name, info.startup, info.active, info.recovery
-                            ));
-                            ui.label(format!(
-                                "On hit: {}   ·   On block: {}",
-                                advantage(info.on_hit.as_ref()),
-                                advantage(info.on_block.as_ref())
-                            ));
-                        }
-                        ui.horizontal_wrapped(|ui| {
-                            ui.label("Input:");
-                            for entry in train.hist.iter().take(8) {
-                                ui.monospace(&entry.tok);
-                            }
-                        });
-                        ui.label(if train.boxes {
-                            "Hitboxes on"
-                        } else {
-                            "Hitboxes off"
-                        });
-                        for (i, (label, command)) in actions.into_iter().enumerate() {
-                            if Self::button(ui, label, self.cursor == i).clicked()
-                                || nav.confirm && self.cursor == i
-                                || keys.get(i) == Some(&true)
-                            {
-                                action = if i == 3 {
-                                    FrameAction::Navigate(Screen::Pause)
-                                } else {
-                                    FrameAction::Training(command)
-                                };
-                            }
-                        }
-                    });
+        for (i, (label, chip, command)) in actions.into_iter().enumerate() {
+            let row = rect(306., i as f32 * 32., 158., 27.);
+            let r = input.map(|_| {
+                let r = root.interact(
+                    row,
+                    root.scope_id().with(("dojo-tool", i)),
+                    egui::Sense::click(),
+                );
+                r.widget_info(|| {
+                    egui::WidgetInfo::selected(egui::Role::Button, true, self.cursor == i, &label)
+                });
+                r
             });
+            let hover = r.as_ref().is_some_and(egui::Response::hovered);
+            let fill = if hover {
+                Color32::from_rgba_unmultiplied(30, 18, 8, 217)
+            } else {
+                dark
+            };
+            let outline = if hover || input.is_some() && self.cursor == i {
+                Color32::from_rgb(200, 160, 90)
+            } else {
+                rim
+            };
+            theme::lacquer(p, row, fill, outline);
+            p.text(
+                row.left_center() + vec2(8., 0.) * scale,
+                Align2::LEFT_CENTER,
+                label,
+                font.clone(),
+                theme::INK,
+            );
+            let key_rect = Rect::from_center_size(
+                row.right_center() - vec2(18., 0.) * scale,
+                vec2(22., 16.) * scale,
+            );
+            p.rect_filled(key_rect, 3, theme::FIELD_FILL);
+            p.rect_stroke(key_rect, 3, Stroke::new(1., rim), egui::StrokeKind::Inside);
+            p.text(
+                key_rect.center(),
+                Align2::CENTER_CENTER,
+                chip,
+                theme::sans(10. * scale),
+                table_label,
+            );
+            if r.is_some_and(|r| {
+                r.clicked_by(egui::PointerButton::Primary) || (!nav.confirm && r.clicked())
+            }) || nav.confirm && self.cursor == i
+                || keys.get(i) == Some(&true)
+            {
+                action = if i == 3 {
+                    FrameAction::Navigate(Screen::Pause)
+                } else {
+                    FrameAction::Training(command)
+                };
+            }
+        }
+        if train.boxes {
+            // CSS tool chrome; swatches are the frozen train-viz.js HURT/HIT
+            // colors, not another collision-box draw or input binding.
+            let legend = rect(306., 128., 158., 23.);
+            theme::lacquer(p, legend, dark, rim);
+            for (x, label, color) in [(317., "Hurt", 0x39d7ff_u32), (389., "Hit", 0xff3355)] {
+                let [_, r, g, b] = color.to_be_bytes();
+                let ink = Color32::from_rgb(r, g, b);
+                p.rect_stroke(
+                    rect(x, 135., 9., 9.),
+                    0,
+                    Stroke::new(1., ink),
+                    egui::StrokeKind::Inside,
+                );
+                p.text(
+                    rect(x + 14., 139.5, 0., 0.).min,
+                    Align2::LEFT_CENTER,
+                    label,
+                    font.clone(),
+                    ink,
+                );
+            }
+        }
         action
     }
 }
@@ -420,11 +645,22 @@ fn meter(p: &egui::Painter, r: Rect, value: f32, reverse: bool, tint: Color32) {
     );
 }
 
-fn advantage(adv: Option<&rokugan_sim::matchsim::Adv>) -> String {
+fn advantage(adv: Option<rokugan_sim::matchsim::Adv>) -> String {
     use rokugan_sim::matchsim::Adv;
     match adv {
         Some(Adv::KD) => "KD".into(),
-        Some(Adv::Num(n)) => format!("{n:+}"),
+        Some(Adv::Num(n)) if n < 0. => format!("−{}", -n),
+        Some(Adv::Num(n)) if n > 0. => format!("+{n}"),
+        Some(Adv::Num(_)) => "0".into(),
         None => "—".into(),
+    }
+}
+
+fn advantage_color(adv: Option<rokugan_sim::matchsim::Adv>) -> Color32 {
+    use rokugan_sim::matchsim::Adv;
+    match adv {
+        Some(Adv::Num(n)) if n < 0. => theme::FRAME_BAD,
+        Some(_) => theme::FRAME_GOOD,
+        None => theme::DIM,
     }
 }

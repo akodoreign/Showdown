@@ -35,68 +35,6 @@ impl Ui {
                     ("Quit", |_| Quit),
                 ]
             }
-            Screen::Pause => {
-                Self::title(ui, "INTERMISSION", "Paused");
-                if nav.back || nav.pause {
-                    return Resume;
-                }
-                if flow.mode == Some(Mode::Training) {
-                    &[
-                        ("Resume", |_| Resume),
-                        ("Step one frame", |_| Training(TrainingAction::Step)),
-                        ("Restart", |_| Restart),
-                        ("Options", |_| Navigate(Screen::Options)),
-                        ("Title", |_| Navigate(Screen::Title)),
-                    ]
-                } else {
-                    &[
-                        ("Resume", |_| Resume),
-                        ("Restart", |_| Restart),
-                        ("Options", |_| Navigate(Screen::Options)),
-                        ("Title", |_| Navigate(Screen::Title)),
-                    ]
-                }
-            }
-            Screen::Results => {
-                Self::title(ui, "FINAL SCORE", "Match results");
-                if let Some(bout) = flow.bout {
-                    ui.label(format!(
-                        "{}   {} — {}   {}",
-                        bout.f[0].def.name, bout.f[0].wins, bout.f[1].wins, bout.f[1].def.name
-                    ));
-                    if let Some(f) = bout.winner.and_then(|i| bout.f.get(i)) {
-                        ui.heading(format!("{} wins", f.def.name));
-                        if let Some(tex) = self.busts[self.roster.index_of(f.def.id)].as_ref() {
-                            ui.add(egui::Image::from_texture(tex).max_size(egui::vec2(160., 160.)));
-                        }
-                        if let Some(q) = bout.quote.as_deref() {
-                            ui.label(q);
-                        }
-                    } else {
-                        ui.heading("Draw");
-                    }
-                }
-                if nav.back {
-                    return Navigate(Screen::Title);
-                }
-                if flow.arcade_next {
-                    &[
-                        ("Next opponent", |_| ArcadeNext),
-                        ("Character select", |f| {
-                            Navigate(Screen::Characters(f.mode.unwrap_or(Mode::Arcade)))
-                        }),
-                        ("Title", |_| Navigate(Screen::Title)),
-                    ]
-                } else {
-                    &[
-                        ("Rematch", |_| Rematch),
-                        ("Character select", |f| {
-                            Navigate(Screen::Characters(f.mode.unwrap_or(Mode::Versus)))
-                        }),
-                        ("Title", |_| Navigate(Screen::Title)),
-                    ]
-                }
-            }
             Screen::Controls => {
                 Self::title(ui, "FIELD MANUAL", "Controls");
                 ui.label(
