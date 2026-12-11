@@ -4,6 +4,11 @@ use super::*;
 use glam::Vec2;
 use rokugan_sim::fighter::{Move, State};
 
+// Share the original posture keys and timing with the light-family routes.
+#[path = "local_posture.rs"]
+mod local_posture;
+pub(in crate::controller) use local_posture::{LocalPosture, PosturePlayback};
+
 type Index = HashMap<String, usize>;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -287,7 +292,11 @@ fn saya_fit(weapon: &str, id: &str) -> Option<(Vec3, f32)> {
 
 fn crouch_home(bank: Key, f: &Fighter, weapon: &str, hilt: Option<(Vec3, Vec3)>) -> Key {
     // Animator::stance(key('crouch'), .4): sparse weapon edits, then flavour.
-    let mut p = if let Some((wh, oh)) = hilt {
+    bank.mix(flavour(weapon_stance(bank, weapon, hilt), f), 0.4)
+}
+
+fn weapon_stance(bank: Key, weapon: &str, hilt: Option<(Vec3, Vec3)>) -> Key {
+    if let Some((wh, oh)) = hilt {
         Key {
             drop: -0.13,
             lean: 12.,
@@ -349,9 +358,12 @@ fn crouch_home(bank: Key, f: &Fighter, weapon: &str, hilt: Option<(Vec3, Vec3)>)
             },
             _ => bank,
         }
-    };
+    }
+}
+
+fn flavour(p: Key, f: &Fighter) -> Key {
     if !f.disarmed || f.def.weapon == "fists" {
-        p = match f.def.id {
+        match f.def.id {
             "yosai" => Key {
                 drop: -0.14,
                 lean: 4.,
@@ -397,9 +409,10 @@ fn crouch_home(bank: Key, f: &Fighter, weapon: &str, hilt: Option<(Vec3, Vec3)>)
                 ..p
             },
             _ => p,
-        };
+        }
+    } else {
+        p
     }
-    bank.mix(p, 0.4)
 }
 
 impl NeutralPose {

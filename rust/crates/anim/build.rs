@@ -17,6 +17,7 @@ fn main() {
         (366, "falling_down"),
         (350, "Stand_Up7"),
         (468, "Back_Jump"),
+        (422, "Rising_Flying_Kick"),
     ] {
         let entry = entries
             .as_array()

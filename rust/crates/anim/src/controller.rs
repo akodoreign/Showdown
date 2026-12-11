@@ -49,7 +49,7 @@ use crate::library::{MotionClip, MotionLibrary};
 use crate::native::MotionError;
 use crate::pose::{MODEL_YAW, PoseFrame, RigSnapshot, RootPlacement, blend_transform};
 use glam::{Quat, Vec3};
-use neutral::{LocalHeavy, Motion};
+use neutral::{LocalHeavy, LocalPosture, Motion};
 use rokugan_scene::rig::{Rig, Transform};
 use rokugan_sim::data;
 use rokugan_sim::fighter::{Fighter, Move, State};
@@ -601,6 +601,7 @@ impl AnimationController {
 
         let motion = Motion::select(f).filter(|m| m.key() == pick.id);
         let local_heavy = LocalHeavy::select(f).filter(|m| m.key() == pick.id);
+        let local_posture = LocalPosture::select(f).filter(|m| m.key() == pick.id);
         let guard_ov = guard_ov.filter(|(_, _, w)| *w > 0.0
             && matches!(f.state, State::Idle | State::Walk | State::Blockstun)
             && (motion.is_some() || pick.clip.is_some())
@@ -696,6 +697,12 @@ impl AnimationController {
                 support = snap.skinned_min_y(&self.current, &snap.foot_probes);
             }
             composite = Some(mode.key());
+        } else if let Some(mode) = local_posture {
+            self.neutral.as_mut().unwrap().local_posture(mode, f, changed, self.cached.as_ref(), &snap, &self.bone_ix, &mut self.current);
+            if f.grounded() {
+                support = snap.skinned_min_y(&self.current, &snap.foot_probes);
+            }
+            composite = Some(mode.key());
         } else if let Some((heavy, clip)) = neutral::standing_heavy(f).zip(pick.clip.as_deref()).filter(|_| !pick.hold) {
             let idle = (f.mf >= heavy.total - 10.).then(|| self.load("2hand-idle")).flatten();
             let previous = self.cached.as_ref();
@@ -714,8 +721,10 @@ impl AnimationController {
         let root_y = if let Some(floor) = support {
             fy - floor
         } else if !f.grounded() {
-            // Airborne: the sim arc owns Y; clips that would seat are skipped.
-            fy
+            // Flight uses only the sim arc. The new air keys are model-local,
+            // so carry the same fixed bind-floor offset as animateBase, even
+            // for hip-origin rigs; do not seat the moving feet in flight.
+            if local_posture.is_some() { fy - snap.floor } else { fy }
         } else {
             match &sampled {
                 Some(clip) => {
@@ -748,7 +757,7 @@ impl AnimationController {
         self.sel = SelInfo {
             folder: folder.clone(),
             source: composite.unwrap_or(&pick.id).to_owned(),
-            clip_time: if sampled.is_some() || local_heavy.is_some() { pick.t } else { 0.0 },
+            clip_time: if sampled.is_some() || local_heavy.is_some() || local_posture.is_some() { pick.t } else { 0.0 },
             gap: pick.gap_note != "",
             note: pick.gap_note,
         };
@@ -976,6 +985,12 @@ impl AnimationController {
         // mapped pack clips. Resolve before either the grounded or air gap.
         if let Some(mode) = LocalHeavy::select(f) {
             return Pick { id: mode.key().into(), t: (f.mf / 60.) as f32, hold: false, ..Pick::gap("") };
+        }
+
+        // Only the two base states and the five tagged normals use this layer.
+        // In particular, do not claim airborne reactions or unknown air moves.
+        if let Some(mode) = LocalPosture::select(f) {
+            return Pick { id: mode.key().into(), t: (mode.clock(f) / 60.) as f32, hold: false, ..Pick::gap("") };
         }
 
         // --- grounded attacks (four-kicks / leg-sweep / gameplay / punch) ----------

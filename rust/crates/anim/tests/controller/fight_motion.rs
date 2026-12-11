@@ -269,7 +269,7 @@ fn hop_launch_and_club_walk_keep_the_torso_over_the_feet() {
 }
 
 #[test]
-fn leaving_walk_holds_displayed_legs_without_losing_the_rig_floor() {
+fn leaving_walk_eases_into_jump_without_losing_the_rig_floor() {
     for id in ["natsuko", "akuro"] {
         let mut f = make_fighter(id, 1);
         let mut c = bind(id);
@@ -287,11 +287,17 @@ fn leaving_walk_holds_displayed_legs_without_losing_the_rig_floor() {
         f.state = State::Jump;
         f.sf = 0.;
         f.y = 0.30;
+        f.vy = 0.10;
         let q = c.update(&f, &ctx("fight", 12., HitRole::Standing)).unwrap();
-        assert_eq!(p.bones, q.bones);
+        assert_eq!(c.selection().source, "stance:air");
+        assert_ne!(p.bones, q.bones, "{id}: takeoff is not a held walk");
+        // The bridge uses the model's constant bind origin, not a moving
+        // floor probe; the first eased pose must still leave the stage smoothly.
+        let floor = c.snapshot().unwrap().floor;
+        assert_eq!(q.root.position.y, f.y as f32 - floor, "{id}: wrong bind origin");
         assert!(
-            (world_min_y(&c, &q) - 0.30).abs() < 0.015,
-            "{id}: held walk jumped from rig origin, not floor"
+            (world_min_y(&c, &q) - 0.30).abs() < 0.07,
+            "{id}: takeoff foot jumped from rig origin, not floor"
         );
     }
 }

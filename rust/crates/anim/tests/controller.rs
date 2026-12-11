@@ -12,7 +12,7 @@
 
 use glam::Quat;
 use rokugan_anim::controller::{
-    AnimationController, GAP_AIR, GAP_ATTACK, GAP_CROUCH, GAP_NOTES, HitRole, MatchContext,
+    AnimationController, GAP_ATTACK, GAP_GRASP, GAP_NOTES, HitRole, MatchContext,
 };
 use rokugan_anim::library::{MotionLibrary, RosterReceipt};
 use rokugan_anim::pose::{blend_quat, PoseFrame};
@@ -30,6 +30,8 @@ mod impact;
 mod fight_motion;
 #[path = "controller/local_heavies.rs"]
 mod local_heavies;
+#[path = "controller/local_posture.rs"]
+mod local_posture;
 
 // --- helpers ------------------------------------------------------------------
 
@@ -90,7 +92,8 @@ fn expect_pose(ctrl: &AnimationController, frame: &PoseFrame, label: &str) {
     } else if frame.clip.starts_with("impact:") {
         assert_eq!(sel.folder, "-");
         assert_eq!(sel.source, frame.clip);
-    } else if frame.clip.starts_with("fight:") || matches!(frame.clip.as_str(), "attack:crHeavy" | "attack:jHeavy") {
+    } else if frame.clip.starts_with("fight:") || frame.clip.starts_with("stance:")
+        || matches!(frame.clip.as_str(), "attack:crHeavy" | "attack:jHeavy" | "attack:crLight" | "attack:crMedium" | "attack:jLight" | "attack:jKick" | "attack:risingMid") {
         assert_eq!(sel.source, frame.clip, "{label}: procedural playback receipt");
     } else if sel.folder == "-" {
         assert!(sel.source.starts_with("neutral-base"), "{label}: only procedural neutral can be gap-free without a donor");
@@ -314,10 +317,11 @@ fn every_sim_state_maps_for_every_fighter() {
         pf = step_at(&mut ctrl, &mut f, pf, "fight", HitRole::Standing, &format!("{id}/taunt"));
         assert_eq!(ctrl.selection().folder, "taunt", "{id}: taunt clip (victory-taunt role)");
 
-        // Documented gaps: every one must carry a known note and hold.
+        // Active crouch stance; the documented gaps below still hold.
         f.state = State::Crouch;
         pf = step_at(&mut ctrl, &mut f, pf, "fight", HitRole::Standing, &format!("{id}/crouch"));
-        assert_eq!(ctrl.selection().note, GAP_CROUCH, "{id}: crouch gap");
+        assert_eq!(ctrl.selection().source, "stance:crouch", "{id}: crouch stance");
+        assert!(!ctrl.selection().gap);
 
         f.state = State::Stunned;
         pf = step_at(&mut ctrl, &mut f, pf, "fight", HitRole::Standing, &format!("{id}/stunned"));
@@ -327,7 +331,7 @@ fn every_sim_state_maps_for_every_fighter() {
         pf = step_at(&mut ctrl, &mut f, pf, "fight", HitRole::Standing, &format!("{id}/grasp"));
         assert_eq!(ctrl.selection().note, rokugan_anim::controller::GAP_GRASP, "{id}: grasp gap");
 
-        // Airborne: hold + sim-owned root Y.
+        // Airborne: active air base + sim-owned root Y.
         f.state = State::Jump;
         f.y = 0.6;
         f.vy = 0.05;
@@ -337,8 +341,10 @@ fn every_sim_state_maps_for_every_fighter() {
             expect_pose(&ctrl, &fr, &format!("{id}/jump"));
             fr
         };
-        assert_eq!(ctrl.selection().note, GAP_AIR, "{id}: airborne gap");
-        assert!((frame.root.position.y - 0.6).abs() < 1e-4, "{id}: airborne root follows the sim arc");
+        assert_eq!(ctrl.selection().source, "stance:air", "{id}: air base");
+        assert!(!ctrl.selection().gap);
+        let floor = ctrl.snapshot().unwrap().floor;
+        assert!((frame.root.position.y - (0.6 - floor)).abs() < 1e-4, "{id}: airborne root follows the sim arc relative to the bind floor");
 
         // Intro + KO round poses (phase-driven; separate contexts).
         f.state = State::Intro;
@@ -807,15 +813,15 @@ fn gap_states_hold_the_previous_source_and_converge() {
     let idle_folder = ctrl.selection().folder.clone();
     assert!(!ctrl.selection().gap);
 
-    // Crouch: documented gap → hold the idle source frozen and converge.
-    f.state = State::Crouch;
+    // A remaining documented gap holds the idle source frozen and converges.
+    f.state = State::Grasped;
     let mut last_head = Quat::IDENTITY;
     for _ in 0..40 {
         pf += 1.0;
         f.sf += 1.0;
-        let frame = ctrl.update(&f, &ctx("fight", pf, HitRole::Standing)).expect("crouch");
-        expect_pose(&ctrl, &frame, "crouch hold");
-        assert_eq!(ctrl.selection().note, GAP_CROUCH);
+        let frame = ctrl.update(&f, &ctx("fight", pf, HitRole::Standing)).expect("grasped");
+        expect_pose(&ctrl, &frame, "grasp hold");
+        assert_eq!(ctrl.selection().note, GAP_GRASP);
         assert_eq!(ctrl.selection().folder, idle_folder, "hold keeps the previous source");
         assert!((ctrl.selection().clip_time - idle_t).abs() < 1e-3, "hold freezes clip time");
         last_head = frame.bones[ctrl.snapshot().unwrap().bone_index("Head").unwrap()].rotation;

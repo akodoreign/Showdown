@@ -19,7 +19,7 @@ impl InputSource for JumpPad {
     }
 }
 
-fn packet(rig: &Rig, frame: &PoseFrame) -> [Vec3; 12] {
+pub(super) fn packet(rig: &Rig, frame: &PoseFrame) -> [Vec3; 12] {
     let g = &rig.geometry;
     let place = Mat4::from_translation(frame.root.position)
         * Mat4::from_scale(Vec3::new(frame.root.facing, 1., 1.))
@@ -36,7 +36,7 @@ fn packet(rig: &Rig, frame: &PoseFrame) -> [Vec3; 12] {
     })
 }
 
-fn delta_shape(entry: &[Vec3; 12], now: &[Vec3; 12]) -> f32 {
+pub(super) fn delta_shape(entry: &[Vec3; 12], now: &[Vec3; 12]) -> f32 {
     (0..12)
         .flat_map(|a| (a + 1..12).map(move |b| (a, b)))
         .map(|(a, b)| (now[a].distance(now[b]) - entry[a].distance(entry[b])).abs())

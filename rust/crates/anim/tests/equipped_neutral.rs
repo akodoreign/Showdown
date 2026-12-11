@@ -174,7 +174,9 @@ fn equipped_idle_does_not_feed_legacy_clip_history() {
             (State::Idle, 4),
             (State::Attack, 27),
             (State::Idle, 45),
-            (State::Jump, 12),
+            (State::Grasped, 12), // Still-gapped legacy selection: hold the raw history.
+            (State::Idle, 24),
+            (State::Jump, 12), // Authored air base intentionally eases out of displayed idle.
             (State::Idle, 24),
             // These are display-independent legacy selections. ImpactRecovery instead
             // intentionally captures the displayed idle and its shoulder heading;
@@ -214,6 +216,10 @@ fn equipped_idle_does_not_feed_legacy_clip_history() {
                         "{id}/{state:?}/{sf}"
                     );
                     assert_eq!(got.root, expected.root, "{id}/{state:?}/{sf}");
+                    if state == State::Jump && sf < 6 {
+                        assert_eq!(equipped.selection().source, "stance:air");
+                        continue; // Only the new source's entry depends on displayed idle.
+                    }
                     assert_eq!(got.bones, expected.bones, "{id}/{state:?}/{sf}");
                     assert_eq!(got.skinning, expected.skinning, "{id}/{state:?}/{sf}");
                 }
