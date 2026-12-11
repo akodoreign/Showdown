@@ -342,21 +342,7 @@ impl NeutralPose {
             smoothstep(f64::from(self.age), 0., 10.)
         };
         if sac && folder == "2hand-idle" {
-            // JS bindStandingUpper(stance=true, upright=true): carry the
-            // donor's facing on the lumbar boundary, not on Hips or the legs.
-            // Sampling plain upper keys dropped that turn: both palms followed
-            // the take, but the club pointed nearly down the camera ray.
-            sample_upper(clip, time, 0., 1., None, UpperMask::All, ix, out);
-            if let (Some(&hips), Some(&spine), Some(track)) = (
-                ix.get("Hips"), ix.get("Spine"),
-                clip.tracks.iter().find(|t| t.name == "Hips.quaternion"),
-            ) {
-                let mut q = [0.; 4];
-                track.evaluate(time, &mut q);
-                out[spine].rotation = (out[hips].rotation.inverse()
-                    * Quat::from_array(q).normalize() * out[spine].rotation).normalize();
-            }
-            self.cap_club_lean(snap, ix, out, 0., 4.);
+            self.sample_club_carry(clip, time, snap, ix, out);
             for (i,b) in out.iter_mut().enumerate().filter(|(i,_)| snap.upper_mask[*i]) {
                 b.rotation = blend_quat(self.entry[i].rotation, b.rotation, entry);
             }

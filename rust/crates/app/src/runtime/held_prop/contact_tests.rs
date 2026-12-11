@@ -321,3 +321,75 @@ fn snapshot(rt: &MatchRuntime, slot: usize, ds: &[FighterInstance<'_>], n: usize
     )
     .unwrap();
 }
+
+// Positions from the actual mounted display packet, not the controller's
+// pre-contact pose. The frozen JS release shows a rearward, readable club
+// at entry and again at the last recovery tick, mirrored in both slots.
+fn heavy_extreme_packets(mut check: impl FnMut(f64, f64, Vec3, Vec3, Vec3)) {
+    for (slot, face) in [(0, 1.), (1, -1.)] {
+        let mut rt = start("sachiko", "yasurugi", slot, face, 4.4);
+        rt.m.f[slot].start_normal("heavy", 1., &mut NoopHooks);
+        rt.update_anim();
+        for tick_index in 0..=54 {
+            let f = &rt.m.f[slot];
+            assert_eq!(f.facing, face);
+            if tick_index == 54 {
+                assert_eq!((f.state, f.sf), (State::Idle, 0.));
+            } else {
+                assert_eq!((f.state, f.mf), (State::Attack, f64::from(tick_index)));
+            }
+            let (ds, n) = rt.render_instances();
+            assert_eq!((n, ds.len()), (2, 3));
+            let right = palm(&rt, slot, &ds[slot], false);
+            let left = palm(&rt, slot, &ds[slot], true);
+            let club = ds[n].transform;
+            assert!(club.transform_point3(Vec3::Y * 0.15).distance(right) < 1e-4);
+            check(face, f64::from(tick_index), axis(club), right, left);
+            if tick_index != 54 {
+                tick(&mut rt);
+            }
+        }
+    }
+}
+
+#[test]
+fn sachiko_heavy_winds_from_the_readable_rearward_carry() {
+    heavy_extreme_packets(|face, mf, shaft, right, left| {
+        // Frozen JS mf0 +22.36°, mf4 +5.63°, mf8 +3.39°, with
+        // signed shaft forward −.917/−.994/−.953 respectively.
+        let (forward, height) = match mf as i32 {
+            0 => (-0.917, 1.124),
+            4 => (-0.994, 1.231),
+            8 => (-0.953, 1.448),
+            _ => return,
+        };
+        let actual_forward = shaft.x * face as f32;
+        let actual_height = right.lerp(left, 0.5).y;
+        assert!(
+            (actual_forward - forward).abs() < 0.18 && (actual_height - height).abs() < 0.13,
+            "facing {face}, mf{mf}: forward {actual_forward:.5}, grip height {actual_height:.5}"
+        );
+    });
+}
+
+#[test]
+fn sachiko_heavy_returns_to_a_readable_rearward_carry() {
+    heavy_extreme_packets(|face, mf, shaft, right, left| {
+        // Frozen JS: last recovery pose, then the first neutral pose. The club
+        // must not turn edge-on again as idle picks up from the corrected pose.
+        let (expected_forward, expected_pitch, expected_height) = match mf as i32 {
+            53 => (-0.881, 25.86, 1.103),
+            54 => (-0.919, 22.03, 1.111),
+            _ => return,
+        };
+        let forward = shaft.x * face as f32;
+        let pitch = shaft.y.asin().to_degrees();
+        let height = right.lerp(left, 0.5).y;
+        assert!(
+            (forward - expected_forward).abs() < 0.15
+                && (pitch - expected_pitch).abs() < 12.
+                && (height - expected_height).abs() < 0.13,
+            "facing {face}, mf{mf}: forward {forward:.5}, pitch {pitch:.3}, grip height {height:.5}"
+        );
+    });
+}

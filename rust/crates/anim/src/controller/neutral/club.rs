@@ -79,6 +79,21 @@ impl NeutralPose {
         };
         [p.shift, p.drop, p.lean, p.feet[0], p.feet[1]] = values;
         self.retarget(f, snap, ix, out, &p, false);
+        // JS clubLayer selects the upright carry underlay for the last ten
+        // ticks, then playUpper fades the slash over it. Sampling the raw idle
+        // upper on top discarded donor pelvis compensation and folded the club
+        // toward the camera precisely when the slash should release to carry.
+        if let Some(clip) = idle.filter(|_| returning) {
+            let age = mf - (m.total - 10.) + 1.;
+            let time = (age / 60.) % f64::from(clip.duration).max(1e-6);
+            self.sample_club_carry(clip, time, snap, ix, out);
+            if let Some(prior) = &self.club_return {
+                let weight = (age * 0.20).min(1.);
+                for (i, b) in out.iter_mut().enumerate().filter(|(i, _)| snap.upper_mask[*i]) {
+                    b.rotation = blend_quat(prior[i].rotation, b.rotation, weight);
+                }
+            }
+        }
         let base = out.to_vec();
         let (clip, seconds, envelope) = strike;
         sample_upper(
@@ -103,19 +118,32 @@ impl NeutralPose {
                 blend_quat(prior[i].rotation, q, smoothstep(mf, 0., 8.))
             });
         }
-        if let Some((clip, prior)) = idle.zip(self.club_return.as_ref()).filter(|_| returning) {
-            let age = mf - (m.total - 10.) + 1.;
-            sample_upper(
-                clip,
-                (age / 60.) % f64::from(clip.duration).max(1e-6),
-                0.,
-                (age * 0.20).min(1.),
-                Some(prior),
-                UpperMask::All,
-                ix,
-                out,
-            );
+    }
+
+    pub(super) fn sample_club_carry(
+        &mut self,
+        clip: &MotionClip,
+        time: f64,
+        snap: &RigSnapshot,
+        ix: &Index,
+        out: &mut [Transform],
+    ) {
+        // JS bindStandingUpper(stance=true, upright=true): keep the donor
+        // bearing on the lumbar boundary without replacing the live pelvis.
+        sample_upper(clip, time, 0., 1., None, UpperMask::All, ix, out);
+        if let (Some(&hips), Some(&spine), Some(track)) = (
+            ix.get("Hips"),
+            ix.get("Spine"),
+            clip.tracks.iter().find(|t| t.name == "Hips.quaternion"),
+        ) {
+            let mut q = [0.; 4];
+            track.evaluate(time, &mut q);
+            out[spine].rotation = (out[hips].rotation.inverse()
+                * Quat::from_array(q).normalize()
+                * out[spine].rotation)
+                .normalize();
         }
+        self.cap_club_lean(snap, ix, out, 0., 4.);
     }
 
     pub(super) fn cap_club_lean(
