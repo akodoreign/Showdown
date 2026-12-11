@@ -2,6 +2,12 @@
 
 User target: full GitHub release `v0.99.1`, tagged source, verified full offline Windows x64 ZIP and SHA-256 sidecar. Local candidates are not releases. Work on `Qwen-4-test`, preserve the frozen JS baseline and unrelated edits. No premature tag, no force push, no overwriting existing releases. Check current HEAD, CI, working tree, HANDOFF, CHECKLIST and evidence before each pass. Record verified checkpoints and unresolved issues here.
 
+## Verified checkpoint — December 11, 2026 (base `9410cd1`)
+
+- Fixed a Mixamo batch provenance gap: `batch-native.py`, `refresh.py`, `fit-packs.py` and `packs.py` now select the extractor/writers beside the invoked checkout script rather than an older `work/mixamo-native` copy. Roster-consuming wrappers resolve the same checkout's roster; the caller's private asset paths are unchanged.
+- Verification: `C:/AI/comfy-3d/venv/Scripts/python.exe -B -m unittest discover -s tools/motion-bake -v` passed all 7 tests, none skipped. Scratch dispatch tests inspected the actual subprocess arguments without launching Blender. The vector pack worker baked a two-frame fixture against the installed Natsuko GLB; its entire decoded record equaled the direct writer's, including tracks and target SHA. No production clips, GLBs or videos were written. This is not a new real-FBX or full-bank acceptance run.
+- Next: reserve the shared queue before a fresh applicable-bank bake against a rebuilt export. Verify hashes and playback on the resulting records, not previously cached tracks. Story pilot and final acceptance remain open.
+
 ## Blocking acceptance
 
 - **Every rebuilt humanoid must work with the user's Mixamo library and the existing game motion bank.** The local intake is `C:/AI/mixamo-hf/fetch.py`, with 2,453 source FBXs under `animation/` at intake. Do not ship raw source FBXs. Check the shared 65-joint Mixamo hierarchy, rest transforms, units, finger chains and valid normalized weights on the actual exported files. A clip with 62 animated joints is not permission to drop three terminal bones. Resolve bare vs `mixamorig:` names in the bake tool without ambiguous matches. Prove library import with real source takes, rebake every applicable game clip against each new GLB, verify `targetSha256` from the actual bytes, then run deformation, contact, both-facing 60 Hz and game playback checks. Never relabel old tracks. Preserve old assets through user review per the cast brief.

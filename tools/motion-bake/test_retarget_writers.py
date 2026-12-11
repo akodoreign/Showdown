@@ -48,3 +48,15 @@ class WriterSmoke(unittest.TestCase):
                     self.assertTrue(all(np.isfinite(t['values']).all() for t in tracks))
                     head = next(t for t in tracks if t['name'] == 'mixamorig:Head.quaternion')['values']
                     self.assertAlmostEqual(abs(np.dot(head[:4], head[4:])), 0.8, places=5)
+                    if script == 'retarget-vector.py':
+                        # Execute the pack worker from an authoring directory with no
+                        # workspace writer. Its result must equal a direct checkout bake.
+                        import runpy
+                        private = Path(temp)/'private'
+                        private.mkdir()
+                        (private/src.name).write_bytes(src.read_bytes())
+                        fit = runpy.run_path(str(Path(__file__).with_name('fit-packs.py')))['fit']
+                        from unittest.mock import patch
+                        with patch.dict(fit.__globals__, p=private), patch.object(sys, 'argv', []):
+                            fit(('probe', source['action'], src.name, [('natsuko', fighter['file'])]))
+                        self.assertEqual(json.loads((private/'probe/natsuko.json').read_bytes()), record)

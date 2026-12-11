@@ -3,7 +3,8 @@ import os
 for k in ['OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS']:os.environ[k]='1'
 import sys,json,hashlib,time,concurrent.futures,types,contextlib
 import numpy as np
-w=Path('work/mixamo-native');p=w/'private';r=Path('C:/Users/akodo/OneDrive/Documents/GitHub/Showdown/art/True3d')
+scripts=Path(__file__).resolve().parent
+w=Path('work/mixamo-native');p=w/'private';r=scripts.parents[1]/'art/True3d'
 def key(d):
  # Compare evaluated rotations, translations, axes and sample times, in stable joint order.
  order=np.argsort(d['names']);f=np.array(d['frames']).reshape(len(d['times']),-1,7)[:,order];q=f[:,:,3:];q*=np.where(q[:,:,3:]<0,-1.,1.)
@@ -13,7 +14,7 @@ def key(d):
 def fit(job):
  k,title,spec,targets=job;src=p/spec
  source=json.loads(src.read_bytes())
- compiled=compile((w/'retarget-vector.py').read_text().replace('source=json.loads(args.source.read_text())','source=preloaded_source'),str(w/'retarget-vector.py'),'exec')
+ compiled=compile((scripts/'retarget-vector.py').read_text().replace('source=json.loads(args.source.read_text())','source=preloaded_source'),str(scripts/'retarget-vector.py'),'exec')
  for id,rel in targets:
   rig=r/rel;dst=p/k/(id+'.json');dst.parent.mkdir(exist_ok=True);tmp=dst.with_suffix('.pack-in-progress')
   sys.argv=['retarget-vector',str(src),str(rig),str(tmp),'--name',title]

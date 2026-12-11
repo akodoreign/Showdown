@@ -51,7 +51,7 @@ index=p/'pack-index.json';index.write_text(json.dumps({'members':members},indent
 def extract(v):
  f,key,title=v;dst=p/(key+'-source.json')
  if dst.exists():return
- subprocess.run(['work/yosai-cervical/blender-runtime/blender.exe','-b','-t','1','-noaudio','--python-exit-code','7','-P',str(w/'extract.py'),'--',str(f),str(dst)],stdout=subprocess.DEVNULL,check=True)
+ subprocess.run(['work/yosai-cervical/blender-runtime/blender.exe','-b','-t','1','-noaudio','--python-exit-code','7','-P',str(Path(__file__).resolve().with_name('extract.py')),'--',str(f),str(dst)],stdout=subprocess.DEVNULL,check=True)
 tasks.sort(key=lambda t: 0 if not t[1].startswith('great-sword') else 1)
 with concurrent.futures.ThreadPoolExecutor(2)as pool:list(pool.map(extract,tasks))
 print('extracted',len(tasks),flush=True)

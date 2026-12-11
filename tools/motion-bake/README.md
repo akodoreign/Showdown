@@ -41,8 +41,11 @@ From the repository root, run `python -B -m unittest discover -s tools/motion-ba
 Resolver and Natsuko skin/receipt checks use the standard library. With NumPy and
 SciPy the suite also runs both writers on the actual GLB with a temporary two-frame
 synthetic source. This checks channel binding, not FBX import or gameplay quality.
-Invoke the checked-in writers directly: the legacy batch wrappers still select
-scripts under `work/mixamo-native/`, which may be older than this checkout.
+Invoke these checkout entry points by path from the authoring workspace. The batch
+wrappers now use their sibling extractor/writers and the checkout's roster, while
+private inputs and outputs stay under the caller's `work/mixamo-native/`. A cached
+output or extraction is not evidence of a new bake. Reserve the shared heavy queue
+before running a batch.
 
 ## Notes
 
