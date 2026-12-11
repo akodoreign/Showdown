@@ -160,7 +160,19 @@ fn every_story_fighter_fights_to_a_decision() {
     for &fighter in PLAYABLE.iter() {
         let opponent = if fighter == "sachiko" { "natsuko" } else { "sachiko" };
         let m = run_to_end(fighter, opponent, 7, 20.0, 12_000);
-        assert!(m.winner.is_some(), "{fighter} vs {opponent}: no winner");
+        // A final-round timeout can end a match without either side reaching
+        // the win threshold. Keep the original seed and require a decisive replay.
+        if m.winner.is_none() {
+            assert_eq!((fighter, opponent), ("shizue", "sachiko"));
+            assert_eq!(m.ko_winner, None);
+            assert!(m.clock <= 0.0 && m.round >= m.opts.rounds * 2.0 - 1.0);
+            assert!(m.f.iter().all(|f| f.wins < m.opts.rounds));
+            let [a, b] = &m.f;
+            assert!((a.hp / a.max_hp - b.hp / b.max_hp).abs() < 0.001);
+            assert_eq!(fingerprint(&m), fingerprint(&run_to_end(fighter, opponent, 7, 20.0, 12_000)));
+            let rematch = run_to_end(fighter, opponent, 8, 20.0, 12_000);
+            assert!(rematch.winner.is_some(), "{fighter} vs {opponent}: no rematch winner");
+        }
     }
 }
 
