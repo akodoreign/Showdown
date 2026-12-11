@@ -9,7 +9,7 @@ use glam::{Mat4, Vec3};
 use wgpu::util::DeviceExt;
 
 use crate::arenas::Environment;
-use crate::assets::{ArenaAsset, FighterAsset, SkinVertex, StaticVertex, TextureImage};
+use crate::assets::{ArenaAsset, FighterAsset, RigidAsset, SkinSurface, SkinVertex, StaticVertex, TextureImage};
 use crate::backdrop::{FarEffectFrame, FarSlot, LayerView, LayeredBackdrop, LayeredUniform, PaintedBackdrop};
 use crate::camera::Camera;
 use crate::skin::{MAX_JOINTS, PALETTE_SLOT_BYTES, pack_palette};
@@ -197,7 +197,7 @@ struct GpuFighter {
     submeshes: Vec<GpuSubmesh>,
     falls: Vec<Option<wardrobe::Source>>,
     joints: usize,
-    feet_y: f32,
+    feet_y: Option<f32>,
 }
 
 struct GpuSubmesh {
@@ -720,21 +720,49 @@ impl Renderer {
             return Err(RenderError(format!("{} has {} joints (max {MAX_JOINTS})", asset.id, asset.joint_count())));
         }
         let (submeshes, falls) = asset.surfaces().map(|s| {
-            let mesh = GpuSubmesh {
-                vertices: self.buffer(&asset.id, bytemuck::cast_slice(s.vertices), wgpu::BufferUsages::VERTEX),
-                indices: self.buffer(&asset.id, bytemuck::cast_slice(s.indices), wgpu::BufferUsages::INDEX),
-                index_count: s.indices.len() as u32,
-                material: self.upload_texture(&asset.id, s.base_color),
-            };
+            let mesh = self.upload_skin_surface(&asset.id, &s);
             let fall = (!s.fall.is_empty()).then(|| wardrobe::Source {
                 vertices: s.vertices.to_vec(),
                 modes: s.fall.to_vec(),
             });
             (mesh, fall)
         }).unzip();
-        let f = GpuFighter { submeshes, falls, joints: asset.joint_count(), feet_y: asset.feet_y };
+        let f = GpuFighter { submeshes, falls, joints: asset.joint_count(), feet_y: Some(asset.feet_y) };
         self.fighters.push(f);
         Ok(FighterId(self.fighters.len() - 1))
+    }
+
+    /// Use the fighter depth/shadow passes for a rigid accessory with an
+    /// identity palette, but never spawn a second fighter contact blob.
+    pub fn add_rigid_accessory(&mut self, label: &str, asset: &RigidAsset) -> FighterId {
+        let mut materials = Vec::<(&TextureImage, wgpu::BindGroup)>::new();
+        let submeshes: Vec<_> = asset.surfaces().map(|s| {
+            // GLBs can reference a shared diffuse atlas from several primitives.
+            let material = if let Some((_, bg)) = materials.iter().find(|(img, _)| *img == s.base_color) {
+                bg.clone()
+            } else {
+                let bg = self.upload_texture(label, s.base_color);
+                materials.push((s.base_color, bg.clone()));
+                bg
+            };
+            self.upload_skin_geometry(label, &s, material)
+        }).collect();
+        let falls = (0..submeshes.len()).map(|_| None).collect();
+        self.fighters.push(GpuFighter { submeshes, falls, joints: 1, feet_y: None });
+        FighterId(self.fighters.len() - 1)
+    }
+
+    fn upload_skin_surface(&self, label: &str, surface: &SkinSurface<'_>) -> GpuSubmesh {
+        self.upload_skin_geometry(label, surface, self.upload_texture(label, surface.base_color))
+    }
+
+    fn upload_skin_geometry(&self, label: &str, surface: &SkinSurface<'_>, material: wgpu::BindGroup) -> GpuSubmesh {
+        GpuSubmesh {
+            vertices: self.buffer(label, bytemuck::cast_slice(surface.vertices), wgpu::BufferUsages::VERTEX),
+            indices: self.buffer(label, bytemuck::cast_slice(surface.indices), wgpu::BufferUsages::INDEX),
+            index_count: surface.indices.len() as u32,
+            material,
+        }
     }
 
     /// Upload a placed arena.
@@ -866,8 +894,9 @@ impl Renderer {
         let env = &scene.environment;
         // The draw translation is the model origin (near the hips), not
         // the soles. Use the same model-space datum as FighterAsset::placement.
-        let feet: Vec<Vec3> = scene.fighters.iter().map(|f| {
-            f.transform.transform_point3(Vec3::Y * self.fighters[f.fighter.0].feet_y)
+        let feet: Vec<Vec3> = scene.fighters.iter().filter_map(|f| {
+            let feet_y = self.fighters[f.fighter.0].feet_y?;
+            Some(f.transform.transform_point3(Vec3::Y * feet_y))
         }).collect();
         let light = fit_shadow(env.key_dir, &feet);
         let mut fu = FrameUniform::new(&scene.camera, self.aspect(), env, light, scene.time, self.lane_cut);
@@ -990,7 +1019,7 @@ impl Renderer {
                 pass.set_pipeline(if f.transform.determinant() < 0.0 { &self.mirrored_pipeline } else { &self.fighter_pipeline });
                 pass.set_bind_group(2, &self.slots[i].bind, &[]);
                 for (part, s) in g.submeshes.iter().enumerate() {
-                    if part == 1 { pass.set_pipeline(&self.wardrobe_pipeline); }
+                    if (part == 0 && g.feet_y.is_none()) || part == 1 { pass.set_pipeline(&self.wardrobe_pipeline); }
                     pass.set_bind_group(1, &s.material, &[]);
                     pass.set_vertex_buffer(0, self.slots[i].skin_vertices(part, s, f).slice(..));
                     pass.set_index_buffer(s.indices.slice(..), wgpu::IndexFormat::Uint32);

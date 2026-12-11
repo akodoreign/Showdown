@@ -25,6 +25,8 @@ use rokugan_sim::input::{InputSource, RawPad};
 use rokugan_sim::matchsim::{Match, MatchHooks, MatchOpts, Training};
 use serde::{Deserialize, Serialize};
 
+mod held_prop;
+use held_prop::HeldProp;
 mod head_hit;
 use crate::boss_visual::TrueFormBody;
 use crate::setpieces::{ObserveHooks, SetPieces, steppe::Steppe};
@@ -129,6 +131,7 @@ pub struct MatchRuntime {
     blood_script: blood_script::BloodScript,
     scenery_half: f32,
     floor: Option<LaneSupport>,
+    held_props: [Option<HeldProp>; 2],
     morph_bodies: Vec<Body>,
     true_form: Option<TrueFormBody>,
     show_true_form: bool,
@@ -137,6 +140,7 @@ pub struct MatchRuntime {
 /// GPU handles belong to one renderer; reuse them across bouts in that window.
 #[derive(Default)]
 pub(crate) struct RenderCache {
+    held_props: HashMap<&'static str, FighterId>,
     fighters: HashMap<(String, Option<String>), FighterId>,
     arenas: HashMap<(String, PaintTier), ArenaId>,
 }
@@ -481,6 +485,18 @@ impl MatchRuntime {
             None => (None, Environment::neutral(), 8.0, None),
         };
 
+        let mut held_props = [None, None];
+        for i in 0..2 {
+            let f = &m.f[i];
+            if f.def.id == "natsuko" && f.def.weapon == "yari"
+                && let (Some(a), Some(r)) = (&assets[i], p.renderer.as_deref_mut()) {
+                match HeldProp::load(p.root, a, r, cache.as_deref_mut()) {
+                    Ok(prop) => held_props[i] = Some(prop),
+                    Err(e) => eprintln!("app: Natsuko yari unavailable ({e}); drawing the fighter without it"),
+                }
+            }
+        }
+
         let frames0 = Self::frames_of(&m, &assets);
         let camera = FightCamera::new(
             Framing { scenery_half_width: scenery_half, ..Framing::default() },
@@ -510,6 +526,7 @@ impl MatchRuntime {
             blood_script: blood_script::BloodScript::new(p.seed),
             scenery_half,
             floor,
+            held_props,
             morph_bodies,
             true_form,
             show_true_form: false,
@@ -691,7 +708,18 @@ impl MatchRuntime {
     /// Build render instances from the latest poses (or stills). Sides without
     /// a renderer handle are skipped.
     pub fn instances(&self) -> Vec<FighterInstance<'_>> {
+        self.collect_instances(false).0
+    }
+
+    /// Full draw list, with the body count kept separate for the boss overlay.
+    /// Preview and all fight draw paths use this same post-seating placement.
+    pub(crate) fn render_instances(&self) -> (Vec<FighterInstance<'_>>, usize) {
+        self.collect_instances(true)
+    }
+
+    fn collect_instances(&self, with_props: bool) -> (Vec<FighterInstance<'_>>, usize) {
         let mut out = Vec::with_capacity(2);
+        let mut carried = [None; 2];
         for i in 0..2 {
             if i == 1 && self.show_true_form && let Some(body) = &self.true_form {
                 if let Some(fighter) = body.handle && !body.skinning.is_empty() {
@@ -725,12 +753,16 @@ impl MatchRuntime {
             if deficit > 0.02 {
                 transform.w_axis.y += deficit;
             }
-            out.push(FighterInstance {
+            let body = FighterInstance {
                 fighter: rid, transform, palette, tint: Vec3::ONE, flash: 0.0,
                 wardrobe_offset: self.wardrobe_falls[i].offset(),
-            });
+            };
+            if with_props { carried[i] = self.held_prop(i, &body); }
+            out.push(body);
         }
-        out
+        let body_count = out.len();
+        out.extend(carried.into_iter().flatten());
+        (out, body_count)
     }
 
     /// Assemble a renderable scene from an advanced camera + built instances.

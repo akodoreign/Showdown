@@ -217,6 +217,43 @@ fn dummy_catches_and_releases_subject_in_both_directions() {
     }
 }
 #[test]
+fn yari_render_instances_follow_preview_socket_in_both_facings() {
+    let d = fighter_def("natsuko");
+    let mut rt = stage(&crate::app_root().unwrap(), d, None).unwrap();
+    rt.rid = [Some(FighterId(0)), Some(FighterId(1))];
+    let asset = rt.assets[0].as_ref().unwrap();
+    let socket = asset.rig.bone_index("RightHand").unwrap();
+    let expected_local = Vec3::new(-0.02332, -0.11555, 0.03289) * asset.bind_scale();
+    let bind = asset.rig.bones[socket].inverse_bind.inverse();
+    let scale = asset.bind_scale();
+    rt.held_props[0] = Some(HeldProp::yari(asset, FighterId(2), socket));
+    // Use the same narrow collection path as fight and PNG capture; substitute
+    // GPU handles only, so the body placement and real posed sockets are live.
+    for face in [Facing::Right, Facing::Left] {
+        strip(&mut rt, d, face, &Cue::State("idle"), 3, |rt, _, _, _| {
+            let (draws, bodies) = rt.render_instances();
+            assert_eq!(bodies, 2);
+            assert_eq!(draws.len(), 3, "ready Natsuko must emit a held yari draw");
+            let body = &draws[0];
+            let yari = &draws[2];
+            assert_eq!(yari.fighter, FighterId(2));
+            assert_eq!(yari.palette, [Mat4::IDENTITY]);
+            let palm = (body.transform * body.palette[socket] * bind).transform_point3(expected_local);
+            assert!(yari.transform.transform_point3(Vec3::ZERO).abs_diff_eq(palm, 2e-5));
+            let axis = body.transform.inverse().transform_vector3(yari.transform.transform_vector3(Vec3::Y));
+            let expected = Vec3::new(0.50, 0., 0.89).normalize() * 0.82f32.cos() + Vec3::Y * 0.82f32.sin();
+            assert!(axis.normalize().dot(expected) > 0.999, "carry axis {axis:?}, expected {expected:?}");
+            assert!((axis.length() - scale).abs() < 1e-4);
+            assert_eq!(yari.transform.determinant().is_sign_negative(), face == Facing::Left);
+            Ok(())
+        })
+        .unwrap();
+    }
+    rt.m.f[0].disarmed = true;
+    assert_eq!(rt.render_instances().0.len(), 2, "do not draw an already-disarmed yari");
+}
+
+#[test]
 fn actual_draw_root_mirrors_yaw_without_double_turn_and_replays() {
     let d = fighter_def("natsuko");
     let mut rt = stage(&crate::app_root().unwrap(), d, None).unwrap();

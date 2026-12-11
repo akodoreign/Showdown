@@ -223,6 +223,8 @@ pub struct StaticVertex {
     pub uv: [f32; 2],
 }
 
+mod rigid;
+pub use rigid::RigidAsset;
 mod wardrobe;
 mod wardrobe_fall;
 
@@ -258,6 +260,7 @@ pub struct FighterAsset {
     pub feet_y: f32,
     bind_scale: f32,
     outfit: Option<String>,
+    portrait_hair: Vec<SkinPart>,
     wardrobe: Vec<SkinPart>,
 }
 
@@ -282,7 +285,25 @@ impl FighterAsset {
     /// Load `art/True3d/<id>/<id>_base.glb` and size it to the roster
     /// standing height.
     pub fn load_id(root: &Path, id: &str) -> Result<FighterAsset, AssetError> {
-        FighterAsset::load(&fighter_path(root, id), id)
+        let mut asset = FighterAsset::load(&fighter_path(root, id), id)?;
+        if id == "mitsue" {
+            // JS portrait-hair.js loads this textured bind-space companion
+            // separately. Body_Base alone is the bald, pale wardrobe base.
+            let path = root.join("art/True3d/hair/mitsue/portrait.glb");
+            if let Some(head) = asset.rig.bone_index("Head") && path.is_file() {
+                match RigidAsset::load(&path) {
+                    Ok(hair) => {
+                        asset.portrait_hair = hair.parts;
+                        for v in asset.portrait_hair.iter_mut().flat_map(|p| &mut p.vertices) {
+                            v.position = (Vec3::from_array(v.position) * asset.bind_scale).to_array();
+                            v.joints[0] = head as u16;
+                        }
+                    }
+                    Err(e) => eprintln!("render: Mitsue portrait hair unavailable ({e}); using the stock body"),
+                }
+            }
+        }
+        Ok(asset)
     }
 
     pub fn load(path: &Path, id: &str) -> Result<FighterAsset, AssetError> {
@@ -316,7 +337,12 @@ impl FighterAsset {
         let feet_y = rig.bounds().min.y;
         let indices = rig.geometry.indices.clone();
         Ok(FighterAsset { id: id.to_string(), rig, vertices, indices, base_color, height, feet_y,
-            bind_scale, outfit: None, wardrobe: Vec::new() })
+            bind_scale, outfit: None, portrait_hair: Vec::new(), wardrobe: Vec::new() })
+    }
+
+    /// Ratio of native GLB bind units to the roster standing height.
+    pub fn bind_scale(&self) -> f32 {
+        self.bind_scale
     }
 
     pub fn outfit_id(&self) -> Option<&str> {
@@ -332,11 +358,14 @@ impl FighterAsset {
         Some((j, self.rig.bones[j].inverse_bind.inverse().w_axis.truncate()))
     }
 
-    /// The stock body first, then the attached garment material batches.
+    /// Stock body first, then authored stock accessories or the chosen wardrobe.
+    /// The outfit-specific portrait-hair fits are not part of this stock path.
     pub fn surfaces(&self) -> impl Iterator<Item = SkinSurface<'_>> {
         std::iter::once(SkinSurface {
             vertices: &self.vertices, indices: &self.indices, base_color: &self.base_color, garment: false, fall: &[],
-        }).chain(self.wardrobe.iter().map(|part| SkinSurface {
+        }).chain(self.portrait_hair.iter().filter(|_| self.outfit.is_none()).map(|part| SkinSurface {
+            vertices: &part.vertices, indices: &part.indices, base_color: &part.base_color, garment: false, fall: &[],
+        })).chain(self.wardrobe.iter().map(|part| SkinSurface {
             vertices: &part.vertices, indices: &part.indices, base_color: &part.base_color, garment: true, fall: &part.fall,
         }))
     }
@@ -728,6 +757,26 @@ mod tests {
         let p = [Vec3::ZERO, Vec3::X, Vec3::new(1.0, 0.0, -1.0), Vec3::new(0.0, 0.0, -1.0)];
         let n = smooth_normals(&p, &[0, 1, 2, 0, 2, 3]);
         assert!(n.iter().all(|v| v.abs_diff_eq(Vec3::Y, 1e-6)));
+    }
+
+    #[test]
+    fn mitsue_stock_uses_authored_body_and_portrait_materials() {
+        let root = repo_root().unwrap();
+        let body = FighterAsset::load(&fighter_path(&root, "mitsue"), "mitsue").unwrap();
+        let stock = FighterAsset::load_id(&root, "mitsue").unwrap();
+        assert_eq!((stock.base_color.width, stock.base_color.height), (1024, 1024));
+        assert_eq!(stock.base_color, body.base_color, "keep authored body albedo");
+        assert_eq!(stock.vertices, body.vertices, "do not repaint or reshape Stock");
+        let head = stock.rig.bone_index("Head").unwrap() as u16;
+        let details: Vec<_> = stock.surfaces().skip(1).collect();
+        assert_eq!(details.len(), 4, "authored blue-black hair material groups must be rendered");
+        for part in details {
+            assert!(!part.vertices.is_empty() && !part.indices.is_empty());
+            assert!(part.vertices.iter().all(|v| v.joints[0] == head && v.weights[0] == 1.0));
+            assert!(part.base_color.width > 1);
+            assert!(!part.garment);
+        }
+        assert_eq!(body.surfaces().count(), 1, "standalone body without portrait input stays usable");
     }
 
     #[test]

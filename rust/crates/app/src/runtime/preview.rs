@@ -233,7 +233,7 @@ pub fn run(req: &Request) -> Result<u64, String> {
                         {
                             return Err("missing or non-finite preview pose".into());
                         }
-                        let instances = rt.instances();
+                        let (instances, _) = rt.render_instances();
                         let scene = rt.scene(camera, &instances, t);
                         renderer
                             .render_to_png(&scene, &tmp.join(filename(i)))

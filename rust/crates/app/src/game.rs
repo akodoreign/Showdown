@@ -644,7 +644,7 @@ impl GameApp {
         let dt32 = dt.min(0.1) as f32;
         let img = if let Some((image,_)) = story_img { Some(image) } else if let (Some(rt), Some(r)) = (self.runtime.as_mut(), self.renderer.as_mut()) {
             let mut camera = rt.update_camera(r.aspect(), dt32);
-            let mut instances = rt.instances();
+            let (mut instances, body_count) = rt.render_instances();
             let mut blood_mist = None;
             if let Some(boss) = &self.boss {
                 let kick = boss.kick();
@@ -660,7 +660,7 @@ impl GameApp {
                 if boss.form() == ActiveForm::TrueForm && rt.shows_true_form() {
                     blood_mist = Some(rt.fighter_frames()[1].position);
                 }
-                if (rt.shows_true_form() || rt.rid[1].is_some()) && let Some(body) = instances.last_mut() {
+                if (rt.shows_true_form() || rt.rid[1].is_some()) && let Some(body) = instances[..body_count].last_mut() {
                     body.tint = match boss.form() {
                         ActiveForm::Stolen { .. } => glam::Vec3::new(1.15, 0.66, 0.68),
                         ActiveForm::Mirror => glam::Vec3::new(0.70, 0.79, 1.20),
