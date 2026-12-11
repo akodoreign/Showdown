@@ -12,10 +12,19 @@ using the watcher; the watcher manages only the process it launches. Git needs
 to be on `PATH`; the watcher uses `~/.cargo/bin/cargo.exe` or `cargo.exe` on `PATH`.
 
 The watcher polls working-checkout Git HEAD and `rust/tour-spotlight.json` every
-20 seconds. It waits for 60 seconds of observed HEAD stability before the first
-build and any later rebuild. With an already published build, editing, adding,
-or deleting only the spotlight reopens the tour without compiling. Spotlight
-changes during a pending build are picked up at the next successful launch.
+20 seconds. At startup it builds right away unless it can launch an image verified
+for the current HEAD. It first tries any existing release executable with a
+bounded, non-window `--help` probe. If the help lists `--tour`, the watcher opens
+it immediately. Only a prior watcher publication with both matching executable
+bytes and the current SHA skips the build. Other tour-capable images are labeled
+as cached and stay open while the watcher builds; pre-tour images are not opened.
+
+Later HEAD changes wait for 60 seconds of observed stability, capped at 300
+seconds from the first observed pending change (or until an active build finishes
+if it's still running). The console flushes a status line at each transition,
+not every poll. With a known tour executable, editing, adding, or deleting only
+the spotlight reopens the tour without compiling. Spotlight changes during a
+pending build are picked up at the next successful launch.
 
 Builds use `cargo build --release -p rokugan-app --locked --offline -j 2` at
 below-normal priority, in the private cache `rust/target/live-demo/cargo`

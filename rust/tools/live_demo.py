@@ -18,6 +18,8 @@ from pathlib import Path
 
 POLL_SECONDS = 20
 DEBOUNCE_SECONDS = 60
+MAX_DEBOUNCE_SECONDS = 300
+HELP_TIMEOUT_MS = 2000
 
 
 @dataclass(frozen=True)
@@ -32,6 +34,10 @@ class WatchState:
     stable_since: float = 0
     generation: int = 0
     attempted: bool = False
+    pending_since: float = 0
+
+    def build_deadline(self):
+        return min(self.stable_since + DEBOUNCE_SECONDS, self.pending_since + MAX_DEBOUNCE_SECONDS)
 
 
 class Action(Enum):
@@ -43,13 +49,18 @@ class Action(Enum):
 def observe(state, snapshot, now, *, busy=False, has_demo=False):
     """A failed read is not an observation; the caller can pass its last good state."""
     previous = state.snapshot
-    if previous is None or snapshot.head != previous.head:
-        return WatchState(snapshot, now, state.generation + 1), Action.WAIT
-    state = replace(state, snapshot=snapshot)
+    initial = previous is None
+    if initial or snapshot.head != previous.head:
+        state = WatchState(
+            snapshot=snapshot, stable_since=now, generation=state.generation + 1,
+            pending_since=now if initial or state.attempted else state.pending_since,
+        )
+    else:
+        state = replace(state, snapshot=snapshot)
     if busy:
         return state, Action.WAIT
     if not state.attempted:
-        if now - state.stable_since >= DEBOUNCE_SECONDS:
+        if (initial and not has_demo) or now >= state.build_deadline():
             return replace(state, attempted=True), Action.BUILD
     elif has_demo and previous.spotlight != snapshot.spotlight:
         return state, Action.RESTART
@@ -77,6 +88,14 @@ def spotlight_digest(path):
         return hashlib.sha256(path.read_bytes()).hexdigest()
     except FileNotFoundError:
         return None
+
+
+def image_digest(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 # Win32 structures must match the native layout on both 32- and 64-bit Python.
@@ -268,11 +287,15 @@ def write_status(path, sha, failed):
         "sha": sha,
         "message": f"build failed at {sha[:12]}" if failed else "",
     }
+    write_json(path, status)
+
+
+def write_json(path, payload):
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
                                      prefix=path.name + ".", suffix=".tmp", delete=False) as f:
         temporary = Path(f.name)
         try:
-            json.dump(status, f)
+            json.dump(payload, f)
             f.write("\n")
             f.close()
             for attempt in range(4):
@@ -304,6 +327,7 @@ class Watcher:
         self.cache = self.rust / "target" / "live-demo"
         self.target = self.cache / "cargo"
         self.log = self.cache / "build.log"
+        self.published = self.cache / "published-image.json"
         self.spotlight = self.rust / "tour-spotlight.json"
         self.status = self.rust / "tour-build-status.json"
         self.win = win
@@ -333,9 +357,45 @@ class Watcher:
             digest = self.state.snapshot.spotlight if self.state.snapshot else None
         else:
             self.spotlight_error = False
+        has_demo = self.demo is not None or self.good_sha is not None
         self.state, action = observe(self.state, Snapshot(head, digest), time.monotonic(),
-                                     busy=busy, has_demo=self.good_sha is not None)
+                                     busy=busy, has_demo=has_demo)
         return action
+
+    def supports_cached_tour(self):
+        # Showdown handles --help before initializing a window. Never probe
+        # with --tour, and dispose only the bounded help child's own job.
+        try:
+            if self.stopping or not self.exe.is_file():
+                return False
+            with tempfile.TemporaryFile(mode="w+b") as output:
+                child = self.win.spawn([self.exe, "--help"], self.root, output)
+                try:
+                    if child.wait(HELP_TIMEOUT_MS) != 0:
+                        return False
+                    output.seek(0)
+                    return any(line.split()[:1] == [b"--tour"]
+                               for line in output.read(16384).splitlines())
+                finally:
+                    child.dispose()
+        except OSError:
+            return False
+
+    def launch_cached_demo(self, head):
+        """Start an eligible fallback; return True only if it covers HEAD."""
+        if not self.supports_cached_tour():
+            return False
+        # Overlay status describes the last attempt, not the executable on disk.
+        # Only a watcher publication bound to these bytes can identify this image.
+        try:
+            record = json.loads(self.published.read_text(encoding="utf-8"))
+            current = (isinstance(record, dict) and record.get("sha") == head
+                       and record.get("sha256") == image_digest(self.exe))
+        except (OSError, ValueError):
+            current = False
+        self.good_sha = head if current else None
+        self.launch(self.good_sha)
+        return current and self.demo is not None
 
     def set_status(self, sha, *, failed):
         try:
@@ -344,8 +404,10 @@ class Watcher:
             say(f"Cannot update {self.status.name}: {exc}")
 
     def start_build(self):
-        sha = self.state.snapshot.head
-        say(f"Building {sha[:12]} (-j 2, below normal)")
+        snapshot = self.state.snapshot
+        assert snapshot is not None
+        sha = snapshot.head
+        say(f"building {sha[:12]} (-j 2, below normal)")
         try:
             cargo = Path.home() / ".cargo" / "bin" / "cargo.exe"
             if not cargo.is_file():
@@ -364,9 +426,9 @@ class Watcher:
             self.report_build_failure(sha, str(exc))
 
     def report_build_failure(self, sha, reason, summary=()):
-        say(f"build failed at {sha[:12]} ({reason}); leaving the current demo alone")
-        for line in summary:
-            say(f"  {line}")
+        detail = next(iter(summary), "")
+        line = f"build failed: {reason}; {detail}" if detail else f"build failed: {reason}"
+        say(line.splitlines()[0][:240])
         self.set_status(sha, failed=True)
 
     def stop_demo(self):
@@ -395,7 +457,8 @@ class Watcher:
         except OSError as exc:
             say(f"Cannot launch demo: {exc}")
             return
-        say(f"Launched tour {sha[:12]} as PID {self.demo.pid}")
+        identity = sha[:12] if sha else "cached image, commit unverified"
+        say(f"launched tour ({identity}) as PID {self.demo.pid}")
 
     def publish(self, sha):
         # Windows locks the loaded image. Cargo builds elsewhere; stage a complete
@@ -408,6 +471,7 @@ class Watcher:
                                                  suffix=".tmp", delete=False) as f:
                     staged = Path(f.name)
                 shutil.copyfile(self.target / "release" / self.exe.name, staged)
+                fingerprint = image_digest(staged)
             except OSError as exc:
                 say(f"Cannot stage {sha[:12]}; leaving the current demo alone: {exc}")
                 return
@@ -425,6 +489,10 @@ class Watcher:
                 say(f"Cannot publish {sha[:12]} as {self.exe.name}: {exc}")
                 return
             self.good_sha = sha
+            try:
+                write_json(self.published, {"sha": sha, "sha256": fingerprint})
+            except OSError as exc:
+                say(f"Cannot record published image: {exc}")
             self.set_status(sha, failed=False)
             self.launch(sha)
         finally:
@@ -449,35 +517,49 @@ class Watcher:
         if action is BuildAction.DISCARD:
             say(f"Discarding build of {sha[:12]}: HEAD changed or could not be verified")
             if self.head_error and generation == self.state.generation:
-                self.state = replace(self.state, stable_since=time.monotonic(), attempted=False)
+                now = time.monotonic()
+                self.state = replace(self.state, stable_since=now, pending_since=now, attempted=False)
         elif action is BuildAction.KEEP_OLD:
             try:
                 summary = error_summary(self.log)
             except OSError:
                 summary = []
-            self.report_build_failure(sha, f"cargo exit {code}; see {self.log}", summary)
+            self.report_build_failure(sha, f"cargo exit {code}", summary)
         else:
             self.publish(sha)
         return True
 
     def run(self):
         next_poll = 0
-        say("Watching Git HEAD and tour-spotlight.json (20 s polls, 60 s commit debounce)")
+        waiting = False
+        say("watching Git HEAD and tour-spotlight.json")
         try:
             while not self.stopping:
                 if self.running_build and self.finish_build():
                     next_poll = time.monotonic() + POLL_SECONDS
                 now = time.monotonic()
                 if now >= next_poll and not self.stopping:
+                    initial = self.state.snapshot is None
                     action = self.sample(busy=self.running_build is not None)
                     next_poll = time.monotonic() + POLL_SECONDS
                     if self.stopping:
                         break
                     if action is Action.BUILD:
-                        self.start_build()
+                        snapshot = self.state.snapshot
+                        assert snapshot is not None
+                        current = initial and self.launch_cached_demo(snapshot.head)
+                        if not current and not self.stopping:
+                            self.start_build()
                     elif action is Action.RESTART:
                         self.stop_demo()
                         self.launch(self.good_sha)
+                settling = (self.state.snapshot is not None and not self.state.attempted
+                            and not self.head_error and self.running_build is None)
+                if settling:
+                    next_poll = min(next_poll, self.state.build_deadline())
+                    if not waiting:
+                        say("waiting for commits to settle")
+                waiting = settling
                 time.sleep(0.2)
         finally:
             try:
@@ -500,7 +582,7 @@ def main(argv=None):
             digest = spotlight_digest(root / "rust" / "tour-spotlight.json")
             _, action = observe(WatchState(), Snapshot(head, digest), time.monotonic())
             say(f"HEAD {head}; spotlight {digest or 'missing'}; {action.name.lower()} "
-                f"({DEBOUNCE_SECONDS} s debounce; dry poll)")
+                "(startup plan; dry poll, no cache probe)")
             return 0
         if os.name != "nt":
             parser.error("the live watcher requires Windows; --once is read-only and portable")
