@@ -4,7 +4,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
-import shutil
+from qa_fixture import surface
 import struct
 import subprocess
 import tempfile
@@ -15,7 +15,6 @@ from PIL import Image
 
 
 ROOT = Path(__file__).resolve().parent
-FIXTURES = Path.home() / 'Documents' / 'Showdown-Fighter-Rebuild' / 'Natsuko' / 'Review28' / 'Bald30'
 SCRATCH = Path.home() / 'AppData' / 'Local' / 'hermes' / 'cache' / 'scratch'
 JOB = dict(fighter='natsuko', seed=32, item=1, version=32)
 
@@ -28,13 +27,13 @@ class WorkerTest(unittest.TestCase):
         self.folder = Path(self.tmp.name)
         self.paint = self.folder / 'paint.glb'
 
-    def fixture(self, name):
-        shutil.copyfile(FIXTURES / name, self.paint)
+    def fixture(self, collapsed=0):
+        self.paint.write_bytes(surface(collapsed))
 
-    def test_combined32_passes_across_uv_seams_and_writes_cpu_evidence(self):
+    def test_closed_surface_passes_across_uv_seams_and_writes_cpu_evidence(self):
         from qa_worker import check
 
-        self.fixture('combined32.glb')
+        self.fixture()
         result = check(JOB, self.folder)
         self.assertEqual(result['status'], 'pass', result['issues'])
         self.assertEqual(result['issues'], [])
@@ -43,7 +42,7 @@ class WorkerTest(unittest.TestCase):
         self.assertEqual(result['connectivity']['component_count'], 1)
         self.assertEqual(result['connectivity']['welded_vertices'], 40002)
         self.assertEqual(result['materials'][0]['maps']['baseColorTexture']['size'], [4096, 4096])
-        expected = '0d4a350d3022eca938e4348f7ae1e64b26dd6c09a5f91f86d7342a00fae62740'
+        expected = hashlib.sha256(surface()).hexdigest()
         self.assertEqual(result['sha256'], expected)
         self.assertEqual(hashlib.sha256(self.paint.read_bytes()).hexdigest(), expected)
         self.assertEqual(json.loads((self.folder / 'qa.json').read_text(encoding='utf-8')), result)
@@ -65,10 +64,10 @@ class WorkerTest(unittest.TestCase):
         after = struct.pack('<I4s', len(encoded), b'JSON') + encoded + raw[20+size:]
         self.paint.write_bytes(struct.pack('<4sII', b'glTF', 2, len(after)+12) + after)
 
-    def test_failed_bald30_paint_reports_40_collapsed_uvs_and_renders_diagnostic(self):
+    def test_failed_surface_paint_reports_40_collapsed_uvs_and_renders_diagnostic(self):
         from qa_worker import check
 
-        self.fixture('paint.glb')
+        self.fixture(40)
         result = check(JOB, self.folder)
         self.assertEqual(result['status'], 'fail')
         self.assertEqual(result['triangles'], 80000)
@@ -85,7 +84,7 @@ class WorkerTest(unittest.TestCase):
     def test_bad_bytes_replace_prior_pass_evidence(self):
         from qa_worker import check
 
-        self.fixture('combined32.glb')
+        self.fixture()
         self.assertEqual(check(JOB, self.folder)['status'], 'pass')
         self.paint.write_bytes(b'not a GLB')
         result = check(JOB, self.folder)
@@ -99,7 +98,7 @@ class WorkerTest(unittest.TestCase):
     def test_disconnected_mesh_fails_despite_textures_and_triangle_budget(self):
         from qa_worker import check
 
-        self.fixture('combined32.glb')
+        self.fixture()
 
         def duplicate_node(doc):
             doc['nodes'].append({'mesh': 0, 'translation': [3, 0, 0]})
@@ -114,7 +113,7 @@ class WorkerTest(unittest.TestCase):
     def test_non_square_4k_albedo_and_low_surface_budget_both_fail(self):
         from qa_worker import check
 
-        self.fixture('combined32.glb')
+        self.fixture()
         image = io.BytesIO()
         Image.new('RGB', (4096, 16), (230, 190, 150)).save(image, 'PNG')
         uri = 'data:image/png;base64,' + base64.b64encode(image.getvalue()).decode('ascii')
@@ -134,7 +133,7 @@ class WorkerTest(unittest.TestCase):
     def test_noon_handoff_uses_exact_qa_bytes_and_composes_five_views(self):
         from qa_worker import check, render
 
-        self.fixture('combined32.glb')
+        self.fixture()
         result = check(JOB, self.folder)
         names = ('front', 'three-quarter', 'profile', 'rear', 'other-profile')
         colors = ('red', 'green', 'blue', 'orange', 'purple')
@@ -170,9 +169,9 @@ class WorkerTest(unittest.TestCase):
     def test_noon_rejects_changed_paint_before_blender(self):
         from qa_worker import check, render
 
-        self.fixture('combined32.glb')
+        self.fixture()
         check(JOB, self.folder)
-        self.fixture('paint.glb')
+        self.fixture(40)
         with patch('qa_worker.subprocess.run') as call:
             with self.assertRaisesRegex(ValueError, 'changed since CPU QA'):
                 render(JOB, self.folder)
@@ -182,7 +181,7 @@ class WorkerTest(unittest.TestCase):
     def test_noon_missing_view_never_leaves_a_board(self):
         from qa_worker import check, render
 
-        self.fixture('combined32.glb')
+        self.fixture()
         check(JOB, self.folder)
         (self.folder / 'noon.png').write_bytes(b'stale')
         with patch('qa_worker._blender_executable', return_value='blender-for-test'), \

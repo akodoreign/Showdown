@@ -1,8 +1,7 @@
-"""CPU-only regression and read-only Yasurugi integration check."""
+"""CPU-only regression and point-joined UV integration check."""
 import hashlib
-import json
 from pathlib import Path
-import shutil
+from qa_fixture import surface
 import tempfile
 import unittest
 
@@ -16,9 +15,7 @@ import test_uv_fix
 from uv37 import _charts, repair
 
 ROOT = Path(__file__).resolve().parent
-PROD = Path.home() / 'Documents/Showdown-Fighter-Rebuild/Production/yasurugi/v001'
 SCRATCH = Path.home() / 'AppData/Local/hermes/cache/scratch'
-RAW_SHA = '183a74e6a6abe810ad014767164fd040d7dfc8894ac1d0773f13a99d0b629cb6'
 
 
 def area(st):
@@ -41,15 +38,16 @@ def panels(path):
 
 
 class UV37Test(unittest.TestCase):
-    def test_yasurugi_qa_and_preservation(self):
+    def test_point_joined_qa_and_preservation(self):
+        SCRATCH.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix='uv37-test-', dir=SCRATCH) as tmp:
             before, after = Path(tmp) / 'before', Path(tmp) / 'after'
             before.mkdir()
             after.mkdir()
             src, dst = before / 'paint.glb', after / 'paint.glb'
-            shutil.copyfile(PROD / 'paint.glb', src)
-            self.assertEqual(hashlib.sha256(src.read_bytes()).hexdigest(), RAW_SHA)
-            job = json.loads((PROD / 'job.json').read_text(encoding='utf8'))
+            raw_sha = hashlib.sha256(surface(40)).hexdigest()
+            src.write_bytes(surface(40))
+            job = dict(fighter='fixture', seed=1, item=1, version=1)
             old = check(job, before)
             self.assertEqual(old['issues'], [
                 'node 0 mesh 0 primitive 0: 40 surface triangles with collapsed TEXCOORD_0'])
@@ -57,7 +55,7 @@ class UV37Test(unittest.TestCase):
             new = check(job, after)
             self.assertEqual((new['status'], new['issues']), ('pass', []))
             self.assertEqual(new['sha256'], receipt['sha256'])
-            self.assertEqual(receipt['source_sha256'], RAW_SHA)
+            self.assertEqual(receipt['source_sha256'], raw_sha)
             self.assertEqual(receipt['collapsed_triangles'], 40)
             self.assertEqual(receipt['islands'], 34)
             for key in ('connectivity', 'shape', 'surface_triangles', 'views'):
@@ -85,8 +83,7 @@ class UV37Test(unittest.TestCase):
             near = painted_mask(nuv, f[bad], size)
             allowed = cv2.dilate(near, np.ones((31, 31), dtype=np.uint8)).astype(bool)
             self.assertFalse(changed[~allowed].any(), 'unrelated atlas area was repainted')
-            self.assertEqual(hashlib.sha256(src.read_bytes()).hexdigest(), RAW_SHA)
-            self.assertEqual(hashlib.sha256((PROD / 'paint.glb').read_bytes()).hexdigest(), RAW_SHA)
+            self.assertEqual(hashlib.sha256(src.read_bytes()).hexdigest(), raw_sha)
 
     def test_distinct_disks_can_share_a_vertex_without_splitting_or_folding(self):
         faces = np.array([[0, 1, 2], [0, 2, 3], [2, 4, 5], [2, 6, 7], [5, 8, 9]])
