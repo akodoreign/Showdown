@@ -1,0 +1,8 @@
+import tempfile,json,threading,shutil,sys,time
+from pathlib import Path
+from line import Line,ROOT
+from board import server
+from playwright.sync_api import sync_playwright
+with tempfile.TemporaryDirectory() as t,sync_playwright() as pw:
+ root=Path(t);ledger=root/'scores.json';ledger.write_text('{"events":[]}');l=Line(root,ledger);l.seed([dict(fighter=f,item=i,seed=i,version=1) for i,f in enumerate(['fixture','second','third'],1)])
+ img=root/'art.png';shutil.copyfile(ROOT/'Natsuko/Review28/Bald30/Noon32.png',img);model=root/'test.bin';model.write_bytes(b'unit-test-not-a-model');l.publish(l.claim('prepare'),model,img);l.publish(l.claim('prepare'),model,img);l.publish(l.claim('prepare'),model,img,time.time()-3601);s=server(l,0);threading.Thread(target=s.serve_forever,daemon=True).start();b=pw.chromium.launch(channel='chrome',headless=True);p=b.new_page(viewport={'width':680,'height':850});p.goto('http://127.0.0.1:'+str(s.server_port));p.wait_for_selector('article img');p.wait_for_function('document.querySelector("article img").naturalWidth>0');p.screenshot(path=str(ROOT/'Production/fixture-test.png'));p.locator('#cards button').first.click();p.wait_for_function('document.querySelector("strong").textContent==="+1"');p.reload();p.locator('#cards button.retry').first.click();p.wait_for_function('document.querySelector("strong").textContent==="0"');p.reload();p.wait_for_selector('li');assert p.locator('li').count()==4;assert [x['status'] for x in l.state()['jobs']]==['great','remake','provisional','prepare'];print('isolated browser test passed; production ledger not used');b.close();s.shutdown();s.server_close()
