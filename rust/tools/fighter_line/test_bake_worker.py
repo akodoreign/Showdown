@@ -39,10 +39,10 @@ from unittest.mock import patch
 from PIL import Image
 
 
-def glb(painted=False, disconnected=False, atlas=4096):
+def glb(painted=False, disconnected=False, atlas=4096, repeats=1):
     # A real indexed tetrahedron; no production geometry or GPU fixtures.
     verts = [(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)]
-    faces = [0, 1, 2, 0, 3, 1, 1, 3, 2, 2, 3, 0]
+    faces = [0, 1, 2, 0, 3, 1, 1, 3, 2, 2, 3, 0] * repeats
     if disconnected:
         verts += [(x + 5, y, z) for x, y, z in verts]
         faces += [n + 4 for n in faces]
@@ -321,6 +321,12 @@ class RunTests(unittest.TestCase):
 
 
 class ProductTests(unittest.TestCase):
+    def test_detail_index_budget(self):
+        import bake_worker
+        bake_worker._verify_glb(glb(repeats=30000), 'shape')
+        with self.assertRaisesRegex(ValueError, 'invalid mesh accessor'):
+            bake_worker._verify_glb(glb(repeats=30001), 'shape')
+
     def test_validate_body_and_bound_atlas(self):
         worker._verify_glb(glb(), "shape")
         worker._verify_glb(glb(True), "paint")
