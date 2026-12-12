@@ -3,7 +3,6 @@
 use super::local_heavies::{delta_shape, packet};
 use super::*;
 use rokugan_sim::fighter::{Intent, NoopHooks};
-use std::hash::{DefaultHasher, Hash, Hasher};
 
 struct Pad(RawPad);
 impl InputSource for Pad {
@@ -16,6 +15,16 @@ impl InputSource for Pad {
 }
 
 fn ready(id: &str, sign: f64, gap: f64, c: &mut AnimationController) -> (Match, NullHooks, Pad) {
+    ready_with(id, sign, gap, c, |_| {})
+}
+
+fn ready_with(
+    id: &str,
+    sign: f64,
+    gap: f64,
+    c: &mut AnimationController,
+    mut warm_reference: impl FnMut(&Match),
+) -> (Match, NullHooks, Pad) {
     let actor = data::ROSTER.iter().position(|d| d.id == id).unwrap();
     let dummy = data::ROSTER.get(actor ^ 1).unwrap_or(&data::ROSTER[0]).id;
     let mut h = NullHooks;
@@ -38,6 +47,7 @@ fn ready(id: &str, sign: f64, gap: f64, c: &mut AnimationController) -> (Match, 
     for _ in 0..15 {
         m.step(&mut pad, &mut h);
         pose(c, &m);
+        warm_reference(&m);
     }
     (m, h, pad)
 }
@@ -378,12 +388,41 @@ fn special_counter_payload_invalidates_same_tick_and_slow_admissions_advance() {
     assert_eq!((advanced, held), (4, 8));
 }
 
+// Run the independently frozen controller on the very same match snapshot. Its
+// resolver, sampler, skinning implementation and motion parser predate specials.
+fn pre_special_pose(c: &mut controller::AnimationController, m: &Match) -> pose::PoseFrame {
+    let ctx = controller::MatchContext {
+        phase: m.phase,
+        pf: m.pf,
+        fight_frame: m.fight_frame,
+        ko_winner: m.ko_winner,
+        ko_loser: m.ko_loser,
+        hit_role: m.f[0].visual_hit_role,
+    };
+    c.update_with_hit_height(
+        &m.f[0],
+        &ctx,
+        m.f[1]
+            .move_
+            .as_ref()
+            .is_some_and(|m| m.crouch || m.guard == "low"),
+    )
+    .unwrap()
+}
+
 #[test]
 fn special_sampler_isolated_from_non_special_packets() {
-    let mut hash = DefaultHasher::new();
     let mut packets = 0;
     for def in &data::ROSTER {
-        let mut c = bind(def.id);
+        let rig = load_rig(def.id);
+        let mut c = AnimationController::new(def.id, open_lib()).unwrap();
+        c.bind(&rig).unwrap();
+        let mut reference = controller::AnimationController::new(
+            def.id,
+            library::MotionLibrary::open(pack_root()).unwrap(),
+        )
+        .unwrap();
+        reference.bind(&rig).unwrap();
         for side in [-1., 1.] {
             for route in [
                 "idle",
@@ -408,7 +447,10 @@ fn special_sampler_isolated_from_non_special_packets() {
                 "jHeavy",
                 "jKick",
             ] {
-                let (mut m, mut h, mut pad) = ready(def.id, side, 4.4, &mut c);
+                reference.reset_playback();
+                let (mut m, mut h, mut pad) = ready_with(def.id, side, 4.4, &mut c, |m| {
+                    pre_special_pose(&mut reference, m);
+                });
                 let [f, d] = &mut m.f;
                 match route {
                     "idle" => (),
@@ -475,26 +517,38 @@ fn special_sampler_isolated_from_non_special_packets() {
                     }
                 }
                 let state = m.f[0].state;
-                for _ in 0..50 {
+                for tick in 0..50 {
                     if m.f[0].state != state {
                         break;
                     }
                     let frame = pose(&mut c, &m);
-                    let s = c.selection();
+                    let expected = pre_special_pose(&mut reference, &m);
+                    let (s, r) = (c.selection(), reference.selection());
+                    let id = def.id;
+                    assert_eq!(s.gap, r.gap, "{id}/{side}/{route}/{tick}: gap");
                     if !s.gap {
                         packets += 1;
-                        (
-                            def.id,
-                            route,
-                            &s.source,
-                            &s.folder,
-                            s.clip_time.to_bits(),
+                        assert_eq!(
+                            (&s.source, &s.folder, s.clip_time.to_bits()),
+                            (&r.source, &r.folder, r.clip_time.to_bits()),
+                            "{id}/{side}/{route}/{tick}: selection"
+                        );
+                        assert!(frame.is_finite(), "{id}/{side}/{route}/{tick}: non-finite");
+                        assert_eq!(
                             frame.root.position.to_array().map(f32::to_bits),
-                            frame.root.facing.to_bits(),
-                        )
-                            .hash(&mut hash);
-                        for mat in &frame.skinning {
-                            mat.to_cols_array().map(f32::to_bits).hash(&mut hash);
+                            expected.root.position.to_array().map(f32::to_bits),
+                            "{id}/{side}/{route}/{tick}: root position"
+                        );
+                        assert_eq!(frame.root.facing.to_bits(), expected.root.facing.to_bits(),
+                            "{id}/{side}/{route}/{tick}: facing");
+                        assert_eq!(frame.root.yaw.to_bits(), expected.root.yaw.to_bits(),
+                            "{id}/{side}/{route}/{tick}: yaw");
+                        assert_eq!(frame.skinning.len(), expected.skinning.len(),
+                            "{id}/{side}/{route}/{tick}: palette size");
+                        for (bone, (a, b)) in frame.skinning.iter().zip(&expected.skinning).enumerate() {
+                            assert_eq!(a.to_cols_array().map(f32::to_bits),
+                                b.to_cols_array().map(f32::to_bits),
+                                "{id}/{side}/{route}/{tick}: skinning[{bone}]");
                         }
                     }
                     m.step(&mut pad, &mut h);
@@ -502,10 +556,5 @@ fn special_sampler_isolated_from_non_special_packets() {
             }
         }
     }
-    eprintln!("special-isolation {packets} {:016x}", hash.finish());
-    assert_eq!(
-        (packets, hash.finish()),
-        (18_440, 0x16ee_a330_b460_70bc),
-        "pin non-special packet receipt"
-    );
+    assert_eq!(packets, 18_440, "non-special packet count");
 }

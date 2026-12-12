@@ -23,6 +23,8 @@ on:
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
+  # Debug controller tests retain full fighter palettes on worker stacks.
+  RUST_MIN_STACK: "16777216"
 
 jobs:
   test:

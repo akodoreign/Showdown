@@ -35,6 +35,20 @@ mod local_posture;
 #[path = "controller/local_specials.rs"]
 mod local_specials;
 
+// Independent test oracle: the anim modules from 0dc485c91d03296100113fcca4c5e57dfbf14c6a,
+// the parent of the special sampler. Keep them at crate root so their original
+// crate:: paths (including restricted visibility) do not reach the live crate.
+#[path = "controller/pre_special/controller/mod.rs"]
+pub mod controller;
+#[path = "controller/pre_special/library.rs"]
+pub mod library;
+#[path = "controller/pre_special/native.rs"]
+pub mod native;
+#[path = "controller/pre_special/pose.rs"]
+pub mod pose;
+#[path = "controller/pre_special/track.rs"]
+pub mod track;
+
 // --- helpers ------------------------------------------------------------------
 
 fn repo_root() -> PathBuf {
