@@ -14,6 +14,14 @@ fn git(args: &[&str]) -> Option<String> {
 }
 
 fn main() {
+    // Unoptimized preview playback exceeds MSVC's 1 MiB main-thread stack.
+    // RUST_MIN_STACK applies to spawned Rust threads, not the process entry.
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows")
+        && env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc")
+        && env::var("OPT_LEVEL").as_deref() == Ok("0")
+    {
+        println!("cargo:rustc-link-arg-bins=/STACK:16777216");
+    }
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=src");
     println!("cargo:rerun-if-changed=Cargo.toml");
