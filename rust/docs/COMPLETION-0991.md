@@ -1,8 +1,8 @@
 # Showdown v0.99.1 | Content before packaging
 
-**Active: Natsuko — original head study.** No replacement fighter approved yet. Check a box only with a reviewed artifact or test receipt. A source image, existing rig, prototype or technical test is not a finished asset.
+**Active: Natsuko — whole-body reference.** Style choice: B, NoobAI XL 1.1, for fighter and outfit artwork. Preserve its illustrated finish rather than converting to CyberRealistic. Generate head and body together. No replacement fighter approved yet. Check a box only with a reviewed artifact or test receipt. A source image, existing rig, prototype or technical test is not a finished asset.
 
-**Review score: +1** · Record +1 per item the user says looks great and −1 per item they ask to remake. Log the task, version and verdict in `REVIEW-SCORE-0991.json`. No self-awarded points or retroactive votes. A remake reopens the item. Refresh the board with `Documents/Showdown-Progress/refresh.py`.
+**Review score: +2** · Record +1 per item the user says looks great and −1 per item they ask to remake. Log the task, version and verdict in `REVIEW-SCORE-0991.json`. No self-awarded points or retroactive votes. A remake reopens the item. Refresh the board with `Documents/Showdown-Progress/refresh.py`.
 
 Review finished models, clothed looks in motion and finished cutscenes. Keep material studies and technical checks internal. The existing Band01 point stands.
 
@@ -10,7 +10,7 @@ Review finished models, clothed looks in motion and finished cutscenes. Keep mat
 
 Per fighter: fresh mesh and skin, face, eyes, hair, hands and feet; native 4K materials; neutral daylight turnaround and approval; 65 Mixamo joints including ends, normalized weights, real FBX import and fresh motion rebakes against actual GLB bytes. Verify both facings at 60 Hz, transitions, equipment, cloth and game playback. Each outfit below requires a new fit and motion review.
 
-- [ ] `#001` **Natsuko** — new model and materials · Eye01 approved as-is. Band01 scarlet headband material approved (+1). Preserve both materials. Face and headband fit pending.
+- [ ] `#001` **Natsuko** — new model and materials · Full-body 2D reference approved (+1): `Whole28/Full720196.png` (NoobAI XL). Use this figure for the one-piece 3D build. Eye01 approved as-is. Band01 scarlet headband material approved (+1). Preserve both materials. Use PhotoRefs for facial proportions and profile and the illustrated bust for identity. 3D model and fit pending.
   - [ ] `#002` Turnaround approved; record exact GLB hash
   - [ ] `#003` Rig, rebakes, deformation and gameplay verified
   - [ ] `#004` natsuko/01-indigo-lamellar — Indigo Lamellar
