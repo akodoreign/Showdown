@@ -1,6 +1,6 @@
 # Showdown v0.99.1 | Content before packaging
 
-**Active: Natsuko — whole-body reference.** Style choice: B, NoobAI XL 1.1, for fighter and outfit artwork. Preserve its illustrated finish rather than converting to CyberRealistic. Generate head and body together. No replacement fighter approved yet. Check a box only with a reviewed artifact or test receipt. A source image, existing rig, prototype or technical test is not a finished asset.
+**Active: Natsuko — bald whole-body bake.** Keep head and body continuous. Bake base skin with Hunyuan onto the mesh’s own UVs and embed it in the GLB. Fit hair and headband separately. Keep lipstick and scars as optional skin decals, and bind outfit markings to their own garments, not to the body. Verify removal restores the base and check registration during motion. Style choice: B, NoobAI XL 1.1, for fighter and outfit artwork. Preserve its illustrated finish rather than converting to CyberRealistic. Generate head and body together. No replacement fighter approved yet. Check a box only with a reviewed artifact or test receipt. A source image, existing rig, prototype or technical test is not a finished asset.
 
 **Review score: +2** · Record +1 per item the user says looks great and −1 per item they ask to remake. Log the task, version and verdict in `REVIEW-SCORE-0991.json`. No self-awarded points or retroactive votes. A remake reopens the item. Refresh the board with `Documents/Showdown-Progress/refresh.py`.
 
