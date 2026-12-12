@@ -84,355 +84,57 @@
   },
   "loops": [
     {
-      "source": "wan/steppe/clips/steppe_grass_00001_.mp4",
-      "source_sha256": "7df07dd1c5bd0ccbbe18bc4fc40e3e09d413cf546bced4d32314435d173d3763",
+      "source": "wan/steppe/steppe_grass_start.png",
+      "source_sha256": "f90fafdfb310f6df113ecd729fa8114a59790ffa569be13b1a0e3166407d547e",
       "output": "prepared/steppe_grass_loop.mp4",
-      "output_sha256": "cb3340796fc43b2164cddae0d1630e12911df0470fe38eb13498022833cdb11d",
-      "intended_use": "grass loop candidate",
-      "params": {
-        "source_frame_start": 0,
-        "source_frame_end_exclusive": 97,
-        "wrap_crossfade_frames": 20,
-        "argv": [
-          "ffmpeg",
-          "-nostdin",
-          "-v",
-          "error",
-          "-y",
-          "-i",
-          "wan/steppe/clips/steppe_grass_00001_.mp4",
-          "-filter_complex",
-          "[0:v]split=3[body][tail][head];[body]trim=start_frame=20:end_frame=77,setpts=PTS-STARTPTS[middle];[tail]trim=start_frame=77:end_frame=97,setpts=PTS-STARTPTS[a];[head]trim=start_frame=0:end_frame=20,setpts=PTS-STARTPTS[b];[a][b]blend=all_expr='A+(B-A)*clip(T*24/19,0,1)'[wrap];[middle][wrap]concat=n=2:v=1:a=0[out]",
-          "-map",
-          "[out]",
-          "-an",
-          "-c:v",
-          "libx264",
-          "-preset",
-          "medium",
-          "-crf",
-          "16",
-          "-pix_fmt",
-          "yuv420p",
-          "-r",
-          "24",
-          "-movie_timescale",
-          "24000",
-          "-video_track_timescale",
-          "24000",
-          "-movflags",
-          "+faststart",
-          "prepared/steppe_grass_loop.mp4"
-        ]
-      },
-      "source_ffprobe": {
-        "argv": [
-          "ffprobe",
-          "-v",
-          "error",
-          "-count_frames",
-          "-select_streams",
-          "v:0",
-          "-show_entries",
-          "stream=codec_name,pix_fmt,width,height,avg_frame_rate,time_base,duration,duration_ts,nb_read_frames",
-          "-of",
-          "json",
-          "wan/steppe/clips/steppe_grass_00001_.mp4"
-        ],
-        "programs": [],
-        "stream_groups": [],
-        "streams": [
-          {
-            "codec_name": "h264",
-            "width": 1280,
-            "height": 704,
-            "pix_fmt": "yuv420p",
-            "avg_frame_rate": "24/1",
-            "time_base": "1/12288",
-            "duration_ts": 49664,
-            "duration": "4.041667",
-            "nb_read_frames": "97"
-          }
-        ]
-      },
-      "output_ffprobe": {
-        "argv": [
-          "ffprobe",
-          "-v",
-          "error",
-          "-count_frames",
-          "-select_streams",
-          "v:0",
-          "-show_entries",
-          "stream=codec_name,pix_fmt,width,height,avg_frame_rate,time_base,duration,duration_ts,nb_read_frames",
-          "-of",
-          "json",
-          "prepared/steppe_grass_loop.mp4"
-        ],
-        "programs": [],
-        "stream_groups": [],
-        "streams": [
-          {
-            "codec_name": "h264",
-            "width": 1280,
-            "height": 704,
-            "pix_fmt": "yuv420p",
-            "avg_frame_rate": "24/1",
-            "time_base": "1/24000",
-            "duration_ts": 77000,
-            "duration": "3.208333",
-            "nb_read_frames": "77"
-          }
-        ]
-      },
+      "output_sha256": "59d0ca59e4569f23f2d832aad2ff550594e872a91b25a79d8bbb9cf0548d794c",
+      "atlas": "prepared/steppe_grass_card.webp",
+      "atlas_sha256": "9abdf88fff1b9d2eb5173e087c7dbe9562c84411c76bb06efadd4999528719f6",
+      "frames": 96,
+      "fps": 24,
       "validation": {
-        "metric": "full-frame decoded gray8 mean absolute difference (0–255)",
-        "source_trim": {
-          "last_to_first": 12.55058,
-          "penultimate_to_last": 2.57945,
-          "first_to_second": 2.64979
-        },
-        "output": {
-          "last_to_first": 3.12214,
-          "penultimate_to_last": 2.73304,
-          "first_to_second": 2.42092
-        },
-        "visual_review": "not performed; seam numbers are not motion or alpha-mask approval"
-      }
+        "head": 1.257778,
+        "peak": 1.447781,
+        "tail": 1.29791,
+        "wrap": 1.526246
+      },
+      "renderer": "rust/tools/direct_cinema/atmosphere.py"
     },
     {
-      "source": "wan/steppe/clips/steppe_hawk_00001_.mp4",
-      "source_sha256": "22e5f23f1b402f087a5876b404ff05c1aa571f4a2105bf4a33a9498324dd2b41",
+      "source": "wan/steppe/steppe_hawk_start.png",
+      "source_sha256": "088a226c35eb2a42c18ba948274ab23d0e33ac20615bdb0d48ceb6a9b754b7b4",
       "output": "prepared/steppe_hawk_loop.mp4",
-      "output_sha256": "2f32d9e640f61addd059f5264160c5fd6f880c02914a10d405f0e601b52ad7f4",
-      "intended_use": "hawk motion; overlap may ghost",
-      "params": {
-        "source_frame_start": 52,
-        "source_frame_end_exclusive": 97,
-        "wrap_crossfade_frames": 8,
-        "argv": [
-          "ffmpeg",
-          "-nostdin",
-          "-v",
-          "error",
-          "-y",
-          "-i",
-          "wan/steppe/clips/steppe_hawk_00001_.mp4",
-          "-filter_complex",
-          "[0:v]split=3[body][tail][head];[body]trim=start_frame=60:end_frame=89,setpts=PTS-STARTPTS[middle];[tail]trim=start_frame=89:end_frame=97,setpts=PTS-STARTPTS[a];[head]trim=start_frame=52:end_frame=60,setpts=PTS-STARTPTS[b];[a][b]blend=all_expr='A+(B-A)*clip(T*24/7,0,1)'[wrap];[middle][wrap]concat=n=2:v=1:a=0[out]",
-          "-map",
-          "[out]",
-          "-an",
-          "-c:v",
-          "libx264",
-          "-preset",
-          "medium",
-          "-crf",
-          "16",
-          "-pix_fmt",
-          "yuv420p",
-          "-r",
-          "24",
-          "-movie_timescale",
-          "24000",
-          "-video_track_timescale",
-          "24000",
-          "-movflags",
-          "+faststart",
-          "prepared/steppe_hawk_loop.mp4"
-        ]
-      },
-      "source_ffprobe": {
-        "argv": [
-          "ffprobe",
-          "-v",
-          "error",
-          "-count_frames",
-          "-select_streams",
-          "v:0",
-          "-show_entries",
-          "stream=codec_name,pix_fmt,width,height,avg_frame_rate,time_base,duration,duration_ts,nb_read_frames",
-          "-of",
-          "json",
-          "wan/steppe/clips/steppe_hawk_00001_.mp4"
-        ],
-        "programs": [],
-        "stream_groups": [],
-        "streams": [
-          {
-            "codec_name": "h264",
-            "width": 1280,
-            "height": 704,
-            "pix_fmt": "yuv420p",
-            "avg_frame_rate": "24/1",
-            "time_base": "1/12288",
-            "duration_ts": 49664,
-            "duration": "4.041667",
-            "nb_read_frames": "97"
-          }
-        ]
-      },
-      "output_ffprobe": {
-        "argv": [
-          "ffprobe",
-          "-v",
-          "error",
-          "-count_frames",
-          "-select_streams",
-          "v:0",
-          "-show_entries",
-          "stream=codec_name,pix_fmt,width,height,avg_frame_rate,time_base,duration,duration_ts,nb_read_frames",
-          "-of",
-          "json",
-          "prepared/steppe_hawk_loop.mp4"
-        ],
-        "programs": [],
-        "stream_groups": [],
-        "streams": [
-          {
-            "codec_name": "h264",
-            "width": 1280,
-            "height": 704,
-            "pix_fmt": "yuv420p",
-            "avg_frame_rate": "24/1",
-            "time_base": "1/24000",
-            "duration_ts": 37000,
-            "duration": "1.541667",
-            "nb_read_frames": "37"
-          }
-        ]
-      },
+      "output_sha256": "3cac056212e4db944ebe1e2cd78ed6f6b5cb64ae7613d766c3de4bde0aea9912",
+      "atlas": "prepared/steppe_hawk_card.webp",
+      "atlas_sha256": "05738d148ac63da4034e8a136c46c3c4faee4c39f284c9d8744e78d7f55f2056",
+      "frames": 96,
+      "fps": 24,
       "validation": {
-        "metric": "full-frame decoded gray8 mean absolute difference (0–255)",
-        "source_trim": {
-          "last_to_first": 2.07784,
-          "penultimate_to_last": 0.41963,
-          "first_to_second": 0.76972
-        },
-        "output": {
-          "last_to_first": 1.27096,
-          "penultimate_to_last": 0.51361,
-          "first_to_second": 0.70982
-        },
-        "visual_review": "not performed; seam numbers are not motion or alpha-mask approval"
-      }
+        "head": 0.532168,
+        "peak": 0.892244,
+        "tail": 0.570328,
+        "wrap": 0.698353
+      },
+      "renderer": "rust/tools/direct_cinema/atmosphere.py",
+      "atlas_renderer": "rust/tools/direct_cinema/hawk.py",
+      "atlas_renderer_sha256": "d3a48501cb9986f2f0820c952f547e69fd17c5ac5d3f82ff502578895a33e5b5"
     },
     {
-      "source": "wan/steppe/clips/steppe_banners_00001_.mp4",
-      "source_sha256": "78a74b1beff6684ca99fc4beae494501cd959370f221f0d2c4f5dbe895063ad6",
+      "source": "wan/steppe/steppe_banners_start.png",
+      "source_sha256": "99627ce8fd1eaa339941dc02644433640958e452effefcd5e99d39ccf10acea2",
       "output": "prepared/steppe_cloud_camp_loop.mp4",
-      "output_sha256": "718f155b0c0d37ca07a9c594971bb5ef717101e0105184c7ae094c822aa93c1d",
-      "intended_use": "cloud/camp only; no banner motion",
-      "params": {
-        "source_frame_start": 0,
-        "source_frame_end_exclusive": 97,
-        "wrap_crossfade_frames": 12,
-        "argv": [
-          "ffmpeg",
-          "-nostdin",
-          "-v",
-          "error",
-          "-y",
-          "-i",
-          "wan/steppe/clips/steppe_banners_00001_.mp4",
-          "-filter_complex",
-          "[0:v]split=3[body][tail][head];[body]trim=start_frame=12:end_frame=85,setpts=PTS-STARTPTS[middle];[tail]trim=start_frame=85:end_frame=97,setpts=PTS-STARTPTS[a];[head]trim=start_frame=0:end_frame=12,setpts=PTS-STARTPTS[b];[a][b]blend=all_expr='A+(B-A)*clip(T*24/11,0,1)'[wrap];[middle][wrap]concat=n=2:v=1:a=0[out]",
-          "-map",
-          "[out]",
-          "-an",
-          "-c:v",
-          "libx264",
-          "-preset",
-          "medium",
-          "-crf",
-          "16",
-          "-pix_fmt",
-          "yuv420p",
-          "-r",
-          "24",
-          "-movie_timescale",
-          "24000",
-          "-video_track_timescale",
-          "24000",
-          "-movflags",
-          "+faststart",
-          "prepared/steppe_cloud_camp_loop.mp4"
-        ]
-      },
-      "source_ffprobe": {
-        "argv": [
-          "ffprobe",
-          "-v",
-          "error",
-          "-count_frames",
-          "-select_streams",
-          "v:0",
-          "-show_entries",
-          "stream=codec_name,pix_fmt,width,height,avg_frame_rate,time_base,duration,duration_ts,nb_read_frames",
-          "-of",
-          "json",
-          "wan/steppe/clips/steppe_banners_00001_.mp4"
-        ],
-        "programs": [],
-        "stream_groups": [],
-        "streams": [
-          {
-            "codec_name": "h264",
-            "width": 1280,
-            "height": 704,
-            "pix_fmt": "yuv420p",
-            "avg_frame_rate": "24/1",
-            "time_base": "1/12288",
-            "duration_ts": 49664,
-            "duration": "4.041667",
-            "nb_read_frames": "97"
-          }
-        ]
-      },
-      "output_ffprobe": {
-        "argv": [
-          "ffprobe",
-          "-v",
-          "error",
-          "-count_frames",
-          "-select_streams",
-          "v:0",
-          "-show_entries",
-          "stream=codec_name,pix_fmt,width,height,avg_frame_rate,time_base,duration,duration_ts,nb_read_frames",
-          "-of",
-          "json",
-          "prepared/steppe_cloud_camp_loop.mp4"
-        ],
-        "programs": [],
-        "stream_groups": [],
-        "streams": [
-          {
-            "codec_name": "h264",
-            "width": 1280,
-            "height": 704,
-            "pix_fmt": "yuv420p",
-            "avg_frame_rate": "24/1",
-            "time_base": "1/24000",
-            "duration_ts": 85000,
-            "duration": "3.541667",
-            "nb_read_frames": "85"
-          }
-        ]
-      },
+      "output_sha256": "b87dd1a7f8ee97dfdcd72127dae8eae8fcac4f33739480c1cf63f9eaba230444",
+      "atlas": "prepared/steppe_cloud_camp_card.webp",
+      "atlas_sha256": "a717a07a6fd1757fe3b8f3376c954a6ce421d2d1af4a09c999bb722b1d40d950",
+      "frames": 96,
+      "fps": 24,
       "validation": {
-        "metric": "full-frame decoded gray8 mean absolute difference (0–255)",
-        "source_trim": {
-          "last_to_first": 3.56937,
-          "penultimate_to_last": 0.37282,
-          "first_to_second": 0.70414
-        },
-        "output": {
-          "last_to_first": 1.28796,
-          "penultimate_to_last": 0.64754,
-          "first_to_second": 0.27992
-        },
-        "visual_review": "not performed; seam numbers are not motion or alpha-mask approval"
-      }
+        "head": 0.26358,
+        "peak": 0.315412,
+        "tail": 0.291471,
+        "wrap": 0.412678
+      },
+      "renderer": "rust/tools/direct_cinema/atmosphere.py"
     }
   ]
 }

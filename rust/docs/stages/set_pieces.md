@@ -94,9 +94,10 @@ Three small alpha cards follow the authored middle/far plate scroll: grass, a ma
 from the cloud/camp loop. The card pass is behind the fighters and writes no depth. No shader herd or banners
 are added in this pilot. The authored backdrop and arena light blend gently across the rounds.
 
-The packaged card atlases are lossless WebP derivatives. Rebuild from the checked-in prepared MP4s with
-`python art/setpieces/prepared/bake_steppe_cards.py` (Pillow with WebP support, plus ffmpeg). No video decoder
-or sidecar process is required at runtime. The tools use the exact prepared-source hashes in `manifest.json`.
+The packaged card atlases are lossless WebP derivatives. Run `py -3.11 art/setpieces/prepared/prepare_steppe.py`
+to animate the original PNGs and rebuild the atlases, or `py -3.11 art/setpieces/prepared/bake_steppe_cards.py`
+to rebake from the direct MP4s in `assets/cinematics/steppe`. Requires NumPy, OpenCV, Pillow and FFmpeg.
+`manifest.json` records the source, loop and atlas hashes. No video decoder or sidecar is used at runtime.
 
 ## Generated assets (2026-12-10, Claude Code, GPU window while Basalt was down)
 

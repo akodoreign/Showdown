@@ -1,0 +1,54 @@
+{
+  "renderer": "atmosphere",
+  "renderer_sha256": "36f1e2c5cc7bd1f589a89ce34f9b55d7fe84b8b48fac7259b7a91544a2a9b12f",
+  "shots": [
+    {
+      "name": "steppe_banners",
+      "path": "assets/cinematics/steppe/steppe_banners.mp4",
+      "source": "art/setpieces/wan/steppe/steppe_banners_start.png",
+      "source_sha256": "99627ce8fd1eaa339941dc02644433640958e452effefcd5e99d39ccf10acea2",
+      "sha256": "b87dd1a7f8ee97dfdcd72127dae8eae8fcac4f33739480c1cf63f9eaba230444",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.26358,
+        "peak": 0.315412,
+        "tail": 0.291471,
+        "wrap": 0.412678
+      }
+    },
+    {
+      "name": "steppe_grass",
+      "path": "assets/cinematics/steppe/steppe_grass.mp4",
+      "source": "art/setpieces/wan/steppe/steppe_grass_start.png",
+      "source_sha256": "f90fafdfb310f6df113ecd729fa8114a59790ffa569be13b1a0e3166407d547e",
+      "sha256": "59d0ca59e4569f23f2d832aad2ff550594e872a91b25a79d8bbb9cf0548d794c",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 1.257778,
+        "peak": 1.447781,
+        "tail": 1.29791,
+        "wrap": 1.526246
+      }
+    },
+    {
+      "name": "steppe_hawk",
+      "path": "assets/cinematics/steppe/steppe_hawk.mp4",
+      "source": "art/setpieces/wan/steppe/steppe_hawk_start.png",
+      "source_sha256": "088a226c35eb2a42c18ba948274ab23d0e33ac20615bdb0d48ceb6a9b754b7b4",
+      "sha256": "3cac056212e4db944ebe1e2cd78ed6f6b5cb64ae7613d766c3de4bde0aea9912",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.532168,
+        "peak": 0.892244,
+        "tail": 0.570328,
+        "wrap": 0.698353
+      }
+    }
+  ]
+}
