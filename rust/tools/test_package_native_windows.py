@@ -17,6 +17,22 @@ class NativePackageTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
 
+    def test_build_snapshot_contains_workspace_and_embedded_motion_inputs(self):
+        import tomllib
+        from package_native_windows import REPO, SOURCE_ROOTS
+        source = self.root / 'source'
+        snapshot(REPO, 'HEAD', SOURCE_ROOTS, source)
+        workspace = tomllib.loads((source / 'rust/Cargo.toml').read_text(encoding='utf8'))
+        for member in workspace['workspace']['members']:
+            with self.subTest(member=member):
+                self.assertTrue((source / 'rust' / member / 'Cargo.toml').is_file())
+        for ext in ('json', 'bin'):
+            path = f'js/anim/humanoid-motions.{ext}'
+            with self.subTest(path=path):
+                self.assertTrue((source / path).is_file())
+                self.assertGreater((source / path).stat().st_size, 0)
+                self.assertFalse(payload_path(path))
+
     def test_native_runtime_allowlist(self):
         included = [
             'art/True3d/natsuko/natsuko_base.glb', 'art/True3d/roster-receipt.json',

@@ -32,7 +32,10 @@ STAGE_PIECES = (
 ASSET_ROOTS = ('assets', 'art/True3d', MOTION, *NOTICES, *STAGE_PIECES)
 # The Tomb shader is compiled into the binary. The precise Steppe runtime
 # inputs are also present in the source snapshot for the CPU asset gates.
-SOURCE_ROOTS = ('rust/Cargo.toml', 'rust/Cargo.lock', 'rust/crates',
+# Cargo resolves every workspace member. anim/build.rs embeds selected bank
+# records at compile time; neither source bank belongs in the player payload.
+SOURCE_ROOTS = ('rust/Cargo.toml', 'rust/Cargo.lock', 'rust/crates', 'rust/tools/motion-parity',
+                'js/anim/humanoid-motions.json', 'js/anim/humanoid-motions.bin',
                 'assets/stages/tomb_of_iuchiban_gauntlet.wgsl', *STAGE_PIECES)
 ROSTER = 'art/True3d/roster-receipt.json'
 # Explicit runtime artwork only. Do not admit arbitrary layer experiments or source paint.
