@@ -335,7 +335,7 @@ def _verify_glb(raw, stage):
         stride = doc["bufferViews"][a["bufferView"]].get("byteStride", fmt.size)
         _require(
             a["type"] == kind
-            and 0 < count <= (360000 if kind == 'SCALAR' else 240000)
+            and 0 < count <= (3 * 240000 if kind == 'SCALAR' else 240000)
             and stride >= fmt.size
             and start >= 0
             and start + (count - 1) * stride + fmt.size <= len(data),

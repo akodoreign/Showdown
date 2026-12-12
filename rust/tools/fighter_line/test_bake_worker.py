@@ -323,9 +323,9 @@ class RunTests(unittest.TestCase):
 class ProductTests(unittest.TestCase):
     def test_detail_index_budget(self):
         import bake_worker
-        bake_worker._verify_glb(glb(repeats=30000), 'shape')
+        bake_worker._verify_glb(glb(repeats=60000), 'shape')
         with self.assertRaisesRegex(ValueError, 'invalid mesh accessor'):
-            bake_worker._verify_glb(glb(repeats=30001), 'shape')
+            bake_worker._verify_glb(glb(repeats=60001), 'shape')
 
     def test_validate_body_and_bound_atlas(self):
         worker._verify_glb(glb(), "shape")
