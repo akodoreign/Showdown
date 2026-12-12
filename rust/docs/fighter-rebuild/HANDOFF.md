@@ -32,7 +32,9 @@ Authoring root: `~/Documents/Showdown-Fighter-Rebuild/Natsuko/`. Paths below und
 
 **Other rig holds:** Knee74 transferred Knee70 but added compression in the 324-sample sweep; retain neither. Contact70 focused diagnostic cleared 877 hand/thigh pair-keys without new whole-body pairs on control70, but trunk contacts remain and wrist step increased at 36→37. Do not apply the extended fit (18 new intersections).
 
-**Next:** Review independent Pose76 collision, unseen-motion and seam checks before any further correction. No native or wardrobe acceptance.
+**Reopen Pose79 for repair; supersedes rejection above.** Research remedies before trials and keep promising candidates. `Combined61/witness80.py` found no proper transverse piercings among the 68 flagged observations (not coplanar or boundary clearance); only six showed neighboring normals over 90°, all face 74681. `hinges85.py` on the wider local patch (endpoints included) showed 7 such events on Pose76, zero on Pose79, but 49/14/11/15 on constrained orientation/strain trials 81–84. Thus optimizing transported orientation alone can create near-foldovers. `pose85.py` scales 79 to 3%/7% per side; float32 reload 8f81e991535a007df07ec8de3e91e56efae3e8823b0c1b3ec010f0cd89106a42 gives 64 vs 68 intermediate flags, no new strain/reversals, but 6 sharp hinge events remain. These paths are now tuning data, not independent acceptance. Actual take residual inactive. No promotion.
+
+**Next:** preserve Pose79’s hinge improvement; investigate a per-site constrained fit with explicit neighbor-normal checks and true crossing tests. Review independent twist/spread, contact and occlusion diagnostics before proceeding.
 
 `take68.py --run` is pinned to arm68-2 and uses the shared queue. `skin68.py <fresh-work-dir>` checks that run. `hip69.py` currently expects scratch `nat68-rb5d32u6`; if pruned, reproduce take68 and point the diagnostic to the verified fresh directory. FBX SHA-256 `5b5c0156877d3b84ba7a9b7d50fdb02a5bda5a4c8fc504339db26484b0f47f4f`. Re-pin scripts to the exact next export and rerun both writers, not a metadata substitution.
 
