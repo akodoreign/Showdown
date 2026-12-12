@@ -1,6 +1,6 @@
 # Showdown v0.99.1 | Content before packaging
 
-**Active: Natsuko — rigging and motion checks.** Preserve the approved base in #002. Keep head and body continuous. Bake base skin with Hunyuan onto the mesh’s own UVs and embed it in the GLB. Fit hair and headband separately. Keep lipstick and scars as optional skin decals, and bind outfit markings to their own garments, not to the body. Verify removal restores the base and check registration during motion. Style choice: B, NoobAI XL 1.1, for fighter and outfit artwork. Preserve its illustrated finish rather than converting to CyberRealistic. Check a box only with a reviewed artifact or test receipt.
+**Active: fresh cast — Natsuko rigging and motion checks.** The previous production models were retired at the owner's request. Historical votes stand; they do not approve the replacements. Start from the original bald full-body artwork, keep the silhouette free of garment bulk, and verify independent fingers before painting. Keep head and body continuous. Bake base skin with Hunyuan onto the mesh’s own UVs and embed it in the GLB. Fit hair and headband separately. Keep tattoos, lipstick and scars as optional skin decals, and bind outfit markings to their own garments, not to the body. Verify removal restores the base and check registration during motion. Style choice: B, NoobAI XL 1.1, for fighter and outfit artwork. Check a box only with a reviewed artifact or test receipt.
 
 **Review score: +3** · Record +1 per item the user says looks great and −1 per item they ask to remake. Log the task, version and verdict in `REVIEW-SCORE-0991.json`. No self-awarded points or retroactive votes. A remake reopens the item. Refresh the board with `Documents/Showdown-Progress/refresh.py`.
 
@@ -10,8 +10,8 @@ Review finished models, clothed looks in motion and finished cutscenes. Keep mat
 
 Per fighter: fresh mesh and skin, face, eyes, hair, hands and feet; native 4K materials; neutral daylight turnaround and approval; 65 Mixamo joints including ends, normalized weights, real FBX import and fresh motion rebakes against actual GLB bytes. Verify both facings at 60 Hz, transitions, equipment, cloth and game playback. Each outfit below requires a new fit and motion review.
 
-- [x] `#001` **Natsuko** — new model and materials · Bald base v1 approved (+1), unrigged. Full-body 2D reference approved (+1): `Whole28/Full720196.png` (NoobAI XL). Eye01 approved as-is. Band01 scarlet headband material approved (+1). Preserve both materials. Fit hair and headband separately.
-  - [x] `#002` Turnaround approved · 01 / NOON LIGHT · `Production/natsuko/v001/paint.glb` SHA-256 `0c66c9cb2b6e42b759873b688c1b5cd34b3053828da5e9e5b6045b827b7c79c9` · `noon.png` SHA-256 `44d7b8839b04834b247406bbf2e9cca028adb08a2e869c71fc9d854039d3b50e`
+- [ ] `#001` **Natsuko** — new model and materials · Replacement candidate `v003/spread46`. Preserve Eye01 and Band01. Fit hair and headband separately.
+  - [ ] `#002` Approve replacement turnaround under 01 / NOON LIGHT. Do not reuse the retired v1 approval.
   - [ ] `#003` Rig, rebakes, deformation and gameplay verified
   - [ ] `#004` natsuko/01-indigo-lamellar — Indigo Lamellar
   - [ ] `#005` natsuko/02-reedbank-recon — Reedbank Recon
