@@ -6,6 +6,7 @@ Use a new folder per version. An ambiguous submission is never automatically
 retried. Inspect its recorded UUID on the server before retiring the folder.
 """
 
+from ram_mode import reserve
 import hashlib
 import io
 import json
@@ -119,7 +120,7 @@ def _idle():
 def _can_start():
     if not _idle():
         raise RuntimeError("8188/8189 not idle")
-    if _available() < START_RAM:
+    if _available() < reserve(START_RAM):
         raise RuntimeError("need 10 GiB available RAM before submission")
 
 
@@ -421,7 +422,7 @@ def _history(pid, state, receipt):
                 )
         else:
             absent = 0
-        if _available() < GUARD_RAM or state.get("guard_tripped"):
+        if _available() < reserve(GUARD_RAM) or state.get("guard_tripped"):
             if not state.get("guard_tripped"):
                 state["guard_tripped"] = True
                 _save(receipt, state)

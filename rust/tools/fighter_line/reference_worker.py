@@ -1,4 +1,5 @@
 """Local illustrated full-body worker. Guides are conditioning, not rendered assets."""
+from ram_mode import reserve
 import hashlib
 import io
 import json
@@ -144,7 +145,7 @@ def _guard(job, folder, *, resume=False):
         raise RuntimeError('foreign heavy lock')
     if resume: return  # do not block RAM supervision of an already running prompt
     if psutil.disk_usage(str(folder)).free < 36*2**30: raise RuntimeError('disk reserve')
-    if psutil.virtual_memory().available < 10*2**30: raise RuntimeError('RAM reserve')
+    if psutil.virtual_memory().available < reserve(10*2**30): raise RuntimeError('RAM reserve')
     if any((p.info['name'] or '').lower() in {'cargo.exe','rustc.exe','nvcc.exe','blender.exe'}
            for p in psutil.process_iter(['name'])): raise RuntimeError('competing heavy process')
 
@@ -268,7 +269,7 @@ def _wait(pid, state, receipt):
             if absent>=4: raise RuntimeError('prompt absent; reconcile '+pid+'; not resubmitting')
         else:
             absent=0
-            if state.get('interrupted') or psutil.virtual_memory().available<8.6*2**30:
+            if state.get('interrupted') or psutil.virtual_memory().available<reserve(8.6*2**30):
                 state['interrupted']=True; _save(receipt,state)
                 if pid in running: _api('interrupt',{'prompt_id':pid})
                 elif pid in pending: _api('queue',{'delete':[pid]})

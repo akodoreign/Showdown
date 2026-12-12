@@ -1,6 +1,7 @@
 """Independent CPU stages, one shared heavy worker. Review never owns a worker."""
 from line import Line,ROOT,HOME,sha,atomic
 from pathlib import Path
+from ram_mode import reserve
 import contextlib,subprocess,sys,time,threading,json,os,traceback
 
 def plate(src,d):
@@ -22,7 +23,7 @@ def slot(j,s):
   for _ in range(40):
    if tag not in q.with_name('heavy.lock').read_text():raise RuntimeError('Lost heavy lock')
    if psutil.disk_usage(str(ROOT)).free<36*2**30:raise RuntimeError('Insufficient disk')
-   if psutil.virtual_memory().available>=10*2**30 and not any((p.info['name'] or '').lower() in ('blender.exe','cargo.exe','nvcc.exe','rustc.exe') for p in psutil.process_iter(['name'])):break
+   if psutil.virtual_memory().available>=reserve(10*2**30) and not any((p.info['name'] or '').lower() in ('blender.exe','cargo.exe','nvcc.exe','rustc.exe') for p in psutil.process_iter(['name'])):break
    time.sleep(3)
   else:raise TimeoutError('Busy machine')
   yield
