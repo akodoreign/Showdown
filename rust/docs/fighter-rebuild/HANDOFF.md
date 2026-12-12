@@ -1,6 +1,8 @@
 # Fighter rebuild | resume here
 
-**Research score: +3** — one point per distinct researched solution verified on the checklist, counted once across sessions and delegates.
+**Research score: +2** — one point per distinct researched solution verified on the checklist, counted once across sessions and delegates.
+
+- −1 · Owner deduction: research required a reminder. Look up the solution before the first trial, including delegated work.
 
 - +1 · #001 Natsuko · Wang et al. (source below), separating compression from bending. `Combined61/hinge90.py` verified all 47 warnings on six edges: minimum area 51.72%, peak bend 7.36°. Diagnostic solved; rig approval still open.
 
