@@ -1,7 +1,27 @@
 {
   "rule": "Starting now: +1 for each item the user says looks great, -1 for each item the user asks to remake. One event per item per reviewed version per decision. No points for tests, self-review or prior feedback. Keep negative scores and review history.",
   "events": [
-    {"item": 1, "version": "Band01 — scarlet headband material", "points": 1, "verdict": "material looks great"},
-    {"item": 1, "version": "Whole28/Full720196.png — Natsuko full-body 2D reference", "points": 1, "verdict": "sorry looks great", "sha256": "f6be2101a89adc5fc340b096ec683d64409af525146a8b3834a7ba7781ee7e4d"}
+    {
+      "item": 1,
+      "version": "Band01 — scarlet headband material",
+      "points": 1,
+      "verdict": "material looks great"
+    },
+    {
+      "item": 1,
+      "version": "Whole28/Full720196.png — Natsuko full-body 2D reference",
+      "points": 1,
+      "verdict": "sorry looks great",
+      "sha256": "f6be2101a89adc5fc340b096ec683d64409af525146a8b3834a7ba7781ee7e4d"
+    },
+    {
+      "item": 1,
+      "version": "Natsuko · base v1",
+      "points": 1,
+      "verdict": "looks great",
+      "sha256": "0c66c9cb2b6e42b759873b688c1b5cd34b3053828da5e9e5b6045b827b7c79c9",
+      "line_key": "natsuko:1:0c66c9cb2b6e42b759873b688c1b5cd34b3053828da5e9e5b6045b827b7c79c9",
+      "at": 1797094293.517875
+    }
   ]
 }
