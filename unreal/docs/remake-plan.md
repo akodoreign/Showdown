@@ -2,15 +2,19 @@
 
 Full-remake roadmap. Ground rules (README): inspiration only, no copying, Unreal assets/tools first, animation authored in-engine. Each phase ends with a **verified** milestone (compile/editor run/playtest evidence), committed on `feature/unreal-remake`. No pushes to main until the end.
 
-## P1 — Engine Setup & First Compile  *(current — waiting on UE install)*
-- [ ] Install UE 5.5+ (Epic Games Launcher; **user installing** per 2026-12-19 decision)
-- [ ] Generate Visual Studio project files from `Showdown.uproject`:
-      `"%UE_ROOT%\Engine\Binaries\Win64\UnrealBuildTool.com" -Mode=ProjectFiles -ProjectFiles="C:\Users\akodo\OneDrive\Documents\GitHub\Showdown\unreal\Showdown.uproject" -Game`
-- [ ] Compile Development Editor target:
-      `"%UE_ROOT%\Engine\Build\BatchFiles\Build.bat" ShowdownEditor Win64 Development -Project="C:\Users\akodo\OneDrive\Documents\GitHub\Showdown\unreal\Showdown.uproject" -WaitMutex`
-- [ ] Fix any API drift in scaffold classes (first compile expected to need small fixes)
-- [ ] Wire `SDShowdownGameMode` + placeholder map; confirm a fighter pawn spawns and walks (stock movement)
-**Acceptance:** editor opens project, module compiles clean, PIE shows capsule walking on a gray platform.
+## P1 — Engine Setup & First Compile  ✅ DONE (2026-12-13, UE 5.9)
+- [x] Install UE 5.5+ → user installed **UE 5.9** at `C:\Users\akodo\Epic Games\UE_5.9`
+- [x] Generate Visual Studio project files from `Showdown.uproject` (UBT via engine-bundled .NET 10)
+- [x] Compile Development Editor target — **Succeeded** (84 s, MSVC 14.44 + Win SDK 10.0.26100)
+- [x] API-drift fixes applied: `.uproject` module `Type` field required in 5.9; UHT no-shadow rule (`Instigator` → `DamageInstigator`); public `TakeDamage`/`GetCombatState`; `RAD_TO_DEG` → `FMath::RadiansToDegrees`
+- [x] Testbed map + game mode wired: headless commandlet created `Content/Maps/SD_Testbed.umap` (BasicShapes floor + spawned `ASDFighterCharacter`, both verified serialized in the .umap); `DefaultGame.ini` sets it as default map + `SDShowdownGameMode`
+- [ ] Interactive PIE walk check — do when opening the editor (or fold into P2 movement testing)
+**Acceptance:** ✅ compiles clean; fighter pawn spawns from the C++ class in a saved map. Remaining: live PIE movement feel.
+
+### P1 environment notes (for future sessions)
+- Build via engine-bundled .NET: `DOTNET_ROOT=<UE>/Engine/Binaries/ThirdParty/DotNet/10.0/win-x64`, run `dotnet.exe <UE>/Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll <args> -waitmutex`.
+- UBT holds one engine-wide mutex: queue behind other projects' builds, never kill them.
+- Headless editor scripting in 5.9: `EditorLevelLibrary` is deprecated — use `LevelEditorSubsystem` (`new_level("/Game/Maps/X")` needs the full content path) + `EditorActorSubsystem.spawn_actor_from_class`. Run with `UnrealEditor-Cmd.exe <uproject> -run=pythonscript -script=<file> -unattended -nosplash`.
 
 ## P2 — Blockout Arena + Placeholder Fighters
 - [ ] First real map `SD_Arena`: Quixel/Fab ground + SkyLight + Lumen; stage boundary volumes

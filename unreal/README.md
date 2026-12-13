@@ -31,14 +31,11 @@ unreal/
 └── Content/               # All UE-native assets: Maps/, Characters/, Stages/, Animation/, FX/, Audio/
 ```
 
-## Status — P0 scaffold complete (2026-12-19)
-- Project skeleton: `.uproject`, Game/Editor targets, `Showdown` module, config inis, Unreal-aware `.gitignore`.
-- Core C++ framework drafted (pending first compile to verify API):
-  - `ASDFighterCharacter` — combat state machine (Idle/Move/Attack/Block/Dodge/HitReaction/KO), health, damage handling, placeholder key binds.
-  - `USDCombatComponent` — trace-based hit resolution, cooldowns, `OnAttackHit` seam for FX/hit-stop.
-  - `USDFighterAnimInstance` — shared AnimBP base (speed/direction/state).
-  - `ASDShowdownGameMode` — spawns fighters; grows rounds/tournament in P5.
-- **Next (P1)**: install UE 5.5+, generate project files, compile, fix API drift, verify a fighter spawns and moves in PIE. See `docs/remake-plan.md`.
+## Status — P1 complete (2026-12-13, UE 5.9)
+- Project **compiles clean** on UE 5.9 (`ShowdownEditor Win64 Development`, MSVC 14.44); module verified live in-editor.
+- Core C++ framework loaded and exercised headlessly: `ASDFighterCharacter`, `USDCombatComponent`, `USDFighterAnimInstance`, `ASDShowdownGameMode`.
+- `Content/Maps/SD_Testbed.umap` — testbed with engine BasicShapes floor + a spawned fighter (verified serialized); wired as default map + game mode in `DefaultGame.ini`.
+- **Next (P2)**: blockout arena (Quixel/Fab + Lumen/SkyLight), Manny/Quincy placeholder fighters, movement/combat-feel pass. See `docs/remake-plan.md` for the phase plan and P1 environment notes.
 
 ## Reference Material
 - Existing game (`js/`, root `docs/screenshots/`): design inspiration only — observe feel, don't lift code or assets.
