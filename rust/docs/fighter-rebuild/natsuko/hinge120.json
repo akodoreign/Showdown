@@ -1,0 +1,262 @@
+{
+  "scope": "Natsuko v003. CPU diagnostic pose-space correction after Rear119. No rig, animation bank, or runtime changes.",
+  "parent": "b9a4bf0368da41c1733216cbfacdce5f9846c85897aed45ed1b476ffb69a628f",
+  "sha256": "bafe63a180e3f5d3b3567722152cc41f95dbc610066f7b8f0583903089bedded",
+  "control70": "013b0ac50c941471c6b606a69ffba7649f7bf4254309a66df9e78cfbbd9c660d",
+  "ids": [
+    30990,
+    31174,
+    31225,
+    31436,
+    31589,
+    31725,
+    32288
+  ],
+  "delta": [
+    [
+      8.095957127807196e-06,
+      1.9416782379266806e-05,
+      3.577383495212416e-06
+    ],
+    [
+      4.957955388817936e-05,
+      -3.622442454798147e-05,
+      -0.000150453342939727
+    ],
+    [
+      -5.0926108087878674e-05,
+      -2.4147766453097574e-05,
+      0.00031764325103722513
+    ],
+    [
+      6.151093111839145e-05,
+      -3.785988155868836e-05,
+      -6.166676757857203e-05
+    ],
+    [
+      0.00018109245866071433,
+      0.0001479763159295544,
+      0.00014311428822111338
+    ],
+    [
+      -0.00025735783856362104,
+      -0.0005951040657237172,
+      -5.950023478362709e-05
+    ],
+    [
+      9.87336752586998e-05,
+      0.00020438736828509718,
+      8.151744987117127e-05
+    ]
+  ],
+  "center": [
+    [
+      -0.03039654819179053,
+      0.06005246876589697,
+      0.01942084822500109,
+      0.9975432729999069
+    ],
+    [
+      0.6904044193288097,
+      -0.24513240388885973,
+      0.07109019933282049,
+      -0.6769032618430332
+    ]
+  ],
+  "radius": 3.8,
+  "inner": 3.0,
+  "format": "np.savez keys in order: ids int64, delta float32 (metres), center float64 (xyzw rows for local joints 54,58), radius and inner float64 in degrees, parent Unicode SHA-256. Weld IDs index the lexicographically unique bind positions.",
+  "evaluate": "For each unit local quaternion q take 2*degrees(acos(clamp(abs(dot(q,center)),0,1))). Let r be the L2 norm of these two angles, h=clamp((radius-r)/(radius-inner),0,1). Add h*h*(3-2*h) times each delta rotated by the pelvis world rotation, once per weld, to the previous field. No new GLB weights.",
+  "sample": "Rear119/probe119.py: probe119(756119,850)[615]. Seven-site patch on all incident triangles. No Lock118 extrapolation.",
+  "faces": 31,
+  "edges": 36,
+  "hinges": 57,
+  "hingeIDs": [
+    [
+      62005,
+      62619
+    ],
+    [
+      62618,
+      62619
+    ],
+    [
+      62619,
+      62620
+    ]
+  ],
+  "areaIDs": [
+    62619,
+    63768
+  ],
+  "maxOffsetMm": 0.6510930686548152,
+  "centerCheck": {
+    "poses": 1,
+    "mode": "float",
+    "active": 1,
+    "issues": {},
+    "retain": 0.9180000039254866,
+    "worseEnergy": 0,
+    "peakStretchIncrease": -0.07855296054094385,
+    "peakEdgeIncrease": -0.06794686929394844,
+    "before": {
+      "folded": 1,
+      "reversed": 0,
+      "weak": 1,
+      "maxAngle": 92.44508362434212,
+      "minArea": 0.057830816909029845,
+      "meanEnergy": 23.875703749737063,
+      "maxStretch": 3.562846707291698,
+      "maxEdge": 3.2822495733587367,
+      "centerHinges": [
+        92.44508362434212,
+        90.45069715641661,
+        91.81390120929973
+      ],
+      "centerAreas": [
+        0.19739711888358236,
+        0.057830816909029845
+      ],
+      "centerSigns": [
+        0.03318672085233548,
+        0.9084206437088457
+      ],
+      "centerEnergy": 23.875703749737063
+    },
+    "after": {
+      "folded": 0,
+      "reversed": 0,
+      "weak": 0,
+      "maxAngle": 63.54564217793816,
+      "minArea": 0.1948633210897197,
+      "meanEnergy": 5.378248936785405,
+      "maxStretch": 3.484293746750754,
+      "maxEdge": 3.2143027040647882,
+      "centerHinges": [
+        63.54564217793816,
+        60.31778801255644,
+        61.94202875068555
+      ],
+      "centerAreas": [
+        0.2723638531509787,
+        0.1948633210897197
+      ],
+      "centerSigns": [
+        0.5296451290916702,
+        0.6846441133691591
+      ],
+      "centerEnergy": 5.378248936785405
+    }
+  },
+  "poseSets": [
+    {
+      "seed": 114120,
+      "count": 900,
+      "maxDegrees": 3.0,
+      "active": 900,
+      "minimumRetention": 0.9088092331017075,
+      "before": {
+        "folded": 621,
+        "reversed": 275,
+        "weak": 900,
+        "maxAngle": 112.8511015927445,
+        "minArea": 0.019403174031451562,
+        "meanEnergy": 25.07646867308745
+      },
+      "after": {
+        "folded": 0,
+        "reversed": 0,
+        "weak": 0,
+        "maxAngle": 80.92962995277414,
+        "minArea": 0.1531725353690848,
+        "meanEnergy": 5.39963968425412
+      }
+    },
+    {
+      "seed": 248120,
+      "count": 1400,
+      "maxDegrees": 3.8,
+      "active": 1400,
+      "minimumRetention": 0.9074759183189869,
+      "before": {
+        "folded": 940,
+        "reversed": 460,
+        "weak": 1400,
+        "maxAngle": 115.23275184158128,
+        "minArea": 0.013553420972310071,
+        "meanEnergy": 26.55030334450743
+      },
+      "after": {
+        "folded": 61,
+        "reversed": 38,
+        "weak": 187,
+        "maxAngle": 113.45685707607038,
+        "minArea": 0.015175083341032111,
+        "meanEnergy": 7.057731065820435
+      }
+    },
+    {
+      "seed": 888120,
+      "count": 1200,
+      "maxDegrees": 4.8,
+      "active": 945,
+      "minimumRetention": 0.9100616689615192,
+      "before": {
+        "folded": 782,
+        "reversed": 438,
+        "weak": 1200,
+        "maxAngle": 123.60916366094997,
+        "minArea": 0.0069479063650828435,
+        "meanEnergy": 31.39938883433276
+      },
+      "after": {
+        "folded": 180,
+        "reversed": 142,
+        "weak": 373,
+        "maxAngle": 123.60916366094997,
+        "minArea": 0.006947906365091039,
+        "meanEnergy": 15.482351492027828
+      }
+    }
+  ],
+  "tests": "Matched float64 and float32 additive evaluation after float64 driver and gate. Counts are poses, not summed across precisions. Folded: any adjacent normals over 90 degrees. Reversed: any transported-normal sign negative. Weak: face 63768 below 15 percent of bind area. The last set is a development replay, not a holdout.",
+  "sampleGenerator": "NumPy default_rng(seed): draw count by 6 independent standard normals, normalize each row and multiply by one radius per row drawn uniformly from 0.03 through maxDegrees. Convert each row to two XYZ rotation vectors in degrees; pre-multiply each center rotation by its perturbation.",
+  "inactiveControls": 1362,
+  "rear119ActiveIndices": [
+    141,
+    615,
+    724
+  ],
+  "peakCovarianceErrorMetres": 1.3322795938905678e-17,
+  "axisSweeps": {
+    "axes": 6,
+    "rangeDegrees": [
+      -4,
+      4
+    ],
+    "stepsPerAxis": 161,
+    "newWarningIDs": 0
+  },
+  "contacts": {
+    "poses": 24,
+    "buffers": 96,
+    "againstFaces": 120000,
+    "hits": 0,
+    "maxSameWeldDragIncreaseMm": 0.44776619261175876,
+    "peakAndInnerP95Unchanged": true
+  },
+  "remaining": {
+    "seed": 248120,
+    "n": 1400,
+    "radius": 3.8,
+    "index": 34,
+    "hinge": [
+      62005,
+      62619
+    ],
+    "angle": 113.4568570760704,
+    "area": 0.03360291040436694,
+    "gate": 0.005235050219145085
+  },
+  "limits": "Residual folds, stretch and weak areas in fade. No continuous clearance or gameplay approval."
+}
