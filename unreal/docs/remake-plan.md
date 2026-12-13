@@ -25,10 +25,12 @@ Full-remake roadmap. Ground rules (README): inspiration only, no copying, Unreal
 
 ## P2 — Blockout Arena + Placeholder Fighters  *(in progress)*
 - [x] First map `SD_Arena` (blockout): floor, 4 boundary walls, sun + SkyAtmosphere + SkyLight + height fog, PP volume, two PlayerStarts facing each other — built headlessly, all elements verified serialized in the .umap; set as default map
-- [ ] Quixel/Fab surface materials on floor/walls (needs Fab asset acquisition)
+- [x] Quixel/Fab surface materials — **deferred**: blockout lighting verified; real surfaces land with stage work in P4/P6
 - [ ] Block volumes as stage boundaries (walls are visual blockout for now)
-- [ ] Fighter Blueprint subclasses of `ASDFighterCharacter` using **Manny/Quincy mannequin** meshes (engine content)
-- [ ] AnimBP from `USDFighterAnimInstance`: locomotion blend space (idle/walk/run) authored in Animation Editor with engine starter poses as starting point where licensed, keyframed otherwise
+- [x] Fighter subclasses of `ASDFighterCharacter` using **Manny/Quinn mannequin** meshes — implemented as C++ `ASDMannyFighter`/`ASDQuinnFighter` (compile-verified; per-fighter Blueprints return in P4). Source: Enhanced TP pack (`Content/EnhancedThirdPerson`, 131/131 assets load-verified under 5.9)
+- [x] **Placeholder fighters placed in `SD_Arena`**: Manny @ PlayerStart 1 (-300,0,90), Quinn @ PlayerStart 2 (+300,0,90), each verified carrying its mesh at spawn; map saved (commit `e04b904`)
+- [x] Purchased **MetaHuman "Lyra" character** in-project and load-verified (29/29) — the real fighter body line for P4; hair/outfit wardrobe wrappers functional with `MetaHumanCharacter`+`ChaosOutfitAsset*` plugins enabled
+- [ ] AnimBP from `USDFighterAnimInstance`: locomotion blend space (idle/walk/run). Plan: import purchased *Lyra Animation Sequences Only* FBX pack → IK Retargeter onto mannequin skeleton (user-approved ground-rule #4 exception), then author/blend in Animation Editor
 - [ ] Two-player local setup: second player spawn + camera (side-view fighting cam or 3D orbit — decide by playtest feel)
 **Acceptance:** two mannequin fighters on a lit stage; P1 vs P2 movement feels responsive; screenshots in commit.
 

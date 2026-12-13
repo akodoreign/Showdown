@@ -32,11 +32,11 @@ unreal/
 └── Content/               # All UE-native assets: Maps/, Characters/, Stages/, Animation/, FX/, Audio/
 ```
 
-## Status — P1 complete (2026-12-13, UE 5.9)
+## Status — P2 in progress (2026-12-13, UE 5.9)
 - Project **compiles clean** on UE 5.9 (`ShowdownEditor Win64 Development`, MSVC 14.44); module verified live in-editor.
-- Core C++ framework loaded and exercised headlessly: `ASDFighterCharacter`, `USDCombatComponent`, `USDFighterAnimInstance`, `ASDShowdownGameMode`.
-- `Content/Maps/SD_Testbed.umap` — testbed with engine BasicShapes floor + a spawned fighter (verified serialized); wired as default map + game mode in `DefaultGame.ini`.
-- **Next (P2)**: blockout arena (Quixel/Fab + Lumen/SkyLight), Manny/Quincy placeholder fighters, movement/combat-feel pass. See `docs/remake-plan.md` for the phase plan and P1 environment notes.
+- `Content/Maps/SD_Arena.umap` — lit blockout arena (floor, walls, sun/sky/fog/PP) with **two placeholder fighters placed and mesh-verified**: Manny @ (-300,0,90), Quinn @ (+300,0,90).
+- Verified asset stack in-project: Enhanced TP mannequins (131/131 assets), purchased MetaHuman "Lyra" character (29/29, `Content/EditableCharacters/Lyra`), Lyra Starter Game compiled as reference source. Purchased Lyra FBX animation pack queued for P3 retarget import.
+- **Next**: AnimBP locomotion from the FBX pack via IK Retargeter, two-player camera/spawn setup, then P3 combat feel. See `docs/remake-plan.md` for the full checklist and environment notes.
 
 ## Reference Material
 - Existing game (`js/`, root `docs/screenshots/`): design inspiration only — observe feel, don't lift code or assets.
