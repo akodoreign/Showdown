@@ -7,6 +7,7 @@ Full UE5 **remake** of Rokugan Showdown. The existing game is **inspiration only
 2. **Inspiration, never copying** — no code ports, no asset extraction, no rig/animation imports from the JS or Rust efforts. Mechanics are re-derived and rebuilt with Unreal-native systems.
 3. **Unreal assets & tools first** — engine content wherever possible: UE5 mannequins (Manny/Quincy), Quixel/Megascans via Fab, Lumen lighting, Niagara VFX, MetaHuman for character bases, Control Rig / IK Rig / Motion Warping for animation work.
 4. **Animation authored in Unreal** — all fighter animation created with engine tools (Animation Editor, Control Rig, Sequencer). No external mocap sources or clip packs from the old project. Free plugins (e.g. from Fab) are allowed when they help.
+   - **User-approved exception (2026-12-13):** the purchased *Lyra Animation Sequences Only* pack (576 FBX files derived from Epic's Lyra) — imported and retargeted onto the Manny skeleton via Unreal's FBX importer / IK Retargeter. Everything else stays in-engine authored.
 
 ## Scope
 - **Fighters**: full roster reimagined from the original's concepts — each fighter gets an Unreal-native build and a distinct weapon/fighting identity.

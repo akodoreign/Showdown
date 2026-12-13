@@ -16,6 +16,13 @@ Full-remake roadmap. Ground rules (README): inspiration only, no copying, Unreal
 - UBT holds one engine-wide mutex: queue behind other projects' builds, never kill them.
 - Headless editor scripting in 5.9: `EditorLevelLibrary` is deprecated — use `LevelEditorSubsystem` (`new_level("/Game/Maps/X")` needs the full content path) + `EditorActorSubsystem.spawn_actor_from_class`. Run with `UnrealEditor-Cmd.exe <uproject> -run=pythonscript -script=<file> -unattended -nosplash`.
 
+### Asset sources on this machine (2026-12-13)
+- **Lyra Starter Game** (Epic, free; UE 5.9): `C:\Users\akodo\OneDrive\Documents\Lyra Starter Game-93faede1` (`Lyra.uproject`, C++ source — needs module compile before headless asset migration). Manny/Quinn meshes live under its Content + LyraExampleContent plugin.
+- **Lyra Animation Sequences Only** (user-purchased): `C:\Users\akodo\AppData\Local\com.epicgames.eglv2\FabLibrary\Lyra Animation Sequences Only-ada3c1dd` — 576 FBX files under `lyra/Lyra/{Bench,crouch,Dash,death,Emotes,HitReactions,...}`. User-approved exception to ground rule #4.
+- **Enhanced Third Person Template** (fallback Manny source, self-contained .uasset tree incl. SKM_Manny/ABP_Manny): `...\FabLibrary\Enhanced Third Person Template-90517cb6`.
+- **Umanets "Lyra" character pack** (`Documents\Lyra-d13fd13e` = `FabLibrary\Lyra-d13fd13e`): native UE `.uasset` set — custom female SkelMesh (`MHC_Lyra_CombinedSkelMesh`), outfit materials/textures (top/bottom sets), hair Groom + binding. `Manifest.json` targets `/Game/EditableCharacters/Lyra/`; drop-copy into our Content at that path, then load-verify headless. User-purchased; becomes the real fighter body candidate for P4 (Manny stays as fallback).
+  - **VERIFIED 2026-12-13: 29/29 assets load under UE 5.9** after enabling `MetaHumanCharacter` + `ChaosOutfitAsset*` plugins in `Showdown.uproject`. It is a MetaHuman Character export (MHC = MetaHuman Character; skeleton token `metahuman_base_skel`, full MH bone set with face/twist/corrective bones). Drop-copied to `unreal/Content/EditableCharacters/Lyra/` (2.1 GB, committed).
+
 ## P2 — Blockout Arena + Placeholder Fighters  *(in progress)*
 - [x] First map `SD_Arena` (blockout): floor, 4 boundary walls, sun + SkyAtmosphere + SkyLight + height fog, PP volume, two PlayerStarts facing each other — built headlessly, all elements verified serialized in the .umap; set as default map
 - [ ] Quixel/Fab surface materials on floor/walls (needs Fab asset acquisition)
