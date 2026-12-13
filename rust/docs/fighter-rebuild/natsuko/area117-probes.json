@@ -1,0 +1,158 @@
+{
+  "scope": "Natsuko v003, synthetic right raise only; not a game or full rig pass",
+  "input": "c66c9eb68138ff83447b1e8986a662ffd705d0f1310bd3673b6c257d3b9f4053",
+  "correction": "fe0b1548ae4a206f1e8b38d3e2d87cfea3ed324592a50f9bdb994f7c52f8cf3e",
+  "summarySha256": "6e73c595deab47f9fe5d164dd926a7239f6d960ddee6fc7c880ef2be46949fc1",
+  "path": "Intrinsic YZX degrees = phase / 20 * [13, -24, -85]. Add Area117 once after Fan116 only on [18.15,20.15].",
+  "margin": {
+    "ori": "dot(geometric unit normal, transported unit normal)",
+    "short": "length/bind - 0.6",
+    "long": "1.5 - length/bind"
+  },
+  "modes": {
+    "reload": "float32 coefficients, double evaluation",
+    "single": "float32 additive evaluation and stored positions"
+  },
+  "areaFaceIds": [
+    56016,
+    57713
+  ],
+  "denseMinimumRelativeToPreBridge": {
+    "after": [
+      0.9064743749297342,
+      0.9064860662576303
+    ],
+    "prior": [
+      0.8977798380080908,
+      0.8980194264665936
+    ]
+  },
+  "contactSamples": {
+    "body": 120000,
+    "cases": 784,
+    "faces": 199,
+    "offTrain": 263,
+    "phases": 392,
+    "region": 3045,
+    "wide": 113,
+    "wideCases": 226
+  },
+  "narrowRegressionProbes": [
+    {
+      "metric": "ori",
+      "id": 53152,
+      "mode": "reload",
+      "phase": 18.747506823539734,
+      "beforeMargin": -9.182524185469276e-11,
+      "afterMargin": 0.00026435710657124467
+    },
+    {
+      "metric": "short",
+      "id": [
+        28427,
+        28481
+      ],
+      "mode": "reload",
+      "phase": 18.775984797477722,
+      "beforeMargin": -5.0682125163348246e-11,
+      "afterMargin": 0.00010541301782018841
+    },
+    {
+      "metric": "long",
+      "id": [
+        17893,
+        18196
+      ],
+      "mode": "reload",
+      "phase": 19.41020781993866,
+      "beforeMargin": -1.0196732347367288e-11,
+      "afterMargin": 0.00013648333635951637
+    },
+    {
+      "metric": "long",
+      "id": [
+        18896,
+        18928
+      ],
+      "mode": "reload",
+      "phase": 19.57461582707,
+      "beforeMargin": -4.586921953375622e-10,
+      "afterMargin": 0.00010740355331306795
+    },
+    {
+      "metric": "long",
+      "id": [
+        17498,
+        18196
+      ],
+      "mode": "reload",
+      "phase": 19.683210254178768,
+      "beforeMargin": -2.532460907644918e-10,
+      "afterMargin": 0.00010559324159187256
+    },
+    {
+      "metric": "ori",
+      "id": 53152,
+      "mode": "single",
+      "phase": 18.747520437512524,
+      "beforeMargin": -3.223446835842747e-07,
+      "afterMargin": 0.00027405685366549415
+    },
+    {
+      "metric": "short",
+      "id": [
+        29895,
+        29897
+      ],
+      "mode": "single",
+      "phase": 19.190199852770203,
+      "beforeMargin": -3.4941789672782164e-07,
+      "afterMargin": 0.00010651482990198247
+    },
+    {
+      "metric": "long",
+      "id": [
+        29695,
+        29950
+      ],
+      "mode": "single",
+      "phase": 19.22322271043356,
+      "beforeMargin": -1.2572479279882032e-07,
+      "afterMargin": 0.0001746512250380139
+    },
+    {
+      "metric": "long",
+      "id": [
+        17893,
+        18196
+      ],
+      "mode": "single",
+      "phase": 19.410100813692445,
+      "beforeMargin": -2.47598774660851e-06,
+      "afterMargin": 0.00013234736022527116
+    },
+    {
+      "metric": "long",
+      "id": [
+        18896,
+        18928
+      ],
+      "mode": "single",
+      "phase": 19.574719610486156,
+      "beforeMargin": -2.684483770387658e-06,
+      "afterMargin": 0.000113998583808117
+    },
+    {
+      "metric": "long",
+      "id": [
+        17498,
+        18196
+      ],
+      "mode": "single",
+      "phase": 19.683196630205977,
+      "beforeMargin": -3.5187992497576204e-07,
+      "afterMargin": 0.00010467180400075549
+    }
+  ],
+  "remainingOppositeSidePeakMm": 1.6873517291509037
+}
