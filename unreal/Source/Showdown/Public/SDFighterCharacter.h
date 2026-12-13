@@ -86,6 +86,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Tuning")
 	float DodgeImpulseSpeed = 650.f;
 
+	/** Seconds a KO'd fighter lies down before the round auto-resets (sparring keeps flowing). */
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Tuning")
+	float RespawnDelaySeconds = 3.f;
+
 	UPROPERTY(BlueprintAssignable, Category = "Showdown|Combat")
 	FOnSDHealthChanged OnHealthChanged;
 
@@ -116,6 +120,14 @@ private:
 
 	bool CanAct() const;
 	void SetCombatState(ESDCombatState NewState);
+
+	/** KO -> restore health/state/movement and return to the spawn spot after RespawnDelaySeconds. */
+	UFUNCTION()
+	void HandleRoundReset();
+
+	FTimerHandle RoundResetTimerHandle;
+	FVector RespawnLocation = FVector::ZeroVector;
+	FRotator RespawnRotation = FRotator::ZeroRotator;
 
 	ESDCombatState CombatState = ESDCombatState::Idle;
 	float RecoveryEndsAtTime = -1.f;

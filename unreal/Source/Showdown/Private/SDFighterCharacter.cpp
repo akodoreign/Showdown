@@ -38,6 +38,10 @@ void ASDFighterCharacter::BeginPlay()
 
 	Health = MaxHealth;
 	OnHealthChanged.Broadcast(Health, 0.f);
+
+	// Remember the spawn spot for round resets (placeables and PIE spawns alike).
+	RespawnLocation = GetActorLocation();
+	RespawnRotation = GetActorRotation();
 }
 
 void ASDFighterCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -137,6 +141,8 @@ float ASDFighterCharacter::TakeDamage(float DamageAmount, struct FDamageEvent co
 		{
 			Move->DisableMovement();
 		}
+		// Auto round-reset so the sparring arena keeps flowing.
+		GetWorldTimerManager().SetTimer(RoundResetTimerHandle, this, &ASDFighterCharacter::HandleRoundReset, RespawnDelaySeconds, false);
 	}
 	else if (!bBlocked)
 	{
@@ -290,4 +296,22 @@ void ASDFighterCharacter::OnLookUp(float Value)
 	{
 		AddControllerPitchInput(Value);
 	}
+}
+
+void ASDFighterCharacter::HandleRoundReset()
+{
+	// Restore a clean standing state at the remembered spawn spot.
+	Health = MaxHealth;
+	OnHealthChanged.Broadcast(Health, 0.f);
+
+	if (UCharacterMovementComponent* Move = GetCharacterMovement())
+	{
+		Move->SetMovementMode(MOVE_Walking);
+		Move->Velocity = FVector::ZeroVector;
+	}
+
+	SetActorLocation(RespawnLocation, false, nullptr, ETeleportType::TeleportPhysics);
+	SetActorRotation(RespawnRotation);
+	SetCombatState(ESDCombatState::Idle);
+	RecoveryEndsAtTime = -1.f;
 }
