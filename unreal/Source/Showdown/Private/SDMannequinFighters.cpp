@@ -5,6 +5,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "EngineUtils.h"
 #include "Engine/World.h"
+#include "Math/UnrealMathUtility.h"
 #include "SDCombatComponent.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -116,7 +117,18 @@ void ASDQuinnFighter::Tick(float DeltaTime)
 
 	if (Dist > CombatComponent->AttackRange * 0.75f)
 	{
-		AddMovementInput(Dir, 1.f);
+		// Occasionally halt the approach to throw from range (sparring variety —
+		// exercises the projectile framework live without player input).
+		const bool bActionReady = World->GetTimeSeconds() >= NextAISwingTime;
+		if (bActionReady && Dist <= AIThrowMaxDist && FMath::FRand() < AISwingProjectileChance)
+		{
+			NextAISwingTime = World->GetTimeSeconds() + AISwingInterval;
+			CombatComponent->PerformProjectileSpecial();
+		}
+		else
+		{
+			AddMovementInput(Dir, 1.f);
+		}
 	}
 	else if (World->GetTimeSeconds() >= NextAISwingTime)
 	{

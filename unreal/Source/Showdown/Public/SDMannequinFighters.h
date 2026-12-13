@@ -37,6 +37,14 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Showdown|AI")
 	float AISwingInterval = 1.4f;
 
+	/** Chance to throw a projectile instead of closing in when the action timer fires (sparring variety). */
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|AI", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float AISwingProjectileChance = 0.35f;
+
+	/** Never throw from beyond this distance — walk in first. */
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|AI")
+	float AIThrowMaxDist = 600.f;
+
 private:
 	float NextAISwingTime = 0.f;
 	TWeakObjectPtr<ASDFighterCharacter> SparringTarget;
