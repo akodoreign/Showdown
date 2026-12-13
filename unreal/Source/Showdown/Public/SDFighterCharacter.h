@@ -40,11 +40,16 @@ public:
 
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
+	// Public so USDCombatComponent can apply damage (AActor keeps TakeDamage protected by default).
+	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent,
+		class AController* EventInstigator, class AActor* DamageCauser) override;
+
+	UFUNCTION(BlueprintPure, Category = "Showdown|Combat")
+	ESDCombatState GetCombatState() const { return CombatState; }
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
-	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent,
-		class AController* EventInstigator, class AActor* DamageCauser) override;
 
 	/** Traces, damage application and attack cooldowns. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Showdown|Combat")
@@ -78,9 +83,6 @@ protected:
 
 	UPROPERTY(BlueprintAssignable, Category = "Showdown|Combat")
 	FOnSDCombatStateChanged OnCombatStateChanged;
-
-	UFUNCTION(BlueprintPure, Category = "Showdown|Combat")
-	ESDCombatState GetCombatState() const { return CombatState; }
 
 	// --- Blueprint hooks (content-side VFX / animation / per-character logic) ---
 

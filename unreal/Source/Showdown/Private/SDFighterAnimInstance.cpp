@@ -17,7 +17,7 @@ void USDFighterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 
 	// Movement direction relative to control rotation (0 = forward, + = right).
 	const FVector LocalVelocity = Fighter->GetControlRotation().UnrotateVector(Velocity);
-	Direction = FMath::Atan2(LocalVelocity.Y, LocalVelocity.X) * RAD_TO_DEG;
+	Direction = FMath::RadiansToDegrees(FMath::Atan2(LocalVelocity.Y, LocalVelocity.X));
 
 	CombatState = Fighter->GetCombatState();
 }
