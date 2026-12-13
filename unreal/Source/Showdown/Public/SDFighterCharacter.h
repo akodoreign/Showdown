@@ -111,6 +111,7 @@ private:
 	void OnBlockStarted();
 	void OnBlockEnded();
 	void OnDodge();
+	void OnThrowProjectile();
 
 	// Locomotion/look axis handlers (BaseInput.ini names: WASD + mouse).
 	void OnMoveForward(float Value);

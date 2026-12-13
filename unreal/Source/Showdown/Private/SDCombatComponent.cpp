@@ -9,6 +9,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
+#include "SDProjectileActor.h"
 #include "SDFighterCharacter.h"
 
 namespace SDCombatAnimCatalog
@@ -53,6 +54,43 @@ void USDCombatComponent::PerformLightAttack()
 void USDCombatComponent::PerformHeavyAttack()
 {
 	TraceAndApplyDamage(HeavyDamage, HeavyCooldown, HeavyLungeSpeed);
+}
+
+ASDProjectileActor* USDCombatComponent::PerformProjectileSpecial()
+{
+	AActor* Owner = GetOwner();
+	UWorld* World = Owner ? Owner->GetWorld() : nullptr;
+	if (!Owner || !World)
+	{
+		return nullptr;
+	}
+	if (ASDFighterCharacter* Fighter = Cast<ASDFighterCharacter>(Owner))
+	{
+		if (Fighter->GetCombatState() == ESDCombatState::KO)
+		{
+			return nullptr;
+		}
+	}
+
+	const float Now = World->GetTimeSeconds();
+	if (Now < NextProjectileAllowedTime)
+	{
+		return nullptr;
+	}
+	NextProjectileAllowedTime = Now + ProjectileCooldown;
+
+	FSDProjectileSpawnDesc Desc;
+	Desc.Owner = Owner;
+	Desc.StartLocation = Owner->GetActorLocation()
+		+ Owner->GetActorForwardVector() * ProjectileMuzzleOffset
+		+ FVector(0.f, 0.f, TraceHeight);
+	Desc.Direction = Owner->GetActorForwardVector();
+	Desc.Speed = ProjectileSpeed;
+	Desc.Damage = ProjectileDamage;
+	Desc.LifetimeSeconds = ProjectileLifetime;
+	Desc.SphereRadius = ProjectileRadius;
+	Desc.MaxHits = 1;
+	return ASDProjectileActor::SpawnSDProjectile(World, Desc);
 }
 
 bool USDCombatComponent::TraceAndApplyDamage(float Damage, float Cooldown, float LungeSpeed)

@@ -62,6 +62,7 @@ void ASDFighterCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 	PlayerInputComponent->BindKey(EKeys::L, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::OnBlockStarted);
 	PlayerInputComponent->BindKey(EKeys::L, EInputEvent::IE_Released, this, &ASDFighterCharacter::OnBlockEnded);
 	PlayerInputComponent->BindKey(EKeys::LeftShift, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::OnDodge);
+	PlayerInputComponent->BindKey(EKeys::U, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::OnThrowProjectile);
 
 	// Locomotion + look (axis names match BaseInput.ini: WASD + mouse).
 	PlayerInputComponent->BindAxis(TEXT("MoveForward"), this, &ASDFighterCharacter::OnMoveForward);
@@ -75,6 +76,7 @@ void ASDFighterCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 	PlayerInputComponent->BindKey(EKeys::Gamepad_FaceButton_Right, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::OnDodge);          // Circle / B
 	PlayerInputComponent->BindKey(EKeys::Gamepad_RightShoulder, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::OnBlockStarted);      // RB hold
 	PlayerInputComponent->BindKey(EKeys::Gamepad_RightShoulder, EInputEvent::IE_Released, this, &ASDFighterCharacter::OnBlockEnded);
+	PlayerInputComponent->BindKey(EKeys::Gamepad_LeftShoulder, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::OnThrowProjectile);    // LB — projectile special
 }
 
 void ASDFighterCharacter::Tick(float DeltaTime)
@@ -232,6 +234,18 @@ void ASDFighterCharacter::OnBlockEnded()
 	{
 		SetCombatState(ESDCombatState::Idle);
 	}
+}
+
+void ASDFighterCharacter::OnThrowProjectile()
+{
+	if (!CanAct() || !CombatComponent)
+	{
+		return;
+	}
+
+	SetCombatState(ESDCombatState::Attack);
+	RecoveryEndsAtTime = GetWorld()->GetTimeSeconds() + LightRecoverySeconds;
+	CombatComponent->PerformProjectileSpecial();
 }
 
 void ASDFighterCharacter::OnDodge()

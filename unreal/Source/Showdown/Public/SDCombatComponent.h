@@ -8,6 +8,7 @@
 class UAnimSequence;
 class UNiagaraSystem;
 class UWorld;
+class ASDProjectileActor;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnSDAttackHit, AActor*, HitTarget, FVector, ImpactPoint);
 
@@ -30,6 +31,14 @@ public:
 	// Called by ASDFighterCharacter input handlers.
 	void PerformLightAttack();
 	void PerformHeavyAttack();
+
+	/**
+	 * Fires a descriptor-built projectile special — the first consumer of the P4 projectile
+	 * framework and a placeholder until P5 DataAssets populate FSDProjectileSpawnDesc.
+	 * Returns the spawned actor, or nullptr on cooldown / KO / missing world.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Showdown|Combat")
+	ASDProjectileActor* PerformProjectileSpecial();
 
 	/** Play the hit-reaction clip for a world-space push direction + damage size. Returns the played clip length (0 if none) so callers can drive clip-accurate hitstun. */
 	float PlayHitReaction(FVector HitDirectionWorld, float DamageAmount);
@@ -93,10 +102,31 @@ public:
 	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat|Anim")
 	float HeavyHitThreshold = 14.f;
 
+	// Projectile-special tunables (P5 move DataAssets will supersede these scalars).
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat|Projectile")
+	float ProjectileDamage = 40.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat|Projectile")
+	float ProjectileSpeed = 900.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat|Projectile")
+	float ProjectileLifetime = 1.5f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat|Projectile")
+	float ProjectileRadius = 15.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat|Projectile")
+	float ProjectileCooldown = 1.2f;
+
+	/** Spawn offset in front of the owner so the projectile clears the thrower's capsule. */
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat|Projectile")
+	float ProjectileMuzzleOffset = 60.f;
+
 private:
 	enum class ESDHitWeight : uint8 { Light, Medium, Heavy };
 
 	float NextAttackAllowedTime = 0.f;
+	float NextProjectileAllowedTime = 0.f;
 
 	bool TraceAndApplyDamage(float Damage, float Cooldown, float LungeSpeed);
 
