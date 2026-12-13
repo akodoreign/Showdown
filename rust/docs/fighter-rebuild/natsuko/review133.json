@@ -1,0 +1,341 @@
+{
+  "decision": "HOLD Strafe132; CPU diagnosis only, no corrective change or installation",
+  "offTarget": {
+    "takes": 66,
+    "keys": 11902,
+    "keyIntervals": 11836,
+    "grid8Poses": 94754,
+    "grid8Intervals": 94688,
+    "grid8States": [
+      198,
+      0,
+      0,
+      198,
+      0,
+      0
+    ],
+    "possibleEighths": {
+      "frozen": 0,
+      "project": 0
+    },
+    "clusterLeads": {
+      "pro-longbow--standing-dodge-left": 169,
+      "pro-longbow--standing-dodge-right": 29
+    },
+    "nearest": {
+      "frozen": [
+        3.4161674153502295,
+        "big-side-hit",
+        {
+          "refinedEighths": 8,
+          "globalLowerDeg": 3.4161674153502295,
+          "sampledUpperDeg": 3.418775041554643,
+          "key": 58.134765625,
+          "distAtSample": [
+            15.415362252660582,
+            5.918765041554643
+          ],
+          "states": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      ],
+      "project": [
+        1.8781464215478945,
+        "pro-longbow--standing-dodge-left",
+        {
+          "refinedEighths": 15,
+          "globalLowerDeg": 1.8781464215478945,
+          "sampledUpperDeg": 1.8826786462566187,
+          "key": 23.76953125,
+          "distAtSample": [
+            1.0639279099537418,
+            8.382668646256619
+          ],
+          "states": [
+            true,
+            false,
+            false,
+            true,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    "sparseGeometrySkipped": [
+      "downloads--humanf-talk01-c52ef25486",
+      "downloads--humanm-talk01-0d9add69c8"
+    ],
+    "geometryCountPerPrecision": 361,
+    "geometryByteDifferentRows": 0,
+    "geometryLostUnionRows": 0
+  },
+  "odd512AndProbes": {
+    "posesPerPrecision": 34816,
+    "precisionPoseEvaluations": 69632,
+    "byTake": {
+      "great-sword--great-sword-strafe": {
+        "float": {
+          "poses": 16896,
+          "support": 6558,
+          "changedNumerators": [],
+          "peakAdditionalMM": 0,
+          "retainedPrimitivePoses": {
+            "127only": 389,
+            "128only": 2876,
+            "131only": 93
+          }
+        },
+        "float32": {
+          "poses": 16896,
+          "support": 6558,
+          "changedNumerators": [],
+          "peakAdditionalMM": 0,
+          "retainedPrimitivePoses": {
+            "127only": 389,
+            "128only": 2875,
+            "131only": 93
+          }
+        }
+      },
+      "great-sword--great-sword-strafe-2": {
+        "float": {
+          "poses": 17920,
+          "support": 3553,
+          "changedNumerators": [
+            25805,
+            27189,
+            32285
+          ],
+          "peakAdditionalMM": 0.0005692355026318054,
+          "retainedPrimitivePoses": {
+            "127only": 57,
+            "128only": 230,
+            "131only": 7
+          }
+        },
+        "float32": {
+          "poses": 17920,
+          "support": 3553,
+          "changedNumerators": [
+            25805,
+            27189,
+            32285
+          ],
+          "peakAdditionalMM": 0.0005485292311820996,
+          "retainedPrimitivePoses": {
+            "127only": 57,
+            "128only": 230,
+            "131only": 7
+          }
+        }
+      }
+    },
+    "rootPosePrecisionRows": 190,
+    "rootLossRows": 0,
+    "rootCorrectionsOff": 9,
+    "oneUlpBrackets": 20,
+    "parentUnionLossEndpoints": 6,
+    "frozen131LossEndpoints": 0
+  },
+  "peakCorrectionStepMM": {
+    "brackets": 0.0006124247486871113,
+    "jitterAmplitudeBrackets": 0.026353894646807707
+  },
+  "originalVerifier": {
+    "take": "great-sword--great-sword-strafe-2",
+    "precision": "float64",
+    "metric": "long",
+    "edge": [
+      28845,
+      28982
+    ],
+    "weld": 28982,
+    "adjacentRepresentableFrames": true,
+    "originalVerifierMargins": [
+      {
+        "frame": 53.10317864331509,
+        "hex": "0x1.a8d34f531578cp+5",
+        "root": [
+          [
+            0.7538068634869414,
+            -0.0211457339113037,
+            -0.6567557159989795
+          ],
+          [
+            -0.0841706899602479,
+            0.9881409251490002,
+            -0.1284243240094884
+          ],
+          [
+            0.6516828273873693,
+            0.15208671862799383,
+            0.743087560456622
+          ]
+        ],
+        "tr": [
+          -1.057087413271502,
+          -0.12169928944868123,
+          0.03888651036190574
+        ],
+        "seconds": 0.8850529773885848,
+        "margins": [
+          -0.005795105255303135,
+          1.5765166949677223e-14,
+          -0.00010674815556321882,
+          -0.00010674815556321882
+        ],
+        "ratiosWorld": [
+          1.5057951052552938,
+          1.500000000000011,
+          1.500106748155566,
+          1.500106748155566
+        ],
+        "weldWorldM": [
+          [
+            -1.14408817325748,
+            0.8166778411766012,
+            0.038158389676139264
+          ],
+          [
+            -1.1440929775101316,
+            0.8166687756810984,
+            0.0381588514146203
+          ],
+          [
+            -1.144096422341099,
+            0.8166733927948554,
+            0.03815768504221257
+          ],
+          [
+            -1.144096422341099,
+            0.8166733927948554,
+            0.03815768504221257
+          ]
+        ],
+        "notes": [
+          "Dodge127",
+          "Cluster128",
+          "frozen131",
+          "Strafe132"
+        ]
+      },
+      {
+        "frame": 53.1031786433151,
+        "hex": "0x1.a8d34f531578dp+5",
+        "root": [
+          [
+            0.7538068634869414,
+            -0.021145733911303734,
+            -0.6567557159989794
+          ],
+          [
+            -0.08417068996024787,
+            0.9881409251490001,
+            -0.12842432400948842
+          ],
+          [
+            0.6516828273873692,
+            0.15208671862799386,
+            0.743087560456622
+          ]
+        ],
+        "tr": [
+          -1.057087413271502,
+          -0.12169928944868123,
+          0.03888651036190574
+        ],
+        "seconds": 0.8850529773885849,
+        "margins": [
+          -0.005795105255286925,
+          3.2862601528904634e-14,
+          -0.00010674815554612138,
+          2.999999998687386e-05
+        ],
+        "ratiosWorld": [
+          1.5057951052552774,
+          1.499999999999994,
+          1.500106748155549,
+          1.4999700000000158
+        ],
+        "weldWorldM": [
+          [
+            -1.14408817325748,
+            0.816677841176601,
+            0.03815838967613937
+          ],
+          [
+            -1.1440929775101316,
+            0.8166687756810982,
+            0.0381588514146204
+          ],
+          [
+            -1.144096422341099,
+            0.8166733927948552,
+            0.038157685042212675
+          ],
+          [
+            -1.1440967940156095,
+            0.8166729847135997,
+            0.03815741972764467
+          ]
+        ],
+        "notes": [
+          "Dodge127",
+          "Cluster128",
+          "frozen131",
+          "Strafe132"
+        ]
+      }
+    ],
+    "batchAndSingletonExact": true,
+    "stepMM": [
+      2.45228796256662e-13,
+      2.45228796256662e-13,
+      2.45228796256662e-13,
+      0.0006124247487899768
+    ],
+    "additionalCorrectionStepMM": 0.0006124247486871113,
+    "candidateSHA256": "a8e43f1ec6605bd93ebdb0b3245731d05b3f64f1f1f60de4361d1ce1390f2260"
+  },
+  "plotAudit": {
+    "unchangedDuringAudit": 1224,
+    "historicalPins": 187,
+    "matchedPhasesPerMode": 10001,
+    "reproducedCurrentPNG": true,
+    "preRegenerationBytesKnown": false
+  },
+  "sha256": {
+    "Combined61/control70.glb": "013b0ac50c941471c6b606a69ffba7649f7bf4254309a66df9e78cfbbd9c660d",
+    "Coupled114/exchange-dense.json": "41552c04d56c4d800c01ec6006b4aae6e7ca1692ec8d7655b60c7dbe30d83708",
+    "Coupled114/signed.png": "90ef7439e585b9a4ced12432d55fc954bc7c6492cfeae7c81d1f63e38a56b60d",
+    "Coupled114/signed.py": "19688f7597e05a94017e2c3d6343caf5448dd3d45817370cf48e562a68eec342",
+    "Review133/inspect133.py": "806213ad499b5bcfb322beedff47c6bed000229f291a6c3ab27ee54480d2855d",
+    "Review133/record133.py": "91e943a8ca74133306e5fd360c73df01375efd613cb25052eecabc7159f2b318",
+    "SignedAudit133/reproduction-dense.json": "0b5d425e99bec615d7f7c73d630c7f26d5a7229d9494afe178dc620e3c4e63d8",
+    "SignedAudit133/verify_signed.py": "3c411fb2adeb0261a4b35a01d839733969fcbf8c017bb2987bf61186e60dc20a",
+    "Strafe132/candidate132.py": "a8e43f1ec6605bd93ebdb0b3245731d05b3f64f1f1f60de4361d1ce1390f2260",
+    "Strafe132/replay132.py": "72e9398cd88a38f621be15bb386468cd2474ccfc58a13b82721603c4908b8312",
+    "Strafe132/verify132.py": "6fcf82ee4d64d1c8754111b0b8b318f96b91dbd6865fc0e80f96dc4116a109e8",
+    "StrafeGuard133/guard133.py": "19a3c5425e9731a5afb37067d6e4b9cc78d9e9ce99ee264f95bd909a0d767102",
+    "StrafeGuard133/receipt133.json": "8bca9a19a69f822f14a1b76d35eea2293d58d05668573266e7f3bc976037fe28",
+    "StrafeHold133/exact-counterexample.json": "1a275194939df3e96de308e0d34fa5b7469427018f973cbb3c76b22e628b534b",
+    "StrafeHold133/great-sword--great-sword-strafe-2.json": "8ed5342e2d3e338f7fc5a229db90f5dffe2160df22cd174f7b81f08cda706836",
+    "StrafeHold133/great-sword--great-sword-strafe.json": "806b360a58785e0a7593940a77e4f5640af214d0442a8f75d41bf6afa9d0bcf6",
+    "StrafeHold133/holdout133.py": "9abfb99e213b8318c59f2368962d5dd94c1cfcd0a6d8f74d8a47fee10cc7012a",
+    "StrafeHold133/lewis-live.pdf": "ef8866296269bf1e7ea4889661e49cd902f00ec7727fc759618b7f831bac6f8c",
+    "StrafeHold133/probes.json": "8ce5b7945921cde5ad42c0336673ecb189049d8f49e97004f9531275ec62b141",
+    "StrafeHold133/probes.py": "5a13be1405ad8cf310b988edaed5ddba9c35c6dc2eca0da6f6ec84c633e3a88b",
+    "StrafeHold133/reproduce-counterexample.py": "20860088d10a2752444d6580a7a0cbf2b7fb3c92f812a1e33e2e36c14e25cdf4",
+    "StrafeHold133/source-first.md": "4ed3358a94558bd0b5445c89256fc9eda535cfb38b6dc95780e563abfa6b41d8",
+    "StrafeHold133/summarize.py": "2f4a7fb00f0fad70f6fbf12ea3e3f9ec584797dae37ab4fb7b6000b8657891c2",
+    "StrafeHold133/summary.json": "6df0cd5cc2ac8a69bf7daaf7a440a79c14e7a148c85d5f269e787553946522b7",
+    "StrafeRefit131/field131.npz": "7eb10619b7869f3f84856280655ff7bbf1ecb750920da657eb4e447441f8fee2"
+  }
+}
