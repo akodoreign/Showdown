@@ -2,10 +2,13 @@
 
 Full-remake roadmap. Ground rules (README): inspiration only, no copying, Unreal assets/tools first, animation authored in-engine. Each phase ends with a **verified** milestone (compile/editor run/playtest evidence), committed on `feature/unreal-remake`. No pushes to main until the end.
 
-## P1 — Engine Setup & First Compile  *(current)*
-- [ ] Install UE 5.5+ (Epic Games Launcher; **needs user's Epic account** — ask before downloading ~100 GB)
-- [ ] Generate Visual Studio project files from `Showdown.uproject`
-- [ ] Compile Development Editor target; fix any API drift in scaffold classes
+## P1 — Engine Setup & First Compile  *(current — waiting on UE install)*
+- [ ] Install UE 5.5+ (Epic Games Launcher; **user installing** per 2026-12-19 decision)
+- [ ] Generate Visual Studio project files from `Showdown.uproject`:
+      `"%UE_ROOT%\Engine\Binaries\Win64\UnrealBuildTool.com" -Mode=ProjectFiles -ProjectFiles="C:\Users\akodo\OneDrive\Documents\GitHub\Showdown\unreal\Showdown.uproject" -Game`
+- [ ] Compile Development Editor target:
+      `"%UE_ROOT%\Engine\Build\BatchFiles\Build.bat" ShowdownEditor Win64 Development -Project="C:\Users\akodo\OneDrive\Documents\GitHub\Showdown\unreal\Showdown.uproject" -WaitMutex`
+- [ ] Fix any API drift in scaffold classes (first compile expected to need small fixes)
 - [ ] Wire `SDShowdownGameMode` + placeholder map; confirm a fighter pawn spawns and walks (stock movement)
 **Acceptance:** editor opens project, module compiles clean, PIE shows capsule walking on a gray platform.
 
