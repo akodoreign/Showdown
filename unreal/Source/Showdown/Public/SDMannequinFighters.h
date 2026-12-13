@@ -7,9 +7,10 @@
 /**
  * Placeholder P2 fighters using the UE5 mannequins (Manny/Quinn) from the
  * Enhanced Third Person content pack, verified loading 131/131 under UE 5.9
- * (headless probe, 2026-12-13). Mesh only on purpose: no AnimClass is set here —
- * animation gets wired in P3 through the purchased Lyra FBX pack retargeted onto
- * the mannequin skeleton (user-approved ground-rule #4 exception).
+ * (headless probe, 2026-12-13). Both bind ABP_Manny's locomotion + DefaultSlot
+ * montage path (P3); per-fighter Blueprints and real animation return in P4.
+ * Quinn doubles as the P3 sparring partner: a minimal approach-and-swing brain
+ * stands in for the full AI opponent until P5.
  */
 
 UCLASS()
@@ -28,4 +29,15 @@ class SHOWDOWN_API ASDQuinnFighter : public ASDFighterCharacter
 
 public:
 	ASDQuinnFighter();
+
+	virtual void Tick(float DeltaTime) override;
+
+protected:
+	/** Minimum seconds between AI swings — sparring pace, not attack spam. */
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|AI")
+	float AISwingInterval = 1.4f;
+
+private:
+	float NextAISwingTime = 0.f;
+	TWeakObjectPtr<ASDFighterCharacter> SparringTarget;
 };
