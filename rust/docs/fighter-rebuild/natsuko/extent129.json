@@ -1,0 +1,902 @@
+{
+  "scope": "Control70 CPU witnesses; held corrective fields. 63771/63772 is a separate issue from the four nonpilot edge/area regressions. Not native playback, visual, continuous or whole-body clearance.",
+  "pins": {
+    "receipt129.json": "5e4887db1a471b1811b2c0ddc4e34175824d3275bb694e34ac6b5888f58441cb",
+    "receipt.json": "ff03d3e7b9546fd1f723d4410f3527b27daba8dc4b56379cf8f02dad51d0619c",
+    "spread129.json": "f0115a88a93bd787418f1e7db2f22b34e85f891cf83ec1fcb142c533739eff7d",
+    "rank129.csv": "ba0e2914086fd12f62ce4cd260b3c144ea862e828d253377e03ee115a473a746",
+    "severity129.json": "835601730eda7cd465ec9ccdc5d50d3721866f08097a4bfa8e5bbaaa2d7a4bff",
+    "eighth129.json": "368bdc9a3e1578407a4f1462a4b9ce65986c03606640bbfdc6d0507bd8426fae"
+  },
+  "contacts": {
+    "palette": 65,
+    "jointEdge": [
+      31590,
+      32306
+    ],
+    "fanUnion": [
+      62631,
+      62634,
+      62635,
+      62637,
+      62641,
+      62644,
+      62645,
+      63760,
+      63761,
+      63767,
+      63768,
+      63771,
+      63772,
+      63775,
+      64339,
+      64341,
+      64913,
+      64914,
+      64921,
+      64922,
+      64927,
+      64931
+    ],
+    "expanded": [
+      62018,
+      62021,
+      62022,
+      62026,
+      62029,
+      62032,
+      62033,
+      62035,
+      62037,
+      62629,
+      62631,
+      62632,
+      62634,
+      62635,
+      62637,
+      62638,
+      62641,
+      62644,
+      62645,
+      62648,
+      62649,
+      63193,
+      63755,
+      63756,
+      63760,
+      63761,
+      63767,
+      63768,
+      63771,
+      63772,
+      63775,
+      63778,
+      64322,
+      64339,
+      64340,
+      64341,
+      64907,
+      64910,
+      64913,
+      64914,
+      64921,
+      64922,
+      64927,
+      64931,
+      64937,
+      65506,
+      65513,
+      65521,
+      65522,
+      65527,
+      66120,
+      66123,
+      66126,
+      66129
+    ],
+    "bodyTriangles": 120000,
+    "summary": {
+      "standing": {
+        "sha256": "14c24456a32d57143ccd3c79c6a47603f40a9f257ddb73e7981532e03fe8476e",
+        "poses": 705,
+        "frame30": {
+          "t": 30.0,
+          "raw64": {
+            "hingeDeg": 24.437069598820774,
+            "pairs": [],
+            "aabb": 884
+          },
+          "frozen64": {
+            "hingeDeg": 150.695894163393,
+            "pairs": [],
+            "aabb": 1176
+          },
+          "raw32": {
+            "hingeDeg": 24.438600293726978,
+            "pairs": [],
+            "aabb": 884
+          },
+          "frozen32": {
+            "hingeDeg": 150.69746651295074,
+            "pairs": [],
+            "aabb": 1176
+          }
+        },
+        "counts": {
+          "raw64": {
+            "positivePoses": 0,
+            "pairOccurrences": 0,
+            "distinct": []
+          },
+          "frozen64": {
+            "positivePoses": 0,
+            "pairOccurrences": 0,
+            "distinct": []
+          },
+          "raw32": {
+            "positivePoses": 0,
+            "pairOccurrences": 0,
+            "distinct": []
+          },
+          "frozen32": {
+            "positivePoses": 0,
+            "pairOccurrences": 0,
+            "distinct": []
+          }
+        }
+      },
+      "prior": {
+        "sha256": "ebdf13b93720c4166407abc18754548a38789192946c928d40965fbc8967cbb3",
+        "poses": 521,
+        "frame30": {
+          "t": 30.0,
+          "raw64": {
+            "hingeDeg": 18.490426544459055,
+            "pairs": [],
+            "aabb": 493
+          },
+          "frozen64": {
+            "hingeDeg": 67.42007510837307,
+            "pairs": [],
+            "aabb": 441
+          },
+          "raw32": {
+            "hingeDeg": 18.490666835424182,
+            "pairs": [],
+            "aabb": 493
+          },
+          "frozen32": {
+            "hingeDeg": 67.41638955725423,
+            "pairs": [],
+            "aabb": 441
+          }
+        },
+        "counts": {
+          "raw64": {
+            "positivePoses": 0,
+            "pairOccurrences": 0,
+            "distinct": []
+          },
+          "frozen64": {
+            "positivePoses": 0,
+            "pairOccurrences": 0,
+            "distinct": []
+          },
+          "raw32": {
+            "positivePoses": 0,
+            "pairOccurrences": 0,
+            "distinct": []
+          },
+          "frozen32": {
+            "positivePoses": 0,
+            "pairOccurrences": 0,
+            "distinct": []
+          }
+        }
+      }
+    }
+  },
+  "positiveControl": [
+    [
+      [
+        57149,
+        57770,
+        0,
+        "crossing"
+      ],
+      [
+        57149,
+        57771,
+        1,
+        "crossing"
+      ],
+      [
+        57150,
+        57770,
+        1,
+        "crossing"
+      ]
+    ],
+    []
+  ],
+  "bank": {
+    "takes": 68,
+    "samples": 95844,
+    "keys": 12040,
+    "sharpTakes": 19,
+    "sharpSamples": 2221,
+    "sharpKeys": 282,
+    "rawSharpTakes": 0,
+    "mapped": 67,
+    "mappedSharp": 19,
+    "sparseTakes": 2
+  },
+  "pilotChecks": {
+    "Reach123-prior-real-take": {
+      "samples": 521,
+      "identicalWorldFloat32": true,
+      "stages": [
+        "skin",
+        "driver89",
+        "cluster128"
+      ],
+      "allQuaternionTracks": 65,
+      "fourWelds": [
+        31589,
+        31590,
+        32290,
+        32306
+      ],
+      "maxAbsFinalWorldM": 0.0
+    },
+    "pro-longbow--standing-dodge-left": {
+      "samples": 465,
+      "identicalWorldFloat32": true,
+      "stages": [
+        "skin",
+        "driver89",
+        "cluster128"
+      ],
+      "allQuaternionTracks": 65,
+      "fourWelds": [
+        31589,
+        31590,
+        32290,
+        32306
+      ],
+      "maxAbsFinalWorldM": 0.0
+    }
+  },
+  "rankFields": [
+    "folder",
+    "sourceSHA256",
+    "sampleCount",
+    "peakDegrees",
+    "peakFrame60",
+    "rawPeakDegrees",
+    "driver89Sharp",
+    "finalSharp",
+    "finalSharpKeys",
+    "local124Removed"
+  ],
+  "affected": [
+    [
+      "reaction",
+      "bb674177547496adb16d587d95a730c6b872e5be6237f1cef55598a8b49ef4b3",
+      881,
+      179.93716338165862,
+      29.125,
+      20.240630667602268,
+      76,
+      76,
+      10,
+      0
+    ],
+    [
+      "capoeira--au",
+      "a9d73cf43450ea066ac8604d5d7ff18f29e0eb9772c5c3fc0bbffff0ce40c2a2",
+      1393,
+      179.71981438181552,
+      134.625,
+      43.95231650204483,
+      294,
+      294,
+      36,
+      0
+    ],
+    [
+      "two-hand-sword-combo",
+      "90f8d0da57d9ba39bc5adcd7cd14ab1c74038dc59f97d670333d2a6e9eaa452b",
+      1569,
+      179.65114181892739,
+      144.25,
+      51.397188426415816,
+      54,
+      54,
+      7,
+      0
+    ],
+    [
+      "downloads--running-dive-roll-b46b9a1f49",
+      "b46b9a1f4951ddcfdb346c378a75cc96297b5f72fed1704cbc3124129346aec3",
+      993,
+      179.3389891744452,
+      90.125,
+      26.594645488180305,
+      167,
+      167,
+      21,
+      0
+    ],
+    [
+      "great-sword--two-handed-sword-death",
+      "1cacbdf500b20171877eb1cc70342e1de41fba9b2ef4f8b73a0e6980f84b3e16",
+      1153,
+      179.28572875997696,
+      119.5,
+      31.375982078389832,
+      44,
+      44,
+      5,
+      0
+    ],
+    [
+      "downloads--leg-sweep-1e185c8609",
+      "1e185c8609c1906af50d61f57f568093cc7ed0fd72e38b4c1558e1bc5a0e4547",
+      1073,
+      178.37288959520845,
+      40.125,
+      89.81341735532307,
+      383,
+      383,
+      48,
+      0
+    ],
+    [
+      "great-sword--great-sword-slash-2",
+      "486fae7441324f460418f3bd06b1281e60ed74dbaeb69e398d280313c654be5b",
+      1697,
+      177.49168942037548,
+      150.75,
+      23.462307944569215,
+      59,
+      59,
+      8,
+      0
+    ],
+    [
+      "fighting-idle",
+      "a42c14673c53e45b688f544aa030d9bca0f1496f64883842c7a3e8ad815fc3e6",
+      1585,
+      177.38935549630386,
+      140.375,
+      22.99603327272084,
+      163,
+      149,
+      19,
+      14
+    ],
+    [
+      "downloads--standing-taunt-chest-thump-365d5fda37",
+      "365d5fda37c71920975e8d594248e8e83cdee4caf857bcc818ee1b70eee8aca1",
+      1361,
+      176.79619300491922,
+      8.125,
+      17.30351998646712,
+      25,
+      25,
+      3,
+      0
+    ],
+    [
+      "pro-longbow--standing-aim-recoil",
+      "acbbb74a7e01580fa4f829a808dcb8bbc33d0aafa6b1f646c73bb428f116bb52",
+      337,
+      175.74353622961263,
+      21.374999999999996,
+      8.920958046146053,
+      32,
+      32,
+      4,
+      0
+    ],
+    [
+      "pro-longbow--standing-death-forward-01",
+      "d6c8593fe227a06bfc59e9c01cb748a5c7b612696e7542f6f0700c5d40e7d737",
+      1521,
+      170.29484711641396,
+      170.75,
+      69.16221858639025,
+      18,
+      18,
+      3,
+      0
+    ],
+    [
+      "pro-sword-and-shield--sword-and-shield-death-2",
+      "92d5fa9e12908a8dbd3b72b4fc3cbdb55843e745c6c9b6de8b571a948bf64e5d",
+      1873,
+      153.97328598386972,
+      0.0,
+      31.20513423476634,
+      65,
+      65,
+      9,
+      0
+    ],
+    [
+      "pro-longbow--standing-dodge-left",
+      "06b9e1c5cce8f959e6b94ab1f4d645b4ddc211596a6a67aed8f4a380f68a4b23",
+      465,
+      150.69746651295074,
+      30.0,
+      27.709848857844456,
+      72,
+      72,
+      9,
+      0
+    ],
+    [
+      "pro-sword-and-shield--sword-and-shield-idle",
+      "26e3fddff8fa3c0ec72bd30bf84385a8da10a4b0d2980361ae8e7e8ffc3ab45f",
+      1729,
+      147.12500033182667,
+      82.375,
+      12.499214919961256,
+      268,
+      268,
+      34,
+      0
+    ],
+    [
+      "great-sword--great-sword-slash-5",
+      "97b165de455346c69e27188f24a64af65daa0deeb16fa6ca26d905d8f99845d1",
+      689,
+      124.25090684042547,
+      0.0,
+      9.174403737304182,
+      179,
+      179,
+      23,
+      0
+    ],
+    [
+      "falling",
+      "aa75ea0d892420085635369be85f133aea75cc2d7d1bcd3aa76801d520cc7bf3",
+      5457,
+      124.14187750176261,
+      438.0,
+      14.297102404977084,
+      174,
+      174,
+      22,
+      0
+    ],
+    [
+      "pro-sword-and-shield--sword-and-shield-death",
+      "2cd065fde8aeeaefce2cf1795771715f80d28b2e2d8c4b3e9ba81834aca5f5eb",
+      1105,
+      118.74335831378906,
+      2.25,
+      18.936415159585398,
+      16,
+      16,
+      2,
+      0
+    ],
+    [
+      "one-hand-sword-combo",
+      "3f7ea043c4e6abee4a50e059732e288af2100330329eb7bab9252d2577205a0b",
+      2177,
+      117.64406991172795,
+      23.875,
+      31.1050916171319,
+      144,
+      144,
+      18,
+      0
+    ],
+    [
+      "great-sword--great-sword-run-2",
+      "66d8c24ebf3504648a2b39ef72c6a2b653c11cf2565263f518ed57bf0d7bc3a8",
+      289,
+      97.49027093091645,
+      1.125,
+      64.95992284020497,
+      2,
+      2,
+      1,
+      0
+    ]
+  ],
+  "severity": {
+    "eighthGrid": {
+      "float32": {
+        "screened": 4484,
+        "active": 393,
+        "events": 27,
+        "keys": 4,
+        "between": 23,
+        "worst": [
+          {
+            "folder": "great-sword--great-sword-strafe",
+            "metric": "long",
+            "events": 12,
+            "keys": 2,
+            "id": [
+              28718,
+              28982
+            ],
+            "frame60": 23.125,
+            "values": {
+              "raw": 0.7976248968532903,
+              "Driver89": 1.498766153456156,
+              "Area125": 1.498766153456156,
+              "Dodge127": 1.498766153456156,
+              "Cluster128": 1.5085239628591027
+            }
+          },
+          {
+            "folder": "great-sword--great-sword-strafe-2",
+            "metric": "short",
+            "events": 3,
+            "keys": 0,
+            "id": [
+              28982,
+              28983
+            ],
+            "frame60": 52.625,
+            "values": {
+              "raw": 0.7387986316027793,
+              "Driver89": 0.6000934458088949,
+              "Area125": 0.6000934458088949,
+              "Dodge127": 0.6000934458088949,
+              "Cluster128": 0.5992895166297091
+            }
+          },
+          {
+            "folder": "pro-longbow--standing-death-forward-01",
+            "metric": "weak",
+            "events": 1,
+            "keys": 0,
+            "id": 56003,
+            "frame60": 151.875,
+            "values": {
+              "raw": 0.8361046665731987,
+              "Driver89": 0.1511951253450693,
+              "Area125": 0.1511951253450693,
+              "Dodge127": 0.14827060320889418,
+              "Cluster128": 0.14827060320889418
+            }
+          },
+          {
+            "folder": "pro-sword-and-shield--sword-and-shield-death-2",
+            "metric": "short",
+            "events": 11,
+            "keys": 2,
+            "id": [
+              27777,
+              28014
+            ],
+            "frame60": 234.0,
+            "values": {
+              "raw": 1.0584806324611198,
+              "Driver89": 0.6011665856209414,
+              "Area125": 0.6011665856209414,
+              "Dodge127": 0.596412849918272,
+              "Cluster128": 0.596412849918272
+            }
+          }
+        ]
+      },
+      "float": {
+        "screened": 4484,
+        "active": 393,
+        "events": 27,
+        "keys": 4,
+        "between": 23,
+        "worst": [
+          {
+            "folder": "great-sword--great-sword-strafe",
+            "metric": "long",
+            "events": 12,
+            "keys": 2,
+            "id": [
+              28718,
+              28982
+            ],
+            "frame60": 23.125,
+            "values": {
+              "raw": 0.7976237634824881,
+              "Driver89": 1.4987686931191058,
+              "Area125": 1.4987686931191058,
+              "Dodge127": 1.4987686931191058,
+              "Cluster128": 1.5085259235561965
+            }
+          },
+          {
+            "folder": "great-sword--great-sword-strafe-2",
+            "metric": "short",
+            "events": 3,
+            "keys": 0,
+            "id": [
+              28982,
+              28983
+            ],
+            "frame60": 52.625,
+            "values": {
+              "raw": 0.7387997783154884,
+              "Driver89": 0.6000934505071864,
+              "Area125": 0.6000934505071864,
+              "Dodge127": 0.6000934505071864,
+              "Cluster128": 0.5992952341123746
+            }
+          },
+          {
+            "folder": "pro-longbow--standing-death-forward-01",
+            "metric": "weak",
+            "events": 1,
+            "keys": 0,
+            "id": 56003,
+            "frame60": 151.875,
+            "values": {
+              "raw": 0.8361023911916309,
+              "Driver89": 0.15119827179606668,
+              "Area125": 0.15119827179606668,
+              "Dodge127": 0.14828002890313782,
+              "Cluster128": 0.14828002890313782
+            }
+          },
+          {
+            "folder": "pro-sword-and-shield--sword-and-shield-death-2",
+            "metric": "short",
+            "events": 11,
+            "keys": 2,
+            "id": [
+              27777,
+              28014
+            ],
+            "frame60": 234.0,
+            "values": {
+              "raw": 1.0584757217704077,
+              "Driver89": 0.6011668440183375,
+              "Area125": 0.6011668440183375,
+              "Dodge127": 0.596415070480434,
+              "Cluster128": 0.596415070480434
+            }
+          }
+        ]
+      }
+    },
+    "globalFineGrid": {
+      "float32": {
+        "screened": 71684,
+        "active": 6257,
+        "events": 407,
+        "keys": 4,
+        "between": 403,
+        "worst": [
+          {
+            "folder": "great-sword--great-sword-strafe",
+            "metric": "short",
+            "events": 1,
+            "keys": 0,
+            "id": [
+              29092,
+              29093
+            ],
+            "frame60": 10.890624999999998,
+            "values": {
+              "raw": 0.8398125197214796,
+              "Driver89": 0.6001031564031732,
+              "Area125": 0.6001031564031732,
+              "Dodge127": 0.6001031564031732,
+              "Cluster128": 0.5999941203465715
+            }
+          },
+          {
+            "folder": "great-sword--great-sword-strafe",
+            "metric": "long",
+            "events": 195,
+            "keys": 2,
+            "id": [
+              28718,
+              28982
+            ],
+            "frame60": 23.1796875,
+            "values": {
+              "raw": 0.7980326484174989,
+              "Driver89": 1.4999084568174244,
+              "Area125": 1.4999084568174244,
+              "Dodge127": 1.4999084568174244,
+              "Cluster128": 1.509642180462438
+            }
+          },
+          {
+            "folder": "great-sword--great-sword-strafe-2",
+            "metric": "short",
+            "events": 27,
+            "keys": 0,
+            "id": [
+              28982,
+              28983
+            ],
+            "frame60": 52.6171875,
+            "values": {
+              "raw": 0.738755172700201,
+              "Driver89": 0.6000437559341071,
+              "Area125": 0.6000437559341071,
+              "Dodge127": 0.6000437559341071,
+              "Cluster128": 0.5992632984269215
+            }
+          },
+          {
+            "folder": "pro-longbow--standing-death-forward-01",
+            "metric": "short",
+            "events": 6,
+            "keys": 0,
+            "id": [
+              27777,
+              28014
+            ],
+            "frame60": 150.0546875,
+            "values": {
+              "raw": 1.0700992708379091,
+              "Driver89": 0.6000711455600095,
+              "Area125": 0.6000711455600095,
+              "Dodge127": 0.5988962793478938,
+              "Cluster128": 0.5988962793478938
+            }
+          },
+          {
+            "folder": "pro-longbow--standing-death-forward-01",
+            "metric": "weak",
+            "events": 14,
+            "keys": 0,
+            "id": 56003,
+            "frame60": 151.83593749999997,
+            "values": {
+              "raw": 0.8349304884864669,
+              "Driver89": 0.15006994650211763,
+              "Area125": 0.15006994650211763,
+              "Dodge127": 0.14764967974549834,
+              "Cluster128": 0.14764967974549834
+            }
+          },
+          {
+            "folder": "pro-sword-and-shield--sword-and-shield-death-2",
+            "metric": "short",
+            "events": 164,
+            "keys": 2,
+            "id": [
+              27777,
+              28014
+            ],
+            "frame60": 234.0,
+            "values": {
+              "raw": 1.0584806324611198,
+              "Driver89": 0.6011665856209414,
+              "Area125": 0.6011665856209414,
+              "Dodge127": 0.596412849918272,
+              "Cluster128": 0.596412849918272
+            }
+          }
+        ]
+      },
+      "float": {
+        "screened": 71684,
+        "active": 6257,
+        "events": 406,
+        "keys": 4,
+        "between": 402,
+        "worst": [
+          {
+            "folder": "great-sword--great-sword-strafe",
+            "metric": "short",
+            "events": 1,
+            "keys": 0,
+            "id": [
+              29092,
+              29093
+            ],
+            "frame60": 10.890624999999998,
+            "values": {
+              "raw": 0.8398126046038128,
+              "Driver89": 0.6001063272303936,
+              "Area125": 0.6001063272303936,
+              "Dodge127": 0.6001063272303936,
+              "Cluster128": 0.5999960676632756
+            }
+          },
+          {
+            "folder": "great-sword--great-sword-strafe",
+            "metric": "long",
+            "events": 195,
+            "keys": 2,
+            "id": [
+              28718,
+              28982
+            ],
+            "frame60": 23.1796875,
+            "values": {
+              "raw": 0.7980371781306563,
+              "Driver89": 1.4999097077445616,
+              "Area125": 1.4999097077445616,
+              "Dodge127": 1.4999097077445616,
+              "Cluster128": 1.5096461686137859
+            }
+          },
+          {
+            "folder": "great-sword--great-sword-strafe-2",
+            "metric": "short",
+            "events": 27,
+            "keys": 0,
+            "id": [
+              29092,
+              29093
+            ],
+            "frame60": 62.859375,
+            "values": {
+              "raw": 0.8150645162177519,
+              "Driver89": 0.6000103263708286,
+              "Area125": 0.6000103263708286,
+              "Dodge127": 0.6000103263708286,
+              "Cluster128": 0.5991813448384534
+            }
+          },
+          {
+            "folder": "pro-longbow--standing-death-forward-01",
+            "metric": "short",
+            "events": 6,
+            "keys": 0,
+            "id": [
+              27777,
+              28014
+            ],
+            "frame60": 150.0546875,
+            "values": {
+              "raw": 1.070106256728742,
+              "Driver89": 0.6000694747899701,
+              "Area125": 0.6000694747899701,
+              "Dodge127": 0.5988857619224788,
+              "Cluster128": 0.5988857619224788
+            }
+          },
+          {
+            "folder": "pro-longbow--standing-death-forward-01",
+            "metric": "weak",
+            "events": 14,
+            "keys": 0,
+            "id": 56003,
+            "frame60": 151.83593749999997,
+            "values": {
+              "raw": 0.8349334794225448,
+              "Driver89": 0.1500695454836509,
+              "Area125": 0.1500695454836509,
+              "Dodge127": 0.147646126060777,
+              "Cluster128": 0.147646126060777
+            }
+          },
+          {
+            "folder": "pro-sword-and-shield--sword-and-shield-death-2",
+            "metric": "short",
+            "events": 163,
+            "keys": 2,
+            "id": [
+              27777,
+              28014
+            ],
+            "frame60": 234.0,
+            "values": {
+              "raw": 1.0584757217704077,
+              "Driver89": 0.6011668440183375,
+              "Area125": 0.6011668440183375,
+              "Dodge127": 0.596415070480434,
+              "Cluster128": 0.596415070480434
+            }
+          }
+        ]
+      }
+    }
+  }
+}
