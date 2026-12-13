@@ -42,7 +42,7 @@ Full-remake roadmap. Ground rules (README): inspiration only, no copying, Unreal
 - [x] Block damage reduction rules in `TakeDamage` path: `BlockDamageMultiplier` (default 0.25) applied while Blocking; blocked hits take no stagger/reaction state, halve knockback, and skip hit-stop
 - [x] Hit reactions: `TakeDamage` derives push direction (point-damage direction, else attacker→victim), maps quadrant × weight to `MM_HitReact_*` clips via `USDCombatComponent` catalog + dynamic montage on `DefaultSlot`
 - [x] KO → directional `MM_Death_*` clip + movement disabled (round-end flow/respawn still pending)
-- [~] Hit feedback: hit-stop (global time dilation 0.05× for 0.06 s via `UGameplayStatics`, re-entrancy-guarded weak-ptr timer) + knockback impulse (`LaunchCharacter` 220 uu/s, halved through block) implemented; **Niagara hit spark still pending** — `OnAttackHit(Target, ImpactPoint)` is the content-side seam
+- [~] Hit feedback: hit-stop (global time dilation 0.05× for 0.06 s via `UGameplayStatics`, re-entrancy-guarded weak-ptr timer) + knockback impulse (`LaunchCharacter` 220 uu/s, halved through block) implemented; attack **lunge** (light 140 / heavy 240 uu/s follow-through launch on committed swings only) gives readable motion until strike anims are authored; **hit-spark spawn-side wiring done** — soft-loads `/Game/FX/NS_HitSpark` and auto-spawns at the impact point (silent no-op while absent; awaits Frank's FX task), `OnAttackHit(Target, ImpactPoint)` remains the content-side seam
 **Acceptance:** playable fight to KO with visible FX, hit reactions and dodge; recorded playtest clip/GIF in commit.
 
 ## P4 — Fighter Pipeline & Roster v1

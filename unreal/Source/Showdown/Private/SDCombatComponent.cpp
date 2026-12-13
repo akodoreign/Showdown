@@ -7,6 +7,8 @@
 #include "Engine/World.h"
 #include "GameFramework/DamageType.h"
 #include "Kismet/GameplayStatics.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
 #include "SDFighterCharacter.h"
 
 namespace SDCombatAnimCatalog
@@ -45,15 +47,15 @@ USDCombatComponent::USDCombatComponent()
 
 void USDCombatComponent::PerformLightAttack()
 {
-	TraceAndApplyDamage(LightDamage, LightCooldown);
+	TraceAndApplyDamage(LightDamage, LightCooldown, LightLungeSpeed);
 }
 
 void USDCombatComponent::PerformHeavyAttack()
 {
-	TraceAndApplyDamage(HeavyDamage, HeavyCooldown);
+	TraceAndApplyDamage(HeavyDamage, HeavyCooldown, HeavyLungeSpeed);
 }
 
-bool USDCombatComponent::TraceAndApplyDamage(float Damage, float Cooldown)
+bool USDCombatComponent::TraceAndApplyDamage(float Damage, float Cooldown, float LungeSpeed)
 {
 	AActor* Owner = GetOwner();
 	UWorld* World = Owner ? Owner->GetWorld() : nullptr;
@@ -72,6 +74,12 @@ bool USDCombatComponent::TraceAndApplyDamage(float Damage, float Cooldown)
 	const FVector Start = Owner->GetActorLocation() + FVector(0.f, 0.f, TraceHeight);
 	const FVector Direction = Owner->GetActorForwardVector();
 	const FVector End = Start + Direction * AttackRange;
+
+	// Follow-through lunge on a committed swing (readable motion until strike anims exist).
+	if (ACharacter* OwnerChar = Cast<ACharacter>(Owner))
+	{
+		OwnerChar->LaunchCharacter(Direction * LungeSpeed, /*bXYOverride*/ true, /*bZOverride*/ false);
+	}
 
 	FCollisionQueryParams QueryParams(TEXT("ShowdownAttackTrace"), false, Owner);
 
@@ -98,6 +106,16 @@ bool USDCombatComponent::TraceAndApplyDamage(float Damage, float Cooldown)
 			if (bHitStopEnabled && !bTargetBlocking)
 			{
 				TriggerHitStop(World);
+			}
+
+			// Auto-wired hit spark: activates the moment /Game/FX/NS_HitSpark exists; silent no-op otherwise.
+			if (!HitSparkSystem)
+			{
+				HitSparkSystem = Cast<UNiagaraSystem>(FSoftObjectPath(TEXT("/Game/FX/NS_HitSpark.NS_HitSpark")).TryLoad());
+			}
+			if (HitSparkSystem)
+			{
+				UNiagaraFunctionLibrary::SpawnSystemAtLocation(Owner, HitSparkSystem, Hit.ImpactPoint);
 			}
 
 			OnAttackHit.Broadcast(Target, Hit.ImpactPoint);

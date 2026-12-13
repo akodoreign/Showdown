@@ -6,6 +6,7 @@
 #include "SDCombatComponent.generated.h"
 
 class UAnimSequence;
+class UNiagaraSystem;
 class UWorld;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnSDAttackHit, AActor*, HitTarget, FVector, ImpactPoint);
@@ -51,6 +52,13 @@ public:
 	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat")
 	float AttackRange = 110.f;
 
+	/** Follow-through launch on a committed swing — readable motion until strike anims are authored. */
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat")
+	float LightLungeSpeed = 140.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat")
+	float HeavyLungeSpeed = 240.f;
+
 	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat")
 	float TraceHeight = 45.f;
 
@@ -90,7 +98,7 @@ private:
 
 	float NextAttackAllowedTime = 0.f;
 
-	bool TraceAndApplyDamage(float Damage, float Cooldown);
+	bool TraceAndApplyDamage(float Damage, float Cooldown, float LungeSpeed);
 
 	/** Resolve + lazily load a catalog clip by key (see SDCombatAnimCatalog). */
 	UAnimSequence* ResolveClip(const FString& Key);
@@ -113,4 +121,8 @@ private:
 	// GC-tracked cache of resolved clips.
 	UPROPERTY()
 	TMap<FString, TObjectPtr<UAnimSequence>> LoadedClips;
+
+	// Lazily resolved hit spark (activates automatically once /Game/FX/NS_HitSpark exists).
+	UPROPERTY()
+	TObjectPtr<UNiagaraSystem> HitSparkSystem;
 };

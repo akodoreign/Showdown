@@ -7,7 +7,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "InputCoreTypes.h"
-#include "Math/UnrealMathUtility.h"
+#include "Math/RotationMatrix.h"
 #include "SDCombatComponent.h"
 
 ASDFighterCharacter::ASDFighterCharacter()

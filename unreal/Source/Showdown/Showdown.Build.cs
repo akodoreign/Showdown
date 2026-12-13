@@ -11,7 +11,8 @@ public class Showdown : ModuleRules
 			"Core",
 			"CoreUObject",
 			"Engine",
-			"InputCore" // FKey / EKeys for legacy key bindings (migrating to EnhancedInput in P3)
+			"InputCore", // FKey / EKeys for legacy key bindings (Enhanced Input IMC migration is a documented P3 follow-up)
+			"Niagara"    // hit-spark FX auto-wire at OnAttackHit impact points
 		});
 	}
 }
