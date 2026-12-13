@@ -1,10 +1,13 @@
 #include "SDFighterCharacter.h"
 
+#include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
 #include "Engine/DamageEvents.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/SpringArmComponent.h"
 #include "InputCoreTypes.h"
+#include "Math/UnrealMathUtility.h"
 #include "SDCombatComponent.h"
 
 ASDFighterCharacter::ASDFighterCharacter()
@@ -12,6 +15,21 @@ ASDFighterCharacter::ASDFighterCharacter()
 	PrimaryActorTick.bCanEverTick = true;
 
 	CombatComponent = CreateDefaultSubobject<USDCombatComponent>(TEXT("Combat"));
+
+	// Third-person rig (placeholder until the P3 camera-feel pass decides side-view vs orbit).
+	// Pawn yaw follows the controller so attacks trace where the player looks.
+	bUseControllerRotationYaw = true;
+
+	USpringArmComponent* CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
+	CameraBoom->SetupAttachment(RootComponent);
+	CameraBoom->SetUsingAbsoluteRotation(false);
+	CameraBoom->bUsePawnControlRotation = true;
+	CameraBoom->TargetArmLength = 350.f;
+	CameraBoom->SetRelativeRotation(FRotator(-8.f, 0.f, 0.f));
+
+	UCameraComponent* FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
+	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
+	FollowCamera->bUsePawnControlRotation = false;
 }
 
 void ASDFighterCharacter::BeginPlay()
@@ -31,12 +49,26 @@ void ASDFighterCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 		return;
 	}
 
-	// Scaffold bindings (keyboard). Replaced by Enhanced Input actions/IMC in P3.
+	// Scaffold bindings (keyboard). Enhanced Input data-asset IMC migration is the
+	// documented follow-up; these legacy binds are BaseInput.ini-standard and safe.
 	PlayerInputComponent->BindKey(EKeys::J, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::OnAttackLight);
 	PlayerInputComponent->BindKey(EKeys::K, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::OnAttackHeavy);
 	PlayerInputComponent->BindKey(EKeys::L, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::OnBlockStarted);
 	PlayerInputComponent->BindKey(EKeys::L, EInputEvent::IE_Released, this, &ASDFighterCharacter::OnBlockEnded);
 	PlayerInputComponent->BindKey(EKeys::LeftShift, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::OnDodge);
+
+	// Locomotion + look (axis names match BaseInput.ini: WASD + mouse).
+	PlayerInputComponent->BindAxis(TEXT("MoveForward"), this, &ASDFighterCharacter::OnMoveForward);
+	PlayerInputComponent->BindAxis(TEXT("MoveRight"), this, &ASDFighterCharacter::OnMoveRight);
+	PlayerInputComponent->BindAxis(TEXT("Turn"), this, &ASDFighterCharacter::OnTurn);
+	PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &ASDFighterCharacter::OnLookUp);
+
+	// Gamepad parity (defaults; rebinding UI lands with the P6 options screen).
+	PlayerInputComponent->BindKey(EKeys::Gamepad_FaceButton_Bottom, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::OnAttackLight);   // Cross / A
+	PlayerInputComponent->BindKey(EKeys::Gamepad_FaceButton_Left, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::OnAttackHeavy);     // Square / X
+	PlayerInputComponent->BindKey(EKeys::Gamepad_FaceButton_Right, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::OnDodge);          // Circle / B
+	PlayerInputComponent->BindKey(EKeys::Gamepad_RightShoulder, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::OnBlockStarted);      // RB hold
+	PlayerInputComponent->BindKey(EKeys::Gamepad_RightShoulder, EInputEvent::IE_Released, this, &ASDFighterCharacter::OnBlockEnded);
 }
 
 void ASDFighterCharacter::Tick(float DeltaTime)
@@ -206,5 +238,56 @@ void ASDFighterCharacter::OnDodge()
 	if (CombatComponent)
 	{
 		CombatComponent->PlayDodgeClip(DashDir);
+	}
+}
+
+void ASDFighterCharacter::OnMoveForward(float Value)
+{
+	// Walking commits only from neutral states (attack/dodge/hitstun lock locomotion).
+	const ESDCombatState State = GetCombatState();
+	if (Value == 0.f || (State != ESDCombatState::Idle && State != ESDCombatState::Move))
+	{
+		return;
+	}
+
+	if (const AController* C = GetController())
+	{
+		FRotator ControlRot = C->GetControlRotation();
+		ControlRot.Pitch = 0.f;
+		ControlRot.Roll = 0.f;
+		AddMovementInput(FRotationMatrix(ControlRot).GetUnitAxis(EAxis::X), Value);
+	}
+}
+
+void ASDFighterCharacter::OnMoveRight(float Value)
+{
+	const ESDCombatState State = GetCombatState();
+	if (Value == 0.f || (State != ESDCombatState::Idle && State != ESDCombatState::Move))
+	{
+		return;
+	}
+
+	if (const AController* C = GetController())
+	{
+		FRotator ControlRot = C->GetControlRotation();
+		ControlRot.Pitch = 0.f;
+		ControlRot.Roll = 0.f;
+		AddMovementInput(FRotationMatrix(ControlRot).GetUnitAxis(EAxis::Y), Value);
+	}
+}
+
+void ASDFighterCharacter::OnTurn(float Value)
+{
+	if (Value != 0.f)
+	{
+		AddControllerYawInput(Value);
+	}
+}
+
+void ASDFighterCharacter::OnLookUp(float Value)
+{
+	if (Value != 0.f)
+	{
+		AddControllerPitchInput(Value);
 	}
 }

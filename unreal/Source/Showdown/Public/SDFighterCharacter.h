@@ -108,6 +108,12 @@ private:
 	void OnBlockEnded();
 	void OnDodge();
 
+	// Locomotion/look axis handlers (BaseInput.ini names: WASD + mouse).
+	void OnMoveForward(float Value);
+	void OnMoveRight(float Value);
+	void OnTurn(float Value);
+	void OnLookUp(float Value);
+
 	bool CanAct() const;
 	void SetCombatState(ESDCombatState NewState);
 
