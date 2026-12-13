@@ -31,11 +31,11 @@ public:
 	void PerformLightAttack();
 	void PerformHeavyAttack();
 
-	/** Play the hit-reaction clip for a world-space push direction + damage size. */
-	void PlayHitReaction(FVector HitDirectionWorld, float DamageAmount);
+	/** Play the hit-reaction clip for a world-space push direction + damage size. Returns the played clip length (0 if none) so callers can drive clip-accurate hitstun. */
+	float PlayHitReaction(FVector HitDirectionWorld, float DamageAmount);
 
-	/** Play the dodge/dash clip matching the launch direction (world space). */
-	void PlayDodgeClip(FVector DashDirectionWorld);
+	/** Play the dodge/dash clip matching the launch direction (world space). Returns the played clip length (0 if none). */
+	float PlayDodgeClip(FVector DashDirectionWorld);
 
 	/** Play the directional death clip (KO). */
 	void PlayDeathClip(FVector HitDirectionWorld);
@@ -103,8 +103,8 @@ private:
 	/** Resolve + lazily load a catalog clip by key (see SDCombatAnimCatalog). */
 	UAnimSequence* ResolveClip(const FString& Key);
 
-	/** Play a clip on the owner's skeletal mesh through CombatSlotName. */
-	void PlayOnMesh(UAnimSequence* Clip);
+	/** Play a clip on the owner's skeletal mesh through CombatSlotName; returns its length (0 if none). */
+	float PlayOnMesh(UAnimSequence* Clip);
 
 	/** Map a world push direction onto Front/Back/Left/Right in owner space. */
 	FString DirectionKey(FVector WorldDir) const;

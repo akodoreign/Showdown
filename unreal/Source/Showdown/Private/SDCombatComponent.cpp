@@ -182,16 +182,17 @@ UAnimSequence* USDCombatComponent::ResolveClip(const FString& Key)
 	return Clip;
 }
 
-void USDCombatComponent::PlayOnMesh(UAnimSequence* Clip)
+float USDCombatComponent::PlayOnMesh(UAnimSequence* Clip)
 {
 	if (!Clip)
 	{
-		return;
+		return 0.f;
 	}
+
 	AActor* Owner = GetOwner();
 	if (!Owner)
 	{
-		return;
+		return 0.f;
 	}
 	if (USkeletalMeshComponent* Mesh = Owner->FindComponentByClass<USkeletalMeshComponent>())
 	{
@@ -205,6 +206,7 @@ void USDCombatComponent::PlayOnMesh(UAnimSequence* Clip)
 			UE_LOG(LogTemp, Verbose, TEXT("SDCombat: no anim instance on %s yet; clip skipped"), *Owner->GetName());
 		}
 	}
+	return Clip->GetPlayLength();
 }
 
 FString USDCombatComponent::DirectionKey(FVector WorldDir) const
@@ -243,7 +245,7 @@ TArray<FString> USDCombatComponent::WeightChain(ESDHitWeight Weight)
 	}
 }
 
-void USDCombatComponent::PlayHitReaction(FVector HitDirectionWorld, float DamageAmount)
+float USDCombatComponent::PlayHitReaction(FVector HitDirectionWorld, float DamageAmount)
 {
 	const ESDHitWeight Weight = DamageAmount >= HeavyHitThreshold ? ESDHitWeight::Heavy
 		: (DamageAmount >= MediumHitThreshold ? ESDHitWeight::Medium : ESDHitWeight::Light);
@@ -262,12 +264,12 @@ void USDCombatComponent::PlayHitReaction(FVector HitDirectionWorld, float Damage
 	{
 		Clip = ResolveClip(TEXT("HitReact_Front_Lgt"));
 	}
-	PlayOnMesh(Clip);
+	return PlayOnMesh(Clip);
 }
 
-void USDCombatComponent::PlayDodgeClip(FVector DashDirectionWorld)
+float USDCombatComponent::PlayDodgeClip(FVector DashDirectionWorld)
 {
-	PlayOnMesh(ResolveClip(FString::Printf(TEXT("Dash_%s"), *DirectionKey(DashDirectionWorld))));
+	return PlayOnMesh(ResolveClip(FString::Printf(TEXT("Dash_%s"), *DirectionKey(DashDirectionWorld))));
 }
 
 void USDCombatComponent::PlayDeathClip(FVector HitDirectionWorld)

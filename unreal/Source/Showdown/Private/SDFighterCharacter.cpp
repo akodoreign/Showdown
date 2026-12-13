@@ -149,11 +149,19 @@ float ASDFighterCharacter::TakeDamage(float DamageAmount, struct FDamageEvent co
 	else if (!bBlocked)
 	{
 		SetCombatState(ESDCombatState::HitReaction);
-		RecoveryEndsAtTime = GetWorld()->GetTimeSeconds() + HitRecoverySeconds;
+		// Clip-driven hitstun: lock out for the reaction animation's real length
+		// (headless audit 2026-12-13: 0.7–1.33 s across the catalog); the tuning
+		// constant is only the fallback when no clip resolves.
+		float LockSeconds = HitRecoverySeconds;
 		if (CombatComponent)
 		{
-			CombatComponent->PlayHitReaction(PushDir, ActualDamage);
+			const float ClipLen = CombatComponent->PlayHitReaction(PushDir, ActualDamage);
+			if (ClipLen > 0.f)
+			{
+				LockSeconds = ClipLen;
+			}
 		}
+		RecoveryEndsAtTime = GetWorld()->GetTimeSeconds() + LockSeconds;
 	}
 
 	return ActualDamage;
@@ -234,7 +242,6 @@ void ASDFighterCharacter::OnDodge()
 	}
 
 	SetCombatState(ESDCombatState::Dodge);
-	RecoveryEndsAtTime = GetWorld()->GetTimeSeconds() + DodgeRecoverySeconds;
 
 	// Dash where the fighter is already moving; back-dash when standing still.
 	// The clip direction matches the launch direction via DirectionKey().
@@ -243,10 +250,18 @@ void ASDFighterCharacter::OnDodge()
 	const FVector DashDir = Velocity2D.Size() > 50.f ? Velocity2D.GetSafeNormal() : -GetActorForwardVector();
 
 	LaunchCharacter(DashDir * DodgeImpulseSpeed, /*bXYOverride*/ true, /*bZOverride*/ false);
+
+	// Clip-driven dodge lockout (audit: dash clips ~0.93–1.0 s vs the old fixed 0.5 s).
+	float LockSeconds = DodgeRecoverySeconds;
 	if (CombatComponent)
 	{
-		CombatComponent->PlayDodgeClip(DashDir);
+		const float ClipLen = CombatComponent->PlayDodgeClip(DashDir);
+		if (ClipLen > 0.f)
+		{
+			LockSeconds = ClipLen;
+		}
 	}
+	RecoveryEndsAtTime = GetWorld()->GetTimeSeconds() + LockSeconds;
 }
 
 void ASDFighterCharacter::OnMoveForward(float Value)
