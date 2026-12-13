@@ -6,6 +6,7 @@
 #include "Engine/DamageEvents.h"
 #include "Engine/World.h"
 #include "GameFramework/DamageType.h"
+#include "Kismet/GameplayStatics.h"
 #include "SDFighterCharacter.h"
 
 namespace SDCombatAnimCatalog
@@ -83,13 +84,59 @@ bool USDCombatComponent::TraceAndApplyDamage(float Damage, float Cooldown)
 		{
 			// ShotDirection = travel direction (attacker -> victim), which is the reaction push direction.
 			FPointDamageEvent DamageEvent(Damage, Hit, Direction, UDamageType::StaticClass());
+			const bool bTargetBlocking = Target->GetCombatState() == ESDCombatState::Block;
 			Target->TakeDamage(Damage, DamageEvent, Owner->GetInstigatorController(), Owner);
+
+			// Knockback away from the hit: halved through block, skipped on a KO'd target (death clip owns its motion).
+			if (Target->GetCombatState() != ESDCombatState::KO)
+			{
+				const float Scale = bTargetBlocking ? 0.5f : 1.f;
+				Target->LaunchCharacter(Direction * KnockbackImpulseSpeed * Scale, /*bXYOverride*/ true, /*bZOverride*/ false);
+			}
+
+			// Hit-stop on clean connects only — blocked hits keep full time flow.
+			if (bHitStopEnabled && !bTargetBlocking)
+			{
+				TriggerHitStop(World);
+			}
+
 			OnAttackHit.Broadcast(Target, Hit.ImpactPoint);
 			return true;
 		}
 	}
 
 	return false;
+}
+
+void USDCombatComponent::TriggerHitStop(UWorld* World)
+{
+	// Re-entrant hits keep the original freeze (the first pending restore wins).
+	if (!World || bHitStopActive)
+	{
+		return;
+	}
+
+	bHitStopActive = true;
+	const float PreviousDilation = UGameplayStatics::GetGlobalTimeDilation(World);
+	TWeakObjectPtr<UWorld> WeakWorld(World);
+	TWeakObjectPtr<USDCombatComponent> WeakSelf(this);
+
+	World->GetTimerManager().SetTimer(
+		HitStopTimerHandle,
+		[WeakSelf, WeakWorld, PreviousDilation]()
+		{
+			if (USDCombatComponent* Self = WeakSelf.Get())
+			{
+				Self->bHitStopActive = false;
+			}
+			if (UWorld* WorldToRestore = WeakWorld.Get())
+			{
+				UGameplayStatics::SetGlobalTimeDilation(WorldToRestore, PreviousDilation);
+			}
+		},
+		HitStopDuration, /*bLoop*/ false);
+
+	UGameplayStatics::SetGlobalTimeDilation(World, HitStopScale);
 }
 
 UAnimSequence* USDCombatComponent::ResolveClip(const FString& Key)

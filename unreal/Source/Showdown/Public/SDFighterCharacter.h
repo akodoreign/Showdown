@@ -79,6 +79,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Tuning")
 	float HitRecoverySeconds = 0.6f;
 
+	/** Damage multiplier while Blocking (no stagger/reaction through block). */
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Tuning")
+	float BlockDamageMultiplier = 0.25f;
+
 	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Tuning")
 	float DodgeImpulseSpeed = 650.f;
 

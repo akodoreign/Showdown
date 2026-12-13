@@ -57,12 +57,16 @@ void ASDFighterCharacter::Tick(float DeltaTime)
 float ASDFighterCharacter::TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent,
 	AController* EventInstigator, class AActor* DamageCauser)
 {
-	const float ActualDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
+	const float RawDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 
-	if (ActualDamage <= 0.f || CombatState == ESDCombatState::KO)
+	if (RawDamage <= 0.f || CombatState == ESDCombatState::KO)
 	{
-		return ActualDamage;
+		return RawDamage;
 	}
+
+	// Blocking absorbs most damage and negates the stagger/reaction (fighting-game norm).
+	const bool bBlocked = CombatState == ESDCombatState::Block;
+	const float ActualDamage = bBlocked ? RawDamage * BlockDamageMultiplier : RawDamage;
 
 	Health = FMath::Max(0.f, Health - ActualDamage);
 	OnHealthChanged.Broadcast(Health, ActualDamage);
@@ -102,7 +106,7 @@ float ASDFighterCharacter::TakeDamage(float DamageAmount, struct FDamageEvent co
 			Move->DisableMovement();
 		}
 	}
-	else
+	else if (!bBlocked)
 	{
 		SetCombatState(ESDCombatState::HitReaction);
 		RecoveryEndsAtTime = GetWorld()->GetTimeSeconds() + HitRecoverySeconds;

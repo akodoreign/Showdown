@@ -2,9 +2,11 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Engine/TimerHandle.h"
 #include "SDCombatComponent.generated.h"
 
 class UAnimSequence;
+class UWorld;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnSDAttackHit, AActor*, HitTarget, FVector, ImpactPoint);
 
@@ -58,6 +60,20 @@ public:
 	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat")
 	float HeavyCooldown = 0.7f;
 
+	/** Horizontal launch applied to a hit target (halved through block). */
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat")
+	float KnockbackImpulseSpeed = 220.f;
+
+	/** Brief global time-dilation freeze on clean connects. */
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat")
+	bool bHitStopEnabled = true;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat", meta = (ClampMin = "0.01", ClampMax = "1.0"))
+	float HitStopScale = 0.05f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat", meta = (ClampMin = "0.01", ClampMax = "0.3"))
+	float HitStopDuration = 0.06f;
+
 	/** Slot node name in the active AnimBP that combat clips blend through. */
 	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat|Anim")
 	FName CombatSlotName = TEXT("DefaultSlot");
@@ -87,6 +103,12 @@ private:
 
 	/** Weight chain used for fallbacks (e.g. side/back have no Heavy clips). */
 	static TArray<FString> WeightChain(ESDHitWeight Weight);
+
+	/** Brief global time-dilation freeze on clean connects (no-op while one is pending). */
+	void TriggerHitStop(UWorld* World);
+
+	FTimerHandle HitStopTimerHandle;
+	bool bHitStopActive = false;
 
 	// GC-tracked cache of resolved clips.
 	UPROPERTY()
