@@ -5,6 +5,7 @@
 	"Modules": [
 		{
 			"Name": "Showdown",
+			"Type": "Runtime",
 			"LoadingPhase": "Default"
 		}
 	],
