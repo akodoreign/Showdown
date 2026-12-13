@@ -16,8 +16,10 @@ Full-remake roadmap. Ground rules (README): inspiration only, no copying, Unreal
 - UBT holds one engine-wide mutex: queue behind other projects' builds, never kill them.
 - Headless editor scripting in 5.9: `EditorLevelLibrary` is deprecated — use `LevelEditorSubsystem` (`new_level("/Game/Maps/X")` needs the full content path) + `EditorActorSubsystem.spawn_actor_from_class`. Run with `UnrealEditor-Cmd.exe <uproject> -run=pythonscript -script=<file> -unattended -nosplash`.
 
-## P2 — Blockout Arena + Placeholder Fighters
-- [ ] First real map `SD_Arena`: Quixel/Fab ground + SkyLight + Lumen; stage boundary volumes
+## P2 — Blockout Arena + Placeholder Fighters  *(in progress)*
+- [x] First map `SD_Arena` (blockout): floor, 4 boundary walls, sun + SkyAtmosphere + SkyLight + height fog, PP volume, two PlayerStarts facing each other — built headlessly, all elements verified serialized in the .umap; set as default map
+- [ ] Quixel/Fab surface materials on floor/walls (needs Fab asset acquisition)
+- [ ] Block volumes as stage boundaries (walls are visual blockout for now)
 - [ ] Fighter Blueprint subclasses of `ASDFighterCharacter` using **Manny/Quincy mannequin** meshes (engine content)
 - [ ] AnimBP from `USDFighterAnimInstance`: locomotion blend space (idle/walk/run) authored in Animation Editor with engine starter poses as starting point where licensed, keyframed otherwise
 - [ ] Two-player local setup: second player spawn + camera (side-view fighting cam or 3D orbit — decide by playtest feel)
