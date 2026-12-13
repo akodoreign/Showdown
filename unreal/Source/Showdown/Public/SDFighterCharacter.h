@@ -88,7 +88,7 @@ protected:
 	void OnCombatStateChangedBP(ESDCombatState NewState, ESDCombatState OldState);
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "Showdown|Combat")
-	void OnDamagedBP(float DamageTaken, AActor* Instigator);
+	void OnDamagedBP(float DamageTaken, AActor* DamageInstigator);
 
 private:
 	// Placeholder input handlers; bound to raw keys until the Enhanced Input migration (P3).
