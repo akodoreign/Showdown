@@ -1,0 +1,106 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Character.h"
+#include "SDFighterCharacter.generated.h"
+
+class USDCombatComponent;
+
+/** Core combat state for a fighter. Extended per-move later via montages/AnimBP states. */
+UENUM(BlueprintType)
+enum class ESDCombatState : uint8
+{
+	Idle        UMETA(DisplayName = "Idle"),
+	Move        UMETA(DisplayName = "Move"),
+	Attack      UMETA(DisplayName = "Attack"),
+	Block       UMETA(DisplayName = "Block"),
+	Dodge       UMETA(DisplayName = "Dodge"),
+	HitReaction UMETA(DisplayName = "Hit Reaction"),
+	KO          UMETA(DisplayName = "KO")
+};
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnSDHealthChanged, float, NewHealth, float, DamageTaken);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnSDCombatStateChanged, ESDCombatState, NewState, ESDCombatState, OldState);
+
+/**
+ * Base fighter pawn for the Showdown remake.
+ *
+ * Scaffold-phase design: lightweight C++ state machine + combat component,
+ * with BlueprintImplementableEvent hooks so VFX, montages and per-character
+ * logic live in Blueprints/content, not here. Movement uses the stock
+ * ACharacter movement (walk/jump/crouch) until tuned in P2/P3.
+ */
+UCLASS()
+class SHOWDOWN_API ASDFighterCharacter : public ACharacter
+{
+	GENERATED_BODY()
+
+public:
+	ASDFighterCharacter();
+
+	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+
+protected:
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaTime) override;
+	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent,
+		class AController* EventInstigator, class AActor* DamageCauser) override;
+
+	/** Traces, damage application and attack cooldowns. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Showdown|Combat")
+	TObjectPtr<USDCombatComponent> CombatComponent;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat")
+	float MaxHealth = 100.f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Showdown|Combat")
+	float Health = 100.f;
+
+	// --- Tuning (defaults; per-fighter DataAssets come in P4/P5) ---
+
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Tuning")
+	float LightRecoverySeconds = 0.35f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Tuning")
+	float HeavyRecoverySeconds = 0.6f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Tuning")
+	float DodgeRecoverySeconds = 0.5f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Tuning")
+	float HitRecoverySeconds = 0.6f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Tuning")
+	float DodgeImpulseSpeed = 650.f;
+
+	UPROPERTY(BlueprintAssignable, Category = "Showdown|Combat")
+	FOnSDHealthChanged OnHealthChanged;
+
+	UPROPERTY(BlueprintAssignable, Category = "Showdown|Combat")
+	FOnSDCombatStateChanged OnCombatStateChanged;
+
+	UFUNCTION(BlueprintPure, Category = "Showdown|Combat")
+	ESDCombatState GetCombatState() const { return CombatState; }
+
+	// --- Blueprint hooks (content-side VFX / animation / per-character logic) ---
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Showdown|Combat")
+	void OnCombatStateChangedBP(ESDCombatState NewState, ESDCombatState OldState);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Showdown|Combat")
+	void OnDamagedBP(float DamageTaken, AActor* Instigator);
+
+private:
+	// Placeholder input handlers; bound to raw keys until the Enhanced Input migration (P3).
+	void OnAttackLight();
+	void OnAttackHeavy();
+	void OnBlockStarted();
+	void OnBlockEnded();
+	void OnDodge();
+
+	bool CanAct() const;
+	void SetCombatState(ESDCombatState NewState);
+
+	ESDCombatState CombatState = ESDCombatState::Idle;
+	float RecoveryEndsAtTime = -1.f;
+};

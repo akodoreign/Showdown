@@ -1,0 +1,15 @@
+# --- Unreal Engine generated artifacts (never commit) ---
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+.idea/
+*.VC.db
+*.opendb
+*.sln
+*.suo
+*.user
+*.scss.cache
+
+# Everything else under unreal/ IS tracked, including Content/ (.uasset/.umap).
