@@ -1,0 +1,1417 @@
+{
+  "scope": "Read-only game-bank source reconciliation, not a shipping manifest. One independently re-imported FBX pilot on Control70; neither approval nor runtime coverage.",
+  "bankRevision": "c37c6f3fa2b548d551116cdfcc2ea23048d5a8ee",
+  "manifest": "da597233ea6077f8dde8fbb66f165c8255e7d477a081756cb9c448b893c6bc61",
+  "totals": {
+    "all": {
+      "clips": 68,
+      "records": 1005,
+      "natsuko": 67,
+      "samples": 12040
+    },
+    "verifiedFBX": {
+      "clips": 35,
+      "records": 510,
+      "natsuko": 34,
+      "samples": 4197
+    },
+    "cacheOnly": {
+      "clips": 33,
+      "records": 495,
+      "natsuko": 33,
+      "samples": 7843
+    }
+  },
+  "cacheChecks": "Matched source header including filename, digest, action, fps and frame interval. Checked 60 Hz clock and endpoint, finite array sizes, unique labels, quaternion lengths. The two static poses are reported separately. A cache digest is not proof of FBX bytes. No old target used as input.",
+  "privateInventory": "05fc283b2187d64e90416a78bb6ddd7b986e484fe4bcc1a9ab6d950ad346e152",
+  "pilotAndDeformation": {
+    "pilot": {
+      "folder": "pro-longbow--standing-dodge-left",
+      "source": "06b9e1c5cce8f959e6b94ab1f4d645b4ddc211596a6a67aed8f4a380f68a4b23",
+      "target": "013b0ac50c941471c6b606a69ffba7649f7bf4254309a66df9e78cfbbd9c660d",
+      "priorExtraction": "de2b0f57358d7b4cfb7ee1ed5c81aa2dddcaa34381ea1bf8cf8c70551bd00663",
+      "freshExtraction": "de2b0f57358d7b4cfb7ee1ed5c81aa2dddcaa34381ea1bf8cf8c70551bd00663",
+      "decodedEqual": true,
+      "scripts": {
+        "extract.py": "18d44b2f721830104f2ad99aef3dbae7c49a6e797f289d3428b56ed2ff603e39",
+        "target_binds.py": "7f8b5f948f767df27ce53c14d941448cd23a64f6b52d6bbb909a98399a0b2779",
+        "mixamo_names.py": "d5b3b88cb21a739b2d8c211398b8698a1064bff3eb53b1f9cd577838c8233e3e",
+        "retarget.py": "de91b78dc7ce043514f53522eee9f92eda3941d70be0a1b94a03c6db2149bb75",
+        "retarget-vector.py": "838269c4a667a29612a63b08230051332ecf36e184ba8f80e19d59d1104c89b5",
+        "verify.py": "74ba682e4b8ff51f25379085ce40da4d3dd00e13b5b5143a2d95e67ece08fafb",
+        "smoke.py": "439569e0058adc0e00b88878d3b3ea1149d4b804a6663ebb6861992a50c26a09",
+        "pilot126.py": "d13a78fb09164241bda5a5fdf63cc45b8388e22859d4bf96e898f25b932d93e3"
+      },
+      "blender": "6670c69fbb562c0fd1fae1e35f5413a90781cdf7d44af151ee4c9c3b82a38174",
+      "records": [
+        {
+          "writer": "retarget.py",
+          "sha256": "f05b31d0c1e8b0cf2594731b056a6ef8c6d944836d6b1fcb2bb275a7ec81c7b2",
+          "metrics": {
+            "samples": 59,
+            "quaternionTracks": 65,
+            "maxWorldRotationErrorRad": 9.752020361929024e-07,
+            "maxHipErrorM": 7.639026522454628e-08,
+            "maxAnkleErrorM": 2.6530667307511635e-07
+          }
+        },
+        {
+          "writer": "retarget-vector.py",
+          "sha256": "f05b31d0c1e8b0cf2594731b056a6ef8c6d944836d6b1fcb2bb275a7ec81c7b2",
+          "metrics": {
+            "samples": 59,
+            "quaternionTracks": 65,
+            "maxWorldRotationErrorRad": 9.752020361929024e-07,
+            "maxHipErrorM": 7.639026522454628e-08,
+            "maxAnkleErrorM": 2.6530667307511635e-07
+          }
+        }
+      ],
+      "scope": "Independent scratch-only FBX import, both raw writers, one fresh control. No post-fit, installation, playback or release approval."
+    },
+    "scope": "Offline, union of Reach123 and moved dodge welds; order: sharp bends, weak areas, short edges, long edges. No native or contact claim.",
+    "base": {
+      "count": 59,
+      "activeLocal124": [
+        11,
+        0,
+        0
+      ],
+      "active125": 0,
+      "nearest125": 16.361118660434173,
+      "outsideMask": 8,
+      "unmodifiedHaloIDs": [
+        35503,
+        39173,
+        39822,
+        39877,
+        39963,
+        40925
+      ],
+      "affectedWelds": 1839,
+      "faces": 3939,
+      "edges": 5776,
+      "hinges": 6039,
+      "extraIDs": [
+        32789,
+        33224,
+        34096,
+        35160,
+        36295,
+        36779,
+        37062,
+        37130
+      ],
+      "float": {
+        "raw": {
+          "events": [
+            140,
+            15,
+            3739,
+            32051
+          ],
+          "maxBendDeg": 176.00438717133167,
+          "worstPair": [
+            62622,
+            62624
+          ],
+          "row": 32,
+          "weak": [
+            60651,
+            60661,
+            60663,
+            60664,
+            60665,
+            60672,
+            60679,
+            61364,
+            62010,
+            66168,
+            69677
+          ]
+        },
+        "Driver89": {
+          "events": [
+            238,
+            63,
+            4942,
+            43444
+          ],
+          "maxBendDeg": 174.61912265552016,
+          "worstPair": [
+            56011,
+            56590
+          ],
+          "row": 39,
+          "weak": [
+            55448,
+            56003,
+            56019,
+            56590,
+            57771,
+            61232,
+            61261,
+            61921,
+            62005,
+            62032,
+            62644,
+            63768
+          ],
+          "new": [
+            238,
+            63,
+            3242,
+            28086
+          ]
+        },
+        "Area125": {
+          "events": [
+            230,
+            63,
+            4942,
+            43437
+          ],
+          "maxBendDeg": 174.61912265552016,
+          "worstPair": [
+            56011,
+            56590
+          ],
+          "row": 39,
+          "weak": [
+            55448,
+            56003,
+            56019,
+            56590,
+            57771,
+            61232,
+            61261,
+            61921,
+            62005,
+            62032,
+            62644,
+            63768
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "float32": {
+        "raw": {
+          "events": [
+            140,
+            15,
+            3739,
+            32051
+          ],
+          "maxBendDeg": 176.00096464939085,
+          "worstPair": [
+            62622,
+            62624
+          ],
+          "row": 32,
+          "weak": [
+            60651,
+            60661,
+            60663,
+            60664,
+            60665,
+            60672,
+            60679,
+            61364,
+            62010,
+            66168,
+            69677
+          ]
+        },
+        "Driver89": {
+          "events": [
+            238,
+            63,
+            4942,
+            43445
+          ],
+          "maxBendDeg": 174.6181995433659,
+          "worstPair": [
+            56011,
+            56590
+          ],
+          "row": 39,
+          "weak": [
+            55448,
+            56003,
+            56019,
+            56590,
+            57771,
+            61232,
+            61261,
+            61921,
+            62005,
+            62032,
+            62644,
+            63768
+          ],
+          "new": [
+            238,
+            63,
+            3242,
+            28086
+          ]
+        },
+        "Area125": {
+          "events": [
+            230,
+            63,
+            4942,
+            43438
+          ],
+          "maxBendDeg": 174.6181995433659,
+          "worstPair": [
+            56011,
+            56590
+          ],
+          "row": 39,
+          "weak": [
+            55448,
+            56003,
+            56019,
+            56590,
+            57771,
+            61232,
+            61261,
+            61921,
+            62005,
+            62032,
+            62644,
+            63768
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "dense": {
+      "count": 465,
+      "activeLocal124": [
+        79,
+        0,
+        0
+      ],
+      "active125": 0,
+      "nearest125": 16.233571850189954,
+      "outsideMask": 8,
+      "unmodifiedHaloIDs": [
+        35503,
+        39173,
+        39822,
+        39877,
+        39963,
+        40925
+      ],
+      "affectedWelds": 1839,
+      "faces": 3939,
+      "edges": 5776,
+      "hinges": 6039,
+      "extraIDs": [
+        32789,
+        33224,
+        34096,
+        35160,
+        36295,
+        36779,
+        37062,
+        37130
+      ],
+      "float": {
+        "raw": {
+          "events": [
+            1094,
+            99,
+            29920,
+            252477
+          ],
+          "maxBendDeg": 179.07431698852983,
+          "worstPair": [
+            62622,
+            62624
+          ],
+          "row": 257,
+          "weak": [
+            60651,
+            60661,
+            60663,
+            60664,
+            60665,
+            60671,
+            60672,
+            60679,
+            61364,
+            62010,
+            66168,
+            69677
+          ]
+        },
+        "Driver89": {
+          "events": [
+            1876,
+            504,
+            39294,
+            342303
+          ],
+          "maxBendDeg": 179.2296204685351,
+          "worstPair": [
+            56590,
+            57179
+          ],
+          "row": 310,
+          "weak": [
+            55448,
+            56003,
+            56019,
+            56590,
+            57771,
+            61232,
+            61261,
+            61921,
+            62005,
+            62032,
+            62644,
+            63768
+          ],
+          "new": [
+            1876,
+            504,
+            25750,
+            221567
+          ]
+        },
+        "Area125": {
+          "events": [
+            1825,
+            504,
+            39294,
+            342248
+          ],
+          "maxBendDeg": 179.2296204685351,
+          "worstPair": [
+            56590,
+            57179
+          ],
+          "row": 310,
+          "weak": [
+            55448,
+            56003,
+            56019,
+            56590,
+            57771,
+            61232,
+            61261,
+            61921,
+            62005,
+            62032,
+            62644,
+            63768
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "float32": {
+        "raw": {
+          "events": [
+            1094,
+            99,
+            29918,
+            252477
+          ],
+          "maxBendDeg": 179.07966699959323,
+          "worstPair": [
+            62622,
+            62624
+          ],
+          "row": 257,
+          "weak": [
+            60651,
+            60661,
+            60663,
+            60664,
+            60665,
+            60671,
+            60672,
+            60679,
+            61364,
+            62010,
+            66168,
+            69677
+          ]
+        },
+        "Driver89": {
+          "events": [
+            1876,
+            504,
+            39293,
+            342306
+          ],
+          "maxBendDeg": 179.22663009203677,
+          "worstPair": [
+            56590,
+            57179
+          ],
+          "row": 310,
+          "weak": [
+            55448,
+            56003,
+            56019,
+            56590,
+            57771,
+            61232,
+            61261,
+            61921,
+            62005,
+            62032,
+            62644,
+            63768
+          ],
+          "new": [
+            1876,
+            504,
+            25750,
+            221568
+          ]
+        },
+        "Area125": {
+          "events": [
+            1825,
+            504,
+            39293,
+            342251
+          ],
+          "maxBendDeg": 179.22663009203677,
+          "worstPair": [
+            56590,
+            57179
+          ],
+          "row": 310,
+          "weak": [
+            55448,
+            56003,
+            56019,
+            56590,
+            57771,
+            61232,
+            61261,
+            61921,
+            62005,
+            62032,
+            62644,
+            63768
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "ablationPelvisAxesDouble": {
+    "(56011, 56590)": {
+      "raw": [
+        {
+          "t": 38.75,
+          "bend": 1.3818484011072727,
+          "area": 1.0015706570186116
+        },
+        {
+          "t": 39.0,
+          "bend": 2.0964352705991045,
+          "area": 1.0129306857985965
+        }
+      ],
+      "left": [
+        {
+          "t": 38.75,
+          "bend": 1.3818484011072727,
+          "area": 1.0015706570186116
+        },
+        {
+          "t": 39.0,
+          "bend": 2.0964352705991045,
+          "area": 1.0129306857985965
+        }
+      ],
+      "right": [
+        {
+          "t": 38.75,
+          "bend": 177.83179716428484,
+          "area": 0.10266441098457266
+        },
+        {
+          "t": 39.0,
+          "bend": 174.6191226555051,
+          "area": 0.11783678665919138
+        }
+      ],
+      "both": [
+        {
+          "t": 38.75,
+          "bend": 177.83179716428484,
+          "area": 0.10266441098457266
+        },
+        {
+          "t": 39.0,
+          "bend": 174.6191226555051,
+          "area": 0.11783678665919138
+        }
+      ],
+      "driver": [
+        {
+          "t": 38.75,
+          "bend": 177.83179716429714,
+          "area": 0.10266441098460609
+        },
+        {
+          "t": 39.0,
+          "bend": 174.619122655507,
+          "area": 0.11783678665918212
+        }
+      ]
+    },
+    "(56590, 57179)": {
+      "raw": [
+        {
+          "t": 38.75,
+          "bend": 1.058672360605565,
+          "area": 1.0015706570186116
+        },
+        {
+          "t": 39.0,
+          "bend": 0.3131376376973167,
+          "area": 1.0129306857985965
+        }
+      ],
+      "left": [
+        {
+          "t": 38.75,
+          "bend": 1.058672360605565,
+          "area": 1.0015706570186116
+        },
+        {
+          "t": 39.0,
+          "bend": 0.3131376376973167,
+          "area": 1.0129306857985965
+        }
+      ],
+      "right": [
+        {
+          "t": 38.75,
+          "bend": 179.22962046853274,
+          "area": 0.10266441098457266
+        },
+        {
+          "t": 39.0,
+          "bend": 171.3985693424496,
+          "area": 0.11783678665919138
+        }
+      ],
+      "both": [
+        {
+          "t": 38.75,
+          "bend": 179.22962046853274,
+          "area": 0.10266441098457266
+        },
+        {
+          "t": 39.0,
+          "bend": 171.3985693424496,
+          "area": 0.11783678665919138
+        }
+      ],
+      "driver": [
+        {
+          "t": 38.75,
+          "bend": 179.22962046851808,
+          "area": 0.10266441098460609
+        },
+        {
+          "t": 39.0,
+          "bend": 171.3985693424525,
+          "area": 0.11783678665918212
+        }
+      ]
+    }
+  },
+  "privateFiles": {
+    "authoring126.py": "15fb9dd949596c3f3312c680dea4b1f742d07ca8f945c2b4c4e0d3d7bbf6c5a0",
+    "cached126.py": "9a71f62949a80991e781b24c2aa3b484b2c1b5214837097877a05dccf43d7040",
+    "pilot126.py": "d13a78fb09164241bda5a5fdf63cc45b8388e22859d4bf96e898f25b932d93e3",
+    "combined126.py": "d72a353d4909cf39e56a93c9e3c8dd2f98b4b45796f89e3439630418c5bfc667",
+    "dodge126.py": "4175671fd044241406415641d166424cb1bf8bdef67b531d7bd12ea9967443ce",
+    "parts126.py": "a9323e489a5ae42c21fde63800198c5af1f3b040f20b7c1053137441e1f63e0a",
+    "sections126.png": "6c0c2b419230565def9aaa6759e0839cd96d68614a89d501ed250a4f8ca48f35",
+    "combined126.json": "76a5fbfa0424505bac252cbf113cc11bb6b0e583966c55b9adc4e57359f9c41e",
+    "parts126.json": "0d85238a037c83716533b4bf017600816befcd45d1232bbae8b2ea475f6e393c"
+  },
+  "items": [
+    {
+      "folder": "2hand-idle",
+      "source": "e49e2d7425334129f4acbc41c99c272cdc742c18101fdf5cad6de415b364d970",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "9f712a5b6c07892bbfce0ffdcc2c5f4efbbbf07783e57c093c2c4a203ac9b136",
+      "joints": 65,
+      "samples": 287,
+      "static": false
+    },
+    {
+      "folder": "angry",
+      "source": "585aa251276cbdee8ef07fac32461dec7138558e82b1708c23c7c9bf0c63cedc",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "4aaa9a3dab4c0ad901165241eddd6c5c5bf0d37349e70468fecdacaf1f10a0b2",
+      "joints": 65,
+      "samples": 1151,
+      "static": false
+    },
+    {
+      "folder": "arm-stretching",
+      "source": "4c257147559235036d58b65517f216fd782267e577a4f556538e91cc40b7aa09",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "1114f18d13c72d35e2c02529fa67ea0963dac9d07ccc53037ff0ca1d35e56de5",
+      "joints": 65,
+      "samples": 533,
+      "static": false
+    },
+    {
+      "folder": "big-side-hit",
+      "source": "3c38ea8cd7fa86da73e8ad1ce44ebc2c0d3fa63d92ce5b5d26e3014003d69fff",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "14a8d511b4f20b36b60b0799c426b52cf1b1224c598f70b45247ecc67b939852",
+      "joints": 65,
+      "samples": 89,
+      "static": false
+    },
+    {
+      "folder": "boxing",
+      "source": "adca1c77c3dad7c1101823e2475d3b59fef7f1364e3f25e5446872c273636b62",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "9c0e93f01b134e375217fe45f049e7666c7d8c98ac5cf9d82e2d7227e73929f7",
+      "joints": 65,
+      "samples": 105,
+      "static": false
+    },
+    {
+      "folder": "capoeira",
+      "source": "447d8c21fccdff8810fa643e510dfc565419c1e0b6557791d4efcebbfff94f5c",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "278d13e12d7306ede71621d8ed436ce0ff5fbe3d8dd81e190552b2ea658d6a27",
+      "joints": 65,
+      "samples": 207,
+      "static": false
+    },
+    {
+      "folder": "capoeira--au",
+      "source": "a9d73cf43450ea066ac8604d5d7ff18f29e0eb9772c5c3fc0bbffff0ce40c2a2",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "0198481beab3e2dd400c94f3173b5eddf6090276e8a87d339febc443f4552702",
+      "joints": 65,
+      "samples": 175,
+      "static": false
+    },
+    {
+      "folder": "defeated",
+      "source": "bfecf75bb2afcb7d441a6235b3758728b9a4939f8df8cc85651a05cbd95dfef4",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "88169e47d99bd8efc062f44b4dae00e23bea72aab0c57e01d159f6a9adcb461d",
+      "joints": 65,
+      "samples": 405,
+      "static": false
+    },
+    {
+      "folder": "disappointed",
+      "source": "0b7efc5afdd4de622fbcbf0825d071d6b80bc37686c1f0452708a4d64efa8cde",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "ab219e3e755ad2890beecdcad213fb747370c5a58063a57cfa707e2792ddee91",
+      "joints": 65,
+      "samples": 253,
+      "static": false
+    },
+    {
+      "folder": "downloads--boxing-1-978fbe6d93",
+      "source": "978fbe6d9388f524271747bd5b6ca9a31143b8701245ce7f10a209a200c8130b",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "cc9cd0f151ca57f595f3c86692b7347be957824cdf71a2c03dcb93f8a1e206c6",
+      "joints": 65,
+      "samples": 133,
+      "static": false
+    },
+    {
+      "folder": "downloads--humanf-talk01-c52ef25486",
+      "source": "c52ef25486d7f0f67686c069f5642c434463203a9b340cf8d8458a24aaf96d28",
+      "originalBytesVerified": true,
+      "actorRecords": 6,
+      "includesNatsuko": true,
+      "extraction": "cbad40c8ab58826162c4377d5fb127832892199a9824d72dfd5195b98202891f",
+      "joints": 56,
+      "samples": 137,
+      "static": false
+    },
+    {
+      "folder": "downloads--humanm-talk01-0d9add69c8",
+      "source": "0d9add69c8418d5fc9d4d55f720c6eb3b67d28235037d5ab68d28682a5a7f59b",
+      "originalBytesVerified": true,
+      "actorRecords": 9,
+      "includesNatsuko": false,
+      "extraction": "77c19562579d216c28c64c9bc097f3e88cab5c7c09932eb25442c36163329751",
+      "joints": 56,
+      "samples": 137,
+      "static": false
+    },
+    {
+      "folder": "downloads--kicking-1a57d8c175",
+      "source": "1a57d8c17515f0edd67f2d9fabbf2906c29d13345cadf5b3f3f42f33f102e4e9",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "7fc676dfbda46de0b911070281050043a447dcaaa2bfdd9c4be2303a2891377f",
+      "joints": 65,
+      "samples": 131,
+      "static": false
+    },
+    {
+      "folder": "downloads--kicking-2-97f5df12d5",
+      "source": "97f5df12d5b430332c5c60c5ad793ea96dd967d34968898a9d00bf2844b476e0",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "87d3f2b2e030b910c5943e21ca2aa4befe4119ea3c3744e1215d99019986dce4",
+      "joints": 65,
+      "samples": 97,
+      "static": false
+    },
+    {
+      "folder": "downloads--leg-sweep-1e185c8609",
+      "source": "1e185c8609c1906af50d61f57f568093cc7ed0fd72e38b4c1558e1bc5a0e4547",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "c3c07f872356f0b587ab117fd5e7c1f4308f6de1fd0009c09b13b5143393fae3",
+      "joints": 65,
+      "samples": 135,
+      "static": false
+    },
+    {
+      "folder": "downloads--running-dive-roll-b46b9a1f49",
+      "source": "b46b9a1f4951ddcfdb346c378a75cc96297b5f72fed1704cbc3124129346aec3",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "ff16c614dfa16ed8736a67e1ef9bbf6995c1fca4b490f73276fa13b56787240f",
+      "joints": 65,
+      "samples": 125,
+      "static": false
+    },
+    {
+      "folder": "downloads--standing-taunt-chest-thump-365d5fda37",
+      "source": "365d5fda37c71920975e8d594248e8e83cdee4caf857bcc818ee1b70eee8aca1",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "f716bb539e653e506de4f51bf14bb354b577d8352d7076690e58127451db93ec",
+      "joints": 65,
+      "samples": 171,
+      "static": false
+    },
+    {
+      "folder": "fall-flat",
+      "source": "30534f4845c413b318f95c4862a5cb79322b060431e390b8b37148732f27307a",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "96a34008376fc2363f0cc96a6c64cddb4b469de1e2df844648474ea4c73b0843",
+      "joints": 65,
+      "samples": 153,
+      "static": false
+    },
+    {
+      "folder": "falling",
+      "source": "aa75ea0d892420085635369be85f133aea75cc2d7d1bcd3aa76801d520cc7bf3",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "11eba22b0d007c0e55fe52f1ad69c4aee9d7bebcaeebe475f1a83d2ad30f9196",
+      "joints": 65,
+      "samples": 683,
+      "static": false
+    },
+    {
+      "folder": "female-laying-pose",
+      "source": "9a72240b8bc7167baa1b77c89a0c9b7314b4de1f8dd87bdd33ba5bf830ef9e46",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "1c5ef6c37461ee9f9644668adc43ea27dd7f003bd2721490b9994340ab0802e7",
+      "joints": 65,
+      "samples": 3,
+      "static": true
+    },
+    {
+      "folder": "fighting-idle",
+      "source": "a42c14673c53e45b688f544aa030d9bca0f1496f64883842c7a3e8ad815fc3e6",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "601a32a41a44786108b349da7dc4d6dc0efcf2e6b77ac70ad173e973ecdd150e",
+      "joints": 65,
+      "samples": 199,
+      "static": false
+    },
+    {
+      "folder": "great-sword--great-sword-attack",
+      "source": "4fd16f61ae5c7fadd7aad0f12f4620fd9f88c7d96b74c3be5d66f131d5e16890",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "bbc94f55298ffa55032ac88ee5dda8e2d90050352c122ff7c990f385f544e533",
+      "joints": 65,
+      "samples": 73,
+      "static": false
+    },
+    {
+      "folder": "great-sword--great-sword-blocking",
+      "source": "717a733b81dcb26c83828e67ea10872aded7d8d9c8d0cf67ead437f587925b03",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "9c57739dae93248025678339936204129c0692490a8a985f627ed7210a9c6d41",
+      "joints": 65,
+      "samples": 31,
+      "static": false
+    },
+    {
+      "folder": "great-sword--great-sword-blocking-2",
+      "source": "6fd8a0e42cae8aae73bb656d86994a67f14de2a316d740ee1fb37076af6851eb",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "71f3e617b458740aef2c0aefe6fce4e38c2eb5310d52b1cc014073b144170c1d",
+      "joints": 65,
+      "samples": 59,
+      "static": false
+    },
+    {
+      "folder": "great-sword--great-sword-blocking-3",
+      "source": "66e6bca2f5758be6ffc60232a485c3341b48f094ec4e8e36f24b04a66d0cd4e6",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "ac6af97324fad636ec1bf855ecd7b0a0ab9d08133e4324d2c466671f8df478e6",
+      "joints": 65,
+      "samples": 31,
+      "static": false
+    },
+    {
+      "folder": "great-sword--great-sword-idle",
+      "source": "34a3f0c4d4a4ee55f87020bad88a369ad5c974c2c3a29b4e26a19ae5c45dbae4",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "d5babdafc45031aadb110f04b22a70da5933611271d47b755e3642139935dfeb",
+      "joints": 65,
+      "samples": 121,
+      "static": false
+    },
+    {
+      "folder": "great-sword--great-sword-run-2",
+      "source": "66d8c24ebf3504648a2b39ef72c6a2b653c11cf2565263f518ed57bf0d7bc3a8",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "cbacf3f4fb69ca4fc9d11ad562c5086effc954363f03ac807c315d029d1194bd",
+      "joints": 65,
+      "samples": 37,
+      "static": false
+    },
+    {
+      "folder": "great-sword--great-sword-slash",
+      "source": "2c41f708d232488f77cd0c72cc43066c3d3974bebf621ce3380fca944f1450c9",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "95b670bd05b4a59d726061de8da8b0cada55dd88ad8b60da724da146e231c934",
+      "joints": 65,
+      "samples": 77,
+      "static": false
+    },
+    {
+      "folder": "great-sword--great-sword-slash-2",
+      "source": "486fae7441324f460418f3bd06b1281e60ed74dbaeb69e398d280313c654be5b",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "01c4daf1335ee9f60a5fc11e8e5df6720dbd0b4a57885a92fc87242dcd6a937d",
+      "joints": 65,
+      "samples": 213,
+      "static": false
+    },
+    {
+      "folder": "great-sword--great-sword-slash-5",
+      "source": "97b165de455346c69e27188f24a64af65daa0deeb16fa6ca26d905d8f99845d1",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "2760cfbb0b02a98e0b8a6b4d37a9848d6758f3e85eeda7fbc658e644c56501f3",
+      "joints": 65,
+      "samples": 87,
+      "static": false
+    },
+    {
+      "folder": "great-sword--great-sword-strafe",
+      "source": "dfa4544484d1b041162035e3cf05d747bafce734e798182eea1446745219ef19",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "6615c1e8f728ffaa52bea92a9edfd68f15813c6a5ca8849610840379e08f1f3b",
+      "joints": 65,
+      "samples": 67,
+      "static": false
+    },
+    {
+      "folder": "great-sword--great-sword-strafe-2",
+      "source": "42e27ddbb3ca88e7ec69c2f8f7d63fb22086379eb477824c61558fdb2a115a2a",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "ed3e61c5e496d50cf5e3c094860605ab1e9f0bbe6245ea436468640a043f2778",
+      "joints": 65,
+      "samples": 71,
+      "static": false
+    },
+    {
+      "folder": "great-sword--great-sword-walk",
+      "source": "bbbebf93645a53ccf8187a2ed8d9cc3c941ef685716e2adda1232a57e3c50e35",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "59d15d3d9302b08ee7749856b4c16f80ff862d8ffc0984bda47f5feb955ee41e",
+      "joints": 65,
+      "samples": 83,
+      "static": false
+    },
+    {
+      "folder": "great-sword--great-sword-walk-2",
+      "source": "275258f95ef02245f6236df83edf7b087d022c9c506574d333e72172802e102b",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "4c106141a9fa502b04bafaa4d2f79c4cc80b4153ef86a03f8609c8f6eca34dbb",
+      "joints": 65,
+      "samples": 79,
+      "static": false
+    },
+    {
+      "folder": "great-sword--two-handed-sword-death",
+      "source": "1cacbdf500b20171877eb1cc70342e1de41fba9b2ef4f8b73a0e6980f84b3e16",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "86909e832047f764c7e0b0ee2947d5b1a22ff1de881e2c89c2846f61f5e03a77",
+      "joints": 65,
+      "samples": 145,
+      "static": false
+    },
+    {
+      "folder": "great-sword--two-handed-sword-death-2",
+      "source": "0dfffe69d99ea0bab33042e95561e09b5cb340e1e5ced04afb41490828b08db1",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "afc66d102269ce2fabd39f6dc2d6b295a0f00a9faa0dc271843604c99b3f5d37",
+      "joints": 65,
+      "samples": 151,
+      "static": false
+    },
+    {
+      "folder": "kick-to-the-groin",
+      "source": "65ea0ab6fc176916d0069a0dd6025adb735cfd199bb06676c8e250ec7a139882",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "00a161aa344b85722137c15e27db8fef86797722e5069c9071705ba80e45c2c0",
+      "joints": 65,
+      "samples": 175,
+      "static": false
+    },
+    {
+      "folder": "kiss",
+      "source": "9ad50df9f615d6bdc007c3f555ec4ea5fc7a6abcd8d645d6d19a43a252778f49",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "3d5bb4e05dac2e04db945152033915d27751a1851f353dc477444c9bf59594e3",
+      "joints": 65,
+      "samples": 425,
+      "static": false
+    },
+    {
+      "folder": "knife-idle",
+      "source": "77e3d153108e987e5bffdf6dd507e2eb3cead36b0f7db556f0aadc60351e1f6e",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "4512cb4f73f74f5067ff025a1c72d8263cf97dcb63da53bd2b7935cd067d7fa4",
+      "joints": 65,
+      "samples": 269,
+      "static": false
+    },
+    {
+      "folder": "laying-breathless",
+      "source": "edd8f3ee9695d158ae079dd5cd1a5350cef1ddae34b8af90f095c54efb05360d",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "0fef96d0ffc1e6a6468287fa3f169191361db279049033e8acbb839fdfc06164",
+      "joints": 65,
+      "samples": 51,
+      "static": false
+    },
+    {
+      "folder": "lead-jab-1",
+      "source": "1b2ef692b7cf4863d75c3e531a523f175f99c50eec12d2f924a120d27637b42b",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "9df20a820edb2648dc502be00fcd23f2e6d283e48dadd12b9b82f62f35471a8d",
+      "joints": 65,
+      "samples": 111,
+      "static": false
+    },
+    {
+      "folder": "lite-magic--standing-1h-magic-attack-01",
+      "source": "1448fd5f9a05bf408cd8ed9c29fee817f68a959c0acd73f29ed1ba9796170210",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "f4bbb0c50cbd1253db67ae9f7fc18e812cd3bb4cd4d75e7d8a94ea1931d4b37e",
+      "joints": 65,
+      "samples": 139,
+      "static": false
+    },
+    {
+      "folder": "lite-magic--standing-react-death-backward",
+      "source": "b16ffcd836ad4290b0d4ae18c408718daf23b1e45c26b29e668760682cde895b",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "6362be12e2133efda5a4d3056cc4b0d2be33213faeeff75c478f58fec79d4826",
+      "joints": 65,
+      "samples": 213,
+      "static": false
+    },
+    {
+      "folder": "male-laying-pose",
+      "source": "77052b3a9b6dc7858a62567c6ab77852172374ee96148b9b63f8500cc76a002e",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "51677b84fea411cc249636f3062a3b106e1282248576222d7c8c0e2b2bf93b12",
+      "joints": 65,
+      "samples": 3,
+      "static": true
+    },
+    {
+      "folder": "mma-kick",
+      "source": "03e0612dc8109c21afd61f68128c1f771a4685c92370cf7aa66a15f41ea0595b",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "9f4e37abeee677eccbfb1eaa09fa3325f7522de3aa63600667804b8032c99949",
+      "joints": 65,
+      "samples": 97,
+      "static": false
+    },
+    {
+      "folder": "old-man-idle",
+      "source": "a9db649495fa90a5cf74308ad323526e972863a084f670d56efe2a347a3b8cad",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "a95ac93e9cccf4100985bbbfa3731945028407245174a11b7966471497d91271",
+      "joints": 65,
+      "samples": 731,
+      "static": false
+    },
+    {
+      "folder": "one-hand-sword-combo",
+      "source": "3f7ea043c4e6abee4a50e059732e288af2100330329eb7bab9252d2577205a0b",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "7bbaa1d0526cc440b511e58727fa7a5944195a62f08dcbc503c545c361b1a17e",
+      "joints": 65,
+      "samples": 273,
+      "static": false
+    },
+    {
+      "folder": "pointing-forward",
+      "source": "913682f358cea7af0e1c8ae98cd0b6458f7eebfb021d833a62a2b03a6890f4c1",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "2d184b3e6ab7341899de26467c585587ad8587458410419b4b65816f7a372445",
+      "joints": 65,
+      "samples": 283,
+      "static": false
+    },
+    {
+      "folder": "pro-longbow--standing-aim-recoil",
+      "source": "acbbb74a7e01580fa4f829a808dcb8bbc33d0aafa6b1f646c73bb428f116bb52",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "39d98e04f649079fe5aaa2ea414567b93cb99652049ce22b57507af4ec7cdfd3",
+      "joints": 65,
+      "samples": 43,
+      "static": false
+    },
+    {
+      "folder": "pro-longbow--standing-death-backward-01",
+      "source": "02cc094cecffbb2de8fe116b9f6549aaf7e1c9f39a4e272cd9e8e7eb95079d20",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "c747c6d32f7259e4e7ee2d615646d12e51f915950649c838209bfb9fedd00e10",
+      "joints": 65,
+      "samples": 185,
+      "static": false
+    },
+    {
+      "folder": "pro-longbow--standing-death-forward-01",
+      "source": "d6c8593fe227a06bfc59e9c01cb748a5c7b612696e7542f6f0700c5d40e7d737",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "2835ff68916a81a59cd1925fdc8a2f3ea2fca2521164c801bc39b3a4d6cc1453",
+      "joints": 65,
+      "samples": 191,
+      "static": false
+    },
+    {
+      "folder": "pro-longbow--standing-dodge-left",
+      "source": "06b9e1c5cce8f959e6b94ab1f4d645b4ddc211596a6a67aed8f4a380f68a4b23",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "de2b0f57358d7b4cfb7ee1ed5c81aa2dddcaa34381ea1bf8cf8c70551bd00663",
+      "joints": 65,
+      "samples": 59,
+      "static": false
+    },
+    {
+      "folder": "pro-longbow--standing-dodge-right",
+      "source": "96e08fc7f216bbac0c28911bbf55408baaf875352ec00879cf6f66b158a2f941",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "8464ff959413ff1927b4da779a87c6f16b74c08077f7a69383e7326d3de0463c",
+      "joints": 65,
+      "samples": 59,
+      "static": false
+    },
+    {
+      "folder": "pro-sword-and-shield--sword-and-shield-death",
+      "source": "2cd065fde8aeeaefce2cf1795771715f80d28b2e2d8c4b3e9ba81834aca5f5eb",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "ab219a01fa9ceca73b3744d52f54be76fb1e3c721a28278bacd9358f5a59ff54",
+      "joints": 65,
+      "samples": 139,
+      "static": false
+    },
+    {
+      "folder": "pro-sword-and-shield--sword-and-shield-death-2",
+      "source": "92d5fa9e12908a8dbd3b72b4fc3cbdb55843e745c6c9b6de8b571a948bf64e5d",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "baba9ab02d822555833ec4a73b2b03f4da199ce9b70f33592cb1498ca698dcd9",
+      "joints": 65,
+      "samples": 235,
+      "static": false
+    },
+    {
+      "folder": "pro-sword-and-shield--sword-and-shield-idle",
+      "source": "26e3fddff8fa3c0ec72bd30bf84385a8da10a4b0d2980361ae8e7e8ffc3ab45f",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "9c63934d0f76b96a8db9e0d0033b88f09f3a90c326be47ee9be500bfb87fb0d8",
+      "joints": 65,
+      "samples": 217,
+      "static": false
+    },
+    {
+      "folder": "pro-sword-and-shield--sword-and-shield-idle-4",
+      "source": "49c7509add488f714eedfd6d2d87d062693be0a710e7c505b34338c9e201bae8",
+      "originalBytesVerified": true,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "c78c3d20a04b620a31e7dcc34f10bdc53c9b8caec19d0933a870567a85dd699e",
+      "joints": 65,
+      "samples": 151,
+      "static": false
+    },
+    {
+      "folder": "punching-1",
+      "source": "548c14585cd6c0d69fdae6f9f72d18eeefd0e26b468d0bdd114325e7d341e690",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "e2f0f8fd8c73eb7e53d3b363506e3112d2bf50641cdcd2b1ebb2c3ad944f4e5b",
+      "joints": 65,
+      "samples": 61,
+      "static": false
+    },
+    {
+      "folder": "quick-informal-bow",
+      "source": "b5fd9d9dd2ce970fe3fcb74744cbf80af569c793eef85dafb1faf392f904ae1a",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "bf207ed9eb46e2cd7b21b60639d3aeba394a59fd700e6d9ff8618cc2058919b7",
+      "joints": 65,
+      "samples": 165,
+      "static": false
+    },
+    {
+      "folder": "reaction",
+      "source": "bb674177547496adb16d587d95a730c6b872e5be6237f1cef55598a8b49ef4b3",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "c883ddc946ee75f2324b1a61cb36a1b1a561e769acd21e954604f2892fb88d33",
+      "joints": 65,
+      "samples": 111,
+      "static": false
+    },
+    {
+      "folder": "right-hook",
+      "source": "fb173c5d9d9ff546432fd9bb66e3331594622e7c2f0e68f33513b1a08640f853",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "bb2545f929cf40a362520196ab7d1c3a755ae5a655a3fd2af5b8fb641699efde",
+      "joints": 65,
+      "samples": 67,
+      "static": false
+    },
+    {
+      "folder": "sheathing-sword",
+      "source": "a0fdea6f1ae96261f4f2d6dd8a8124d3c47b186335fa764179aed768c0e45f84",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "05a7db4b411a0e981b8dfaff0eec310f552facbe00aee39015f906d900e91dd9",
+      "joints": 65,
+      "samples": 101,
+      "static": false
+    },
+    {
+      "folder": "stable-sword-inward-slash",
+      "source": "4c683fabd0b1593f54d6bca2d804dc7012cea9ab5603a4eb22e2598974917734",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "76ab0d232e95169eccce81bab1410fa19852fc01651e26192b80785ff35c2574",
+      "joints": 65,
+      "samples": 133,
+      "static": false
+    },
+    {
+      "folder": "stable-sword-outward-slash",
+      "source": "27a5a5c03f072a49c77cabf35899a2a8a038dede8b0ea2b25ffdc4f7fd64685d",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "10af3554e0f94822c6150e1cc7c03413876e2916a82296a2c53d37671ab2f992",
+      "joints": 65,
+      "samples": 123,
+      "static": false
+    },
+    {
+      "folder": "standing-death-left-01",
+      "source": "d6b23b4011b120dc7267b63014499f4290815c15ff57c9a3ab2b754e4ef93fc0",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "619e7d14cf4843c892dcb41337afc5985ea4e64ab65a8e41351377024222f17e",
+      "joints": 65,
+      "samples": 137,
+      "static": false
+    },
+    {
+      "folder": "taunt",
+      "source": "5fb4e68850726f3c0d026148c2694ec8f8d8c7a10be709c25f411873f9b774d7",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "6e1661dddaad635cc658dfc649f5fb62f8904c7546e8c178a8914a3ffbcd297a",
+      "joints": 65,
+      "samples": 171,
+      "static": false
+    },
+    {
+      "folder": "two-hand-sword-combo",
+      "source": "90f8d0da57d9ba39bc5adcd7cd14ab1c74038dc59f97d670333d2a6e9eaa452b",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "85754470c20e126e16e4cffef2018233ab67aea6eb29455586f0c6d3daf6e702",
+      "joints": 65,
+      "samples": 197,
+      "static": false
+    },
+    {
+      "folder": "withdrawing-sword",
+      "source": "921025f730a4bd0865be795027cb245a388d5748dd8cd646f3d6f63afa844bd2",
+      "originalBytesVerified": false,
+      "actorRecords": 15,
+      "includesNatsuko": true,
+      "extraction": "813302c0cf60229093eaccab85acdfcb1910301526c988d02420767e25b21040",
+      "joints": 65,
+      "samples": 91,
+      "static": false
+    }
+  ]
+}
