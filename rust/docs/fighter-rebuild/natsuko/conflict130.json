@@ -1,0 +1,646 @@
+{
+  "scope": "CPU only. Four affected motions on active 1/128 samples. No fit. Added: passing parent, failing child. Rescued: failing parent, passing child. Same pose: both kinds at one grid index.",
+  "source": "835601730eda7cd465ec9ccdc5d50d3721866f08097a4bfa8e5bbaaa2d7a4bff",
+  "pairedSHA256": "915664e9cb8f59b30ed045858a36654417976ea26ddca0b1ffc569f72f59ba3e",
+  "subdivisions": 128,
+  "order": [
+    "sharp",
+    "short",
+    "long",
+    "weak",
+    "opposed"
+  ],
+  "exampleFields": [
+    "gridIndex",
+    "metric",
+    "id",
+    "parent",
+    "candidate"
+  ],
+  "totals": {
+    "float": {
+      "added": 406,
+      "rescued": 3157,
+      "samePoseCount": 301
+    },
+    "float32": {
+      "added": 407,
+      "rescued": 3157,
+      "samePoseCount": 301
+    }
+  },
+  "cases": {
+    "great-sword--great-sword-strafe": {
+      "float": {
+        "added": {
+          "count": 196,
+          "keys": 2,
+          "byMetric": [
+            0,
+            1,
+            195,
+            0,
+            0
+          ],
+          "example": [
+            [
+              1394,
+              "short",
+              [
+                29092,
+                29093
+              ],
+              0.6001063272303936,
+              0.5999960676632756
+            ]
+          ]
+        },
+        "rescued": {
+          "count": 1435,
+          "keys": 11,
+          "byMetric": [
+            0,
+            17,
+            995,
+            423,
+            0
+          ],
+          "example": [
+            [
+              1395,
+              "long",
+              [
+                28430,
+                28718
+              ],
+              1.500060379336995,
+              1.4997766544397295
+            ]
+          ]
+        },
+        "samePoseCount": 166,
+        "exampleConflict": [
+          [
+            2905,
+            "long",
+            [
+              28718,
+              28982
+            ],
+            1.490147739137717,
+            1.5000066079509995
+          ],
+          [
+            2905,
+            "long",
+            [
+              28494,
+              28796
+            ],
+            1.5079429933486537,
+            1.4866384960762575
+          ]
+        ]
+      },
+      "float32": {
+        "added": {
+          "count": 196,
+          "keys": 2,
+          "byMetric": [
+            0,
+            1,
+            195,
+            0,
+            0
+          ],
+          "example": [
+            [
+              1394,
+              "short",
+              [
+                29092,
+                29093
+              ],
+              0.6001031564031732,
+              0.5999941203465715
+            ]
+          ]
+        },
+        "rescued": {
+          "count": 1437,
+          "keys": 11,
+          "byMetric": [
+            0,
+            17,
+            996,
+            424,
+            0
+          ],
+          "example": [
+            [
+              1395,
+              "long",
+              [
+                28430,
+                28718
+              ],
+              1.5000617749968128,
+              1.4997780794569797
+            ]
+          ]
+        },
+        "samePoseCount": 166,
+        "exampleConflict": [
+          [
+            2905,
+            "long",
+            [
+              28718,
+              28982
+            ],
+            1.4901506213769238,
+            1.5000112333177327
+          ],
+          [
+            2905,
+            "long",
+            [
+              28494,
+              28796
+            ],
+            1.5079426162257934,
+            1.486640062459183
+          ]
+        ]
+      }
+    },
+    "great-sword--great-sword-strafe-2": {
+      "float": {
+        "added": {
+          "count": 27,
+          "keys": 0,
+          "byMetric": [
+            0,
+            27,
+            0,
+            0,
+            0
+          ],
+          "example": [
+            [
+              6538,
+              "short",
+              [
+                28982,
+                28983
+              ],
+              0.6000809799759607,
+              0.5999866679967248
+            ]
+          ]
+        },
+        "rescued": {
+          "count": 112,
+          "keys": 0,
+          "byMetric": [
+            0,
+            1,
+            111,
+            0,
+            0
+          ],
+          "example": [
+            [
+              6798,
+              "long",
+              [
+                28845,
+                28982
+              ],
+              1.5056668050358288,
+              1.499823467731206
+            ]
+          ]
+        },
+        "samePoseCount": 4,
+        "exampleConflict": [
+          [
+            8046,
+            "short",
+            [
+              29092,
+              29093
+            ],
+            0.6000103263708286,
+            0.5991813448384534
+          ],
+          [
+            8046,
+            "long",
+            [
+              28845,
+              28982
+            ],
+            1.5014131119392304,
+            1.4991413989784774
+          ]
+        ]
+      },
+      "float32": {
+        "added": {
+          "count": 27,
+          "keys": 0,
+          "byMetric": [
+            0,
+            27,
+            0,
+            0,
+            0
+          ],
+          "example": [
+            [
+              6538,
+              "short",
+              [
+                28982,
+                28983
+              ],
+              0.6000851462962009,
+              0.5999882053645865
+            ]
+          ]
+        },
+        "rescued": {
+          "count": 111,
+          "keys": 0,
+          "byMetric": [
+            0,
+            1,
+            110,
+            0,
+            0
+          ],
+          "example": [
+            [
+              6798,
+              "long",
+              [
+                28845,
+                28982
+              ],
+              1.5056701467763214,
+              1.4998211018324825
+            ]
+          ]
+        },
+        "samePoseCount": 3,
+        "exampleConflict": [
+          [
+            8047,
+            "short",
+            [
+              29092,
+              29093
+            ],
+            0.6001791895022397,
+            0.5993810497798763
+          ],
+          [
+            8047,
+            "long",
+            [
+              28845,
+              28982
+            ],
+            1.5014628502218017,
+            1.4992619865707228
+          ]
+        ]
+      }
+    },
+    "pro-longbow--standing-death-forward-01": {
+      "float": {
+        "added": {
+          "count": 20,
+          "keys": 0,
+          "byMetric": [
+            0,
+            6,
+            0,
+            14,
+            0
+          ],
+          "example": [
+            [
+              19207,
+              "short",
+              [
+                27777,
+                28014
+              ],
+              0.6000694747899701,
+              0.5988857619224788
+            ]
+          ]
+        },
+        "rescued": {
+          "count": 723,
+          "keys": 6,
+          "byMetric": [
+            314,
+            0,
+            123,
+            186,
+            100
+          ],
+          "example": [
+            [
+              19196,
+              "long",
+              [
+                28371,
+                28818
+              ],
+              1.5001025627938007,
+              1.497112010933739
+            ]
+          ]
+        },
+        "samePoseCount": 7,
+        "exampleConflict": [
+          [
+            19435,
+            "weak",
+            56003,
+            0.1500695454836509,
+            0.147646126060777
+          ],
+          [
+            19435,
+            "long",
+            [
+              28774,
+              29077
+            ],
+            1.5022403365984611,
+            1.4957862729973805
+          ]
+        ]
+      },
+      "float32": {
+        "added": {
+          "count": 20,
+          "keys": 0,
+          "byMetric": [
+            0,
+            6,
+            0,
+            14,
+            0
+          ],
+          "example": [
+            [
+              19207,
+              "short",
+              [
+                27777,
+                28014
+              ],
+              0.6000711455600095,
+              0.5988962793478938
+            ]
+          ]
+        },
+        "rescued": {
+          "count": 723,
+          "keys": 6,
+          "byMetric": [
+            314,
+            0,
+            123,
+            186,
+            100
+          ],
+          "example": [
+            [
+              19196,
+              "long",
+              [
+                28371,
+                28818
+              ],
+              1.5001037802463832,
+              1.497115692555149
+            ]
+          ]
+        },
+        "samePoseCount": 7,
+        "exampleConflict": [
+          [
+            19435,
+            "weak",
+            56003,
+            0.15006994650211763,
+            0.14764967974549834
+          ],
+          [
+            19435,
+            "long",
+            [
+              28774,
+              29077
+            ],
+            1.5022391416984882,
+            1.4957814309471877
+          ]
+        ]
+      }
+    },
+    "pro-sword-and-shield--sword-and-shield-death-2": {
+      "float": {
+        "added": {
+          "count": 163,
+          "keys": 2,
+          "byMetric": [
+            0,
+            163,
+            0,
+            0,
+            0
+          ],
+          "example": [
+            [
+              29790,
+              "short",
+              [
+                27777,
+                28014
+              ],
+              0.6051842895584442,
+              0.5999753261450375
+            ]
+          ]
+        },
+        "rescued": {
+          "count": 887,
+          "keys": 7,
+          "byMetric": [
+            411,
+            11,
+            16,
+            64,
+            385
+          ],
+          "example": [
+            [
+              29461,
+              "opposed",
+              56003,
+              -0.0002033845063648121,
+              0.3377745277247792
+            ]
+          ]
+        },
+        "samePoseCount": 124,
+        "exampleConflict": [
+          [
+            29790,
+            "short",
+            [
+              27777,
+              28014
+            ],
+            0.6051842895584442,
+            0.5999753261450375
+          ],
+          [
+            29790,
+            "opposed",
+            56003,
+            -0.03678023396276742,
+            0.4257374353479153
+          ]
+        ]
+      },
+      "float32": {
+        "added": {
+          "count": 164,
+          "keys": 2,
+          "byMetric": [
+            0,
+            164,
+            0,
+            0,
+            0
+          ],
+          "example": [
+            [
+              29789,
+              "short",
+              [
+                27777,
+                28014
+              ],
+              0.6052139391792971,
+              0.5999992156893272
+            ]
+          ]
+        },
+        "rescued": {
+          "count": 886,
+          "keys": 6,
+          "byMetric": [
+            410,
+            11,
+            16,
+            64,
+            385
+          ],
+          "example": [
+            [
+              29461,
+              "opposed",
+              56003,
+              -0.00017488281633015745,
+              0.3377623971739728
+            ]
+          ]
+        },
+        "samePoseCount": 125,
+        "exampleConflict": [
+          [
+            29789,
+            "short",
+            [
+              27777,
+              28014
+            ],
+            0.6052139391792971,
+            0.5999992156893272
+          ],
+          [
+            29789,
+            "opposed",
+            56003,
+            -0.03736377100084298,
+            0.42537639536077265
+          ]
+        ]
+      }
+    }
+  },
+  "scalarConflict": {
+    "scope": "Double world interpolation P + g*(Dodge127-P), g in [0,1], P=Area125. Squared normalized measures. Each squared measure minus its squared threshold has opposite endpoint signs and one Bernstein coefficient sign change, hence a single crossing on the interval. No scalar satisfies both. Not a claim about other directions or rounded gain arithmetic.",
+    "folder": "pro-longbow--standing-death-forward-01",
+    "recordSHA256": "17a6c4d78aed321cd8ae7688d61ebdbf5fdb9655a0517ea2c75dd240b5d9ca93",
+    "frame60": 151.83593749999997,
+    "gridIndex": 19435,
+    "faceAreaMinimum": 0.15,
+    "face": 56003,
+    "edgeMaximum": 1.5,
+    "edge": [
+      28774,
+      29077
+    ],
+    "areaUpperGain": {
+      "root": 0.010346800338266739,
+      "squaredCoefficientsAscending": [
+        0.022520868481670654,
+        -0.00203047793073221,
+        0.001312128638837433,
+        -3.194185732199828e-06,
+        5.353670273474431e-08
+      ],
+      "thresholdBernstein": [
+        2.0868481670655026e-05,
+        -0.0004867510010123975,
+        -0.0007756823772225446,
+        -0.0008467241933928361,
+        -0.0007006214592535873
+      ],
+      "derivativeBernstein": [
+        -0.00203047793073221,
+        -0.0011557255048405884,
+        -0.00028416726468116624,
+        0.0005844109365569951
+      ]
+    },
+    "edgeLowerGain": {
+      "root": 0.34677540598001627,
+      "squaredCoefficientsAscending": [
+        2.2567260289034654,
+        -0.019420590892532678,
+        7.113647646401657e-05
+      ],
+      "thresholdBernstein": [
+        0.006726028903465409,
+        -0.0029842665428009302,
+        -0.012623425512603252
+      ],
+      "derivativeBernstein": [
+        -0.019420590892532678,
+        -0.019278317939604644
+      ]
+    }
+  }
+}
