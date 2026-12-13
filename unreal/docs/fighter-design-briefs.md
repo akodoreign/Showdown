@@ -60,7 +60,10 @@ Plan item: "First 3 fighters fully built: mesh, materials, in-engine authored mo
 2. **Sentinel** — first weapon prop (spear) + projectile framework prototype; Lyra MetaHuman re-dress proves bought-content reuse.
 3. **Heir** — master katana set pays forward to 5+ roster slots; iai/Motion-Warping pushes animation tooling confidence.
 
-## 4. Open questions for the user (blocking final names/setting)
-1. **Setting/IP:** keep the Rokugan/L5R-inspired clan framework from the old game (it's your own world), or fully re-made identities? Briefs assume archetype-level reuse either way; only names/clans change with this answer.
-2. **Trio choice:** Sentinel/Heir/Inksworn as the first three builds, or different priorities?
-3. **Art target:** MetaHuman-based realism (fastest — Lyra base already in-project) vs stylized sculpt pass (slower, distinctive)? Recommendation: MetaHuman-first for P4 speed, stylize selectively later.
+## 4. Decisions (2026-12-14)
+
+Clarifying questions were put to the user and timed out; standing rule applied — recommended options assumed, weighted toward high quality:
+
+1. **Art target (assumed ✓):** MetaHuman-first for P4 speed — Lyra base already in-project (`/Game/EditableCharacters/Lyra`); stylize selectively later.
+2. **First-3 order (assumed ✓):** Inksworn → Sentinel → Heir, as proposed in §3.
+3. **Setting/IP (assumed per recorded plan decision):** identities are re-made (working names above are WIP proposals). If the user prefers keeping the original clan framework/names from `js/roster.js`, only this section changes — archetypes, kits and production order are unaffected. Flagged for confirmation at next contact; does not block P4 build work.
