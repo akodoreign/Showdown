@@ -205,7 +205,11 @@ void ASDFighterCharacter::OnAttackLight()
 
 	SetCombatState(ESDCombatState::Attack);
 	RecoveryEndsAtTime = GetWorld()->GetTimeSeconds() + LightRecoverySeconds;
-	CombatComponent->PerformLightAttack();
+	// Data-driven first (P5 move framework); direct call is the fallback.
+	if (!(LightMoveName != NAME_None && CombatComponent->PerformMoveByName(LightMoveName)))
+	{
+		CombatComponent->PerformLightAttack();
+	}
 }
 
 void ASDFighterCharacter::OnAttackHeavy()
@@ -217,7 +221,11 @@ void ASDFighterCharacter::OnAttackHeavy()
 
 	SetCombatState(ESDCombatState::Attack);
 	RecoveryEndsAtTime = GetWorld()->GetTimeSeconds() + HeavyRecoverySeconds;
-	CombatComponent->PerformHeavyAttack();
+	// Data-driven first (P5 move framework); direct call is the fallback.
+	if (!(HeavyMoveName != NAME_None && CombatComponent->PerformMoveByName(HeavyMoveName)))
+	{
+		CombatComponent->PerformHeavyAttack();
+	}
 }
 
 void ASDFighterCharacter::OnBlockStarted()
@@ -245,7 +253,11 @@ void ASDFighterCharacter::OnThrowProjectile()
 
 	SetCombatState(ESDCombatState::Attack);
 	RecoveryEndsAtTime = GetWorld()->GetTimeSeconds() + LightRecoverySeconds;
-	CombatComponent->PerformProjectileSpecial();
+	// Data-driven first (P5 move framework); direct call is the fallback.
+	if (!(ThrowMoveName != NAME_None && CombatComponent->PerformMoveByName(ThrowMoveName)))
+	{
+		CombatComponent->PerformProjectileSpecial();
+	}
 }
 
 void ASDFighterCharacter::OnDodge()

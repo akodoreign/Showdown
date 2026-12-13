@@ -20,6 +20,8 @@ class SHOWDOWN_API ASDMannyFighter : public ASDFighterCharacter
 
 public:
 	ASDMannyFighter();
+
+	virtual void BeginPlay() override;
 };
 
 UCLASS()

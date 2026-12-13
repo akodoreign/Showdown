@@ -59,6 +59,18 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Showdown|Combat")
 	TObjectPtr<USDCombatComponent> CombatComponent;
 
+	// Data-driven move keys resolved against USDCombatComponent::Moves (P5 framework).
+	// Handlers try the descriptor first and fall back to direct component calls, so a
+	// missing asset degrades to legacy behavior. NAME_None = fighter has no such move.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Showdown|Moves")
+	FName LightMoveName = NAME_None;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Showdown|Moves")
+	FName HeavyMoveName = NAME_None;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Showdown|Moves")
+	FName ThrowMoveName = NAME_None;
+
 	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat")
 	float MaxHealth = 100.f;
 

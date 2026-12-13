@@ -25,6 +25,34 @@ ASDMannyFighter::ASDMannyFighter()
 	{
 		GetMesh()->SetAnimInstanceClass(MannyAnimBP.Class);
 	}
+
+	// Data-driven move keys (/Game/DataMoves descriptors, P5 framework).
+	LightMoveName = TEXT("MannyLightSwing");
+	HeavyMoveName = TEXT("MannyHeavySwing");
+	ThrowMoveName = TEXT("MannyThrow");
+}
+
+void ASDMannyFighter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Data-driven move assets (P5 framework). The keybind handlers fall back to direct
+	// component calls when a descriptor is missing, so a lost asset never mutes him.
+	if (CombatComponent && CombatComponent->Moves.Num() == 0)
+	{
+		static const TCHAR* const MovePaths[] = {
+			TEXT("/Game/DataMoves/DA_MannyLightSwing.DA_MannyLightSwing"),
+			TEXT("/Game/DataMoves/DA_MannyHeavySwing.DA_MannyHeavySwing"),
+			TEXT("/Game/DataMoves/DA_MannyThrow.DA_MannyThrow"),
+		};
+		for (const TCHAR* Path : MovePaths)
+		{
+			if (USDMoveDescriptor* Move = Cast<USDMoveDescriptor>(FSoftObjectPath(Path).TryLoad()))
+			{
+				CombatComponent->Moves.Add(Move);
+			}
+		}
+	}
 }
 
 ASDQuinnFighter::ASDQuinnFighter()
@@ -43,6 +71,10 @@ ASDQuinnFighter::ASDQuinnFighter()
 	{
 		GetMesh()->SetAnimInstanceClass(QuinnAnimBP.Class);
 	}
+
+	// Data-driven move keys (/Game/DataMoves descriptors, P5 framework).
+	LightMoveName = TEXT("QuinnLightSwing");
+	ThrowMoveName = TEXT("QuinnThrow");
 }
 
 void ASDQuinnFighter::BeginPlay()
@@ -147,7 +179,7 @@ void ASDQuinnFighter::Tick(float DeltaTime)
 		{
 			NextAISwingTime = World->GetTimeSeconds() + AISwingInterval;
 			// Data-driven first; direct call is the missing-asset fallback.
-			if (!CombatComponent->PerformMoveByName(FName(TEXT("QuinnThrow"))))
+			if (!CombatComponent->PerformMoveByName(ThrowMoveName))
 			{
 				CombatComponent->PerformProjectileSpecial();
 			}
@@ -161,7 +193,7 @@ void ASDQuinnFighter::Tick(float DeltaTime)
 	{
 		NextAISwingTime = World->GetTimeSeconds() + AISwingInterval;
 		// Data-driven first; direct call is the missing-asset fallback.
-		if (!CombatComponent->PerformMoveByName(FName(TEXT("QuinnLightSwing"))))
+		if (!CombatComponent->PerformMoveByName(LightMoveName))
 		{
 			CombatComponent->PerformLightAttack();
 		}
