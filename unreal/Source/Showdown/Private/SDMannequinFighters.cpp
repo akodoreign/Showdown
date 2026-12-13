@@ -7,6 +7,7 @@
 #include "Engine/World.h"
 #include "Math/UnrealMathUtility.h"
 #include "SDCombatComponent.h"
+#include "SDMoveDescriptor.h"
 #include "UObject/ConstructorHelpers.h"
 
 ASDMannyFighter::ASDMannyFighter()
@@ -41,6 +42,28 @@ ASDQuinnFighter::ASDQuinnFighter()
 	if (QuinnAnimBP.Class)
 	{
 		GetMesh()->SetAnimInstanceClass(QuinnAnimBP.Class);
+	}
+}
+
+void ASDQuinnFighter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Data-driven move assets (P5 framework). The Tick brain falls back to direct
+	// component calls when a descriptor is missing, so a lost asset never mutes him.
+	if (CombatComponent && CombatComponent->Moves.Num() == 0)
+	{
+		static const TCHAR* const MovePaths[] = {
+			TEXT("/Game/DataMoves/DA_QuinnLightSwing.DA_QuinnLightSwing"),
+			TEXT("/Game/DataMoves/DA_QuinnThrow.DA_QuinnThrow"),
+		};
+		for (const TCHAR* Path : MovePaths)
+		{
+			if (USDMoveDescriptor* Move = Cast<USDMoveDescriptor>(FSoftObjectPath(Path).TryLoad()))
+			{
+				CombatComponent->Moves.Add(Move);
+			}
+		}
 	}
 }
 
@@ -123,7 +146,11 @@ void ASDQuinnFighter::Tick(float DeltaTime)
 		if (bActionReady && Dist <= AIThrowMaxDist && FMath::FRand() < AISwingProjectileChance)
 		{
 			NextAISwingTime = World->GetTimeSeconds() + AISwingInterval;
-			CombatComponent->PerformProjectileSpecial();
+			// Data-driven first; direct call is the missing-asset fallback.
+			if (!CombatComponent->PerformMoveByName(FName(TEXT("QuinnThrow"))))
+			{
+				CombatComponent->PerformProjectileSpecial();
+			}
 		}
 		else
 		{
@@ -133,6 +160,10 @@ void ASDQuinnFighter::Tick(float DeltaTime)
 	else if (World->GetTimeSeconds() >= NextAISwingTime)
 	{
 		NextAISwingTime = World->GetTimeSeconds() + AISwingInterval;
-		CombatComponent->PerformLightAttack();
+		// Data-driven first; direct call is the missing-asset fallback.
+		if (!CombatComponent->PerformMoveByName(FName(TEXT("QuinnLightSwing"))))
+		{
+			CombatComponent->PerformLightAttack();
+		}
 	}
 }

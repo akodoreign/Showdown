@@ -30,6 +30,7 @@ class SHOWDOWN_API ASDQuinnFighter : public ASDFighterCharacter
 public:
 	ASDQuinnFighter();
 
+	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
 
 protected:
