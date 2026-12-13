@@ -16,5 +16,7 @@ Saved/
 *.vcxproj
 *.vcxproj.filters
 *.code-workspace
+*.slnx
+.vsconfig
 
 # Everything else under unreal/ IS tracked, including Content/ (.uasset/.umap).
