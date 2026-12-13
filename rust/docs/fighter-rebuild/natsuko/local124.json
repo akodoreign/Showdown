@@ -1,0 +1,753 @@
+{
+  "scope": "Natsuko #001 v003 private offline CPU corrective for Control70 with Driver89. No native integration, new bake, model, approval or release. Fitted on the take AND reflected thigh stress path, not native facings.",
+  "sha256": "c4b31e2ece09a6858330ae67f15e0c0b4440d64df2dfe6439aa0207a3de70ac1",
+  "worldDeltaSha256": "466cab31364dfd237ef564f9b3b481c160ae17d9299a7f06aa70031df4ab937c",
+  "fields": {
+    "ids": [
+      30990,
+      31121,
+      31174,
+      31225,
+      31436,
+      31589,
+      31590,
+      32290,
+      32306
+    ],
+    "pose76": "4883f8ac3d2d58daece65665fa6cd616621879ef56c66fd2c8fad85631d9e925",
+    "pose86": "70f38174603616a404faff780af50e57e2a50d69396fc075b688d818580d61f5",
+    "model": "013b0ac50c941471c6b606a69ffba7649f7bf4254309a66df9e78cfbbd9c660d",
+    "real": "0802f96c9ae7677e9a85c4550f9ccecdcaa2d2978eeb21bbc8f5420a8e2451e4",
+    "anchors": [
+      [
+        [
+          [
+            0.92021855141135,
+            -0.3493168016298386,
+            0.17656610585697524
+          ],
+          [
+            0.23818814792747878,
+            0.8577418288170762,
+            0.4555714667145157
+          ],
+          [
+            -0.3105869022114005,
+            -0.3771693614235356,
+            0.8725130652191337
+          ]
+        ],
+        [
+          [
+            0.8369082935908639,
+            0.5153064264427306,
+            -0.18450960675707762
+          ],
+          [
+            -0.36983884799232825,
+            0.7809013353303635,
+            0.5034007657870249
+          ],
+          [
+            0.4034894479841279,
+            -0.353061455480598,
+            0.8441231391327843
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            0.9075552448061273,
+            -0.3526579923574084,
+            0.22798205642403713
+          ],
+          [
+            0.23448518454043848,
+            0.8759618436480829,
+            0.42155372932010493
+          ],
+          [
+            -0.34836787431668736,
+            -0.3291248834395446,
+            0.8776768398704498
+          ]
+        ],
+        [
+          [
+            0.89165356501959,
+            0.43258362369804887,
+            -0.13351152945015854
+          ],
+          [
+            -0.3368285786404985,
+            0.8309462796688462,
+            0.4428033298378923
+          ],
+          [
+            0.3024903776963446,
+            -0.3498566689556861,
+            0.886622739719862
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            0.946617861118285,
+            -0.21334376394666424,
+            0.2416589816185477
+          ],
+          [
+            0.11901551469785285,
+            0.9279991747960283,
+            0.35306208921250093
+          ],
+          [
+            -0.2995829305435287,
+            -0.30545371165360025,
+            0.9038518118386392
+          ]
+        ],
+        [
+          [
+            0.8722652538331334,
+            0.458516094603732,
+            -0.17004798718232716
+          ],
+          [
+            -0.3200065449048499,
+            0.7981028278713549,
+            0.5105170784232459
+          ],
+          [
+            0.36979607647118107,
+            -0.39088984015076156,
+            0.8428855169555545
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            0.9621235657908753,
+            -0.15054100589957553,
+            0.22727879287913139
+          ],
+          [
+            0.1070549491528965,
+            0.9753688422234768,
+            0.1928596885860425
+          ],
+          [
+            -0.2507139445896895,
+            -0.1612235316645139,
+            0.9545415081733741
+          ]
+        ],
+        [
+          [
+            0.8337927341772353,
+            0.49704925086248025,
+            -0.24027425715273282
+          ],
+          [
+            -0.33086306653438596,
+            0.7982903487742495,
+            0.5032515775011039
+          ],
+          [
+            0.4419494401362139,
+            -0.34010963125282745,
+            0.8300639319307598
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            0.8156219962214014,
+            -0.3775924823243832,
+            0.4383887276971509
+          ],
+          [
+            0.2898236948725961,
+            0.9224091543364226,
+            0.2552715767310615
+          ],
+          [
+            -0.50076240391049,
+            -0.08114967214028831,
+            0.8617724441761359
+          ]
+        ],
+        [
+          [
+            0.9793421797777125,
+            -0.012314192324247627,
+            -0.20183472341408448
+          ],
+          [
+            0.06156617835711768,
+            0.9689135406603179,
+            0.23961668641308378
+          ],
+          [
+            0.19260971053074694,
+            -0.24709292056327312,
+            0.9496560366873755
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            0.8056641827924639,
+            -0.39932868458992254,
+            0.4375406566583652
+          ],
+          [
+            0.3024750526149086,
+            0.9123974533216862,
+            0.2757530230436464
+          ],
+          [
+            -0.5093270728235046,
+            -0.08981920081911017,
+            0.8558729134943206
+          ]
+        ],
+        [
+          [
+            0.975514646282783,
+            0.03167936055046821,
+            -0.21764097271168917
+          ],
+          [
+            0.007973219619375792,
+            0.9838273962614635,
+            0.17894156066797393
+          ],
+          [
+            0.21978990572061766,
+            -0.1762954125339126,
+            0.9594854479682428
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            0.8414491199261946,
+            -0.33782665713187005,
+            0.4217066851575135
+          ],
+          [
+            0.26593572124349013,
+            0.9383069131530393,
+            0.2210392021699299
+          ],
+          [
+            -0.47036323277031017,
+            -0.07384637066451098,
+            0.8793777020129304
+          ]
+        ],
+        [
+          [
+            0.9890738395678779,
+            -0.07869515466271056,
+            -0.12465958653496197
+          ],
+          [
+            0.11081305456024683,
+            0.9545717498512744,
+            0.27661026973867714
+          ],
+          [
+            0.09722863169603572,
+            -0.2874018911184964,
+            0.9528623962356938
+          ]
+        ]
+      ]
+    ],
+    "bend": [
+      [
+        1.845578481152188e-05,
+        0.00021177942107897252,
+        -0.0002936323289759457
+      ],
+      [
+        2.1148523956071585e-05,
+        -0.00011540186096681282,
+        0.0003033489338122308
+      ],
+      [
+        0.00039469017065130174,
+        7.164544513216242e-05,
+        -0.00011226919741602615
+      ],
+      [
+        -0.0003366514283698052,
+        -0.0002268000680487603,
+        0.0009238228085450828
+      ],
+      [
+        -6.21558356215246e-05,
+        -5.161907756701112e-05,
+        6.04681990807876e-05
+      ]
+    ],
+    "area": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        -3.9903905417304486e-05,
+        -4.44923534814734e-05,
+        -3.710674718604423e-05
+      ],
+      [
+        5.056298687122762e-05,
+        5.17088410560973e-05,
+        4.796648136107251e-05
+      ],
+      [
+        -1.484488052483357e-06,
+        -6.3030315686773974e-06,
+        -3.076114580835565e-07
+      ]
+    ],
+    "both": [
+      [
+        5.23530275131634e-07,
+        -4.735086349683115e-06,
+        -2.6351722226536367e-06
+      ],
+      [
+        -3.121679765172303e-05,
+        -2.0307481463532895e-05,
+        -2.090743691951502e-05
+      ],
+      [
+        0.0001914105232572183,
+        3.563760401448235e-05,
+        -0.00015563986380584538
+      ],
+      [
+        -0.00012044799223076552,
+        -2.3419468561769463e-05,
+        4.794659616891295e-05
+      ]
+    ],
+    "params": [
+      7.0,
+      13.0,
+      8.0,
+      13.0,
+      10.0,
+      16.0,
+      0.36,
+      0.42,
+      0.24,
+      0.08
+    ]
+  },
+  "dtypes": {
+    "ids": "<i8",
+    "pose76": "<U64",
+    "pose86": "<U64",
+    "model": "<U64",
+    "real": "<U64",
+    "anchors": "<f8",
+    "bend": "<f4",
+    "area": "<f4",
+    "both": "<f4",
+    "params": "<f8"
+  },
+  "recipe": [
+    "Write the fields in order with these dtypes via np.savez to reconstitute the frozen packet. Positions are metres; each offset vector is in pelvis axes. Evaluate all gains on the same unmodified Driver89 surface. No lookup by frame number.",
+    "For s(x) use clamped cubic smoothstep x*x*(3-2*x). Distance to each anchor is the Euclidean norm of the two shortest local thigh angle differences in degrees, using joints 54 and 58 in that order. The seven anchor matrix pairs are real frame 6; reflected 13,18,22; real 35; real 32,40. Reflected means conjugating swapped local rotations by diag(-1,1,1).",
+    "For each field use R = 1 - product(1-s((outer-distance)/(outer-inner))) over its anchors. The first six params store inner/outer degrees per field. Let H be the dot product of normalized triangle normals. Compute B = 1 - product(1-s((0.36-H)/0.42)) over the designated hinges. For designated triangle area ratio a vs bind compute W=s((0.24-a)/0.08). Fail on degenerate triangles.",
+    "First five ids: bend * R(anchors 0..3) * B(62005/62619,62619/62620), plus area * R(anchor 4) * W(62619). Last four ids: both * R(anchors 5,6) * (1-(1-B(63771/63772))*(1-W(63771))). Rotate summed offsets by pelvis orientation before adding them to the posed positions. Preserve every other weld exactly.",
+    "All local checks use double activation geometry and both double and float32 additive positions. World float32 checks rotate the stored float coefficients with double gains, then cast final displacement and incoming position separately before addition. No native shader equivalence claimed."
+  ],
+  "faceVertexIds": {
+    "62005": [
+      31174,
+      31225,
+      30990
+    ],
+    "62619": [
+      31436,
+      31225,
+      31174
+    ],
+    "62620": [
+      31121,
+      31225,
+      31436
+    ],
+    "63771": [
+      31590,
+      32290,
+      32306
+    ],
+    "63772": [
+      31590,
+      32306,
+      31589
+    ]
+  },
+  "bindDoubleAreasMetres2": {
+    "62619": 2.3686503109635034e-05,
+    "63771": 5.330711962211882e-05
+  },
+  "world": {
+    "float": {
+      "before": [
+        32,
+        14,
+        2526,
+        24975
+      ],
+      "after": [
+        0,
+        4,
+        2526,
+        24968
+      ],
+      "added": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "peak": 71.12492162116163,
+      "peakBefore": 108.4080498162793,
+      "worst": [
+        63771,
+        63772
+      ],
+      "weakRemaining": [
+        56590
+      ]
+    },
+    "float32": {
+      "before": [
+        32,
+        14,
+        2526,
+        24975
+      ],
+      "after": [
+        0,
+        4,
+        2526,
+        24968
+      ],
+      "added": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "peak": 71.12489020730871,
+      "peakBefore": 108.40900609330863,
+      "worst": [
+        63771,
+        63772
+      ],
+      "weakRemaining": [
+        56590
+      ]
+    },
+    "outside": {
+      "controls": 1296,
+      "closestDegrees": [
+        29.478130933313327,
+        35.38599074242387,
+        33.449563791995445
+      ]
+    },
+    "motion": {
+      "take": [
+        [
+          4.832476573533466,
+          2.795554112025967
+        ],
+        [
+          4.832488195486385,
+          2.795526726084783
+        ],
+        [
+          0.5501672029495239,
+          0.3382973074913025
+        ]
+      ],
+      "reflection": [
+        [
+          4.741117803157678,
+          2.919846904631706
+        ],
+        [
+          4.741143494839575,
+          2.9198708652068595
+        ],
+        [
+          0.9830919504165649,
+          0.975429356098175
+        ]
+      ]
+    }
+  },
+  "worldOrder": [
+    "bends>90",
+    "area<15%",
+    "length<0.6",
+    "length>1.5"
+  ],
+  "worldMotionUnits": "[before,after,correction] x [max 1st,max 2nd difference], mm per sample and mm per sample squared, pelvis-relative; not native animation continuity.",
+  "local": {
+    "baseline_take_float32": {
+      "n": 66,
+      "before": [
+        32,
+        211,
+        424,
+        10,
+        0
+      ],
+      "after": [
+        0,
+        211,
+        417,
+        0,
+        0
+      ],
+      "peak": 71.12703,
+      "lowArea": 0.18537
+    },
+    "baseline_mirror_float32": {
+      "n": 66,
+      "before": [
+        23,
+        208,
+        293,
+        27,
+        0
+      ],
+      "after": [
+        0,
+        206,
+        283,
+        27,
+        0
+      ],
+      "peak": 81.50219,
+      "lowArea": 0.09417
+    },
+    "dense_take_float32": {
+      "n": 521,
+      "before": [
+        251,
+        1663,
+        3361,
+        87,
+        0
+      ],
+      "after": [
+        0,
+        1661,
+        3300,
+        0,
+        0
+      ],
+      "peak": 71.63983,
+      "lowArea": 0.18537
+    },
+    "dense_mirror_float32": {
+      "n": 521,
+      "before": [
+        179,
+        1638,
+        2294,
+        212,
+        0
+      ],
+      "after": [
+        0,
+        1618,
+        2212,
+        212,
+        0
+      ],
+      "peak": 81.50219,
+      "lowArea": 0.09417
+    },
+    "offaxis_take_float32": {
+      "n": 480,
+      "before": [
+        330,
+        1798,
+        3802,
+        115,
+        2
+      ],
+      "after": [
+        0,
+        1795,
+        3721,
+        0,
+        0
+      ],
+      "peak": 83.10666,
+      "lowArea": 0.15969
+    },
+    "offaxis_mirror_float32": {
+      "n": 480,
+      "before": [
+        214,
+        1372,
+        2714,
+        114,
+        4
+      ],
+      "after": [
+        0,
+        1348,
+        2618,
+        114,
+        0
+      ],
+      "peak": 89.40204,
+      "lowArea": 0.09905
+    },
+    "offset_take_float32": {
+      "n": 520,
+      "before": [
+        249,
+        1658,
+        3353,
+        87,
+        0
+      ],
+      "after": [
+        0,
+        1654,
+        3295,
+        0,
+        0
+      ],
+      "peak": 71.6844,
+      "lowArea": 0.18542
+    },
+    "offset_mirror_float32": {
+      "n": 520,
+      "before": [
+        179,
+        1634,
+        2285,
+        214,
+        0
+      ],
+      "after": [
+        0,
+        1613,
+        2205,
+        214,
+        0
+      ],
+      "peak": 81.4987,
+      "lowArea": 0.09448
+    },
+    "reserved_take_float32": {
+      "n": 640,
+      "before": [
+        395,
+        2383,
+        5034,
+        151,
+        3
+      ],
+      "after": [
+        0,
+        2378,
+        4936,
+        0,
+        0
+      ],
+      "peak": 76.23764,
+      "lowArea": 0.16008
+    },
+    "reserved_mirror_float32": {
+      "n": 640,
+      "before": [
+        312,
+        1832,
+        3345,
+        179,
+        6
+      ],
+      "after": [
+        0,
+        1795,
+        3220,
+        179,
+        0
+      ],
+      "peak": 85.1554,
+      "lowArea": 0.06388
+    }
+  },
+  "localOrder": [
+    "bends>90",
+    "length<0.6",
+    "length>1.5",
+    "area<15%",
+    "negative transported reference"
+  ],
+  "localScope": "37 faces, 67 hinges, 44 edges, measured in pelvis frame. Counts are element-sample events; sets overlap. Float32 shown; event totals agree in double. Same samples: baseline 66, dense 521 at eighths, offaxis 480 within 1.4 degrees of integer poses for each path. Offset 520 jittered phases; reserved 640 perturbed fractional poses each path from seed 8124124 withheld from final solve. Random sets are not new clips.",
+  "contacts": {
+    "poses": 66,
+    "precisions": [
+      "double",
+      "float32"
+    ],
+    "buffers": 264,
+    "affectedFaces": 37,
+    "bodyFaces": 120000,
+    "beforeAfterHits": [
+      0,
+      0
+    ]
+  },
+  "limitations": "Four weak occurrences outside the correction at 56590 on samples 18 through 21. Reflected weak areas remain. High strain persists. Inspect shoulders of the response near samples 11 and 39. No continuous clearance.",
+  "privateFiles": {
+    "base124.py": "45917c52c4d0e8c49ba3db5576275f361dacf1993510e548242aa3992181a3a0",
+    "distance124.py": "cee7f543bf2d218040deea0a139a99d09cd557a5c9093fd6d23c74f62d6424cc",
+    "bounded124.py": "f109af12e350be2dc4c5f842b5e2598827a2dfbdcf06f155d514b5eea8ddfb65",
+    "checks124.py": "6925ad27f9b6851b600fc1a41b9a251e8edef1c515f6453b386ce585947f5b1d",
+    "sample124.py": "41e82d0ebc8815f60c9a96d0c88fd4a477ade908c05825ff4ebfcf990a1fa59a",
+    "dense124.py": "c1bb730e60b218f33abd6b7da605ec5ad11538825e2e0c690bf23303bb892d2c",
+    "freeze124.py": "59f842cb10a18c3d2e59d37ce57724a5856973bbe2111301c8eac4f0ea3d32fb",
+    "frozen124.py": "0d28e378ee0e61ad086f3566c296ffe1262ebc1dd7b6dde0429959be297afe0c",
+    "fresh124.py": "619af39312d53f5d640e12ebf89d73db2936b9a028fd829d1f9b89fa6069d70d",
+    "refit124.py": "ace7a590179f82fda3530b1fb93bc9b110fd5188706c531b202ac6a32096746f",
+    "reserved124.py": "3cfeb054a7e2a67bb8369ea730d41ca6131af2b8c2220e8ef548ddada5acbbcc",
+    "verify124.py": "a62f7d36ffee4e5a68725a937b60714b25329cf4d1669c4ccbcad2ff7557a480",
+    "whole124.py": "f19e21f00e3802436ca05eb100d988ab4b5d6a618c3e27498aa0cbce1af07503",
+    "pcontacts124.py": "646c358b58e8d9f33ee6bda983a214fce49b3216dc7cde91e73d5eb58b13eb47",
+    "remain124.py": "290945ca4c9edbcea364c384dc8f2f1ca9941c9eac06681efb0ee1237c386c80",
+    "view124.py": "ba18e52028fe8b68b71fc69c8758e764b8b58540b04c40b3b8e945e8c2af0fef",
+    "before_after.png": "a496a2b3e65096bf0396f12ab14997db0169d71a0bd592360cb714e93076b053"
+  }
+}
