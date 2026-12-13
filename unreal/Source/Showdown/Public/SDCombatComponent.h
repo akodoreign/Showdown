@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Engine/TimerHandle.h"
+#include "SDMoveDescriptor.h"
 #include "SDCombatComponent.generated.h"
 
 class UAnimSequence;
@@ -39,6 +40,14 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Showdown|Combat")
 	ASDProjectileActor* PerformProjectileSpecial();
+
+	/** Data-driven move list (P5 framework): descriptors authored per fighter, executed by name. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Showdown|Moves")
+	TArray<TObjectPtr<USDMoveDescriptor>> Moves;
+
+	/** Executes a descriptor from Moves by key (per-move cooldown; CommitClip plays on commit). Returns false when unknown/on cooldown/KO. */
+	UFUNCTION(BlueprintCallable, Category = "Showdown|Moves")
+	bool PerformMoveByName(FName MoveName);
 
 	/** Play the hit-reaction clip for a world-space push direction + damage size. Returns the played clip length (0 if none) so callers can drive clip-accurate hitstun. */
 	float PlayHitReaction(FVector HitDirectionWorld, float DamageAmount);
@@ -127,6 +136,9 @@ private:
 
 	float NextAttackAllowedTime = 0.f;
 	float NextProjectileAllowedTime = 0.f;
+
+	/** Per-move cooldowns for the data-driven Moves path (independent of legacy tunables). */
+	TMap<FName, float> NextMoveAllowedTimes;
 
 	bool TraceAndApplyDamage(float Damage, float Cooldown, float LungeSpeed);
 

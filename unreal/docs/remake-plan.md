@@ -53,7 +53,7 @@ Full-remake roadmap. Ground rules (README): inspiration only, no copying, Unreal
 
 ## P5 — Movesets, Tournament & AI
 - [x] Projectile framework groundwork (landed early, P4): `ASDProjectileActor` — descriptor-driven spawn (`FSDProjectileSpawnDesc`: speed/damage/lifetime/max-hits/pierce/arc-gravity/radius), headless-drivable `AdvanceProjectile()` step, overlap hit detection on the Pawn channel with owner ignore-list, KO-target skip, spark FX auto-wire (`/Game/FX/NS_HitSpark`). Headless-verified: exact motion math, lifetime expiry, capsule hit + owner-ignore behavior; damage application awaits PIE (auth-game-mode gate). P5 DataAssets populate the descriptor.
-- [ ] Move framework: data-driven move descriptors (DataAssets: startup/active/recovery frames, damage, hitbox shape, pushback) consumed by combat component
+- [~] Move framework — **v1 scaffold landed**: `USDMoveDescriptor` DataAsset (name, type Melee/Projectile, damage, per-move cooldown, projectile fields, `CommitClip` hook for authored strike anims) consumed by `USDCombatComponent::PerformMoveByName` with independent per-move cooldowns; headless-probe verified (in-memory descriptor → projectile spawns with exact asset values). Still open: frame-accurate startup/active/recovery phases, per-move hitbox shapes/pushback, roster-wide move authoring
 - [ ] Remaining roster movesets authored + tuned; supers with Niagara spectacle passes
 - [ ] `ASDShowdownGameMode` → rounds, timer, win states; **tournament bracket mode** (UI + progression)
 - [ ] CPU opponent: Behavior Tree / EQS-driven AI controller reading the same move framework (difficulty = reaction time + move choice weights)

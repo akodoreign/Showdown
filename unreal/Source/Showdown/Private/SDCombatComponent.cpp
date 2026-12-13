@@ -93,6 +93,87 @@ ASDProjectileActor* USDCombatComponent::PerformProjectileSpecial()
 	return ASDProjectileActor::SpawnSDProjectile(World, Desc);
 }
 
+bool USDCombatComponent::PerformMoveByName(FName MoveName)
+{
+	AActor* Owner = GetOwner();
+	UWorld* World = Owner ? Owner->GetWorld() : nullptr;
+	if (!Owner || !World)
+	{
+		return false;
+	}
+
+	const USDMoveDescriptor* Move = nullptr;
+	for (const TObjectPtr<USDMoveDescriptor>& Candidate : Moves)
+	{
+		if (Candidate && Candidate->MoveName == MoveName)
+		{
+			Move = Candidate;
+			break;
+		}
+	}
+	if (!Move)
+	{
+		return false;
+	}
+
+	if (ASDFighterCharacter* Fighter = Cast<ASDFighterCharacter>(Owner))
+	{
+		if (Fighter->GetCombatState() == ESDCombatState::KO)
+		{
+			return false;
+		}
+	}
+
+	const float Now = World->GetTimeSeconds();
+	if (const float* NextAllowed = NextMoveAllowedTimes.Find(MoveName))
+	{
+		if (Now < *NextAllowed)
+		{
+			return false;
+		}
+	}
+	NextMoveAllowedTimes.Add(MoveName, Now + Move->CooldownSeconds);
+
+	switch (Move->Type)
+	{
+	case ESDMoveType::Melee:
+		// v1: trace length stays at the component AttackRange and the legacy attack
+		// cooldown also applies — per-move hitbox shapes and frame-accurate startup/
+		// active/recovery phases are P5 work; this path proves descriptor consumption.
+		TraceAndApplyDamage(Move->Damage, Move->CooldownSeconds, Move->ForwardLungeSpeed);
+		break;
+
+	case ESDMoveType::Projectile:
+		{
+			FSDProjectileSpawnDesc Desc;
+			Desc.Owner = Owner;
+			Desc.StartLocation = Owner->GetActorLocation()
+				+ Owner->GetActorForwardVector() * Move->ProjectileMuzzleOffset
+				+ FVector(0.f, 0.f, TraceHeight);
+			Desc.Direction = Owner->GetActorForwardVector();
+			Desc.Speed = Move->ProjectileSpeed;
+			Desc.Damage = Move->Damage;
+			Desc.LifetimeSeconds = Move->ProjectileLifetimeSeconds;
+			Desc.MaxHits = Move->ProjectileMaxHits;
+			Desc.SphereRadius = Move->ProjectileRadius;
+			Desc.bArcsGravity = Move->bProjectileArcsGravity;
+			Desc.ArcGravityScale = Move->ProjectileArcGravityScale;
+			ASDProjectileActor::SpawnSDProjectile(World, Desc);
+		}
+		break;
+
+	default:
+		return false;
+	}
+
+	if (Move->CommitClip)
+	{
+		// Authored strike/special anims plug in here with zero code changes.
+		PlayOnMesh(Move->CommitClip);
+	}
+	return true;
+}
+
 bool USDCombatComponent::TraceAndApplyDamage(float Damage, float Cooldown, float LungeSpeed)
 {
 	AActor* Owner = GetOwner();
