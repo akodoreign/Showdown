@@ -1,7 +1,9 @@
 #include "SDFighterCharacter.h"
 
+#include "Animation/AnimInstance.h"
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Engine/DamageEvents.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -300,6 +302,16 @@ void ASDFighterCharacter::OnLookUp(float Value)
 
 void ASDFighterCharacter::HandleRoundReset()
 {
+	// Clear any in-flight montage (death clips can outlast the reset delay) so the
+	// fighter does not teleport mid-death-animation and snap back afterwards.
+	if (USkeletalMeshComponent* SkelMesh = GetMesh())
+	{
+		if (UAnimInstance* Anim = SkelMesh->GetAnimInstance())
+		{
+			Anim->Montage_Stop(0.25f, nullptr);
+		}
+	}
+
 	// Restore a clean standing state at the remembered spawn spot.
 	Health = MaxHealth;
 	OnHealthChanged.Broadcast(Health, 0.f);
