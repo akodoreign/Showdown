@@ -46,7 +46,7 @@ Full-remake roadmap. Ground rules (README): inspiration only, no copying, Unreal
 **Acceptance:** playable fight to KO with visible FX, hit reactions and dodge; recorded playtest clip/GIF in commit.
 
 ## P4 — Fighter Pipeline & Roster v1
-- [ ] Per-fighter design briefs (inspired by original roster concepts — weapons, ranges, identities; names/designs re-made for this project)
+- [~] Per-fighter design briefs — **first draft done**: `unreal/docs/fighter-design-briefs.md` (archetype map for all 15 old-roster concepts → re-made working identities, detailed briefs + production order for the first three: Inksworn/Sentinel/Heir; open questions logged for user on setting/naming/art target)
 - [ ] Character builds: MetaHuman base or stylized sculpt → IK Rig compatible skeleton shared across roster for retargeting simplicity
 - [ ] First 3 fighters fully built: mesh, materials, in-engine authored moveset animation (4 specials + super each is P5 work; base kit now)
 **Acceptance:** 3 distinct fighters selectable in a select screen stub; all share retarget-compatible skeleton.
