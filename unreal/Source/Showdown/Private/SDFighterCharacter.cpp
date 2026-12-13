@@ -1,7 +1,9 @@
 #include "SDFighterCharacter.h"
 
 #include "Components/InputComponent.h"
+#include "Engine/DamageEvents.h"
 #include "Engine/World.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "InputCoreTypes.h"
 #include "SDCombatComponent.h"
 
@@ -66,17 +68,59 @@ float ASDFighterCharacter::TakeDamage(float DamageAmount, struct FDamageEvent co
 	OnHealthChanged.Broadcast(Health, ActualDamage);
 	OnDamagedBP(ActualDamage, DamageCauser ? DamageCauser : EventInstigator);
 
+	// Push direction (attacker -> victim) drives the directional reaction clip.
+	FVector PushDir = GetActorForwardVector();
+	if (DamageEvent.IsOfType(FPointDamageEvent::ClassID))
+	{
+		const FPointDamageEvent& PointEvent = static_cast<const FPointDamageEvent&>(DamageEvent);
+		if (!PointEvent.ShotDirection.IsNearlyZero())
+		{
+			PushDir = PointEvent.ShotDirection.GetSafeNormal2D();
+		}
+	}
+	else if (AActor* Source = DamageCauser ? DamageCauser : EventInstigator)
+	{
+		if (Source != this)
+		{
+			const FVector Away = GetActorLocation() - Source->GetActorLocation();
+			if (!Away.IsNearlyZero())
+			{
+				PushDir = Away.GetSafeNormal2D();
+			}
+		}
+	}
+
 	if (Health <= 0.f)
 	{
 		SetCombatState(ESDCombatState::KO);
+		if (CombatComponent)
+		{
+			CombatComponent->PlayDeathClip(PushDir);
+		}
+		if (UCharacterMovementComponent* Move = GetCharacterMovement())
+		{
+			Move->DisableMovement();
+		}
 	}
 	else
 	{
 		SetCombatState(ESDCombatState::HitReaction);
 		RecoveryEndsAtTime = GetWorld()->GetTimeSeconds() + HitRecoverySeconds;
+		if (CombatComponent)
+		{
+			CombatComponent->PlayHitReaction(PushDir, ActualDamage);
+		}
 	}
 
 	return ActualDamage;
+}
+
+bool ASDFighterCharacter::ApplyTestDamage(float DamageAmount, FVector PushDirection)
+{
+	FHitResult Hit;
+	Hit.Location = GetActorLocation();
+	FPointDamageEvent Event(DamageAmount, Hit, PushDirection.GetSafeNormal(), UDamageType::StaticClass());
+	return TakeDamage(DamageAmount, Event, nullptr, this) > 0.f;
 }
 
 bool ASDFighterCharacter::CanAct() const
@@ -148,8 +192,15 @@ void ASDFighterCharacter::OnDodge()
 	SetCombatState(ESDCombatState::Dodge);
 	RecoveryEndsAtTime = GetWorld()->GetTimeSeconds() + DodgeRecoverySeconds;
 
-	// Placeholder back-dash: replace with per-character dodge montages + motion warping in P3.
-	const FVector Facing = GetActorForwardVector();
-	LaunchCharacter(FVector(-Facing.X * DodgeImpulseSpeed, -Facing.Y * DodgeImpulseSpeed, 0.f),
-		/*bXYOverride*/ true, /*bZOverride*/ false);
+	// Dash where the fighter is already moving; back-dash when standing still.
+	// The clip direction matches the launch direction via DirectionKey().
+	FVector Velocity2D = GetVelocity();
+	Velocity2D.Z = 0.f;
+	const FVector DashDir = Velocity2D.Size() > 50.f ? Velocity2D.GetSafeNormal() : -GetActorForwardVector();
+
+	LaunchCharacter(DashDir * DodgeImpulseSpeed, /*bXYOverride*/ true, /*bZOverride*/ false);
+	if (CombatComponent)
+	{
+		CombatComponent->PlayDodgeClip(DashDir);
+	}
 }

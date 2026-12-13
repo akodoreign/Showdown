@@ -44,6 +44,10 @@ public:
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent,
 		class AController* EventInstigator, class AActor* DamageCauser) override;
 
+	/** Test seam: point-damage with an explicit push direction (drives the same path as real hits). */
+	UFUNCTION(BlueprintCallable, Category = "Showdown|Combat")
+	bool ApplyTestDamage(float DamageAmount, FVector PushDirection);
+
 	UFUNCTION(BlueprintPure, Category = "Showdown|Combat")
 	ESDCombatState GetCombatState() const { return CombatState; }
 

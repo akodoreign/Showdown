@@ -37,9 +37,12 @@ Full-remake roadmap. Ground rules (README): inspiration only, no copying, Unreal
 ## P3 — Core Combat Loop & Feel
 - [ ] Enhanced Input migration: action assets + IMC (keyboard + gamepad), replace raw binds
 - [ ] Light/heavy attacks wired to **in-engine authored** attack anims (Animation Editor + Control Rig assist); montage-driven state transitions
-- [ ] Dodge with Motion Warping; block damage reduction rules in `TakeDamage` path
+  - NOTE (2026-12-13): the purchased Lyra pack ships NO unarmed attack clips (only Pistol/Rifle/shotgun melee). Attacks stay functionally correct but unanimated until strikes are authored in-engine per ground rules. `Poses/QuinnIntro_*` + `Emotes/SplashPose_*` available for intro/victory staging.
+- [~] Dodge: directional dash now velocity-aware and plays matching `MM_Dash_*` clip through the anim slot (Motion Warping still pending)
+- [~] Block damage reduction rules in `TakeDamage` path (state exists; reduction not implemented)
+- [x] Hit reactions: `TakeDamage` derives push direction (point-damage direction, else attacker→victim), maps quadrant × weight to `MM_HitReact_*` clips via `USDCombatComponent` catalog + dynamic montage on `DefaultSlot`
+- [x] KO → directional `MM_Death_*` clip + movement disabled (round-end flow/respawn still pending)
 - [ ] Hit feedback: Niagara hit spark at `OnAttackHit`, hit-stop (short time-dilation), knockback impulse
-- [ ] KO → round end flow; respawn/restart for testing
 **Acceptance:** playable fight to KO with visible FX, hit reactions and dodge; recorded playtest clip/GIF in commit.
 
 ## P4 — Fighter Pipeline & Roster v1

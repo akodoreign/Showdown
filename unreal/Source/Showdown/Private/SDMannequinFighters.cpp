@@ -30,8 +30,10 @@ ASDQuinnFighter::ASDQuinnFighter()
 	{
 		GetMesh()->SetSkeletalMesh(QuinnMesh.Object);
 	}
+	// ABP_Quinn's montage slot name is not resolvable from asset strings; until a
+	// real fighter AnimBP exists (P4), Quinn uses ABP_Manny's confirmed DefaultSlot.
 	static ConstructorHelpers::FClassFinder<UAnimInstance> QuinnAnimBP(
-		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Animations/ABP_Quinn.ABP_Quinn_C"));
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Animations/ABP_Manny.ABP_Manny_C"));
 	if (QuinnAnimBP.Class)
 	{
 		GetMesh()->SetAnimInstanceClass(QuinnAnimBP.Class);

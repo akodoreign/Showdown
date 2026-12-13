@@ -4,12 +4,17 @@
 #include "Components/ActorComponent.h"
 #include "SDCombatComponent.generated.h"
 
+class UAnimSequence;
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnSDAttackHit, AActor*, HitTarget, FVector, ImpactPoint);
 
 /**
- * Scaffold combat resolution: forward line trace + damage + cooldowns.
- * Replaced/augmented in P3 by socket-based hitboxes, motion warping and
- * Niagara spawn hooks — the OnAttackHit delegate is the content-side seam.
+ * Combat resolution + combat-animation playback.
+ * Forward line trace for hits (socket hitboxes replace this in P5) plus a clip
+ * catalog over the imported Lyra animation set: directional hit reactions,
+ * dash clips and death clips played as dynamic montages through the anim BP's
+ * slot node (DefaultSlot confirmed on ABP_Manny; slot name is an instance
+ * property because ABP_Quinn's slot could not be resolved from asset strings).
  */
 UCLASS(ClassGroup = (Showdown), meta = (BlueprintSpawnableComponent))
 class SHOWDOWN_API USDCombatComponent : public UActorComponent
@@ -22,6 +27,15 @@ public:
 	// Called by ASDFighterCharacter input handlers.
 	void PerformLightAttack();
 	void PerformHeavyAttack();
+
+	/** Play the hit-reaction clip for a world-space push direction + damage size. */
+	void PlayHitReaction(FVector HitDirectionWorld, float DamageAmount);
+
+	/** Play the dodge/dash clip matching the launch direction (world space). */
+	void PlayDodgeClip(FVector DashDirectionWorld);
+
+	/** Play the directional death clip (KO). */
+	void PlayDeathClip(FVector HitDirectionWorld);
 
 	UPROPERTY(BlueprintAssignable, Category = "Showdown|Combat")
 	FOnSDAttackHit OnAttackHit;
@@ -44,8 +58,37 @@ public:
 	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat")
 	float HeavyCooldown = 0.7f;
 
+	/** Slot node name in the active AnimBP that combat clips blend through. */
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat|Anim")
+	FName CombatSlotName = TEXT("DefaultSlot");
+
+	/** Damage thresholds mapping to Light/Medium/Heavy reaction variants. */
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat|Anim")
+	float MediumHitThreshold = 8.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat|Anim")
+	float HeavyHitThreshold = 14.f;
+
 private:
+	enum class ESDHitWeight : uint8 { Light, Medium, Heavy };
+
 	float NextAttackAllowedTime = 0.f;
 
 	bool TraceAndApplyDamage(float Damage, float Cooldown);
+
+	/** Resolve + lazily load a catalog clip by key (see SDCombatAnimCatalog). */
+	UAnimSequence* ResolveClip(const FString& Key);
+
+	/** Play a clip on the owner's skeletal mesh through CombatSlotName. */
+	void PlayOnMesh(UAnimSequence* Clip);
+
+	/** Map a world push direction onto Front/Back/Left/Right in owner space. */
+	FString DirectionKey(FVector WorldDir) const;
+
+	/** Weight chain used for fallbacks (e.g. side/back have no Heavy clips). */
+	static TArray<FString> WeightChain(ESDHitWeight Weight);
+
+	// GC-tracked cache of resolved clips.
+	UPROPERTY()
+	TMap<FString, TObjectPtr<UAnimSequence>> LoadedClips;
 };
