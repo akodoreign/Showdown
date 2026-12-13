@@ -1,0 +1,1272 @@
+{
+  "scope": "Natsuko #001 v003, Fan122 CPU experiment only. Tests on paired local thigh rotations, identity pelvis. Not approved or installed.",
+  "sha256": "d20b9fcfd04f4adda94ab8390c6263d893294e78c1913c82b36d0fe7d36d4efe",
+  "parent": "2a34839f05fa07bb5b862bac0900c1abc596a1f9919b0b439a93ac3d0c3d8c94",
+  "ids": [
+    31589,
+    31725,
+    32288
+  ],
+  "delta": [
+    [
+      7.267446562764235e-06,
+      -4.021999757242156e-06,
+      -1.824703940656036e-05
+    ],
+    [
+      -0.0007004421786405146,
+      -0.0008751522400416434,
+      -0.0004502589872572571
+    ],
+    [
+      -0.0001797580480342731,
+      0.00019192344916518778,
+      -0.0004974282928742468
+    ]
+  ],
+  "limits": [
+    3.8,
+    4.38,
+    4.87,
+    5.55
+  ],
+  "thresholds": [
+    0.023,
+    0.015,
+    0.016,
+    0.003
+  ],
+  "outward": 4,
+  "spacing": 6,
+  "angles": [
+    55.0,
+    25.0,
+    0.42,
+    0.45,
+    4.0
+  ],
+  "edge": [
+    0.607,
+    0.001
+  ],
+  "evaluator": "polar122.py; the earlier smooth122.npz has the same parameters but a different, rejected evaluator. Check the implementation hash too.",
+  "recipe": [
+    "Evaluate Rear119 Y and Fade121 W. Positions in mm, stored delta in metres. Clamp each smoothstep s(x) to its endpoints. r is the Fade121 combined rotation distance in degrees. All face normals use full mesh winding. B is twice bind area of 63768.",
+    "q = dot(cross product for face 63768 on Y, normalized sum of the three adjacent unit normals on Y) / B. Gain t = s((r-3.8)/0.58) s((5.55-r)/0.68) s((0.023-q)/0.015). No change where t=0.",
+    "Only change [31589,31725,32288]. For these sites E = Y + 1000*delta, proposal T = W + t*(E-W). This replaces the prior three-site response at full gain. Directed axis u is unit(32288-31589) in each buffer. Angle in degrees is atan2(dot(u, cross(normal63767,normal63768)), dot(normal63767,normal63768)).",
+    "Angles w, a, e of W, T, E. Progress p=1-(1-t)^4, blend b=s((abs(w)-55)/25)*(1-s((t-0.42)/0.45)). Turn T apex 31725 around its proposed shared edge by b*(w+p*(e-w)-a) degrees; do not wrap the difference. At a degenerate edge or triangle stop and investigate. Branch behavior close to 180 degrees is not certified.",
+    "J0, J, J1 are doubled areas on W,T,E. P(x,k) is zero below -k, x above k, else (x+k)^2/(4*k). Floor = J+B*P((J0-J)/B+0.016*t,0.003*t); desired = max(J0+0.016*t*B, J0+t*(J1-J0)). Scale rotated perpendicular apex arm by (floor+b*(desired-floor))/J. Leave both shared sites at T.",
+    "For resulting vector v from 31589 to apex, h=dot(v,u), L=min(0.607*bind length, incoming length) on edge 95186. Add u*sign(h)*(sqrt(h*h+P(L*L-dot(v,v),0.001*t))-abs(h)) to apex. Geometry math in double.",
+    "Float32: cast residual and W in metres separately, then add. Skip the group when max residual norm is less than six times the largest absolute parent position spacing on these sites. If rounded 63768 loses area move 32288 one nextafter step at a time toward increasing area, using the coordinate maximizing gradient times step as in Fade121. Four-step limit, hard failure on exhaustion."
+  ],
+  "tests": {
+    "rowsPerPrecision": 38542,
+    "sets": 47,
+    "precisionException": {
+      "set": "rim",
+      "row": 1013,
+      "metric": "targetFold",
+      "baselineCountsDoubleFloat32": [
+        19,
+        18
+      ],
+      "measurements": [
+        {
+          "mode": "float",
+          "before": 90.01563876537753,
+          "after": 68.0016425325949,
+          "areaBefore": 0.006492882826201866,
+          "areaAfter": 0.03960270384622671
+        },
+        {
+          "mode": "float32",
+          "before": 89.98630275441649,
+          "after": 67.98243999116679,
+          "areaBefore": 0.006495579531163218,
+          "areaAfter": 0.039609511333808786
+        }
+      ],
+      "explanation": "Only this input straddles 90 degrees for the target hinge. All five corrected flags agree on every row. Areas are fractions of bind, angles are signed degrees."
+    },
+    "meaning": "Float32 position counts. Samples, not unique poses. Counts overlap. Last three are post-fit holdouts. fanFold counts any bend >90 around face 63768. targetFold is 63767/63768 only; negative is transported reference, weak below 15% bind, anyFold any of the 57 hinges.",
+    "changedFloat32": 10364,
+    "comparison": "No new matched flags vs Fade121, Hinge120 or Rear119 on the 31 faces, 36 edges and 57 hinges. No target hinge above 90 worsened by more than 0.01 degrees vs Fade121. Not continuous or global clearance.",
+    "countsOrder": [
+      "fanFold",
+      "targetFold",
+      "negative",
+      "weak",
+      "anyFold"
+    ],
+    "columns": [
+      "set",
+      "rows",
+      "Fade121",
+      "Fan122"
+    ],
+    "counts": [
+      [
+        "joins",
+        432,
+        [
+          9,
+          9,
+          0,
+          108,
+          36
+        ],
+        [
+          0,
+          0,
+          0,
+          99,
+          36
+        ]
+      ],
+      [
+        "prior",
+        5,
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "core",
+        900,
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "old",
+        1400,
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "inner",
+        1100,
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "wide",
+        1200,
+        [
+          0,
+          0,
+          0,
+          92,
+          34
+        ],
+        [
+          0,
+          0,
+          0,
+          87,
+          34
+        ]
+      ],
+      [
+        "outer",
+        1400,
+        [
+          4,
+          2,
+          4,
+          737,
+          323
+        ],
+        [
+          0,
+          0,
+          0,
+          692,
+          323
+        ]
+      ],
+      [
+        "dev",
+        850,
+        [
+          2,
+          2,
+          2,
+          176,
+          84
+        ],
+        [
+          0,
+          0,
+          0,
+          168,
+          84
+        ]
+      ],
+      [
+        "axes",
+        1266,
+        [
+          0,
+          0,
+          0,
+          207,
+          93
+        ],
+        [
+          0,
+          0,
+          0,
+          207,
+          93
+        ]
+      ],
+      [
+        "path",
+        512,
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "radial",
+        281,
+        [
+          0,
+          0,
+          0,
+          53,
+          48
+        ],
+        [
+          0,
+          0,
+          0,
+          53,
+          48
+        ]
+      ],
+      [
+        "chords",
+        648,
+        [
+          0,
+          0,
+          0,
+          33,
+          12
+        ],
+        [
+          0,
+          0,
+          0,
+          33,
+          12
+        ]
+      ],
+      [
+        "newin",
+        600,
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "newout",
+        800,
+        [
+          0,
+          0,
+          0,
+          260,
+          97
+        ],
+        [
+          0,
+          0,
+          0,
+          233,
+          97
+        ]
+      ],
+      [
+        "unseen",
+        1625,
+        [
+          1,
+          1,
+          1,
+          283,
+          81
+        ],
+        [
+          0,
+          0,
+          0,
+          263,
+          81
+        ]
+      ],
+      [
+        "endprobe",
+        350,
+        [
+          3,
+          2,
+          3,
+          350,
+          195
+        ],
+        [
+          0,
+          0,
+          0,
+          334,
+          195
+        ]
+      ],
+      [
+        "inside",
+        600,
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "release",
+        900,
+        [
+          1,
+          1,
+          1,
+          283,
+          103
+        ],
+        [
+          0,
+          0,
+          0,
+          264,
+          103
+        ]
+      ],
+      [
+        "cutoff",
+        650,
+        [
+          5,
+          4,
+          5,
+          650,
+          358
+        ],
+        [
+          0,
+          0,
+          0,
+          614,
+          358
+        ]
+      ],
+      [
+        "holdin",
+        700,
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "holdout",
+        880,
+        [
+          0,
+          0,
+          0,
+          275,
+          101
+        ],
+        [
+          0,
+          0,
+          0,
+          255,
+          101
+        ]
+      ],
+      [
+        "holdexit",
+        720,
+        [
+          3,
+          3,
+          3,
+          720,
+          401
+        ],
+        [
+          0,
+          0,
+          0,
+          689,
+          401
+        ]
+      ],
+      [
+        "blindA",
+        700,
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "blindB",
+        880,
+        [
+          1,
+          1,
+          1,
+          303,
+          111
+        ],
+        [
+          0,
+          0,
+          0,
+          285,
+          111
+        ]
+      ],
+      [
+        "blindC",
+        720,
+        [
+          4,
+          4,
+          4,
+          720,
+          397
+        ],
+        [
+          0,
+          0,
+          0,
+          686,
+          397
+        ]
+      ],
+      [
+        "ring",
+        450,
+        [
+          437,
+          437,
+          437,
+          450,
+          450
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          450
+        ]
+      ],
+      [
+        "checkA",
+        700,
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "checkB",
+        880,
+        [
+          0,
+          0,
+          0,
+          279,
+          101
+        ],
+        [
+          0,
+          0,
+          0,
+          269,
+          101
+        ]
+      ],
+      [
+        "checkC",
+        720,
+        [
+          1,
+          1,
+          2,
+          720,
+          411
+        ],
+        [
+          0,
+          0,
+          0,
+          677,
+          411
+        ]
+      ],
+      [
+        "expanded",
+        610,
+        [
+          554,
+          554,
+          551,
+          603,
+          597
+        ],
+        [
+          0,
+          0,
+          0,
+          26,
+          597
+        ]
+      ],
+      [
+        "pathway",
+        843,
+        [
+          363,
+          363,
+          363,
+          378,
+          373
+        ],
+        [
+          0,
+          0,
+          0,
+          30,
+          373
+        ]
+      ],
+      [
+        "focus",
+        900,
+        [
+          540,
+          537,
+          539,
+          855,
+          809
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          809
+        ]
+      ],
+      [
+        "away",
+        700,
+        [
+          16,
+          12,
+          15,
+          679,
+          347
+        ],
+        [
+          8,
+          6,
+          8,
+          660,
+          347
+        ]
+      ],
+      [
+        "wings",
+        960,
+        [
+          527,
+          525,
+          521,
+          849,
+          802
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          802
+        ]
+      ],
+      [
+        "edge",
+        1000,
+        [
+          15,
+          14,
+          12,
+          1000,
+          554
+        ],
+        [
+          5,
+          5,
+          5,
+          976,
+          554
+        ]
+      ],
+      [
+        "inner122",
+        580,
+        [
+          0,
+          0,
+          0,
+          189,
+          71
+        ],
+        [
+          0,
+          0,
+          0,
+          175,
+          71
+        ]
+      ],
+      [
+        "exit",
+        450,
+        [
+          18,
+          17,
+          15,
+          450,
+          255
+        ],
+        [
+          17,
+          16,
+          14,
+          450,
+          255
+        ]
+      ],
+      [
+        "radius",
+        1100,
+        [
+          26,
+          25,
+          24,
+          1100,
+          615
+        ],
+        [
+          9,
+          7,
+          9,
+          1072,
+          615
+        ]
+      ],
+      [
+        "near",
+        960,
+        [
+          960,
+          960,
+          960,
+          960,
+          960
+        ],
+        [
+          802,
+          802,
+          793,
+          960,
+          960
+        ]
+      ],
+      [
+        "oblique",
+        860,
+        [
+          511,
+          510,
+          503,
+          750,
+          707
+        ],
+        [
+          0,
+          0,
+          0,
+          16,
+          707
+        ]
+      ],
+      [
+        "arc",
+        855,
+        [
+          751,
+          751,
+          752,
+          855,
+          855
+        ],
+        [
+          218,
+          218,
+          214,
+          493,
+          855
+        ]
+      ],
+      [
+        "mixed",
+        1100,
+        [
+          593,
+          590,
+          583,
+          879,
+          827
+        ],
+        [
+          1,
+          1,
+          1,
+          64,
+          827
+        ]
+      ],
+      [
+        "rim",
+        1200,
+        [
+          20,
+          18,
+          20,
+          1167,
+          596
+        ],
+        [
+          8,
+          6,
+          9,
+          1136,
+          596
+        ]
+      ],
+      [
+        "routes",
+        795,
+        [
+          720,
+          718,
+          721,
+          795,
+          795
+        ],
+        [
+          107,
+          107,
+          104,
+          203,
+          795
+        ]
+      ],
+      [
+        "late",
+        960,
+        [
+          960,
+          960,
+          960,
+          960,
+          960
+        ],
+        [
+          760,
+          760,
+          744,
+          956,
+          960
+        ]
+      ],
+      [
+        "ring2",
+        800,
+        [
+          462,
+          456,
+          453,
+          702,
+          674
+        ],
+        [
+          0,
+          0,
+          0,
+          3,
+          674
+        ]
+      ],
+      [
+        "broad",
+        1000,
+        [
+          10,
+          9,
+          9,
+          650,
+          336
+        ],
+        [
+          2,
+          2,
+          2,
+          627,
+          336
+        ]
+      ]
+    ],
+    "witnessOrder": [
+      "Rear119",
+      "Fade121",
+      "Fan122"
+    ],
+    "poseRows": [
+      45,
+      310
+    ],
+    "values": [
+      "signed angle",
+      "bend 62634",
+      "bend 63767",
+      "bend 63760",
+      "reference dot",
+      "area ratio",
+      "min principal stretch",
+      "max edge ratio",
+      "mean energy"
+    ],
+    "witnessFloat32": [
+      [
+        [
+          -138.45761807246578,
+          133.33849153837005,
+          138.45761807246575,
+          134.78355169421542,
+          -0.6667840820149465,
+          0.0016339972486250764,
+          0.0016752585328691295,
+          3.287937096657127,
+          24567.38768549259
+        ],
+        [
+          -129.39009210839427,
+          124.22232587533594,
+          129.39009210839424,
+          125.69855964354623,
+          -0.5401914379034465,
+          0.0021412684035127605,
+          0.0022182495820779052,
+          3.283983409329085,
+          14013.451831302029
+        ]
+      ],
+      [
+        [
+          -150.08426294617578,
+          144.96742833186417,
+          150.0842629461758,
+          146.3722555540021,
+          -0.8031111487410791,
+          0.001673690071051441,
+          0.0017159654512850296,
+          3.2876296464405206,
+          23415.76879566753
+        ],
+        [
+          -129.4848121211096,
+          124.31637349265606,
+          129.4848121211096,
+          125.7908024933466,
+          -0.5415647849629381,
+          0.0021446877757182624,
+          0.0022217904851785965,
+          3.283978472128307,
+          13968.830878175433
+        ]
+      ],
+      [
+        [
+          50.182976599830944,
+          54.2230934168964,
+          50.18297659983096,
+          58.06382547966169,
+          0.50431676624149,
+          0.18610254187596542,
+          0.19138184378078257,
+          3.2876296464405206,
+          5.1468004096900275
+        ],
+        [
+          50.02972624803356,
+          54.116629994505736,
+          50.02972624803356,
+          57.94413464092562,
+          0.5058698200509834,
+          0.18373044459965288,
+          0.19092966678308346,
+          3.283978472128307,
+          5.144862936147824
+        ]
+      ]
+    ],
+    "holdouts": "late: seeds 404122 and 407122, 480 each around exit rows 23/429 within 0.59 degrees. ring2: 414122 and 417122, 400 each around expanded rows 45/310 within 0.78 degrees. broad: 419122, 1000 combined offsets 3.8\u20135.60 degrees. See holdout122.py.",
+    "contacts": {
+      "poses": 91,
+      "buffersPerStage": 182,
+      "incomingContacts": [
+        [
+          70,
+          "float",
+          2,
+          2
+        ],
+        [
+          70,
+          "float32",
+          2,
+          2
+        ]
+      ],
+      "afterHits": 0,
+      "scope": "31 incident faces against whole body; before and after each in both precisions. Nonadjacent and shared-interior counts per hit. Unchanged band peak and p95.",
+      "maxSiteIncreaseMm": 1.0269344316577145
+    },
+    "pathMetrics": "Per path: [Fade121, Fan122] x [maximum first difference, maximum second difference] in mm per sample and mm per sample squared, for three modified sites; not live animation rates.",
+    "paths": {
+      "pathway": [
+        [
+          [
+            0.1453851472939542,
+            0.07352881609727359
+          ],
+          [
+            0.10390844458295655,
+            0.026086879216739998
+          ]
+        ],
+        [
+          [
+            0.1438574511437513,
+            0.07139980982779738
+          ],
+          [
+            0.10262222137283918,
+            0.02651413991316606
+          ]
+        ],
+        [
+          [
+            0.002152993056915587,
+            0.00014319236018477203
+          ],
+          [
+            0.002132716545938804,
+            6.144611985685932e-05
+          ]
+        ]
+      ],
+      "arc": [
+        [
+          [
+            0.16488012987051914,
+            0.17141466386770887
+          ],
+          [
+            0.048097033470869445,
+            0.006316644234641566
+          ]
+        ],
+        [
+          [
+            0.18375408556849057,
+            0.18248720060496917
+          ],
+          [
+            0.02973570266284389,
+            0.002555709041108528
+          ]
+        ],
+        [
+          [
+            0.02775635720696598,
+            6.68025159851808e-05
+          ],
+          [
+            0.032046359577584775,
+            0.0013034605683439188
+          ]
+        ]
+      ],
+      "routes": [
+        [
+          [
+            0.019762222958766958,
+            0.015973451107621415
+          ],
+          [
+            0.03201520424157833,
+            0.002925992064255489
+          ]
+        ],
+        [
+          [
+            0.03756627308222319,
+            0.02863540088749875
+          ],
+          [
+            0.048588918547744914,
+            0.006314054811129541
+          ]
+        ],
+        [
+          [
+            0.009843098030493175,
+            0.005629141309801257
+          ],
+          [
+            0.004821146238699385,
+            6.144611985685932e-05
+          ]
+        ]
+      ]
+    },
+    "additionalPaths": {
+      "scope": "Separate from the 47 sets. Center, expanded 45 and 310 each to late 141, then ring2 21 to late 559, 671 to 102, 65 to 877. Each segment samples 441 evenly spaced fractions from -0.025 to 1.075. firstFold: first absolute target bend above 90 degrees from row 10 on, zero-based. Wraps: adjacent signed changes over 180 degrees. Steps and second differences in mm per sample and per sample squared.",
+      "rowsPerPrecision": 2646,
+      "float32": [
+        [
+          0,
+          115,
+          50,
+          {
+            "peakStep": 0.0652544919461938,
+            "peakSecond": 0.012657280269730587,
+            "maxAt": 380,
+            "wraps": [],
+            "firstFold": 391
+          }
+        ],
+        [
+          1,
+          400,
+          78,
+          {
+            "peakStep": 0.026845808134835766,
+            "peakSecond": 0.0020287688623885727,
+            "maxAt": 343,
+            "wraps": [],
+            "firstFold": 363
+          }
+        ],
+        [
+          2,
+          426,
+          78,
+          {
+            "peakStep": 0.027068152952947212,
+            "peakSecond": 0.0020197335676773757,
+            "maxAt": 343,
+            "wraps": [],
+            "firstFold": 363
+          }
+        ],
+        [
+          3,
+          441,
+          46,
+          {
+            "peakStep": 0.015574405924861898,
+            "peakSecond": 0.0007862261635623747,
+            "maxAt": 353,
+            "wraps": [],
+            "firstFold": 395
+          }
+        ],
+        [
+          4,
+          441,
+          0,
+          {
+            "peakStep": 0.02057109413427794,
+            "peakSecond": 0.0010538362475650995,
+            "maxAt": 416,
+            "wraps": [],
+            "firstFold": null
+          }
+        ],
+        [
+          5,
+          441,
+          120,
+          {
+            "peakStep": 0.016085775746187657,
+            "peakSecond": 0.0007258380953525509,
+            "maxAt": 279,
+            "wraps": [],
+            "firstFold": 321
+          }
+        ]
+      ]
+    }
+  },
+  "privateFiles": {
+    "polar122.py": "3597b763770c16f8578540861948228f839aa9638fccc9f91639252d55cad18c",
+    "support122.py": "d9a86e2853900e2e37f5ab4f941ec990bffb1249cd8cecb42e3f0b37ed194bb9",
+    "base122.py": "d2a9b6143ad9b2427a4d1e252f0dc5402c45663325eb205a7928ef3f824bdd3e",
+    "guard122.py": "a61ac932c10004e1bb87c0bc02e6d2e61b6f3a07bf794eeb1b456b61db3f731b",
+    "polarqa122.py": "353446de45675809caf71335bafc38dd6d0ee0b5433b7397ef73fc78739a378d",
+    "flagcheck122.py": "1529bc6711068da95dff623f4f3fef753b8a94fd7756f61fdb3fd8a3e22f715b",
+    "holdqa122.py": "b9f64ac603bb75e43207822c3bd2ed195de4b472864c12c51959d80624f89d61",
+    "pcontacts122.py": "80ad4fbbd42b134d313291cec90c68c53a1a3e380ce5c1d9781ed9cd1c95cc50",
+    "polar122.png": "f2ffe65aba6f68d556540f8f715617a1477fd0c26d414ee641f18882fd2d4236",
+    "paths122.png": "ea46dd702f9747569cbc96567e32c6c164695994f375e034a0df3e24802b01cb",
+    "extra122.py": "4cb95592eddf1cb70f03249e5b7c17dfcb8e9f2b342e2ae47bc3b5066590f133",
+    "rebuild122.py": "4a9f89ef1cc3261fbbf8378fdfbef621655b0c74bb8a91793aa005b1ce8c0fef",
+    "literal122.py": "4371aff71cb27e46f72058ee13a223827e9ab3b0c210d2ea522834805c8fe2ec",
+    "independent122.py": "8bccd572142066769386c1f728a5632ed459ac3a8ba0b1d0399574fdbc9ff466",
+    "probe122.py": "a743cb95f220d010afcec63dcfe4bebbd6c9e2649e0e94fafbb72a124e71fd39",
+    "holdout122.py": "8da1d14546566d119df6c78545f00705f4b72050691b6eae30690db12e2a40af",
+    "reserved122.py": "e50e044f1bb2ae40b33dd4cfeb37c66fbb1fc5c37748237b4972dbf279998b73",
+    "exit122.py": "5bbe73ab4fcbe396724b7ae9f72d4aba97c4190d7129347509f788396ee85973",
+    "arc122.py": "5796387aca92245e5fee617dc68a5f8536c1455345e89f49724ea3b00ce8719c",
+    "cases122.py": "2984a29897cf0b883b777e980531ec07a6027b3ef11719ed89ffd6dc67615f49"
+  },
+  "limitsNote": "Other hinges still fail, notably 62619/62620 at expanded 19. Far exit also fails at late 141. No GLB changes, animation bake, native playback or release."
+}
