@@ -1,0 +1,158 @@
+// Copyright (c) Showdown remake project. All rights reserved.
+
+#include "SDProjectileActor.h"
+
+#include "Components/SphereComponent.h"
+#include "Engine/DamageEvents.h"
+#include "Engine/OverlapResult.h"
+#include "Engine/World.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
+#include "SDFighterCharacter.h"
+
+ASDProjectileActor::ASDProjectileActor()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = true;
+
+	CollisionSphere = CreateDefaultSubobject<USphereComponent>(TEXT("CollisionSphere"));
+	CollisionSphere->SetSphereRadius(12.f);
+	// Query-only anchor: hit detection is driven manually by OverlapMultiByChannel inside
+	// AdvanceProjectile so commandlet probes can exercise motion/detection without engine events.
+	CollisionSphere->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	CollisionSphere->SetGenerateOverlapEvents(false);
+	RootComponent = CollisionSphere;
+}
+
+ASDProjectileActor* ASDProjectileActor::SpawnSDProjectile(UWorld* World, const FSDProjectileSpawnDesc& Desc)
+{
+	if (!World)
+	{
+		return nullptr;
+	}
+
+	ASDProjectileActor* Projectile = World->SpawnActor<ASDProjectileActor>(
+		ASDProjectileActor::StaticClass(), Desc.StartLocation, FRotator::ZeroRotator);
+	if (!Projectile)
+	{
+		return nullptr;
+	}
+
+	Projectile->OwnerActor = Desc.Owner.Get();
+	Projectile->Speed = Desc.Speed;
+	Projectile->Damage = Desc.Damage;
+	Projectile->LifetimeSeconds = Desc.LifetimeSeconds;
+	Projectile->MaxHits = Desc.MaxHits;
+	Projectile->bArcsGravity = Desc.bArcsGravity;
+	Projectile->ArcGravityScale = Desc.ArcGravityScale;
+	Projectile->SphereRadius = Desc.SphereRadius;
+	Projectile->CollisionSphere->SetSphereRadius(Desc.SphereRadius);
+	Projectile->Velocity = Desc.Direction.GetSafeNormal() * Desc.Speed;
+	return Projectile;
+}
+
+void ASDProjectileActor::BeginPlay()
+{
+	Super::BeginPlay();
+	// Dedicated projectile trail FX wiring deferred until a /Game/FX/NS_Projectile asset exists
+	// (same auto-wire pattern as the hit spark); v1 ships spark-on-hit only.
+}
+
+void ASDProjectileActor::Tick(float DeltaSeconds)
+{
+	AdvanceProjectile(DeltaSeconds);
+}
+
+void ASDProjectileActor::AdvanceProjectile(float DeltaSeconds)
+{
+	if (bExpired || DeltaSeconds <= 0.f)
+	{
+		return;
+	}
+
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+
+	TimeAlive += DeltaSeconds;
+
+	if (bArcsGravity)
+	{
+		Velocity.Z += World->GetGravityZ() * ArcGravityScale * DeltaSeconds;
+	}
+
+	const FVector NextLocation = GetActorLocation() + Velocity * DeltaSeconds;
+	SetActorLocation(NextLocation, /*bSweep*/ false, nullptr, ETeleportType::TeleportPhysics);
+
+	// Manual overlap query on the Pawn channel — deterministic and headless-drivable.
+	FCollisionQueryParams QueryParams(TEXT("ShowdownProjectileOverlap"), /*bTraceComplex*/ false, OwnerActor.Get());
+	TArray<FOverlapResult> Overlaps;
+	World->OverlapMultiByChannel(
+		Overlaps, GetActorLocation(), FQuat::Identity, ECC_Pawn,
+		FCollisionShape::MakeSphere(SphereRadius), QueryParams);
+
+	AController* InstigatorController = nullptr;
+	if (AActor* OwnerRef = OwnerActor.Get())
+	{
+		if (APawn* OwnerPawn = Cast<APawn>(OwnerRef))
+		{
+			InstigatorController = OwnerPawn->GetController();
+		}
+	}
+
+	bool bMaxHitsReached = false;
+	for (const FOverlapResult& Result : Overlaps)
+	{
+		ASDFighterCharacter* Target = Cast<ASDFighterCharacter>(Result.GetActor());
+		if (!Target || Target == OwnerActor.Get() || ActorsAlreadyHit.Contains(Target))
+		{
+			continue;
+		}
+		if (Target->GetCombatState() == ESDCombatState::KO)
+		{
+			continue;
+		}
+		ActorsAlreadyHit.Add(Target);
+
+		const FVector TravelDirection = Velocity.GetSafeNormal();
+
+		// Synthetic hit result: the base point-damage path passes events through unmodified (engine-verified).
+		FHitResult Hit;
+		Hit.ImpactPoint = Target->GetActorLocation();
+		Hit.ImpactNormal = -TravelDirection;
+
+		FPointDamageEvent DamageEvent(Damage, Hit, TravelDirection, UDamageType::StaticClass());
+		Target->TakeDamage(Damage, DamageEvent, InstigatorController, this);
+
+		// Spark FX reuses the melee hit-spark asset — auto-wires once /Game/FX/NS_HitSpark exists.
+		if (!CachedHitSpark)
+		{
+			CachedHitSpark = Cast<UNiagaraSystem>(FSoftObjectPath(TEXT("/Game/FX/NS_HitSpark.NS_HitSpark")).TryLoad());
+		}
+		if (CachedHitSpark)
+		{
+			UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, CachedHitSpark, Hit.ImpactPoint);
+		}
+
+		OnProjectileHit.Broadcast(Target, Hit.ImpactPoint);
+
+		if (ActorsAlreadyHit.Num() >= MaxHits)
+		{
+			bMaxHitsReached = true;
+			break;
+		}
+	}
+
+	if (bMaxHitsReached || TimeAlive >= LifetimeSeconds)
+	{
+		Expire();
+	}
+}
+
+void ASDProjectileActor::Expire()
+{
+	bExpired = true;
+	Destroy();
+}

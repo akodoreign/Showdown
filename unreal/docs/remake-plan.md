@@ -52,6 +52,7 @@ Full-remake roadmap. Ground rules (README): inspiration only, no copying, Unreal
 **Acceptance:** 3 distinct fighters selectable in a select screen stub; all share retarget-compatible skeleton.
 
 ## P5 — Movesets, Tournament & AI
+- [x] Projectile framework groundwork (landed early, P4): `ASDProjectileActor` — descriptor-driven spawn (`FSDProjectileSpawnDesc`: speed/damage/lifetime/max-hits/pierce/arc-gravity/radius), headless-drivable `AdvanceProjectile()` step, overlap hit detection on the Pawn channel with owner ignore-list, KO-target skip, spark FX auto-wire (`/Game/FX/NS_HitSpark`). Headless-verified: exact motion math, lifetime expiry, capsule hit + owner-ignore behavior; damage application awaits PIE (auth-game-mode gate). P5 DataAssets populate the descriptor.
 - [ ] Move framework: data-driven move descriptors (DataAssets: startup/active/recovery frames, damage, hitbox shape, pushback) consumed by combat component
 - [ ] Remaining roster movesets authored + tuned; supers with Niagara spectacle passes
 - [ ] `ASDShowdownGameMode` → rounds, timer, win states; **tournament bracket mode** (UI + progression)
