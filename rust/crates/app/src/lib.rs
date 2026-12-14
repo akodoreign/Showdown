@@ -29,6 +29,7 @@
 
 pub mod cli;
 pub mod composite;
+pub mod encounter;
 pub mod flow;
 pub mod game;
 pub mod headless;

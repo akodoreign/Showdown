@@ -254,6 +254,104 @@ fn stage_confirm_presents_versus_and_loading_before_combat() {
 }
 
 #[test]
+fn encounter_handoff_retires_the_painted_intro_and_starts_once() {
+    // Inject only the native opener/poll result. The painted menu, Flow, input
+    // hub and match allocation/ticks are real; no media file or HWND needed.
+    enum Exit { Missing, Ended, ErrorBeforePlay, Skip }
+    for exit in [Exit::Missing, Exit::Ended, Exit::ErrorBeforePlay, Exit::Skip] {
+        let mut app = fixture();
+        app.open_encounter = match exit {
+            Exit::Missing => |_, _, _, _| None,
+            Exit::Ended => |_, _, movie, _| {
+                assert_eq!(movie, crate::encounter::WINTER_COURT);
+                let mut playing = true;
+                Some(Box::new(move || std::mem::take(&mut playing)))
+            },
+            Exit::ErrorBeforePlay => |_, _, _, _| Some(Box::new(|| false)),
+            Exit::Skip => |_, _, _, _| Some(Box::new(|| true)),
+        };
+        let setup = MatchSetup {
+            mode: Mode::VersusCpu,
+            fighters: ["natsuko".into(), "rensei".into()],
+            outfits: [Some("03-miko".into()), Some("kabuki".into())],
+            arena: "kaiu_wall".into(),
+        };
+        app.apply_ui_action(FrameAction::Navigate(Screen::Stages(setup.mode)));
+        app.menus.versus = Some(painted::VersusIntro::preview(setup.clone(), 0.));
+        let idle = MenuNav::default();
+        frame_at(&mut app, idle, vec![], Some(0.65));
+        frame_at(&mut app, idle, vec![], Some(0.85));
+        if matches!(exit, Exit::Missing) {
+            assert!(app.encounter.is_none() && app.runtime.is_some());
+            assert_eq!(app.flow.screen, Screen::Stages(setup.mode));
+            let (labels, _) = frame_at(&mut app, idle, vec![], Some(1.));
+            assert!(labels.iter().any(|s| s == "Ready"));
+            frame_at(&mut app, idle, vec![], Some(2.6));
+            assert_eq!(app.flow.screen, Screen::Match);
+            continue;
+        }
+        assert!(app.encounter.is_some() && app.runtime.is_none());
+        assert!(app.menus.versus.is_none(), "film must not leave a failed VS card");
+        assert_eq!(app.flow.screen, Screen::Match);
+        if !matches!(exit, Exit::ErrorBeforePlay) {
+            assert!(!app.advance_encounter(false), "still playing");
+        }
+        app.pending_nav.pause = true;
+        app.key_edge = Some(KeyCode::Escape);
+        app.hub.on_key_code(KeyCode::Escape, true, false);
+        assert!(app.advance_encounter(matches!(exit, Exit::Skip)), "skip or terminal player update");
+        assert!(app.pending_nav.is_idle() && app.key_edge.is_none() && app.discard_ui_edges);
+        app.sim_tick();
+        assert_eq!(app.flow.screen, Screen::Match, "stale Escape must not pause");
+        assert!(app.flow.sim_active());
+        let rt = app.runtime.as_ref().unwrap();
+        assert_eq!(rt.fighters, setup.fighters);
+        assert_eq!(app.flow.setup.as_ref().unwrap().outfits, setup.outfits);
+        let time = rt.m.pf;
+        assert!(time > 0., "first playable tick must advance the bout");
+        assert!(!app.advance_encounter(true), "late completion must not relaunch");
+        assert_eq!(app.runtime.as_ref().unwrap().m.pf, time);
+        app.hub.on_key_code(KeyCode::Escape, true, false);
+        app.sim_tick();
+        assert_eq!(app.flow.screen, Screen::Pause, "fresh input still works");
+        app.open_encounter = |_, _, _, _| panic!("restart must not reopen the movie");
+        app.apply_ui_action(FrameAction::Restart);
+        assert_eq!(app.flow.screen, Screen::Match);
+        assert_eq!(app.runtime.as_ref().unwrap().m.pf, 0.);
+    }
+}
+
+#[test]
+fn encounter_skip_repeat_cannot_pause_but_a_fresh_press_can() {
+    let mut app = fixture();
+    use ElementState::{Pressed, Released};
+    for skip in [KeyCode::Escape, KeyCode::Enter, KeyCode::Space] {
+        app.encounter_skip_key = Some(skip);
+        assert!(!app.ignore_skip_repeat(KeyCode::ArrowRight, Pressed, false, false));
+        assert!(app.ignore_skip_repeat(skip, Pressed, true, false));
+        assert!(app.ignore_skip_repeat(skip, Pressed, false, true));
+        assert!(!app.ignore_skip_repeat(skip, Released, false, false));
+        assert!(!app.ignore_skip_repeat(skip, Pressed, false, false));
+        assert!(app.encounter_skip_key.is_none());
+        app.encounter_skip_key = Some(skip);
+        assert!(!app.ignore_skip_repeat(skip, Pressed, false, false), "lost key-up must not eat a new press");
+    }
+}
+
+#[test]
+fn encounter_volume_honors_both_mute_controls() {
+    let mut app = fixture();
+    app.save.settings.audio.voice = 0.375;
+    for lang in [rokugan_audio::VoiceLang::Ja, rokugan_audio::VoiceLang::En, rokugan_audio::VoiceLang::Off] {
+        app.save.settings.audio.voice_lang = lang;
+        app.cli.no_audio = true;
+        assert_eq!(app.encounter_volume(), 0.);
+        app.cli.no_audio = false;
+        assert_eq!(app.encounter_volume(), if lang == rokugan_audio::VoiceLang::Off { 0. } else { 0.375 });
+    }
+}
+
+#[test]
 fn hud_lethal_ko_draws_the_high_brush_without_a_center_panel() {
     let mut app = fixture();
     app.apply_ui_action(FrameAction::Start(MatchSetup {

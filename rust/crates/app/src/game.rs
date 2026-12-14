@@ -8,7 +8,7 @@
 
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use rokugan_audio::hooks::AudioMatchHooks;
 use rokugan_audio::{AudioEngine, MenuSound};
@@ -18,7 +18,7 @@ use rokugan_sim::matchsim::Training;
 use rokugan_ui::{AppFlow, MatchSetup, Mode, Screen, Settings, TrainingAction, Ui, egui, egui_winit};
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
-use winit::event::{ElementState, WindowEvent};
+use winit::event::{ElementState, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::window::{Window, WindowId};
@@ -34,6 +34,8 @@ use crate::boss::BossBout;
 use rokugan_story::{EndingKind, iuchiban::{ActiveForm, BossSetup}};
 mod menu;
 mod tour;
+mod encounter_player;
+use encounter_player::EncounterPlayer;
 use menu::Menus;
 
 /// One fixed sim tick (seconds). The sim is deterministic per tick; wall-clock
@@ -77,6 +79,26 @@ pub fn run_windowed(cli: &Cli) -> Result<Report, String> {
     }
 }
 
+// The callback owns the player; dropping it stops playback and destroys the
+// child window. The opener is the only native dependency of the host handoff.
+type EncounterPoll = Box<dyn FnMut() -> bool>;
+type OpenEncounter = fn(Option<&Window>, &std::path::Path, &str, f32) -> Option<EncounterPoll>;
+
+fn open_native_encounter(
+    window: Option<&Window>, root: &std::path::Path, movie: &str, volume: f32,
+) -> Option<EncounterPoll> {
+    let mut player = EncounterPlayer::open(window?, root, movie, volume)?;
+    Some(Box::new(move || player.update()))
+}
+
+// Keep the bridge's physical state current without delivering movie commands.
+fn encounter_ui_state_event(event: &WindowEvent) -> bool {
+    matches!(event, WindowEvent::KeyboardInput { event, .. } if event.state == ElementState::Released)
+        || matches!(event, WindowEvent::MouseInput { state: ElementState::Released, .. }
+            | WindowEvent::CursorMoved { .. } | WindowEvent::CursorLeft { .. }
+            | WindowEvent::ModifiersChanged(_) | WindowEvent::Focused(_))
+}
+
 struct GameApp {
     cli: Cli,
     root: PathBuf,
@@ -88,6 +110,11 @@ struct GameApp {
     hub: InputHub,
     engine: AudioEngine<kira::DefaultBackend>,
     ui: Ui,
+    // Drop the player before its owning HWND. No runtime is started until
+    // playback ends (or is skipped / fails).
+    encounter: Option<(EncounterPoll, MatchSetup)>,
+    open_encounter: OpenEncounter,
+    encounter_skip_key: Option<KeyCode>,
     window: Option<Arc<Window>>,
     composite: Option<Composite>,
     /// Headless 3D target; the [`Composite`] reads it back each frame.
@@ -176,6 +203,9 @@ impl GameApp {
             hub,
             engine,
             ui,
+            encounter: None,
+            open_encounter: open_native_encounter,
+            encounter_skip_key: None,
             window: None,
             composite: None,
             renderer: None,
@@ -293,6 +323,75 @@ impl GameApp {
 
     // ---- match lifecycle ----
 
+    fn ignore_skip_repeat(&mut self, code: KeyCode, state: ElementState, repeat: bool, synthetic: bool) -> bool {
+        if self.encounter_skip_key != Some(code) { return false; }
+        if state == ElementState::Pressed && (repeat || synthetic) { return true; }
+        // Let key-up reach egui. A new physical press also rearms after a lost key-up.
+        if !synthetic { self.encounter_skip_key = None; }
+        false
+    }
+
+    fn start_new_match(&mut self, setup: MatchSetup) {
+        if let Some(movie) = crate::encounter::winter_court_video(&setup)
+            && let Some(player) = (self.open_encounter)(
+                self.window.as_deref(), &self.root, movie, self.encounter_volume(),
+            )
+        {
+            self.engine.stop_music();
+            self.engine.reset_bout_voices();
+            self.runtime = None;
+            self.boss = None;
+            self.clear_encounter_inputs();
+            if let Some(window) = &self.window {
+                window.set_title("Rokugan Showdown — Esc or Space to skip movie");
+            }
+            self.encounter = Some((player, setup));
+            return;
+        }
+        self.start_match(&setup, 0);
+    }
+
+    fn encounter_volume(&self) -> f32 {
+        let audio = &self.save.settings.audio;
+        if self.cli.silent() || audio.voice_lang == rokugan_audio::VoiceLang::Off {
+            0.0
+        } else {
+            audio.voice
+        }
+    }
+
+    fn clear_encounter_inputs(&mut self) {
+        self.hub.on_blur();
+        // Blur clears held keys but not sub-frame tap latches. Reapply the
+        // *live* map and sample once so held pad buttons are not fresh edges.
+        self.hub.set_config(self.hub.config().clone());
+        self.hub.poll();
+        self.pending_nav = MenuNav::default();
+        self.key_edge = None;
+        self.story_enter_held = false;
+        self.story_hold = None;
+        self.discard_ui_edges = true;
+        self.step_request = false;
+    }
+
+    /// EOS and decoder failure both return false from the player. A skip
+    /// takes the same one-shot continuation without polling the player again.
+    fn advance_encounter(&mut self, skip: bool) -> bool {
+        let Some((player, setup)) = self.encounter.take_if(|(poll, _)| skip || !poll()) else {
+            return false;
+        };
+        drop(player); // Stop the film and its sound before fight music/voice.
+        if let Some(window) = &self.window {
+            window.set_title("Rokugan Showdown");
+            window.request_redraw();
+        }
+        self.clear_encounter_inputs();
+        self.start_match(&setup, 0);
+        self.acc = 0.0;
+        self.last = Instant::now();
+        true
+    }
+
     fn start_match(&mut self, setup: &MatchSetup, seed_bump: u32) {
         let seed = if let Some(run) = &self.flow.road {
             // A new/continued road bout consumes a session seed; pause/restart replays it.
@@ -393,7 +492,7 @@ impl GameApp {
                 self.persist();
                 self.menus.finish_story(ending == EndingKind::True);
             }
-            FlowEffect::StartMatch(setup) => self.start_match(&setup, 0),
+            FlowEffect::StartMatch(setup) => self.start_new_match(setup),
             FlowEffect::RestartMatch { fresh } => {
                 if let Some(s) = self.flow.setup.clone() {
                     // fresh = new seed (Rematch/ArcadeNext); same seed replays.
@@ -577,6 +676,21 @@ impl GameApp {
     fn draw(&mut self, el: &ActiveEventLoop) {
         let Some(window) = self.window.clone() else { return };
         let now = Instant::now();
+        if self.encounter.is_some() {
+            if self.quit_requested || self.cli.window_secs.is_some_and(|s| now.duration_since(self.start).as_secs_f64() >= s) {
+                self.encounter = None;
+                el.exit();
+                return;
+            }
+            self.hub.poll();
+            let nav = self.hub.menu_nav();
+            if self.advance_encounter(nav.back || nav.pause) {
+                el.set_control_flow(ControlFlow::Poll);
+            } else {
+                el.set_control_flow(ControlFlow::WaitUntil(now + Duration::from_millis(16)));
+            }
+            return;
+        }
         let dt = (now - self.last).as_secs_f64().clamp(0.0, 0.25);
         self.last = now;
 
@@ -654,6 +768,17 @@ impl GameApp {
         if !self.cli.tour { self.apply_ui_action(action); }
         out
         };
+
+        if self.encounter.is_some() {
+            // Retain egui updates for the first post-film frame, but never
+            // present a game/backdrop frame over the native video child.
+            if let Some(mut o) = out {
+                merge_delta(&mut self.pending_delta, &mut o.textures_delta);
+                o.textures_delta.clear();
+            }
+            window.request_redraw();
+            return;
+        }
 
         // 3D pass: headless render → readback (the composite blits it).
         let dt32 = dt.min(0.1) as f32;
@@ -752,6 +877,14 @@ impl GameApp {
 }
 
 impl ApplicationHandler for GameApp {
+    fn new_events(&mut self, _el: &ActiveEventLoop, cause: StartCause) {
+        if matches!(cause, StartCause::ResumeTimeReached { .. }) && self.encounter.is_some()
+            && let Some(window) = &self.window
+        {
+            window.request_redraw();
+        }
+    }
+
     fn resumed(&mut self, el: &ActiveEventLoop) {
         if self.window.is_none() && self.error.is_none() {
             self.init_window(el);
@@ -759,6 +892,51 @@ impl ApplicationHandler for GameApp {
     }
 
     fn window_event(&mut self, el: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
+        if let WindowEvent::KeyboardInput { event, is_synthetic, .. } = &event
+            && let PhysicalKey::Code(code) = event.physical_key
+            && self.ignore_skip_repeat(code, event.state, event.repeat, *is_synthetic)
+        {
+            // A held skip key must not auto-repeat Escape into the match HUD.
+            return;
+        }
+        if self.encounter.is_some() {
+            if encounter_ui_state_event(&event)
+                && let (Some(bridge), Some(window)) = (&mut self.bridge, &self.window)
+            {
+                // No egui frame drains this queue during a film. Keep the latest
+                // contiguous move, but don't cross a release, leave or modifier edge.
+                let events = &mut bridge.egui_input_mut().events;
+                if matches!(event, WindowEvent::CursorMoved { .. })
+                    && matches!(events.last(), Some(egui::Event::PointerMoved(_)))
+                {
+                    events.pop();
+                }
+                let _ = bridge.on_window_event(window, &event);
+            }
+            match event {
+                WindowEvent::CloseRequested | WindowEvent::Destroyed => {
+                    self.encounter = None;
+                    el.exit();
+                }
+                WindowEvent::KeyboardInput { event, is_synthetic: false, .. }
+                    if event.state == ElementState::Pressed && !event.repeat => {
+                    if let PhysicalKey::Code(code @ (KeyCode::Escape | KeyCode::Space | KeyCode::Enter)) = event.physical_key {
+                        self.encounter_skip_key = Some(code);
+                        if self.advance_encounter(true) { el.set_control_flow(ControlFlow::Poll); }
+                    }
+                }
+                WindowEvent::Focused(false) => self.hub.on_blur(),
+                WindowEvent::Resized(size) => self.resize_chain(size.width, size.height),
+                WindowEvent::ScaleFactorChanged { .. } => {
+                    if let Some(size) = self.window.as_ref().map(|w| w.inner_size()) {
+                        self.resize_chain(size.width, size.height);
+                    }
+                }
+                WindowEvent::RedrawRequested => self.draw(el),
+                _ => {}
+            }
+            return;
+        }
         if self.cli.tour && let WindowEvent::KeyboardInput { event, is_synthetic, .. } = &event {
             if !is_synthetic && event.state == ElementState::Pressed && !event.repeat
                 && matches!(event.physical_key, PhysicalKey::Code(KeyCode::Space | KeyCode::ArrowRight))
@@ -828,6 +1006,45 @@ fn merge_delta(into: &mut egui::epaint::textures::TexturesDelta, from: &mut egui
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn encounter_forwards_pointer_and_modifier_state_but_not_movie_clicks() {
+        use winit::{dpi::PhysicalPosition, event::{DeviceId, MouseButton}, keyboard::ModifiersState};
+        let device_id = DeviceId::dummy();
+        for event in [
+            WindowEvent::ModifiersChanged(ModifiersState::CONTROL.into()),
+            WindowEvent::CursorMoved { device_id, position: PhysicalPosition::new(120.0, 80.0) },
+            WindowEvent::MouseInput { device_id, state: ElementState::Released, button: MouseButton::Left },
+            WindowEvent::ModifiersChanged(ModifiersState::empty().into()),
+            WindowEvent::CursorLeft { device_id },
+            WindowEvent::Focused(false),
+        ] { assert!(encounter_ui_state_event(&event), "lost {event:?}"); }
+        assert!(!encounter_ui_state_event(&WindowEvent::MouseInput {
+            device_id, state: ElementState::Pressed, button: MouseButton::Left,
+        }));
+    }
+
+    #[test]
+    fn headless_matching_start_and_restart_both_fall_back_to_the_bout() {
+        let cli = Cli::parse(["--no-audio".to_owned()]).unwrap();
+        let save = SaveFile::default();
+        let hub = InputHub::headless(save.settings.input.clone());
+        let mut app = GameApp::from_session(&cli, app_root().unwrap(), None, save, hub).unwrap();
+        let setup = MatchSetup {
+            mode: Mode::VersusCpu,
+            fighters: ["natsuko".into(), "rensei".into()],
+            outfits: [Some("03-miko".into()), Some("kabuki".into())],
+            arena: String::new(),
+        };
+        assert!(crate::encounter::winter_court_video(&setup).is_some());
+        app.apply_ui_action(rokugan_ui::FrameAction::Start(setup.clone()));
+        assert_eq!(app.flow.screen, Screen::Match);
+        assert!(app.encounter.is_none());
+        assert_eq!(app.runtime.as_ref().unwrap().fighters, setup.fighters);
+        app.handle_effect(FlowEffect::RestartMatch { fresh: false });
+        assert!(app.encounter.is_none());
+        assert_eq!(app.runtime.as_ref().unwrap().fighters, setup.fighters);
+    }
 
     #[test]
     fn cli_training_starts_a_playable_dojo_but_does_not_override_later_modes() {

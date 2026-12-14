@@ -480,13 +480,7 @@ impl GameApp {
                 arena: stages[index].0.into(),
             };
             self.handle_effect(FlowEffect::StopMatch);
-            self.menus.versus = Some(VersusIntro {
-                setup,
-                queued_at: ui.input(|i| i.time),
-                phase: VersusPhase::Preview {
-                    loading_drawn: false,
-                },
-            });
+            self.menus.versus = Some(VersusIntro::preview(setup, ui.input(|i| i.time)));
         }
     }
 }
@@ -680,6 +674,10 @@ pub(super) struct VersusIntro {
 }
 
 impl VersusIntro {
+    pub(super) fn preview(setup: MatchSetup, queued_at: f64) -> Self {
+        Self { setup, queued_at, phase: VersusPhase::Preview { loading_drawn: false } }
+    }
+
     pub(super) fn showcase(setup: MatchSetup) -> Self {
         Self { setup, queued_at: 0., phase: VersusPhase::Ready { since: Some(0.) } }
     }
@@ -729,6 +727,11 @@ impl GameApp {
                 // Preserve the ordinary setup/seed/wardrobe path. Keep the
                 // screen non-simulating until the fully loaded panel has shown.
                 self.apply_ui_action(FrameAction::Start(setup.clone()));
+                if self.encounter.is_some() {
+                    // Start retained the setup and selected Match. The movie
+                    // now owns the wait; do not put this card back on Stages.
+                    return;
+                }
                 self.flow.screen = Screen::Stages(setup.mode);
                 self.pending_nav = MenuNav::default();
                 intro.phase = if self.runtime.is_some() {
