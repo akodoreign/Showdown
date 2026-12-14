@@ -214,3 +214,24 @@ public:
 
 	virtual void BeginPlay() override;
 };
+
+/**
+ * P4 roster expansion v6 — AKODO SHIZUE (fighter brief §1 row 4, working name "The Marshal"):
+ * Tactician of the Lion, Lion clan, katana. Charge/pressure role; banner field officer whose
+ * signature is the armor-through-attacks charge (Lion's Charge) plus command-buff/shout support
+ * flavor. v1 lands the charge kit on the proven melee path; the poise ("armor-through") property
+ * and Command/Roar buffs are later increments — same staged pattern as Rensei/Gendo resources.
+ * First recorded consumer of the master-katana shared asset direction (with Yasurugi/Shogen/Sayo
+ * + kodachi/nodachi tier). Identity retained per user decision 2026-12-15 (fighter-identities.md
+ * #4; sex F source-recorded). Placeholder rig: Manny mesh + ABP_Manny DefaultSlot.
+ */
+UCLASS()
+class SHOWDOWN_API ASDAkodoShizueFighter : public ASDFighterCharacter
+{
+	GENERATED_BODY()
+
+public:
+	ASDAkodoShizueFighter();
+
+	virtual void BeginPlay() override;
+};

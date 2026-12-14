@@ -659,3 +659,68 @@ void ASDIsawaHarukiFighter::BeginPlay()
 		}
 	}
 }
+
+
+ASDAkodoShizueFighter::ASDAkodoShizueFighter()
+{
+	// Placeholder rig until the MetaHuman pass (Manny mesh + ABP_Manny DefaultSlot path).
+	static ConstructorHelpers::FObjectFinder<USkeletalMesh> ShizueMesh(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Meshes/SKM_Manny.SKM_Manny"));
+	if (ShizueMesh.Object)
+	{
+		GetMesh()->SetSkeletalMesh(ShizueMesh.Object);
+	}
+	static ConstructorHelpers::FClassFinder<UAnimInstance> ShizueAnimBP(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Animations/ABP_Manny.ABP_Manny_C"));
+	if (ShizueAnimBP.Class)
+	{
+		GetMesh()->SetAnimInstanceClass(ShizueAnimBP.Class);
+	}
+
+	// Charge/pressure tuning: aggressive cadence, sturdier than the duelists — a Lion officer.
+	MaxHealth = 105.f;
+	LightRecoverySeconds = 0.32f;
+	HeavyRecoverySeconds = 0.6f;
+
+	// Retained identity record — verbatim from js/roster.js entry 'shizue' + js/body-scale.js
+	// (user decision 2026-12-15). Authoritative table: unreal/docs/fighter-identities.md #4.
+	Identity.DisplayName = TEXT("Akodo Shizue");
+	Identity.Title = TEXT("Tactician of the Lion");
+	Identity.ClanName = TEXT("Lion");
+	Identity.WeaponClass = TEXT("katana");
+	Identity.HeightMeters = 1.651f; // canonical standing height (js/body-scale.js)
+	Identity.ScaleFactor = 1.02f;   // old roster pose scale (reference only)
+	Identity.BuildScale = 1.0f;     // standard build — future morph pass input
+	Identity.Sex = TEXT("F");       // source-recorded (dialogue bust art), not inferred
+	ApplyIdentityScale();           // 1.651 / 1.78 ≈ 0.9275 uniform scale
+
+	// Data-driven move keys (/Game/DataMoves descriptors — authored by probe 25). The special
+	// key carries the Lion's Charge rush; poise ("armor-through-attacks") + Command/Roar buff
+	// increments are later per brief §1 row 4.
+	LightMoveName = TEXT("ShizueLungeCut");
+	HeavyMoveName = TEXT("ShizueFlameSlash");
+	ThrowMoveName = TEXT("ShizueLionsCharge");
+}
+
+void ASDAkodoShizueFighter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Data-driven move assets (P5 framework); keybind handlers fall back to direct
+	// component calls when a descriptor is missing, so a lost asset never mutes her.
+	if (CombatComponent && CombatComponent->Moves.Num() == 0)
+	{
+		static const TCHAR* const MovePaths[] = {
+			TEXT("/Game/DataMoves/DA_ShizueLungeCut.DA_ShizueLungeCut"),
+			TEXT("/Game/DataMoves/DA_ShizueFlameSlash.DA_ShizueFlameSlash"),
+			TEXT("/Game/DataMoves/DA_ShizueLionsCharge.DA_ShizueLionsCharge"),
+		};
+		for (const TCHAR* Path : MovePaths)
+		{
+			if (USDMoveDescriptor* Move = Cast<USDMoveDescriptor>(FSoftObjectPath(Path).TryLoad()))
+			{
+				CombatComponent->Moves.Add(Move);
+			}
+		}
+	}
+}
