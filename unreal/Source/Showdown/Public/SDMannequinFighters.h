@@ -145,3 +145,22 @@ public:
 
 	virtual void BeginPlay() override;
 };
+
+/**
+ * P4 roster expansion v4 — KITSUKI GENDO (fighter brief §1 row 3, working name "The Inquisitor"):
+ * Magistrate of the Dragon, Dragon clan, bo + jitte. All-round tactician; signature is the
+ * Deduce buff → flurry payoff. The buff layer lands as a next increment (same pattern as Rensei's
+ * focus stacks); v1 puts the kit on the proven data-driven melee path. Bo prop direction shares
+ * with Haruki (The Adept) later — two roster slots on the bo. Identity retained per user decision
+ * 2026-12-15 (fighter-identities.md #3). Placeholder rig: Manny mesh + ABP_Manny DefaultSlot.
+ */
+UCLASS()
+class SHOWDOWN_API ASDKitsukiGendoFighter : public ASDFighterCharacter
+{
+	GENERATED_BODY()
+
+public:
+	ASDKitsukiGendoFighter();
+
+	virtual void BeginPlay() override;
+};

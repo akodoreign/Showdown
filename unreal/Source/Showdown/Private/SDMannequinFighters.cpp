@@ -464,3 +464,68 @@ void ASDKakitaRenseiFighter::GainFocusStack()
 {
 	FocusStacks = FMath::Min(FocusStacks + 1, FocusStackMax);
 }
+
+
+ASDKitsukiGendoFighter::ASDKitsukiGendoFighter()
+{
+	// Placeholder rig until the MetaHuman pass (Manny mesh + ABP_Manny DefaultSlot path).
+	static ConstructorHelpers::FObjectFinder<USkeletalMesh> GendoMesh(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Meshes/SKM_Manny.SKM_Manny"));
+	if (GendoMesh.Object)
+	{
+		GetMesh()->SetSkeletalMesh(GendoMesh.Object);
+	}
+	static ConstructorHelpers::FClassFinder<UAnimInstance> GendoAnimBP(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Animations/ABP_Manny.ABP_Manny_C"));
+	if (GendoAnimBP.Class)
+	{
+		GetMesh()->SetAnimInstanceClass(GendoAnimBP.Class);
+	}
+
+	// Tactician tuning: mid cadence, slightly sturdier than base — measured all-rounder.
+	MaxHealth = 105.f;
+	LightRecoverySeconds = 0.38f;
+	HeavyRecoverySeconds = 0.65f;
+
+	// Retained identity record — verbatim from js/roster.js entry 'gendo' + js/body-scale.js
+	// (user decision 2026-12-15). Authoritative table: unreal/docs/fighter-identities.md #3.
+	Identity.DisplayName = TEXT("Kitsuki Gendo");
+	Identity.Title = TEXT("Magistrate of the Dragon");
+	Identity.ClanName = TEXT("Dragon");
+	Identity.WeaponClass = TEXT("bo+jitte");
+	Identity.HeightMeters = 1.8034f; // canonical standing height (js/body-scale.js)
+	Identity.ScaleFactor = 1.0f;     // old roster pose scale (reference only)
+	Identity.BuildScale = 0.95f;     // future morph/proportion pass input
+	Identity.Sex = TEXT("M");        // source-recorded (dialogue bust art), not inferred
+	ApplyIdentityScale();            // 1.8034 / 1.78 ≈ 1.013 uniform scale
+
+	// Data-driven move keys (/Game/DataMoves descriptors — authored by probe 22). Special key
+	// carries the flurry-payoff dash; the Deduce buff → scaling layer is the next increment
+	// (Rensei focus-stacks pattern), per brief §1 row 3.
+	LightMoveName = TEXT("GendoBoStrike");
+	HeavyMoveName = TEXT("GendoJitteBash");
+	ThrowMoveName = TEXT("GendoFlurryPayoff");
+}
+
+void ASDKitsukiGendoFighter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Data-driven move assets (P5 framework); keybind handlers fall back to direct
+	// component calls when a descriptor is missing, so a lost asset never mutes him.
+	if (CombatComponent && CombatComponent->Moves.Num() == 0)
+	{
+		static const TCHAR* const MovePaths[] = {
+			TEXT("/Game/DataMoves/DA_GendoBoStrike.DA_GendoBoStrike"),
+			TEXT("/Game/DataMoves/DA_GendoJitteBash.DA_GendoJitteBash"),
+			TEXT("/Game/DataMoves/DA_GendoFlurryPayoff.DA_GendoFlurryPayoff"),
+		};
+		for (const TCHAR* Path : MovePaths)
+		{
+			if (USDMoveDescriptor* Move = Cast<USDMoveDescriptor>(FSoftObjectPath(Path).TryLoad()))
+			{
+				CombatComponent->Moves.Add(Move);
+			}
+		}
+	}
+}
