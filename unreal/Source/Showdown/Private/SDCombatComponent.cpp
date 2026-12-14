@@ -93,6 +93,13 @@ ASDProjectileActor* USDCombatComponent::PerformProjectileSpecial()
 	return ASDProjectileActor::SpawnSDProjectile(World, Desc);
 }
 
+bool USDCombatComponent::PerformScaledMeleeAttack(float Damage, float CooldownSeconds, float LungeSpeed)
+{
+	// Rensei focus-iai seam: caller-supplied scale on the proven trace path (same contract as
+	// the melee descriptor branch — cooldown gates via NextAttackAllowedTime inside).
+	return TraceAndApplyDamage(Damage, CooldownSeconds, LungeSpeed);
+}
+
 bool USDCombatComponent::PerformMoveByName(FName MoveName)
 {
 	AActor* Owner = GetOwner();
@@ -158,6 +165,7 @@ bool USDCombatComponent::PerformMoveByName(FName MoveName)
 			Desc.SphereRadius = Move->ProjectileRadius;
 			Desc.bArcsGravity = Move->bProjectileArcsGravity;
 			Desc.ArcGravityScale = Move->ProjectileArcGravityScale;
+			Desc.bRecalls = Move->bProjectileRecalls;
 			ASDProjectileActor::SpawnSDProjectile(World, Desc);
 		}
 		break;

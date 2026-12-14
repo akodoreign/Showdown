@@ -125,6 +125,24 @@ protected:
 	 *  filling Identity — probe-visible without needing BeginPlay. */
 	void ApplyIdentityScale();
 
+	// --- Protected combat seam (roster subclass overrides; moved from private, logic unchanged) ---
+
+	/** Special-key handler: data-first throw routing with direct fallback. Virtual so roster
+	 *  fighters reroute the special (Rensei's focus-scaled iai consumes stacks here). */
+	UFUNCTION(BlueprintCallable, Category = "Showdown|Combat")
+	virtual void OnThrowProjectile();
+
+	bool CanAct() const;
+	void SetCombatState(ESDCombatState NewState);
+
+	/** World-time deadline of the current action lockout (Attack/Dodge/HitReaction states). */
+	float RecoveryEndsAtTime = -1.f;
+
+	/** KO -> restore health/state/movement and return to the spawn spot after RespawnDelaySeconds.
+	 *  Virtual seam: roster fighters clear per-round resources here (Rensei's focus stacks). */
+	UFUNCTION()
+	virtual void HandleRoundReset();
+
 	/** Traces, damage application and attack cooldowns. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Showdown|Combat")
 	TObjectPtr<USDCombatComponent> CombatComponent;
@@ -209,7 +227,6 @@ private:
 	void OnBlockStarted();
 	void OnBlockEnded();
 	void OnDodge();
-	void OnThrowProjectile();
 
 	// Locomotion/look axis handlers (BaseInput.ini names: WASD + mouse).
 	void OnMoveForward(float Value);
@@ -217,17 +234,9 @@ private:
 	void OnTurn(float Value);
 	void OnLookUp(float Value);
 
-	bool CanAct() const;
-	void SetCombatState(ESDCombatState NewState);
-
-	/** KO -> restore health/state/movement and return to the spawn spot after RespawnDelaySeconds. */
-	UFUNCTION()
-	void HandleRoundReset();
-
 	FTimerHandle RoundResetTimerHandle;
 	FVector RespawnLocation = FVector::ZeroVector;
 	FRotator RespawnRotation = FRotator::ZeroRotator;
 
 	ESDCombatState CombatState = ESDCombatState::Idle;
-	float RecoveryEndsAtTime = -1.f;
 };

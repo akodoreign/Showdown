@@ -401,3 +401,66 @@ void ASDKakitaRenseiFighter::BeginPlay()
 		}
 	}
 }
+
+
+void ASDKakitaRenseiFighter::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	// Passive focus accumulation — only while alive and below the cap.
+	if (GetCombatState() == ESDCombatState::KO || FocusStacks >= FocusStackMax)
+	{
+		FocusAccumulator = 0.f;
+		return;
+	}
+	FocusAccumulator += DeltaSeconds;
+	while (FocusAccumulator >= FocusGainIntervalSeconds && FocusStacks < FocusStackMax)
+	{
+		FocusAccumulator -= FocusGainIntervalSeconds;
+		++FocusStacks;
+	}
+	if (FocusStacks >= FocusStackMax)
+	{
+		FocusAccumulator = 0.f;
+	}
+}
+
+void ASDKakitaRenseiFighter::OnThrowProjectile()
+{
+	// No stacks: base data-driven iai dash path (asset values, nothing spent).
+	if (FocusStacks <= 0)
+	{
+		Super::OnThrowProjectile();
+		return;
+	}
+	if (!CanAct() || !CombatComponent)
+	{
+		return;
+	}
+
+	const int32 StacksSpent = FocusStacks;
+	FocusStacks = 0;
+	FocusAccumulator = 0.f;
+
+	SetCombatState(ESDCombatState::Attack);
+	RecoveryEndsAtTime = GetWorld()->GetTimeSeconds() + HeavyRecoverySeconds;
+
+	// Scaling: the floor mirrors DA_RenseiIaiRush (20 dmg / 350 lunge) so the zero-stack dash
+	// and a one-stack focus iai stay comparable; every spent stack adds on top of both.
+	const float Damage = 20.f + IaiDamagePerStack * static_cast<float>(StacksSpent);
+	const float LungeSpeed = 350.f + IaiLungePerStack * static_cast<float>(StacksSpent);
+	CombatComponent->PerformScaledMeleeAttack(Damage, HeavyRecoverySeconds, LungeSpeed);
+}
+
+void ASDKakitaRenseiFighter::HandleRoundReset()
+{
+	// Per-round resource clear: focus stacks never carry across rounds.
+	FocusStacks = 0;
+	FocusAccumulator = 0.f;
+	Super::HandleRoundReset();
+}
+
+void ASDKakitaRenseiFighter::GainFocusStack()
+{
+	FocusStacks = FMath::Min(FocusStacks + 1, FocusStackMax);
+}

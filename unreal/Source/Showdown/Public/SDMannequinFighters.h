@@ -92,6 +92,39 @@ public:
 	ASDKakitaRenseiFighter();
 
 	virtual void BeginPlay() override;
+
+	/** Focus resource (brief §1 row 2): passive accumulation up to the cap; the special key
+	 *  reroutes to a focus-scaled iai that spends ALL stacks (base path when empty). */
+	virtual void Tick(float DeltaSeconds) override;
+	virtual void OnThrowProjectile() override;
+	/** Round reset clears the focus resource (base restores health/position). */
+	virtual void HandleRoundReset() override;
+
+	/** Gain one stack (capped at FocusStackMax) — probe seam and future on-hit gain hook. */
+	UFUNCTION(BlueprintCallable, Category = "Showdown|Focus")
+	void GainFocusStack();
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Showdown|Focus", meta = (ClampMin = "1"))
+	int32 FocusStackMax = 3;
+
+	/** Seconds of standing time per passive stack. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Showdown|Focus", meta = (ClampMin = "0.5"))
+	float FocusGainIntervalSeconds = 3.5f;
+
+	/** Extra iai damage per spent stack (base mirrors DA_RenseiIaiRush). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Showdown|Focus")
+	float IaiDamagePerStack = 6.f;
+
+	/** Extra lunge speed per spent stack on the focus iai. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Showdown|Focus")
+	float IaiLungePerStack = 90.f;
+
+	/** Stacks currently held (UI/probe readback). Spent entirely by the focus iai. */
+	UPROPERTY(BlueprintReadOnly, Category = "Showdown|Focus")
+	int32 FocusStacks = 0;
+
+private:
+	float FocusAccumulator = 0.f;
 };
 
 /**

@@ -53,6 +53,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Showdown|Combat")
 	bool PerformBreathBurst(float Damage);
 
+	/** Caller-scaled melee execute (Rensei focus-iai seam): damage/cooldown/lunge supplied by
+	 *  the caller ride the proven trace path — subclass resources scale moves without exposing
+	 *  the private cooldown internals. Returns the trace-path result (false on gate/KO). */
+	UFUNCTION(BlueprintCallable, Category = "Showdown|Combat")
+	bool PerformScaledMeleeAttack(float Damage, float CooldownSeconds, float LungeSpeed);
+
 	/** Executes a descriptor from Moves by key (per-move cooldown; CommitClip plays on commit). Returns false when unknown/on cooldown/KO. */
 	UFUNCTION(BlueprintCallable, Category = "Showdown|Moves")
 	bool PerformMoveByName(FName MoveName);
