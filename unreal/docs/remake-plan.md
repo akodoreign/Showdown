@@ -57,7 +57,7 @@ Full-remake roadmap. Ground rules (README): inspiration only, no copying, Unreal
 - [ ] Remaining roster movesets authored + tuned; supers with Niagara spectacle passes
 - [~] `ASDShowdownGameMode` → rounds, timer, win states: **rules engine landed** — `USDMatchRules` (plain UObject: KO scoring with duplicate guard, 99 s round clock with health-percentage timeout + draw, first-to-N match end freeze, `BeginNextRound`) driven by the mode (`StepRound` per tick, `NotifyFighterKO` forwarded from the fighter's TakeDamage KO branch). Probe-verified headless: rules construct from Python, all flows green (draw / score / guard / match-end / freeze). Tournament bracket mode (UI + progression) still open.
 - [ ] CPU opponent: Behavior Tree / EQS-driven AI controller reading the same move framework (difficulty = reaction time + move choice weights)
-- [ ] Training dojo stub (infinite health, reset positions)
+- [~] Training dojo stub: **v1 landed** — `bTrainingMode` on the match rules (BP-writable for UI toggling) suppresses KO scoring and the round clock; damage floors at `TrainingFloorHealth` (default 1) in the fighter TakeDamage path; `ResetToSpawnPoint()` public seam reuses the round-reset (teleport + full-health restore). Probe 12 all-green headless (flag / unscored KOs / disabled clock / clean post-training state / reset teleport+health); the damage-side floor itself awaits PIE verification (auth-gate limitation). Dedicated dojo map art still open.
 **Acceptance:** full tournament run vs CPU start-to-finish without developer input; training basics work.
 
 ## P6 — Polish & Release Candidate

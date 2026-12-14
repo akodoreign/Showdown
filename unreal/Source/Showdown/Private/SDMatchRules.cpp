@@ -11,9 +11,9 @@ void USDMatchRules::Initialize(UWorld* InWorld)
 
 void USDMatchRules::StepRound(float Dt)
 {
-	if (bMatchOver)
+	if (bMatchOver || bTrainingMode)
 	{
-		return;
+		return; // dojo sessions have no round clock
 	}
 
 	// Drop losers that have fully recovered — they can be scored again next round.
@@ -57,9 +57,9 @@ int32 USDMatchRules::GetRoundWins(AActor* Fighter) const
 
 void USDMatchRules::NotifyFighterKO(ASDFighterCharacter* Loser)
 {
-	if (!Loser || bMatchOver)
+	if (!Loser || bMatchOver || bTrainingMode)
 	{
-		return;
+		return; // training KOs are never scored (health floor keeps them alive anyway)
 	}
 	if (ScoredLosers.Contains(TWeakObjectPtr<ASDFighterCharacter>(Loser)))
 	{
@@ -94,7 +94,7 @@ void USDMatchRules::ScoreRoundWin(ASDFighterCharacter* Winner, ASDFighterCharact
 
 bool USDMatchRules::AdvanceRoundClock(float Dt)
 {
-	if (bMatchOver || Dt <= 0.f)
+	if (bMatchOver || bTrainingMode || Dt <= 0.f)
 	{
 		return false;
 	}

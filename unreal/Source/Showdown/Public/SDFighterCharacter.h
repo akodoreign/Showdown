@@ -58,6 +58,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Showdown|Combat")
 	float GetMaxHealth() const { return MaxHealth; }
 
+	/** Training/debug seam: teleport to the captured spawn spot and clear combat state. */
+	UFUNCTION(BlueprintCallable, Category = "Showdown|Combat")
+	void ResetToSpawnPoint() { HandleRoundReset(); }
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;

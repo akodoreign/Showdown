@@ -38,6 +38,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Showdown|Match")
 	int32 RoundsToWin = 2;
 
+	/** Training dojo mode (P5 stub): no scoring, no round clock, damage floors at TrainingFloorHealth. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Showdown|Match")
+	bool bTrainingMode = false;
+
+	/** Health floor while training — fighters can be hit but never KO'd. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Showdown|Match", meta = (ClampMin = "1.0"))
+	float TrainingFloorHealth = 1.f;
+
 	/** Seconds per round; timeout scores by remaining health percentage. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Showdown|Match")
 	float RoundTimeSeconds = 99.f;

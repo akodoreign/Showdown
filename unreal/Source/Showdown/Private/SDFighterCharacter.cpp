@@ -12,6 +12,7 @@
 #include "Math/RotationMatrix.h"
 #include "SDCombatComponent.h"
 #include "SDShowdownGameMode.h"
+#include "SDMatchRules.h"
 
 ASDFighterCharacter::ASDFighterCharacter()
 {
@@ -109,7 +110,20 @@ float ASDFighterCharacter::TakeDamage(float DamageAmount, struct FDamageEvent co
 	const bool bBlocked = CombatState == ESDCombatState::Block;
 	const float ActualDamage = bBlocked ? RawDamage * BlockDamageMultiplier : RawDamage;
 
-	Health = FMath::Max(0.f, Health - ActualDamage);
+	// Training dojo (P5 stub): while training rules are active, damage floors the
+	// fighter at TrainingFloorHealth so sessions never end in a KO.
+	float HealthFloor = 0.f;
+	if (ASDShowdownGameMode* GM = GetWorld()->GetAuthGameMode<ASDShowdownGameMode>())
+	{
+		if (const USDMatchRules* Rules = GM->GetMatchRules())
+		{
+			if (Rules->bTrainingMode)
+			{
+				HealthFloor = Rules->TrainingFloorHealth;
+			}
+		}
+	}
+	Health = FMath::Max(HealthFloor, Health - ActualDamage);
 	OnHealthChanged.Broadcast(Health, ActualDamage);
 	OnDamagedBP(ActualDamage, DamageCauser ? DamageCauser : EventInstigator);
 
