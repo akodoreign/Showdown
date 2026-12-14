@@ -208,6 +208,15 @@ bool ASDFighterCharacter::ApplyTestDamage(float DamageAmount, FVector PushDirect
 	return TakeDamage(DamageAmount, Event, nullptr, this) > 0.f;
 }
 
+bool ASDFighterCharacter::ShouldTakeDamage(float Damage, FDamageEvent const& DamageEvent,
+	AController* EventInstigator, AActor* DamageCauser) const
+{
+	// Deliberate override of APawn's gate: drop its !GetAuthGameMode() and role checks so the
+	// fighter is hittable in every world it can exist in (production, PIE, headless testbeds).
+	// Keep only sanity guards — non-positive damage and the CanBeDamaged flag.
+	return Damage > 0.f && CanBeDamaged();
+}
+
 float ASDFighterCharacter::ApplyMoveCost(float Cost)
 {
 	if (Cost <= 0.f || CombatState == ESDCombatState::KO)

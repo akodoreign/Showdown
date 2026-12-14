@@ -85,6 +85,13 @@ public:
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent,
 		class AController* EventInstigator, class AActor* DamageCauser) override;
 
+	/** APawn's base gate rejects ALL damage when no auth game mode exists (engine Pawn.cpp:
+	 *  !GetWorld()->GetAuthGameMode() → false). Production always runs the arena GM, but a
+	 *  fighter should never depend on one to be hittable — KO scoring already degrades
+	 *  gracefully without a GM. Keep only the two sanity guards (positive damage + flag). */
+	virtual bool ShouldTakeDamage(float Damage, struct FDamageEvent const& DamageEvent,
+		class AController* EventInstigator, class AActor* DamageCauser) const override;
+
 	/** Test seam: point-damage with an explicit push direction (drives the same path as real hits). */
 	UFUNCTION(BlueprintCallable, Category = "Showdown|Combat")
 	bool ApplyTestDamage(float DamageAmount, FVector PushDirection);
