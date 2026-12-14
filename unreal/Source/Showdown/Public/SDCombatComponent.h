@@ -45,6 +45,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Showdown|Moves")
 	TArray<TObjectPtr<USDMoveDescriptor>> Moves;
 
+	/**
+	 * Breath Technique burst (fighter brief §2.3): forward burst riding the proven melee trace
+	 * path with zero lunge. Hit-only — the self-health cost is the fighter's call (ApplyMoveCost),
+	 * so whiffs still hurt (channeling commitment). Cone FX/socket hitbox supersede this in P5.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Showdown|Combat")
+	bool PerformBreathBurst(float Damage);
+
 	/** Executes a descriptor from Moves by key (per-move cooldown; CommitClip plays on commit). Returns false when unknown/on cooldown/KO. */
 	UFUNCTION(BlueprintCallable, Category = "Showdown|Moves")
 	bool PerformMoveByName(FName MoveName);
@@ -85,6 +93,10 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat")
 	float HeavyCooldown = 0.7f;
+
+	/** Breath-burst rhythm gate (shares the attack cooldown window by design). */
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat")
+	float BreathCooldown = 1.0f;
 
 	/** Horizontal launch applied to a hit target (halved through block). */
 	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat")

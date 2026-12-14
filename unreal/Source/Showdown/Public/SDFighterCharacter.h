@@ -55,6 +55,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Showdown|Combat")
 	float ApplyMoveCost(float Cost);
 
+	/** Breath Technique (brief §2.3): stationary forward burst that pays BreathHealthCost
+	 *  even on a whiff (channeling commitment). Bound to I / Gamepad DPad-Up; roster-wide
+	 *  until per-fighter kits diverge in P5 DataAssets. */
+	UFUNCTION(BlueprintCallable, Category = "Showdown|Combat")
+	void PerformBreathTechnique();
+
 	UFUNCTION(BlueprintPure, Category = "Showdown|Combat")
 	ESDCombatState GetCombatState() const { return CombatState; }
 
@@ -123,6 +129,17 @@ protected:
 	/** Seconds a KO'd fighter lies down before the round auto-resets (sparring keeps flowing). */
 	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Tuning")
 	float RespawnDelaySeconds = 3.f;
+
+	// --- Breath Technique tunables (brief §2.3 risk/reward identity) ---
+
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Tuning")
+	float BreathDamage = 10.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Tuning")
+	float BreathHealthCost = 4.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Tuning")
+	float BreathRecoverySeconds = 0.8f;
 
 	UPROPERTY(BlueprintAssignable, Category = "Showdown|Combat")
 	FOnSDHealthChanged OnHealthChanged;

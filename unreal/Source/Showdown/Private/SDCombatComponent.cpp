@@ -174,6 +174,14 @@ bool USDCombatComponent::PerformMoveByName(FName MoveName)
 	return true;
 }
 
+bool USDCombatComponent::PerformBreathBurst(float Damage)
+{
+	// Breath Technique v1 (brief §2.3): forward burst on the proven melee trace path,
+	// zero lunge, shares the attack cooldown window. Hit-only by design — the fighter
+	// pays the self-health cost via ApplyMoveCost so whiffs still hurt.
+	return TraceAndApplyDamage(Damage, BreathCooldown, 0.f);
+}
+
 bool USDCombatComponent::TraceAndApplyDamage(float Damage, float Cooldown, float LungeSpeed)
 {
 	AActor* Owner = GetOwner();
@@ -195,9 +203,13 @@ bool USDCombatComponent::TraceAndApplyDamage(float Damage, float Cooldown, float
 	const FVector End = Start + Direction * AttackRange;
 
 	// Follow-through lunge on a committed swing (readable motion until strike anims exist).
-	if (ACharacter* OwnerChar = Cast<ACharacter>(Owner))
+	// Zero = stationary commitment (breath burst); never cancel the owner's momentum.
+	if (LungeSpeed > KINDA_SMALL_NUMBER)
 	{
-		OwnerChar->LaunchCharacter(Direction * LungeSpeed, /*bXYOverride*/ true, /*bZOverride*/ false);
+		if (ACharacter* OwnerChar = Cast<ACharacter>(Owner))
+		{
+			OwnerChar->LaunchCharacter(Direction * LungeSpeed, /*bXYOverride*/ true, /*bZOverride*/ false);
+		}
 	}
 
 	FCollisionQueryParams QueryParams(TEXT("ShowdownAttackTrace"), false, Owner);

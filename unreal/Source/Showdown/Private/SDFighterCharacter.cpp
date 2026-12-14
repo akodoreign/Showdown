@@ -65,6 +65,7 @@ void ASDFighterCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 	PlayerInputComponent->BindKey(EKeys::L, EInputEvent::IE_Released, this, &ASDFighterCharacter::OnBlockEnded);
 	PlayerInputComponent->BindKey(EKeys::LeftShift, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::OnDodge);
 	PlayerInputComponent->BindKey(EKeys::U, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::OnThrowProjectile);
+	PlayerInputComponent->BindKey(EKeys::I, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::PerformBreathTechnique);
 
 	// Locomotion + look (axis names match BaseInput.ini: WASD + mouse).
 	PlayerInputComponent->BindAxis(TEXT("MoveForward"), this, &ASDFighterCharacter::OnMoveForward);
@@ -79,6 +80,7 @@ void ASDFighterCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 	PlayerInputComponent->BindKey(EKeys::Gamepad_RightShoulder, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::OnBlockStarted);      // RB hold
 	PlayerInputComponent->BindKey(EKeys::Gamepad_RightShoulder, EInputEvent::IE_Released, this, &ASDFighterCharacter::OnBlockEnded);
 	PlayerInputComponent->BindKey(EKeys::Gamepad_LeftShoulder, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::OnThrowProjectile);    // LB — projectile special
+	PlayerInputComponent->BindKey(EKeys::Gamepad_DPad_Up, EInputEvent::IE_Pressed, this, &ASDFighterCharacter::PerformBreathTechnique);      // DPad-Up — breath technique
 }
 
 void ASDFighterCharacter::Tick(float DeltaTime)
@@ -228,6 +230,21 @@ float ASDFighterCharacter::ApplyMoveCost(float Cost)
 		OnHealthChanged.Broadcast(Health, Applied);
 	}
 	return Applied;
+}
+
+void ASDFighterCharacter::PerformBreathTechnique()
+{
+	if (!CanAct() || !CombatComponent)
+	{
+		return;
+	}
+
+	SetCombatState(ESDCombatState::Attack);
+	RecoveryEndsAtTime = GetWorld()->GetTimeSeconds() + BreathRecoverySeconds;
+
+	// Burst first (hit feedback), then pay the cost — risk lands even on a whiff.
+	CombatComponent->PerformBreathBurst(BreathDamage);
+	ApplyMoveCost(BreathHealthCost);
 }
 
 bool ASDFighterCharacter::CanAct() const
