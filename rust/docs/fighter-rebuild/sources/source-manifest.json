@@ -1,0 +1,5855 @@
+{
+  "actors": [
+    {
+      "authoring_note": "Keep the red headband and scout silhouette. A173 and Kabuto are the starter routes; A209 is her exclusive ceremonial set with its separate staff, not a recolor. A141 is the documented antique armor route. Keep hat, band and shoulder guard modular; compare yari grip and armor edge clearance.",
+      "clan_palette": "crab",
+      "ep": "EP200",
+      "face_status": "Portrait bound",
+      "fighting_idle_sample": {
+        "rotation_track_count": 62,
+        "targetSha256": "e76012e2b8237987b7cdb10c0efce0831ffe34f66e3a3c842d33e0481b7512df",
+        "target_relation": "previous",
+        "tracks_not_on_skin": [],
+        "untracked_skin_nodes": [
+          "HeadTop_End",
+          "LeftToe_End",
+          "RightToe_End"
+        ],
+        "vector_tracks": [
+          "Hips.position"
+        ]
+      },
+      "human3d_files": [
+        "T:_art/sources/human3d/trav_natsuko_portrait_face.glb",
+        "T:_art/sources/human3d/wardrobe/natsuko-armor-review-job.json",
+        "T:_art/sources/human3d/hiruma-miko-ceremonial/garment-receipt.json",
+        "T:_art/sources/human3d/hiruma-miko-ceremonial/release.json",
+        "T:_art/sources/human3d/hiruma-miko-ceremonial/ribbon-receipt.json",
+        "T:_art/sources/human3d/hiruma-miko-ceremonial/sleeve-layer-proof.json"
+      ],
+      "id": "natsuko",
+      "linked_items": {
+        "A141": {
+          "desc": "Light and sturdy.",
+          "name": "Antique Do-maru"
+        },
+        "A209": {
+          "desc": "The white kosode and crimson hakama Natsuko wears for the blessing dance. Fitted for Hiruma Natsuko alone.",
+          "name": "Hiruma's Miko Attire"
+        }
+      },
+      "name": "Hiruma Natsuko",
+      "native_actor": {
+        "base": "shared_female",
+        "face": "trav_natsuko_portrait_face",
+        "headband": "trav_natsuko_headband"
+      },
+      "native_default": {
+        "clan": "crab",
+        "coverCore": true,
+        "decal": "A173",
+        "dyed": false,
+        "mesh": "trav_natsuko_A173_hd",
+        "sheet": "tex/marks/trav_natsuko_A173_hd.png",
+        "starterItem": "A173"
+      },
+      "native_fits": {
+        "headFits": {
+          "A102": {
+            "decal": "A102",
+            "dyed": true,
+            "face": "trav_natsuko_portrait_face_A102_brow",
+            "mesh": "trav_natsuko_A102_hd",
+            "palette": "A102"
+          },
+          "A103": {
+            "decal": "A103",
+            "dyed": true,
+            "face": "trav_natsuko_portrait_face_A103_brow",
+            "mesh": "trav_natsuko_A103_hd",
+            "palette": "A103"
+          },
+          "A110": {
+            "decal": "A110",
+            "dyed": true,
+            "face": "trav_natsuko_portrait_face_A110_brow",
+            "mesh": "trav_natsuko_A110_hd",
+            "palette": "trav_natsuko_A110_hd",
+            "sheet": "tex/marks/trav_natsuko_A110_hd.png"
+          },
+          "A113": {
+            "decal": "A113",
+            "dyed": true,
+            "face": "trav_natsuko_portrait_face_A113_brow",
+            "mesh": "trav_natsuko_A113_hd",
+            "palette": "A113"
+          },
+          "A143": {
+            "dyed": false,
+            "face": "trav_natsuko_portrait_face",
+            "mesh": "trav_natsuko_A143_wrap"
+          },
+          "A160": {
+            "decal": "A160",
+            "dyed": true,
+            "face": "trav_natsuko_portrait_face_A160_brow",
+            "mesh": "trav_natsuko_A160_hd",
+            "palette": "A160"
+          },
+          "A170": {
+            "decal": "A170",
+            "dyed": true,
+            "face": "trav_natsuko_portrait_face_A170_brow",
+            "mesh": "trav_natsuko_A170_hd",
+            "palette": "A170"
+          },
+          "A171": {
+            "decal": "A171",
+            "dyed": true,
+            "face": "trav_natsuko_portrait_face_A171_brow",
+            "mesh": "trav_natsuko_A171_hd",
+            "palette": "A171"
+          },
+          "A172": {
+            "dyed": false,
+            "face": "trav_natsuko_portrait_face",
+            "mesh": "trav_natsuko_A172_wrap"
+          }
+        },
+        "maskFits": {},
+        "wearerBodyFits": {}
+      },
+      "other_known_ep_aliases": [],
+      "portrait_scope": "exact identity",
+      "showdown_anatomy": [
+        "S:art/True3d/natsuko/reference-front.png",
+        "S:art/True3d/natsuko/reference-queue-square.png"
+      ],
+      "showdown_installed": "S:art/True3d/natsuko/natsuko_base.glb",
+      "showdown_portrait": "S:assets/busts/natsuko/neutral.png",
+      "showdown_skin_counts": [
+        65
+      ],
+      "showdown_wardrobe": [
+        {
+          "file": "art/True3d/wardrobe/natsuko/01-indigo-lamellar.glb",
+          "id": "01-indigo-lamellar",
+          "name": "Indigo Lamellar (preview)",
+          "sha256": "00874c58ca3a6598dd4cbda68cee1d5bbce7295aab742d6432504cc6adc65bcd",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/natsuko/02-reedbank-recon.glb",
+          "id": "02-reedbank-recon",
+          "name": "Reedbank Recon (preview)",
+          "sha256": "5de72d01bfa9ab722bce725d08d1b20f8add1ae90952e624fc1a103ed1cb859c",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/natsuko/03-breakwater-watch.glb",
+          "id": "03-breakwater-watch",
+          "name": "Breakwater Watch (preview)",
+          "sha256": "b287765beac9761b540091d19ab4d646e8060ac59897662e7e4ac5a1deaeda62",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/natsuko/04-ember-drill.glb",
+          "id": "04-ember-drill",
+          "name": "Ember Drill (preview)",
+          "sha256": "9677832f817cbc4a356937c245835f6e4fd65030272e21b87cd9642eaf73ae50",
+          "status": "preview"
+        }
+      ],
+      "starting_equipment": [
+        {
+          "item": "W101",
+          "name": "Ashigaru Yari",
+          "slot_index": 0,
+          "weapon": {
+            "family": "pole",
+            "kind": "yari"
+          }
+        },
+        {
+          "item": "A110",
+          "name": "Kabuto",
+          "slot_index": 2,
+          "weapon": null
+        },
+        {
+          "item": "A173",
+          "name": "Crab Scout Light Armor",
+          "slot_index": 3,
+          "weapon": null
+        }
+      ],
+      "story": "S:rust/docs/story-mode/fighters/natsuko.md",
+      "traveler_actor": "trav_natsuko",
+      "traveler_data_id": "P100",
+      "traveler_dressed": {
+        "crop_px": [
+          416,
+          0,
+          624,
+          184
+        ],
+        "ep": "EP200",
+        "grid": [
+          14,
+          16
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/trav_natsuko.png",
+        "stand_cell_zero_based": 2
+      },
+      "traveler_portrait": "T:_tools/rpgcobo-tool/project/resource/bust/natsuko/neutral.png",
+      "unconfirmed_type_eligible_shared_body_items": [
+        {
+          "item": "A100",
+          "name": "Travelling Clothes"
+        },
+        {
+          "item": "A101",
+          "name": "Ashigaru Lamellar"
+        },
+        {
+          "item": "A108",
+          "name": "Crab Plate"
+        },
+        {
+          "item": "A109",
+          "name": "Lacquered Do-maru"
+        },
+        {
+          "item": "A111",
+          "name": "Shugenja's Haori"
+        },
+        {
+          "item": "A112",
+          "name": "Hida Heavy Plate"
+        },
+        {
+          "item": "A116",
+          "name": "Kaiu Lamellar"
+        },
+        {
+          "item": "A120",
+          "name": "Scorpion Silk Armour"
+        },
+        {
+          "item": "A124",
+          "name": "Asahina Robes"
+        },
+        {
+          "item": "A127",
+          "name": "Shadow Cloth"
+        },
+        {
+          "item": "A128",
+          "name": "Elemental Master's Mantle"
+        },
+        {
+          "item": "A135",
+          "name": "Matsu Lamellar"
+        },
+        {
+          "item": "A140",
+          "name": "Isawa Robe"
+        },
+        {
+          "item": "A141",
+          "name": "Antique Do-maru"
+        },
+        {
+          "item": "A153",
+          "name": "Tamori Ward-Robe"
+        },
+        {
+          "item": "A155",
+          "name": "Unicorn Riding Armour"
+        },
+        {
+          "item": "A159",
+          "name": "Unicorn Lamellar"
+        },
+        {
+          "item": "A166",
+          "name": "Crab Champion Plate"
+        },
+        {
+          "item": "A167",
+          "name": "Robe of the Five Rings"
+        },
+        {
+          "item": "A168",
+          "name": "Thunder-plain Lamellar"
+        },
+        {
+          "item": "A173",
+          "name": "Crab Scout Light Armor"
+        }
+      ]
+    },
+    {
+      "authoring_note": "Keep the pale hair and intended small facial mark; fit the topknot and full uncovered hair separately from A170. A210 is a distinct exclusive Kabuki costume, not a substitute for the fitted starter robe. Confirm dojo hat/feather against Showdown story.",
+      "clan_palette": "crane",
+      "ep": "EP201",
+      "face_status": "Portrait bound",
+      "fighting_idle_sample": {
+        "rotation_track_count": 62,
+        "targetSha256": "74b8fe53087dbdf3ccd1788ba3f7a391e0311490418e01f9773536b3bc962f0c",
+        "target_relation": "previous",
+        "tracks_not_on_skin": [],
+        "untracked_skin_nodes": [
+          "HeadTop_End",
+          "LeftToe_End",
+          "RightToe_End"
+        ],
+        "vector_tracks": [
+          "Hips.position"
+        ]
+      },
+      "human3d_files": [
+        "T:_art/sources/human3d/trav_rensei_portrait_face.glb",
+        "T:_art/sources/human3d/trav_rensei_retouched_face.glb",
+        "T:_art/sources/human3d/wardrobe/rensei-robe-fit.json",
+        "T:_art/sources/human3d/wardrobe/rensei_robe_source.glb"
+      ],
+      "id": "rensei",
+      "linked_items": {
+        "A210": {
+          "desc": "The guard's stage costume from The Empress of Nothing. Fitted for Kakita Rensei alone.",
+          "name": "Rensei's Kabuki Costume"
+        }
+      },
+      "name": "Kakita Rensei",
+      "native_actor": {
+        "base": "shared_male",
+        "face": "trav_rensei_portrait_face"
+      },
+      "native_default": {
+        "clan": "crane",
+        "coverCore": true,
+        "decal": "A111",
+        "mesh": "trav_rensei_A100_4k",
+        "showThroat": true,
+        "starterItem": "A100"
+      },
+      "native_fits": {
+        "headFits": {
+          "A102": {
+            "decal": "A102",
+            "dyed": true,
+            "face": "trav_rensei_portrait_face_a102_approved_tuck",
+            "mesh": "trav_rensei_A102_approved_brow",
+            "palette": "A102_finish4k"
+          },
+          "A103": {
+            "decal": "A103",
+            "dyed": true,
+            "mesh": "trav_rensei_A103_approved_brow",
+            "palette": "A103_material4k"
+          },
+          "A110": {
+            "decal": "A110",
+            "dyed": true,
+            "face": "trav_rensei_portrait_face_a110_approved_tuck",
+            "mesh": "trav_rensei_A110_approved_brow",
+            "palette": "A110_material4k"
+          },
+          "A113": {
+            "decal": "A113",
+            "dyed": true,
+            "mesh": "trav_rensei_A113_approved_brow",
+            "palette": "A113_material4k"
+          },
+          "A143": {
+            "dyed": false,
+            "mesh": "trav_rensei_A143_approved_brow"
+          },
+          "A160": {
+            "decal": "A160",
+            "dyed": true,
+            "face": "trav_rensei_portrait_face_a160_approved_tuck",
+            "mesh": "trav_rensei_A160_approved_brow",
+            "palette": "A160_material4k"
+          },
+          "A170": {
+            "decal": "A170",
+            "dyed": true,
+            "mesh": "trav_rensei_A170_approved_brow",
+            "palette": "A170_finish4k"
+          },
+          "A171": {
+            "decal": "A171",
+            "dyed": true,
+            "face": "trav_rensei_portrait_face_a171_approved_tuck",
+            "mesh": "trav_rensei_A171_approved_brow",
+            "palette": "A171_finish4k"
+          },
+          "A172": {
+            "dyed": false,
+            "mesh": "trav_rensei_A172_approved_brow"
+          }
+        },
+        "maskFits": {},
+        "wearerBodyFits": {
+          "A101": {
+            "coverCore": true,
+            "decal": "A101",
+            "dyed": true,
+            "layerPalette": "shared_A101_4k_lames",
+            "mesh": "trav_rensei_A101_4k_hiplame",
+            "palette": "shared_A101_4k"
+          },
+          "A124": {
+            "coverCore": true,
+            "decal": "A124",
+            "dyed": true,
+            "mesh": "shared_A124_4k_male",
+            "palette": "shared_A124_4k",
+            "showThroat": true
+          },
+          "A167": {
+            "coverCore": true,
+            "decal": "A167",
+            "dyed": true,
+            "mesh": "shared_A167_4k_male",
+            "palette": "shared_A167_4k",
+            "showThroat": true
+          }
+        }
+      },
+      "other_known_ep_aliases": [],
+      "portrait_scope": "exact identity",
+      "showdown_anatomy": [
+        "S:art/True3d/rensei/reference-front.png",
+        "S:art/True3d/rensei/reference-queue-square.png"
+      ],
+      "showdown_installed": "S:art/True3d/rensei/rensei_base.glb",
+      "showdown_portrait": "S:assets/busts/rensei/neutral.png",
+      "showdown_skin_counts": [
+        65
+      ],
+      "showdown_wardrobe": [
+        {
+          "file": "art/True3d/wardrobe/rensei/01-snow-diamond-kimono.glb",
+          "id": "01-snow-diamond-kimono",
+          "name": "Snow-Diamond Kimono (preview)",
+          "sha256": "fb4dcc6e605adca7e488d6e92d8a103da8fbfc263c379c2c65fa56f0ab043a59",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/rensei/02-moonlit-audience.glb",
+          "id": "02-moonlit-audience",
+          "name": "Moonlit Audience (preview)",
+          "sha256": "cade71d1fb1c17ff2da969e792c4481da6e7058609a4da350e571a75e14f8254",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/rensei/03-frost-pass.glb",
+          "id": "03-frost-pass",
+          "name": "Frost Pass (preview)",
+          "sha256": "81545c85cca9d02142e114b289036fdc0ce91948151cf9d9ac9a40badfb56bd2",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/rensei/04-stillwater-dojo.glb",
+          "id": "04-stillwater-dojo",
+          "name": "Stillwater Dojo (preview)",
+          "sha256": "d6c491adb8c4c9c1f3b38b7972e5787b1f7ba86762190d48cef22991b065de00",
+          "status": "preview"
+        }
+      ],
+      "starting_equipment": [
+        {
+          "item": "W100",
+          "name": "Ronin's Katana",
+          "slot_index": 0,
+          "weapon": {
+            "family": "blade",
+            "kind": "katana"
+          }
+        },
+        {
+          "item": "A100",
+          "name": "Travelling Clothes",
+          "slot_index": 3,
+          "weapon": null
+        }
+      ],
+      "story": "S:rust/docs/story-mode/fighters/rensei.md",
+      "traveler_actor": "trav_rensei",
+      "traveler_data_id": "P101",
+      "traveler_dressed": {
+        "crop_px": [
+          416,
+          0,
+          624,
+          184
+        ],
+        "ep": "EP201",
+        "grid": [
+          14,
+          16
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/trav_rensei.png",
+        "stand_cell_zero_based": 2
+      },
+      "traveler_portrait": "T:_tools/rpgcobo-tool/project/resource/bust/rensei/neutral.png",
+      "unconfirmed_type_eligible_shared_body_items": [
+        {
+          "item": "A100",
+          "name": "Travelling Clothes"
+        },
+        {
+          "item": "A101",
+          "name": "Ashigaru Lamellar"
+        },
+        {
+          "item": "A108",
+          "name": "Crab Plate"
+        },
+        {
+          "item": "A109",
+          "name": "Lacquered Do-maru"
+        },
+        {
+          "item": "A111",
+          "name": "Shugenja's Haori"
+        },
+        {
+          "item": "A112",
+          "name": "Hida Heavy Plate"
+        },
+        {
+          "item": "A116",
+          "name": "Kaiu Lamellar"
+        },
+        {
+          "item": "A120",
+          "name": "Scorpion Silk Armour"
+        },
+        {
+          "item": "A124",
+          "name": "Asahina Robes"
+        },
+        {
+          "item": "A127",
+          "name": "Shadow Cloth"
+        },
+        {
+          "item": "A128",
+          "name": "Elemental Master's Mantle"
+        },
+        {
+          "item": "A135",
+          "name": "Matsu Lamellar"
+        },
+        {
+          "item": "A140",
+          "name": "Isawa Robe"
+        },
+        {
+          "item": "A141",
+          "name": "Antique Do-maru"
+        },
+        {
+          "item": "A153",
+          "name": "Tamori Ward-Robe"
+        },
+        {
+          "item": "A155",
+          "name": "Unicorn Riding Armour"
+        },
+        {
+          "item": "A159",
+          "name": "Unicorn Lamellar"
+        },
+        {
+          "item": "A166",
+          "name": "Crab Champion Plate"
+        },
+        {
+          "item": "A167",
+          "name": "Robe of the Five Rings"
+        },
+        {
+          "item": "A168",
+          "name": "Thunder-plain Lamellar"
+        },
+        {
+          "item": "A173",
+          "name": "Crab Scout Light Armor"
+        }
+      ]
+    },
+    {
+      "authoring_note": "Keep a straight neutral head; thinking tilt is animated. Separate the blackened bronze round frames and protect them in hat routes. Traveler W105 is the bo; Showdown's offhand jitte needs a separate handle/socket pass, not an assumed Traveler starter slot.",
+      "clan_palette": "dragon",
+      "ep": "EP202",
+      "face_status": "Portrait bound",
+      "fighting_idle_sample": {
+        "rotation_track_count": 62,
+        "targetSha256": "3ae027c8b0c08cdf625f41f989c0d4918e6366da11bd89228c5e4934827e5204",
+        "target_relation": "previous",
+        "tracks_not_on_skin": [],
+        "untracked_skin_nodes": [
+          "HeadTop_End",
+          "LeftToe_End",
+          "RightToe_End"
+        ],
+        "vector_tracks": [
+          "Hips.position"
+        ]
+      },
+      "human3d_files": [
+        "T:_art/sources/human3d/trav_gendo_portrait_face.glb",
+        "T:_art/sources/human3d/trav_gendo_retouched_neck.glb",
+        "T:_art/sources/human3d/trav_gendo_separate_glasses.glb",
+        "T:_art/sources/human3d/wardrobe/gendo-refit-wardrobe-job.json"
+      ],
+      "id": "gendo",
+      "linked_items": {},
+      "name": "Kitsuki Gendo",
+      "native_actor": {
+        "base": "shared_male",
+        "face": "trav_gendo_portrait_face"
+      },
+      "native_default": {
+        "coverCore": true,
+        "decal": "A100",
+        "mesh": "trav_gendo_A100_4k",
+        "showThroat": true,
+        "starterItem": "A100"
+      },
+      "native_fits": {
+        "headFits": {
+          "A102": {
+            "decal": "A102",
+            "dyed": true,
+            "face": "trav_gendo_portrait_face_a102_approved_tuck",
+            "mesh": "trav_gendo_A102_approved_brow",
+            "palette": "A102_finish4k"
+          },
+          "A103": {
+            "decal": "A103",
+            "dyed": true,
+            "mesh": "trav_gendo_A103_approved_brow",
+            "palette": "A103_material4k"
+          },
+          "A110": {
+            "decal": "A110",
+            "dyed": true,
+            "face": "trav_gendo_portrait_face_a110_approved_tuck",
+            "mesh": "trav_gendo_A110_approved_brow",
+            "palette": "A110_material4k"
+          },
+          "A113": {
+            "decal": "A113",
+            "dyed": true,
+            "mesh": "trav_gendo_A113_approved_brow",
+            "palette": "A113_material4k"
+          },
+          "A143": {
+            "dyed": false,
+            "mesh": "trav_gendo_A143_approved_brow"
+          },
+          "A160": {
+            "decal": "A160",
+            "dyed": true,
+            "face": "trav_gendo_portrait_face_a160_approved_tuck",
+            "mesh": "trav_gendo_A160_approved_brow",
+            "palette": "A160_material4k"
+          },
+          "A170": {
+            "decal": "A170",
+            "dyed": true,
+            "mesh": "trav_gendo_A170_approved_brow",
+            "palette": "A170_finish4k"
+          },
+          "A171": {
+            "decal": "A171",
+            "dyed": true,
+            "face": "trav_gendo_portrait_face_a171_approved_tuck",
+            "mesh": "trav_gendo_A171_approved_brow",
+            "palette": "A171_finish4k"
+          },
+          "A172": {
+            "dyed": false,
+            "mesh": "trav_gendo_A172_approved_brow"
+          }
+        },
+        "maskFits": {},
+        "wearerBodyFits": {
+          "A101": {
+            "coverCore": true,
+            "decal": "A101",
+            "dyed": true,
+            "layerPalette": "shared_A101_4k_lames",
+            "mesh": "shared_A101_4k_male",
+            "palette": "shared_A101_4k"
+          },
+          "A124": {
+            "coverCore": true,
+            "decal": "A124",
+            "dyed": true,
+            "mesh": "shared_A124_4k_male",
+            "palette": "shared_A124_4k",
+            "showThroat": true
+          },
+          "A167": {
+            "coverCore": true,
+            "decal": "A167",
+            "dyed": true,
+            "mesh": "shared_A167_4k_male",
+            "palette": "shared_A167_4k",
+            "showThroat": true
+          }
+        }
+      },
+      "other_known_ep_aliases": [],
+      "portrait_scope": "exact identity",
+      "showdown_anatomy": [
+        "S:art/True3d/gendo/reference-front.png",
+        "S:art/True3d/gendo/reference-queue-square.png"
+      ],
+      "showdown_installed": "S:art/True3d/gendo/gendo_base.glb",
+      "showdown_portrait": "S:assets/busts/gendo/neutral.png",
+      "showdown_skin_counts": [
+        65
+      ],
+      "showdown_wardrobe": [
+        {
+          "file": "art/True3d/wardrobe/gendo/01-pine-black-haori.glb",
+          "id": "01-pine-black-haori",
+          "name": "Pine Black Haori (preview)",
+          "sha256": "80a731103e64f22ebd6c4cba6b5f909d6337395bcb4c587b7e118a2238dd8e99",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/gendo/02-ink-magistrate.glb",
+          "id": "02-ink-magistrate",
+          "name": "Ink Magistrate (preview)",
+          "sha256": "802051564b16ff706e34ddb89f74ee83bc4aec99401ec5e4cc28d7b44db66c60",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/gendo/03-mountain-ledger.glb",
+          "id": "03-mountain-ledger",
+          "name": "Mountain Ledger (preview)",
+          "sha256": "bf720f61c9e2c633dca9a32607bc09ec4338590c6de4418aeaa62faa6af2f542",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/gendo/04-lantern-archive.glb",
+          "id": "04-lantern-archive",
+          "name": "Lantern Archive (preview)",
+          "sha256": "bc80f862ac884ca1454fc0f0bb42d5f0cfb5eac9435533277f228d329780d316",
+          "status": "preview"
+        }
+      ],
+      "starting_equipment": [
+        {
+          "item": "W105",
+          "name": "Oak Bo",
+          "slot_index": 0,
+          "weapon": {
+            "family": "pole",
+            "kind": "bo"
+          }
+        },
+        {
+          "item": "A100",
+          "name": "Travelling Clothes",
+          "slot_index": 3,
+          "weapon": null
+        }
+      ],
+      "story": "S:rust/docs/story-mode/fighters/gendo.md",
+      "traveler_actor": "trav_gendo",
+      "traveler_data_id": "P102",
+      "traveler_dressed": {
+        "crop_px": [
+          416,
+          0,
+          624,
+          184
+        ],
+        "ep": "EP202",
+        "grid": [
+          14,
+          16
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/trav_gendo.png",
+        "stand_cell_zero_based": 2
+      },
+      "traveler_portrait": "T:_tools/rpgcobo-tool/project/resource/bust/gendo/neutral.png",
+      "unconfirmed_type_eligible_shared_body_items": [
+        {
+          "item": "A100",
+          "name": "Travelling Clothes"
+        },
+        {
+          "item": "A101",
+          "name": "Ashigaru Lamellar"
+        },
+        {
+          "item": "A108",
+          "name": "Crab Plate"
+        },
+        {
+          "item": "A109",
+          "name": "Lacquered Do-maru"
+        },
+        {
+          "item": "A111",
+          "name": "Shugenja's Haori"
+        },
+        {
+          "item": "A112",
+          "name": "Hida Heavy Plate"
+        },
+        {
+          "item": "A116",
+          "name": "Kaiu Lamellar"
+        },
+        {
+          "item": "A120",
+          "name": "Scorpion Silk Armour"
+        },
+        {
+          "item": "A124",
+          "name": "Asahina Robes"
+        },
+        {
+          "item": "A127",
+          "name": "Shadow Cloth"
+        },
+        {
+          "item": "A128",
+          "name": "Elemental Master's Mantle"
+        },
+        {
+          "item": "A135",
+          "name": "Matsu Lamellar"
+        },
+        {
+          "item": "A140",
+          "name": "Isawa Robe"
+        },
+        {
+          "item": "A141",
+          "name": "Antique Do-maru"
+        },
+        {
+          "item": "A153",
+          "name": "Tamori Ward-Robe"
+        },
+        {
+          "item": "A155",
+          "name": "Unicorn Riding Armour"
+        },
+        {
+          "item": "A159",
+          "name": "Unicorn Lamellar"
+        },
+        {
+          "item": "A166",
+          "name": "Crab Champion Plate"
+        },
+        {
+          "item": "A167",
+          "name": "Robe of the Five Rings"
+        },
+        {
+          "item": "A168",
+          "name": "Thunder-plain Lamellar"
+        },
+        {
+          "item": "A173",
+          "name": "Crab Scout Light Armor"
+        }
+      ]
+    },
+    {
+      "authoring_note": "Preserve the short bob and red band, with optional covers rather than permanent fringe deletion. A101 signature Lion lamellar, not generic A101 texture alone. Traveler reports a 2K face in the earlier install: do not treat it as satisfying the 4K deliverable. See AGENTS.md for the user-supplied head and eye requirements.",
+      "clan_palette": "lion",
+      "ep": "EP203",
+      "face_status": "Portrait bound",
+      "fighting_idle_sample": {
+        "rotation_track_count": 62,
+        "targetSha256": "303c8a6afaae9e2a3e1a1659e3bf79ab24f2aed82c35c26684be6bacf0f778cf",
+        "target_relation": "previous",
+        "tracks_not_on_skin": [],
+        "untracked_skin_nodes": [
+          "HeadTop_End",
+          "LeftToe_End",
+          "RightToe_End"
+        ],
+        "vector_tracks": [
+          "Hips.position"
+        ]
+      },
+      "human3d_files": [
+        "T:_art/sources/human3d/trav_shizue_portrait_face.glb"
+      ],
+      "id": "shizue",
+      "linked_items": {},
+      "name": "Akodo Shizue",
+      "native_actor": {
+        "base": "shared_female",
+        "face": "trav_shizue_portrait_face",
+        "headband": "trav_shizue_headband"
+      },
+      "native_default": {
+        "coverCore": true,
+        "decal": "A101",
+        "mesh": "trav_shizue_signature_hd",
+        "sheet": "tex/marks/trav_shizue_A101_hd.png",
+        "starterItem": "A101"
+      },
+      "native_fits": {
+        "headFits": {
+          "A102": {
+            "decal": "A102",
+            "dyed": true,
+            "face": "trav_shizue_portrait_face_A102_brow",
+            "mesh": "trav_shizue_A102_hd",
+            "palette": "A102"
+          },
+          "A103": {
+            "decal": "A103",
+            "dyed": true,
+            "face": "trav_shizue_portrait_face_A103_brow",
+            "mesh": "trav_shizue_A103_hd",
+            "palette": "A103"
+          },
+          "A110": {
+            "decal": "A110",
+            "dyed": true,
+            "face": "trav_shizue_portrait_face_A110_brow",
+            "mesh": "trav_shizue_A110_hd",
+            "palette": "trav_shizue_A110_hd",
+            "sheet": "tex/marks/trav_shizue_A110_hd.png"
+          },
+          "A113": {
+            "decal": "A113",
+            "dyed": true,
+            "face": "trav_shizue_portrait_face_A113_brow",
+            "mesh": "trav_shizue_A113_hd",
+            "palette": "A113"
+          },
+          "A143": {
+            "dyed": false,
+            "face": "trav_shizue_portrait_face",
+            "mesh": "trav_shizue_A143_wrap"
+          },
+          "A160": {
+            "decal": "A160",
+            "dyed": true,
+            "face": "trav_shizue_portrait_face_A160_brow",
+            "mesh": "trav_shizue_A160_hd",
+            "palette": "A160"
+          },
+          "A170": {
+            "decal": "A170",
+            "dyed": true,
+            "face": "trav_shizue_portrait_face_A170_brow",
+            "mesh": "trav_shizue_A170_hd",
+            "palette": "A170"
+          },
+          "A171": {
+            "decal": "A171",
+            "dyed": true,
+            "face": "trav_shizue_portrait_face_A171_brow",
+            "mesh": "trav_shizue_A171_hd",
+            "palette": "A171"
+          },
+          "A172": {
+            "dyed": false,
+            "face": "trav_shizue_portrait_face",
+            "mesh": "trav_shizue_A172_wrap"
+          }
+        },
+        "maskFits": {},
+        "wearerBodyFits": {}
+      },
+      "other_known_ep_aliases": [],
+      "portrait_scope": "exact identity",
+      "showdown_anatomy": [
+        "S:art/True3d/shizue/reference-front.png",
+        "S:art/True3d/shizue/reference-queue-square.png"
+      ],
+      "showdown_installed": "S:art/True3d/shizue/shizue_base.glb",
+      "showdown_portrait": "S:assets/busts/shizue/neutral.png",
+      "showdown_skin_counts": [
+        65
+      ],
+      "showdown_wardrobe": [
+        {
+          "file": "art/True3d/wardrobe/shizue/01-gold-lamellar.glb",
+          "id": "01-gold-lamellar",
+          "name": "Gold Lamellar (preview)",
+          "sha256": "8e21371d53aa6f1b8f5356640c245810c1a4b692158b382ef46bd1387de80716",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/shizue/02-garrison-captain.glb",
+          "id": "02-garrison-captain",
+          "name": "Garrison Captain (preview)",
+          "sha256": "32121a02df43d7370fc3ec1f2bcd2664027d225a38634c8aed6bcc0542acf0b9",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/shizue/03-harvest-assembly.glb",
+          "id": "03-harvest-assembly",
+          "name": "Harvest Assembly (preview)",
+          "sha256": "de9c878babb513ba24bda46a7e6df27baa45f97a865e5c2e7df2fc6c65f1be92",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/shizue/04-dust-ring.glb",
+          "id": "04-dust-ring",
+          "name": "Dust Ring (preview)",
+          "sha256": "5b094272070e6dd7b591f96e9233eb0281b9b5d7b9a379f134dd773ea6e33d0d",
+          "status": "preview"
+        }
+      ],
+      "starting_equipment": [
+        {
+          "item": "W100",
+          "name": "Ronin's Katana",
+          "slot_index": 0,
+          "weapon": {
+            "family": "blade",
+            "kind": "katana"
+          }
+        },
+        {
+          "item": "A101",
+          "name": "Ashigaru Lamellar",
+          "slot_index": 3,
+          "weapon": null
+        }
+      ],
+      "story": "S:rust/docs/story-mode/fighters/shizue.md",
+      "traveler_actor": "trav_shizue",
+      "traveler_data_id": "P103",
+      "traveler_dressed": {
+        "crop_px": [
+          416,
+          0,
+          624,
+          184
+        ],
+        "ep": "EP203",
+        "grid": [
+          14,
+          16
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/trav_shizue.png",
+        "stand_cell_zero_based": 2
+      },
+      "traveler_portrait": "T:_tools/rpgcobo-tool/project/resource/bust/shizue/neutral.png",
+      "unconfirmed_type_eligible_shared_body_items": [
+        {
+          "item": "A100",
+          "name": "Travelling Clothes"
+        },
+        {
+          "item": "A101",
+          "name": "Ashigaru Lamellar"
+        },
+        {
+          "item": "A108",
+          "name": "Crab Plate"
+        },
+        {
+          "item": "A109",
+          "name": "Lacquered Do-maru"
+        },
+        {
+          "item": "A111",
+          "name": "Shugenja's Haori"
+        },
+        {
+          "item": "A112",
+          "name": "Hida Heavy Plate"
+        },
+        {
+          "item": "A116",
+          "name": "Kaiu Lamellar"
+        },
+        {
+          "item": "A120",
+          "name": "Scorpion Silk Armour"
+        },
+        {
+          "item": "A124",
+          "name": "Asahina Robes"
+        },
+        {
+          "item": "A127",
+          "name": "Shadow Cloth"
+        },
+        {
+          "item": "A128",
+          "name": "Elemental Master's Mantle"
+        },
+        {
+          "item": "A135",
+          "name": "Matsu Lamellar"
+        },
+        {
+          "item": "A140",
+          "name": "Isawa Robe"
+        },
+        {
+          "item": "A141",
+          "name": "Antique Do-maru"
+        },
+        {
+          "item": "A153",
+          "name": "Tamori Ward-Robe"
+        },
+        {
+          "item": "A155",
+          "name": "Unicorn Riding Armour"
+        },
+        {
+          "item": "A159",
+          "name": "Unicorn Lamellar"
+        },
+        {
+          "item": "A166",
+          "name": "Crab Champion Plate"
+        },
+        {
+          "item": "A167",
+          "name": "Robe of the Five Rings"
+        },
+        {
+          "item": "A168",
+          "name": "Thunder-plain Lamellar"
+        },
+        {
+          "item": "A173",
+          "name": "Crab Scout Light Armor"
+        }
+      ]
+    },
+    {
+      "authoring_note": "Preserve youthful facial structure and uneven brown fringe without baking a tilt; HANDOFF calls out a deliberate iris/pupil placement and corrected bright cheek patch. Keep A111 signature haori and independently fit the two-handed bo.",
+      "clan_palette": "phoenix",
+      "ep": "EP204",
+      "face_status": "Portrait bound",
+      "fighting_idle_sample": {
+        "rotation_track_count": 62,
+        "targetSha256": "d5add07e63f98740e449c8c2ec139800b420c7f44f0123f88a333055e4d4a0fe",
+        "target_relation": "previous",
+        "tracks_not_on_skin": [],
+        "untracked_skin_nodes": [
+          "HeadTop_End",
+          "LeftToe_End",
+          "RightToe_End"
+        ],
+        "vector_tracks": [
+          "Hips.position"
+        ]
+      },
+      "human3d_files": [
+        "T:_art/sources/human3d/trav_haruki_portrait_face.glb"
+      ],
+      "id": "haruki",
+      "linked_items": {},
+      "name": "Isawa Haruki",
+      "native_actor": {
+        "base": "shared_male",
+        "face": "trav_haruki_portrait_face"
+      },
+      "native_default": {
+        "coverCore": true,
+        "decal": "A111",
+        "mesh": "trav_haruki_signature",
+        "starterItem": "A111"
+      },
+      "native_fits": {
+        "headFits": {},
+        "maskFits": {},
+        "wearerBodyFits": {}
+      },
+      "other_known_ep_aliases": [],
+      "portrait_scope": "exact identity",
+      "showdown_anatomy": [
+        "S:art/True3d/haruki/reference-front.png",
+        "S:art/True3d/haruki/reference-queue-square.png"
+      ],
+      "showdown_installed": "S:art/True3d/haruki/haruki_base.glb",
+      "showdown_portrait": "S:assets/busts/haruki/neutral.png",
+      "showdown_skin_counts": [
+        65
+      ],
+      "showdown_wardrobe": [
+        {
+          "file": "art/True3d/wardrobe/haruki/01-cinder-prayer-robes.glb",
+          "id": "01-cinder-prayer-robes",
+          "name": "Cinder-Prayer Robes (preview)",
+          "sha256": "cb3bbd7cc9f02be3eb0df448ed23ff82aadebde8efa9cd57b0e79a89101dc3fb",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/haruki/02-rain-shrine.glb",
+          "id": "02-rain-shrine",
+          "name": "Rain Shrine (preview)",
+          "sha256": "7af9be155769014a6feb6b34bca6610f998d455936da38adcb2c73c4613330ca",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/haruki/03-sun-gate-rite.glb",
+          "id": "03-sun-gate-rite",
+          "name": "Sun Gate Rite (preview)",
+          "sha256": "793c1ddc578dcb25339ce8bbd36ffeb23f0f9ac1278cb02fccfc300fb94c36f2",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/haruki/04-windward-retreat.glb",
+          "id": "04-windward-retreat",
+          "name": "Windward Retreat (preview)",
+          "sha256": "dc3db9c8d6289ca7f45ab197457421dd2fa57be70dd01c25535804d1ccd1d04f",
+          "status": "preview"
+        }
+      ],
+      "starting_equipment": [
+        {
+          "item": "W105",
+          "name": "Oak Bo",
+          "slot_index": 0,
+          "weapon": {
+            "family": "pole",
+            "kind": "bo"
+          }
+        },
+        {
+          "item": "A111",
+          "name": "Shugenja's Haori",
+          "slot_index": 3,
+          "weapon": null
+        }
+      ],
+      "story": "S:rust/docs/story-mode/fighters/haruki.md",
+      "traveler_actor": "trav_haruki",
+      "traveler_data_id": "P104",
+      "traveler_dressed": {
+        "crop_px": [
+          416,
+          0,
+          624,
+          184
+        ],
+        "ep": "EP204",
+        "grid": [
+          14,
+          16
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/trav_haruki.png",
+        "stand_cell_zero_based": 2
+      },
+      "traveler_portrait": "T:_tools/rpgcobo-tool/project/resource/bust/haruki/neutral.png",
+      "unconfirmed_type_eligible_shared_body_items": [
+        {
+          "item": "A100",
+          "name": "Travelling Clothes"
+        },
+        {
+          "item": "A101",
+          "name": "Ashigaru Lamellar"
+        },
+        {
+          "item": "A111",
+          "name": "Shugenja's Haori"
+        },
+        {
+          "item": "A124",
+          "name": "Asahina Robes"
+        },
+        {
+          "item": "A128",
+          "name": "Elemental Master's Mantle"
+        },
+        {
+          "item": "A140",
+          "name": "Isawa Robe"
+        },
+        {
+          "item": "A167",
+          "name": "Robe of the Five Rings"
+        },
+        {
+          "item": "A173",
+          "name": "Crab Scout Light Armor"
+        }
+      ]
+    },
+    {
+      "authoring_note": "Six core disguise cuts plus six reinforced bodies are Mitsue-only; A188 is a separate mask. Keep Fox tail, hats and head/face covers independent; preserve the true-ending base identity. W145 is Norie's gift, not the starter W102.",
+      "clan_palette": "scorpion",
+      "costume_accessory_bindings": {
+        "fox": {
+          "mesh": "mitsue_fox_tail"
+        },
+        "shinobi_mask": {
+          "mesh": "trav_mitsue_shinobi_mask_4k"
+        }
+      },
+      "costume_head_bindings": {
+        "clerk": {
+          "face": "trav_mitsue_portrait_face_clerk_4k",
+          "mesh": "trav_mitsue_clerk_4k"
+        },
+        "fox": {
+          "mesh": "trav_mitsue_fox_4k"
+        },
+        "maid": {
+          "face": "trav_mitsue_portrait_face_maid_4k",
+          "mesh": "trav_mitsue_maid_4k"
+        },
+        "pilgrim": {
+          "face": "trav_mitsue_portrait_face_pilgrim_4k",
+          "mesh": "trav_mitsue_pilgrim_4k"
+        },
+        "soldier": {
+          "face": "trav_mitsue_portrait_face_soldier_4k",
+          "mesh": "trav_mitsue_soldier_4k"
+        }
+      },
+      "ep": "EP205",
+      "exclusive_costume_bindings": {
+        "A180": {
+          "coverCore": true,
+          "mesh": "mitsue_shinobi",
+          "sheet": "decal/mitsue_shinobi.png"
+        },
+        "A181": {
+          "coverCore": true,
+          "mesh": "mitsue_maid",
+          "sheet": "decal/mitsue_maid.png"
+        },
+        "A182": {
+          "coverCore": true,
+          "mesh": "mitsue_fox",
+          "sheet": "decal/mitsue_fox.png"
+        },
+        "A183": {
+          "coverCore": true,
+          "mesh": "mitsue_soldier",
+          "sheet": "decal/mitsue_soldier.png"
+        },
+        "A184": {
+          "coverCore": true,
+          "mesh": "mitsue_shinobi_r",
+          "sheet": "decal/mitsue_shinobi_r.png"
+        },
+        "A185": {
+          "coverCore": true,
+          "mesh": "mitsue_maid_r",
+          "sheet": "decal/mitsue_maid_r.png"
+        },
+        "A186": {
+          "coverCore": true,
+          "mesh": "mitsue_fox_r",
+          "sheet": "decal/mitsue_fox_r.png"
+        },
+        "A187": {
+          "coverCore": true,
+          "mesh": "mitsue_soldier_r",
+          "sheet": "decal/mitsue_soldier_r.png"
+        },
+        "A189": {
+          "coverCore": true,
+          "mesh": "mitsue_clerk",
+          "sheet": "decal/mitsue_clerk.png"
+        },
+        "A190": {
+          "coverCore": true,
+          "mesh": "mitsue_pilgrim",
+          "sheet": "decal/mitsue_pilgrim.png"
+        },
+        "A191": {
+          "coverCore": true,
+          "mesh": "mitsue_clerk_r",
+          "sheet": "decal/mitsue_clerk_r.png"
+        },
+        "A192": {
+          "coverCore": true,
+          "mesh": "mitsue_pilgrim_r",
+          "sheet": "decal/mitsue_pilgrim_r.png"
+        }
+      },
+      "face_status": "Portrait bound",
+      "fighting_idle_sample": {
+        "rotation_track_count": 62,
+        "targetSha256": "2ad35db6806ba4cf82e7e28c070be723dda3bd53a354e6792def8a961a938246",
+        "target_relation": "previous",
+        "tracks_not_on_skin": [],
+        "untracked_skin_nodes": [
+          "HeadTop_End",
+          "LeftToe_End",
+          "RightToe_End"
+        ],
+        "vector_tracks": [
+          "Hips.position"
+        ]
+      },
+      "human3d_files": [
+        "T:_art/sources/human3d/reframed_heads/trav_mitsue_soldier_swept_fringe.png",
+        "T:_art/sources/human3d/trav_mitsue_portrait_face.glb",
+        "T:_art/sources/human3d/wardrobe/mitsue-attachment-job.json",
+        "T:_art/sources/human3d/wardrobe/mitsue-reinforced-job.json",
+        "T:_art/sources/human3d/wardrobe/mitsue-wardrobe-job.json",
+        "T:_art/sources/human3d/wardrobe/mitsue_clerk_hat_source.glb",
+        "T:_art/sources/human3d/wardrobe/mitsue_clerk_r_source.glb",
+        "T:_art/sources/human3d/wardrobe/mitsue_clerk_source.glb",
+        "T:_art/sources/human3d/wardrobe/mitsue_fox_hat_source.glb",
+        "T:_art/sources/human3d/wardrobe/mitsue_fox_r_source.glb",
+        "T:_art/sources/human3d/wardrobe/mitsue_fox_source.glb",
+        "T:_art/sources/human3d/wardrobe/mitsue_fox_tail_source.glb",
+        "T:_art/sources/human3d/wardrobe/mitsue_maid_hat_source.glb",
+        "T:_art/sources/human3d/wardrobe/mitsue_maid_r_source.glb",
+        "T:_art/sources/human3d/wardrobe/mitsue_maid_source.glb",
+        "T:_art/sources/human3d/wardrobe/mitsue_pilgrim_hat_source.glb",
+        "T:_art/sources/human3d/wardrobe/mitsue_pilgrim_r_source.glb",
+        "T:_art/sources/human3d/wardrobe/mitsue_pilgrim_source.glb",
+        "T:_art/sources/human3d/wardrobe/mitsue_shinobi_mask_source.glb",
+        "T:_art/sources/human3d/wardrobe/mitsue_shinobi_r_source.glb",
+        "T:_art/sources/human3d/wardrobe/mitsue_shinobi_source.glb",
+        "T:_art/sources/human3d/wardrobe/mitsue_soldier_hat_source.glb",
+        "T:_art/sources/human3d/wardrobe/mitsue_soldier_r_source.glb",
+        "T:_art/sources/human3d/wardrobe/mitsue_soldier_source.glb"
+      ],
+      "id": "mitsue",
+      "linked_items": {
+        "A180": {
+          "desc": "Mitsue alone can wear this disguise. Grants Steal and Copy.",
+          "name": "Shosuro Shinobi Costume"
+        },
+        "A181": {
+          "desc": "Mitsue alone can wear this disguise. Grants herbal tea and a healing poultice.",
+          "name": "Willow Teahouse Maid Uniform"
+        },
+        "A182": {
+          "desc": "Mitsue alone can wear this disguise. Grants Trickster.",
+          "name": "Fox Household Kimono"
+        },
+        "A183": {
+          "desc": "Mitsue alone can wear this disguise. Grants Cover and Heavy Slash.",
+          "name": "Iuchi Camp Uniform"
+        },
+        "A184": {
+          "desc": "Mitsue alone can wear this disguise. Grants Steal and Copy.",
+          "name": "Reinforced Shosuro Shinobi Costume"
+        },
+        "A185": {
+          "desc": "Mitsue alone can wear this disguise. Grants herbal tea and a healing poultice.",
+          "name": "Reinforced Willow Teahouse Maid Uniform"
+        },
+        "A186": {
+          "desc": "Mitsue alone can wear this disguise. Grants Trickster.",
+          "name": "Reinforced Fox Household Kimono"
+        },
+        "A187": {
+          "desc": "Mitsue alone can wear this disguise. Grants Cover and Heavy Slash.",
+          "name": "Reinforced Iuchi Camp Uniform"
+        },
+        "A188": {
+          "desc": "Mitsue's folded cloth mask. Worn with her shinobi costume.",
+          "name": "Shinobi Mask"
+        },
+        "A189": {
+          "desc": "Mitsue alone can wear this disguise. Grants Deduce.",
+          "name": "Castle Records Clerk Robe"
+        },
+        "A190": {
+          "desc": "Mitsue alone can wear this disguise. Grants Elemental Ward.",
+          "name": "Mountain Pilgrim Habit"
+        },
+        "A191": {
+          "desc": "Mitsue alone can wear this disguise. Grants Deduce.",
+          "name": "Reinforced Castle Records Clerk Robe"
+        },
+        "A192": {
+          "desc": "Mitsue alone can wear this disguise. Grants Elemental Ward.",
+          "name": "Reinforced Mountain Pilgrim Habit"
+        },
+        "W145": {
+          "desc": "Shosuro Norie's gift for three true rumours: \"You'll need a smaller knife than you think.\"",
+          "name": "Norie's Kozuka"
+        }
+      },
+      "name": "Shosuro Mitsue",
+      "native_actor": {
+        "base": "shared_female",
+        "face": "trav_mitsue_portrait_face",
+        "portraitMask": "trav_mitsue_shinobi_mask_4k"
+      },
+      "native_default": {
+        "clan": "scorpion",
+        "coverCore": true,
+        "mesh": "mitsue_shinobi",
+        "sheet": "decal/mitsue_shinobi.png"
+      },
+      "native_fits": {
+        "headFits": {},
+        "maskFits": {
+          "A114": {
+            "lighting": 0,
+            "mesh": "trav_mitsue_a114_eye_mask"
+          },
+          "A145": {
+            "lighting": 0,
+            "mesh": "trav_mitsue_a145_eye_mask"
+          },
+          "A146": {
+            "lighting": 0,
+            "mesh": "trav_mitsue_a146_eye_mask"
+          },
+          "A147": {
+            "lighting": 0,
+            "mesh": "trav_mitsue_a147_eye_mask"
+          },
+          "A148": {
+            "lighting": 0,
+            "mesh": "trav_mitsue_a148_eye_mask"
+          },
+          "A149": {
+            "lighting": 0,
+            "mesh": "trav_mitsue_a149_eye_mask"
+          },
+          "A150": {
+            "lighting": 0,
+            "mesh": "trav_mitsue_a150_eye_mask"
+          },
+          "A151": {
+            "lighting": 0,
+            "mesh": "trav_mitsue_a151_eye_mask"
+          },
+          "A174": {
+            "mesh": "trav_mitsue_shinobi_mask_4k"
+          },
+          "A197": {
+            "lighting": 0,
+            "mesh": "trav_mitsue_a197_eye_mask"
+          }
+        },
+        "wearerBodyFits": {}
+      },
+      "other_known_ep_aliases": [],
+      "portrait_scope": "exact identity",
+      "showdown_anatomy": [
+        "S:art/True3d/mitsue/reference-front.png",
+        "S:art/True3d/mitsue/reference-queue-square.png"
+      ],
+      "showdown_installed": "S:art/True3d/mitsue/mitsue_base.glb",
+      "showdown_portrait": "S:assets/busts/mitsue/neutral.png",
+      "showdown_skin_counts": [
+        65
+      ],
+      "showdown_wardrobe": [
+        {
+          "file": "art/True3d/wardrobe/mitsue/01-scorpion-agent.glb",
+          "id": "01-scorpion-agent",
+          "name": "Scorpion Agent (preview)",
+          "sha256": "421c7783a402b038bbf26aa04375e011c9a97798d3649d157a98c43d282460c7",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/mitsue/02-household-disguise.glb",
+          "id": "02-household-disguise",
+          "name": "Household Disguise (preview)",
+          "sha256": "edd9f7cc252969810cdae8f0dc7b4d87c2986fa94c52ffeeb218d1c47be16e9e",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/mitsue/03-lantern-festival.glb",
+          "id": "03-lantern-festival",
+          "name": "Lantern Festival (preview)",
+          "sha256": "7c92c0d3b6ac29b6abc2b0b645c3601d4eaa30850649a94f4692c5f6da0ae137",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/mitsue/04-rooftop-courier.glb",
+          "id": "04-rooftop-courier",
+          "name": "Rooftop Courier (preview)",
+          "sha256": "fdf9cd051252249fb660cdf439bfc781ecf8f339b0e7280dcafe02d2ed4833bf",
+          "status": "preview"
+        }
+      ],
+      "starting_equipment": [
+        {
+          "item": "W102",
+          "name": "Kozuka",
+          "slot_index": 0,
+          "weapon": {
+            "family": "short",
+            "kind": "tanto"
+          }
+        },
+        {
+          "item": "A188",
+          "name": "Shinobi Mask",
+          "slot_index": 2,
+          "weapon": null
+        },
+        {
+          "item": "A180",
+          "name": "Shosuro Shinobi Costume",
+          "slot_index": 3,
+          "weapon": null
+        }
+      ],
+      "story": "S:rust/docs/story-mode/fighters/mitsue.md",
+      "traveler_actor": "trav_mitsue",
+      "traveler_data_id": "P105",
+      "traveler_dressed": {
+        "crop_px": [
+          416,
+          0,
+          624,
+          184
+        ],
+        "ep": "EP205",
+        "grid": [
+          14,
+          16
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/trav_mitsue.png",
+        "stand_cell_zero_based": 2
+      },
+      "traveler_portrait": "T:_tools/rpgcobo-tool/project/resource/bust/mitsue/neutral.png",
+      "unconfirmed_type_eligible_shared_body_items": [
+        {
+          "item": "A100",
+          "name": "Travelling Clothes"
+        },
+        {
+          "item": "A101",
+          "name": "Ashigaru Lamellar"
+        },
+        {
+          "item": "A108",
+          "name": "Crab Plate"
+        },
+        {
+          "item": "A109",
+          "name": "Lacquered Do-maru"
+        },
+        {
+          "item": "A111",
+          "name": "Shugenja's Haori"
+        },
+        {
+          "item": "A112",
+          "name": "Hida Heavy Plate"
+        },
+        {
+          "item": "A116",
+          "name": "Kaiu Lamellar"
+        },
+        {
+          "item": "A120",
+          "name": "Scorpion Silk Armour"
+        },
+        {
+          "item": "A124",
+          "name": "Asahina Robes"
+        },
+        {
+          "item": "A127",
+          "name": "Shadow Cloth"
+        },
+        {
+          "item": "A128",
+          "name": "Elemental Master's Mantle"
+        },
+        {
+          "item": "A135",
+          "name": "Matsu Lamellar"
+        },
+        {
+          "item": "A140",
+          "name": "Isawa Robe"
+        },
+        {
+          "item": "A141",
+          "name": "Antique Do-maru"
+        },
+        {
+          "item": "A153",
+          "name": "Tamori Ward-Robe"
+        },
+        {
+          "item": "A155",
+          "name": "Unicorn Riding Armour"
+        },
+        {
+          "item": "A159",
+          "name": "Unicorn Lamellar"
+        },
+        {
+          "item": "A166",
+          "name": "Crab Champion Plate"
+        },
+        {
+          "item": "A167",
+          "name": "Robe of the Five Rings"
+        },
+        {
+          "item": "A168",
+          "name": "Thunder-plain Lamellar"
+        },
+        {
+          "item": "A173",
+          "name": "Crab Scout Light Armor"
+        }
+      ]
+    },
+    {
+      "authoring_note": "Use the mature bearded, broad face and fur-trimmed Unicorn riding silhouette. Preserve each applicable wearer fit; HANDOFF records six length-corrected yumi. Validate bow-hand and draw-hand anchors separately; Persimmon is a separate story asset.",
+      "clan_palette": "unicorn",
+      "ep": "EP206",
+      "face_status": "Portrait bound",
+      "fighting_idle_sample": {
+        "rotation_track_count": 62,
+        "targetSha256": "d836d185141f46220e2e863d2983ab313b2c5f15b4eec4571e47648a5c9d9463",
+        "target_relation": "previous",
+        "tracks_not_on_skin": [],
+        "untracked_skin_nodes": [
+          "HeadTop_End",
+          "LeftToe_End",
+          "RightToe_End"
+        ],
+        "vector_tracks": [
+          "Hips.position"
+        ]
+      },
+      "human3d_files": [
+        "T:_art/sources/human3d/trav_tamotsu_portrait_face.glb"
+      ],
+      "id": "tamotsu",
+      "linked_items": {},
+      "name": "Ide Tamotsu",
+      "native_actor": {
+        "base": "shared_male",
+        "face": "trav_tamotsu_portrait_face"
+      },
+      "native_default": {
+        "coverCore": true,
+        "decal": "A155",
+        "mesh": "trav_tamotsu_signature",
+        "starterItem": "A155"
+      },
+      "native_fits": {
+        "headFits": {},
+        "maskFits": {},
+        "wearerBodyFits": {}
+      },
+      "other_known_ep_aliases": [],
+      "portrait_scope": "exact identity",
+      "showdown_anatomy": [
+        "S:art/True3d/tamotsu/reference-front.png",
+        "S:art/True3d/tamotsu/reference-queue-square.png"
+      ],
+      "showdown_installed": "S:art/True3d/tamotsu/tamotsu_base.glb",
+      "showdown_portrait": "S:assets/busts/tamotsu/neutral.png",
+      "showdown_skin_counts": [
+        65
+      ],
+      "showdown_wardrobe": [
+        {
+          "file": "art/True3d/wardrobe/tamotsu/01-unicorn-emissary.glb",
+          "id": "01-unicorn-emissary",
+          "name": "Unicorn Emissary (preview)",
+          "sha256": "8ff54f675aa020f46065071f9ddbbe2e7c529059d53a2908256eef27ccdf7560",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/tamotsu/02-caravan-rider.glb",
+          "id": "02-caravan-rider",
+          "name": "Caravan Rider (preview)",
+          "sha256": "0cd0af52f421aed5e9f3eb87052d509ac4135ebf33a2d91c1d62f431a1780087",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/tamotsu/03-treaty-audience.glb",
+          "id": "03-treaty-audience",
+          "name": "Treaty Audience (preview)",
+          "sha256": "f19b383f71d7824e7d5d7f3e0ea9d51a47032ecc2e0eb9d07ce845b2e5365ea4",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/tamotsu/04-winter-crossing.glb",
+          "id": "04-winter-crossing",
+          "name": "Winter Crossing (preview)",
+          "sha256": "09a1e3b8454ea0a71687f0642474f6df1acc942eaa17ee2ba49a2233f57fde34",
+          "status": "preview"
+        }
+      ],
+      "starting_equipment": [
+        {
+          "item": "W104",
+          "name": "Bamboo Yumi",
+          "slot_index": 0,
+          "weapon": {
+            "family": "bow",
+            "kind": "yumi"
+          }
+        },
+        {
+          "item": "A155",
+          "name": "Unicorn Riding Armour",
+          "slot_index": 3,
+          "weapon": null
+        }
+      ],
+      "story": "S:rust/docs/story-mode/fighters/tamotsu.md",
+      "traveler_actor": "trav_tamotsu",
+      "traveler_data_id": "P106",
+      "traveler_dressed": {
+        "crop_px": [
+          416,
+          0,
+          624,
+          184
+        ],
+        "ep": "EP206",
+        "grid": [
+          14,
+          16
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/trav_tamotsu.png",
+        "stand_cell_zero_based": 2
+      },
+      "traveler_portrait": "T:_tools/rpgcobo-tool/project/resource/bust/tamotsu/neutral.png",
+      "unconfirmed_type_eligible_shared_body_items": [
+        {
+          "item": "A100",
+          "name": "Travelling Clothes"
+        },
+        {
+          "item": "A101",
+          "name": "Ashigaru Lamellar"
+        },
+        {
+          "item": "A108",
+          "name": "Crab Plate"
+        },
+        {
+          "item": "A109",
+          "name": "Lacquered Do-maru"
+        },
+        {
+          "item": "A111",
+          "name": "Shugenja's Haori"
+        },
+        {
+          "item": "A112",
+          "name": "Hida Heavy Plate"
+        },
+        {
+          "item": "A116",
+          "name": "Kaiu Lamellar"
+        },
+        {
+          "item": "A120",
+          "name": "Scorpion Silk Armour"
+        },
+        {
+          "item": "A124",
+          "name": "Asahina Robes"
+        },
+        {
+          "item": "A127",
+          "name": "Shadow Cloth"
+        },
+        {
+          "item": "A128",
+          "name": "Elemental Master's Mantle"
+        },
+        {
+          "item": "A135",
+          "name": "Matsu Lamellar"
+        },
+        {
+          "item": "A140",
+          "name": "Isawa Robe"
+        },
+        {
+          "item": "A141",
+          "name": "Antique Do-maru"
+        },
+        {
+          "item": "A153",
+          "name": "Tamori Ward-Robe"
+        },
+        {
+          "item": "A155",
+          "name": "Unicorn Riding Armour"
+        },
+        {
+          "item": "A159",
+          "name": "Unicorn Lamellar"
+        },
+        {
+          "item": "A166",
+          "name": "Crab Champion Plate"
+        },
+        {
+          "item": "A167",
+          "name": "Robe of the Five Rings"
+        },
+        {
+          "item": "A168",
+          "name": "Thunder-plain Lamellar"
+        },
+        {
+          "item": "A173",
+          "name": "Crab Scout Light Armor"
+        }
+      ]
+    },
+    {
+      "authoring_note": "Keep the jingasa removable with a full hairstyle underneath. Take her father's Kakita blade identity from Showdown story; Traveler's W100 generic name is not authoring authority for the individualized blade. Compare coat clearance in the low remedy pose.",
+      "clan_palette": "ronin",
+      "ep": "EP207",
+      "face_status": "Portrait bound",
+      "fighting_idle_sample": {
+        "rotation_track_count": 62,
+        "targetSha256": "88376fe4780aaadaf87fbdcfafa2ef488bbc29926789de7d4f6d4bac32491a7d",
+        "target_relation": "previous",
+        "tracks_not_on_skin": [],
+        "untracked_skin_nodes": [
+          "HeadTop_End",
+          "LeftToe_End",
+          "RightToe_End"
+        ],
+        "vector_tracks": [
+          "Hips.position"
+        ]
+      },
+      "human3d_files": [
+        "T:_art/sources/human3d/trav_sayo_portrait_face.glb"
+      ],
+      "id": "sayo",
+      "linked_items": {},
+      "name": "Sayo",
+      "native_actor": {
+        "base": "shared_female",
+        "face": "trav_sayo_portrait_face"
+      },
+      "native_default": {
+        "coverCore": true,
+        "decal": "A100",
+        "mesh": "trav_sayo_signature",
+        "starterItem": "A100"
+      },
+      "native_fits": {
+        "headFits": {
+          "A102": {
+            "decal": "A102",
+            "dyed": true,
+            "mesh": "trav_sayo_A102",
+            "palette": "A102"
+          }
+        },
+        "maskFits": {},
+        "wearerBodyFits": {}
+      },
+      "other_known_ep_aliases": [],
+      "portrait_scope": "exact identity",
+      "showdown_anatomy": [
+        "S:art/True3d/sayo/reference-front.png",
+        "S:art/True3d/sayo/reference-queue-square.png"
+      ],
+      "showdown_installed": "S:art/True3d/sayo/sayo_base.glb",
+      "showdown_portrait": "S:assets/busts/sayo/neutral.png",
+      "showdown_skin_counts": [
+        65
+      ],
+      "showdown_wardrobe": [
+        {
+          "file": "art/True3d/wardrobe/sayo/01-road-herbalist.glb",
+          "id": "01-road-herbalist",
+          "name": "Road Herbalist (preview)",
+          "sha256": "9f80f3e0f660381ee3a6ca0cd480ab042d35cdf19c0f8961e6d6eed9144d35be",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/sayo/02-young-sayo.glb",
+          "id": "02-young-sayo",
+          "name": "Young Sayo (preview)",
+          "sha256": "2be1281a126862109d2b79bac6b40d6c8b3be2ee046ba447a5887e2bca6eb437",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/sayo/03-mountain-rain.glb",
+          "id": "03-mountain-rain",
+          "name": "Mountain Rain (preview)",
+          "sha256": "76093306cc84e71b9eb505e05f13b5fdcf53d85db3276b5a0690ebbff9cb8ac3",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/sayo/04-apothecary-stall.glb",
+          "id": "04-apothecary-stall",
+          "name": "Apothecary Stall (preview)",
+          "sha256": "ea9a29690d648bc2fa3bd9f746c3a40092341aff04635ce8f707653564e029ba",
+          "status": "preview"
+        }
+      ],
+      "starting_equipment": [
+        {
+          "item": "W100",
+          "name": "Ronin's Katana",
+          "slot_index": 0,
+          "weapon": {
+            "family": "blade",
+            "kind": "katana"
+          }
+        },
+        {
+          "item": "A102",
+          "name": "Jingasa",
+          "slot_index": 2,
+          "weapon": null
+        },
+        {
+          "item": "A100",
+          "name": "Travelling Clothes",
+          "slot_index": 3,
+          "weapon": null
+        }
+      ],
+      "story": "S:rust/docs/story-mode/fighters/sayo.md",
+      "traveler_actor": "trav_sayo",
+      "traveler_data_id": "P107",
+      "traveler_dressed": {
+        "crop_px": [
+          416,
+          0,
+          624,
+          184
+        ],
+        "ep": "EP207",
+        "grid": [
+          14,
+          16
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/trav_sayo.png",
+        "stand_cell_zero_based": 2
+      },
+      "traveler_portrait": "T:_tools/rpgcobo-tool/project/resource/bust/sayo/neutral.png",
+      "unconfirmed_type_eligible_shared_body_items": [
+        {
+          "item": "A100",
+          "name": "Travelling Clothes"
+        },
+        {
+          "item": "A101",
+          "name": "Ashigaru Lamellar"
+        },
+        {
+          "item": "A108",
+          "name": "Crab Plate"
+        },
+        {
+          "item": "A109",
+          "name": "Lacquered Do-maru"
+        },
+        {
+          "item": "A111",
+          "name": "Shugenja's Haori"
+        },
+        {
+          "item": "A112",
+          "name": "Hida Heavy Plate"
+        },
+        {
+          "item": "A116",
+          "name": "Kaiu Lamellar"
+        },
+        {
+          "item": "A120",
+          "name": "Scorpion Silk Armour"
+        },
+        {
+          "item": "A124",
+          "name": "Asahina Robes"
+        },
+        {
+          "item": "A127",
+          "name": "Shadow Cloth"
+        },
+        {
+          "item": "A128",
+          "name": "Elemental Master's Mantle"
+        },
+        {
+          "item": "A135",
+          "name": "Matsu Lamellar"
+        },
+        {
+          "item": "A140",
+          "name": "Isawa Robe"
+        },
+        {
+          "item": "A141",
+          "name": "Antique Do-maru"
+        },
+        {
+          "item": "A153",
+          "name": "Tamori Ward-Robe"
+        },
+        {
+          "item": "A155",
+          "name": "Unicorn Riding Armour"
+        },
+        {
+          "item": "A159",
+          "name": "Unicorn Lamellar"
+        },
+        {
+          "item": "A166",
+          "name": "Crab Champion Plate"
+        },
+        {
+          "item": "A167",
+          "name": "Robe of the Five Rings"
+        },
+        {
+          "item": "A168",
+          "name": "Thunder-plain Lamellar"
+        },
+        {
+          "item": "A173",
+          "name": "Crab Scout Light Armor"
+        }
+      ]
+    },
+    {
+      "authoring_note": "Preserve bald silhouette, open robe, boots and blue tattoo identity; bad-ending Blood Script is a story effect, not his standard skin. W106 is bare hands. Traveler boot and neckline repairs and separate tattoo dragon are fit evidence, not Showdown topology.",
+      "clan_palette": "dragon",
+      "ep": "EP309",
+      "face_status": "Portrait bound",
+      "fighting_idle_sample": {
+        "rotation_track_count": 62,
+        "targetSha256": "5d0f4fa7fe3bf5487855277bd077e9099afa7cf03287647cb583cd1f2a09aac2",
+        "target_relation": "previous",
+        "tracks_not_on_skin": [],
+        "untracked_skin_nodes": [
+          "HeadTop_End",
+          "LeftToe_End",
+          "RightToe_End"
+        ],
+        "vector_tracks": [
+          "Hips.position"
+        ]
+      },
+      "human3d_files": [
+        "T:_art/sources/human3d/reframed_heads/side_yosai_slim_socket.png",
+        "T:_art/sources/human3d/yosai-rigging-notes.md"
+      ],
+      "id": "yosai",
+      "linked_items": {},
+      "name": "Togashi Yosai",
+      "native_actor": {
+        "base": "shared_male",
+        "face": "side_yosai_portrait_face"
+      },
+      "native_default": {
+        "coverCore": false,
+        "decal": "A111",
+        "mesh": "side_yosai_A111_4k",
+        "starterItem": "A111"
+      },
+      "native_fits": {
+        "headFits": {
+          "A102": {
+            "decal": "A102",
+            "dyed": true,
+            "mesh": "side_yosai_A102_approved_brow",
+            "palette": "A102_finish4k"
+          },
+          "A103": {
+            "decal": "A103",
+            "dyed": true,
+            "mesh": "side_yosai_A103_approved_brow",
+            "palette": "A103_material4k"
+          },
+          "A110": {
+            "decal": "A110",
+            "dyed": true,
+            "mesh": "side_yosai_A110_approved_brow",
+            "palette": "A110_material4k"
+          },
+          "A113": {
+            "decal": "A113",
+            "dyed": true,
+            "mesh": "side_yosai_A113_approved_brow",
+            "palette": "A113_material4k"
+          },
+          "A143": {
+            "dyed": false,
+            "mesh": "side_yosai_A143_approved_brow"
+          },
+          "A160": {
+            "decal": "A160",
+            "dyed": true,
+            "mesh": "side_yosai_A160_approved_brow",
+            "palette": "A160_material4k"
+          },
+          "A170": {
+            "decal": "A170",
+            "dyed": true,
+            "mesh": "side_yosai_A170_approved_brow",
+            "palette": "A170_finish4k"
+          },
+          "A171": {
+            "decal": "A171",
+            "dyed": true,
+            "mesh": "side_yosai_A171_approved_brow",
+            "palette": "A171_finish4k"
+          },
+          "A172": {
+            "dyed": false,
+            "mesh": "side_yosai_A172_approved_brow"
+          }
+        },
+        "maskFits": {},
+        "wearerBodyFits": {
+          "A101": {
+            "coverCore": true,
+            "decal": "A101",
+            "dyed": true,
+            "layerPalette": "shared_A101_4k_lames",
+            "mesh": "shared_A101_4k_male",
+            "palette": "shared_A101_4k"
+          },
+          "A124": {
+            "coverCore": true,
+            "decal": "A124",
+            "dyed": true,
+            "mesh": "shared_A124_4k_male",
+            "palette": "shared_A124_4k",
+            "showThroat": true
+          },
+          "A167": {
+            "coverCore": true,
+            "decal": "A167",
+            "dyed": true,
+            "mesh": "shared_A167_4k_male",
+            "palette": "shared_A167_4k",
+            "showThroat": true
+          }
+        }
+      },
+      "other_known_ep_aliases": [],
+      "portrait_scope": "exact identity",
+      "showdown_anatomy": [
+        "S:art/True3d/yosai/reference-front.png",
+        "S:art/True3d/yosai/reference-queue-square.png"
+      ],
+      "showdown_installed": "S:art/True3d/yosai/yosai_base.glb",
+      "showdown_portrait": "S:assets/busts/yosai/neutral.png",
+      "showdown_skin_counts": [
+        65
+      ],
+      "showdown_wardrobe": [
+        {
+          "file": "art/True3d/wardrobe/yosai/01-ise-zumi.glb",
+          "id": "01-ise-zumi",
+          "name": "Ise Zumi (preview)",
+          "sha256": "e680cc110d3ab53987c09f706f5ffcc39600a9c73c66125521ceb59f8168a30c",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/yosai/02-high-house-vigil.glb",
+          "id": "02-high-house-vigil",
+          "name": "High House Vigil (preview)",
+          "sha256": "6054042308204d322ba3c922dc29840754c4555ccc87f781a49fa84c8c2e4bf9",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/yosai/03-arrowroot-pilgrim.glb",
+          "id": "03-arrowroot-pilgrim",
+          "name": "Arrowroot Pilgrim (preview)",
+          "sha256": "dffb691b09cc20edbf0df5ecf9d4b4b9df33025f9f04c2f83417a2f7b9113fe2",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/yosai/04-mountain-ablution.glb",
+          "id": "04-mountain-ablution",
+          "name": "Mountain Ablution (preview)",
+          "sha256": "86d4f1ec3e1e0ab5185741159fa589b5bdf0f251c2fb0d2e4e5adf312dfbf420",
+          "status": "preview"
+        }
+      ],
+      "starting_equipment": [
+        {
+          "item": "W106",
+          "name": "Bare Hands",
+          "slot_index": 0,
+          "weapon": {
+            "family": "fist",
+            "kind": "none"
+          }
+        },
+        {
+          "item": "A111",
+          "name": "Shugenja's Haori",
+          "slot_index": 3,
+          "weapon": null
+        }
+      ],
+      "story": "S:rust/docs/story-mode/fighters/yosai.md",
+      "traveler_actor": "side_yosai",
+      "traveler_data_id": "P132",
+      "traveler_dressed": {
+        "crop_px": [
+          416,
+          0,
+          624,
+          184
+        ],
+        "ep": "EP309",
+        "grid": [
+          14,
+          16
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_yosai.png",
+        "stand_cell_zero_based": 2
+      },
+      "traveler_portrait": "T:_tools/rpgcobo-tool/project/resource/bust/yosai/neutral.png",
+      "unconfirmed_type_eligible_shared_body_items": [
+        {
+          "item": "A100",
+          "name": "Travelling Clothes"
+        },
+        {
+          "item": "A101",
+          "name": "Ashigaru Lamellar"
+        },
+        {
+          "item": "A108",
+          "name": "Crab Plate"
+        },
+        {
+          "item": "A109",
+          "name": "Lacquered Do-maru"
+        },
+        {
+          "item": "A111",
+          "name": "Shugenja's Haori"
+        },
+        {
+          "item": "A112",
+          "name": "Hida Heavy Plate"
+        },
+        {
+          "item": "A116",
+          "name": "Kaiu Lamellar"
+        },
+        {
+          "item": "A120",
+          "name": "Scorpion Silk Armour"
+        },
+        {
+          "item": "A124",
+          "name": "Asahina Robes"
+        },
+        {
+          "item": "A127",
+          "name": "Shadow Cloth"
+        },
+        {
+          "item": "A128",
+          "name": "Elemental Master's Mantle"
+        },
+        {
+          "item": "A135",
+          "name": "Matsu Lamellar"
+        },
+        {
+          "item": "A140",
+          "name": "Isawa Robe"
+        },
+        {
+          "item": "A141",
+          "name": "Antique Do-maru"
+        },
+        {
+          "item": "A153",
+          "name": "Tamori Ward-Robe"
+        },
+        {
+          "item": "A155",
+          "name": "Unicorn Riding Armour"
+        },
+        {
+          "item": "A159",
+          "name": "Unicorn Lamellar"
+        },
+        {
+          "item": "A166",
+          "name": "Crab Champion Plate"
+        },
+        {
+          "item": "A167",
+          "name": "Robe of the Five Rings"
+        },
+        {
+          "item": "A168",
+          "name": "Thunder-plain Lamellar"
+        },
+        {
+          "item": "A173",
+          "name": "Crab Scout Light Armor"
+        }
+      ]
+    },
+    {
+      "authoring_note": "Distinguish P120 A108 Crab Plate, side actor A112 heavy plate, and Showdown removable armor. Keep her red band and wearer's hachimaki separate; verify tetsubo power and support hand with plates installed.",
+      "clan_palette": "crab",
+      "ep": "EP303",
+      "face_status": "Portrait bound",
+      "fighting_idle_sample": {
+        "rotation_track_count": 62,
+        "targetSha256": "7f400f77004f00d67c438f8382f0d032bca1740107c5103afbac4a29f21bfeb4",
+        "target_relation": "previous",
+        "tracks_not_on_skin": [],
+        "untracked_skin_nodes": [
+          "HeadTop_End",
+          "LeftToe_End",
+          "RightToe_End"
+        ],
+        "vector_tracks": [
+          "Hips.position"
+        ]
+      },
+      "human3d_files": [
+        "T:_art/sources/human3d/cast_heads/side_sachiko.json",
+        "T:_art/sources/human3d/cast_heads/side_sachiko_repaired_atlas.glb"
+      ],
+      "id": "sachiko",
+      "linked_items": {},
+      "name": "Hida Sachiko",
+      "native_actor": {
+        "base": "shared_female",
+        "face": "side_sachiko_portrait_face",
+        "headband": "side_sachiko_headband",
+        "portraitAccessories": [
+          {
+            "headwear": true,
+            "mesh": "side_sachiko_hachimaki",
+            "replacesHeadband": true
+          }
+        ]
+      },
+      "native_default": {
+        "clan": "crab",
+        "coverCore": true,
+        "decal": "A112",
+        "dyed": true,
+        "mesh": "A112"
+      },
+      "native_fits": {
+        "headFits": {},
+        "maskFits": {},
+        "wearerBodyFits": {}
+      },
+      "other_known_ep_aliases": [],
+      "portrait_scope": "exact identity",
+      "showdown_anatomy": [
+        "S:art/True3d/sachiko/reference-front.png",
+        "S:art/True3d/sachiko/reference-queue-square.png"
+      ],
+      "showdown_installed": "S:art/True3d/sachiko/sachiko_base.glb",
+      "showdown_portrait": "S:assets/busts/sachiko/neutral.png",
+      "showdown_skin_counts": [
+        65
+      ],
+      "showdown_wardrobe": [
+        {
+          "file": "art/True3d/wardrobe/sachiko/01-wall-lamellar.glb",
+          "id": "01-wall-lamellar",
+          "name": "Wall Lamellar (preview)",
+          "sha256": "989ff57624f63cc01a015f71019064795403ce6098364a55804c38f694b4e416",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/sachiko/02-fortress-drill.glb",
+          "id": "02-fortress-drill",
+          "name": "Fortress Drill (preview)",
+          "sha256": "d51557e71bcfc89f7d39e6aebe14318f777c56b0afcf56c41d03b5e5987671da",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/sachiko/03-wall-repairs.glb",
+          "id": "03-wall-repairs",
+          "name": "Wall Repairs (preview)",
+          "sha256": "5ed492141b2de2e65036a3c3c23cb94482d6954102eb24494e12849ff0257a41",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/sachiko/04-barracks-off-duty.glb",
+          "id": "04-barracks-off-duty",
+          "name": "Barracks Off Duty (preview)",
+          "sha256": "752b1411393de1a7e03bde276c0c09fd322869da3bc0aebd760f2a6d99df3c7f",
+          "status": "preview"
+        }
+      ],
+      "starting_equipment": [
+        {
+          "item": "W103",
+          "name": "Oak Tetsubo",
+          "slot_index": 0,
+          "weapon": {
+            "family": "club",
+            "kind": "tetsubo"
+          }
+        },
+        {
+          "item": "A108",
+          "name": "Crab Plate",
+          "slot_index": 3,
+          "weapon": null
+        }
+      ],
+      "story": "S:rust/docs/story-mode/fighters/sachiko.md",
+      "traveler_actor": "side_sachiko",
+      "traveler_data_id": "P120",
+      "traveler_dressed": {
+        "crop_px": [
+          496,
+          0,
+          744,
+          184
+        ],
+        "ep": "EP303",
+        "grid": [
+          14,
+          16
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_sachiko.png",
+        "stand_cell_zero_based": 2
+      },
+      "traveler_portrait": "T:_tools/rpgcobo-tool/project/resource/bust/sachiko/neutral.png",
+      "unconfirmed_type_eligible_shared_body_items": [
+        {
+          "item": "A100",
+          "name": "Travelling Clothes"
+        },
+        {
+          "item": "A101",
+          "name": "Ashigaru Lamellar"
+        },
+        {
+          "item": "A108",
+          "name": "Crab Plate"
+        },
+        {
+          "item": "A109",
+          "name": "Lacquered Do-maru"
+        },
+        {
+          "item": "A111",
+          "name": "Shugenja's Haori"
+        },
+        {
+          "item": "A112",
+          "name": "Hida Heavy Plate"
+        },
+        {
+          "item": "A116",
+          "name": "Kaiu Lamellar"
+        },
+        {
+          "item": "A120",
+          "name": "Scorpion Silk Armour"
+        },
+        {
+          "item": "A124",
+          "name": "Asahina Robes"
+        },
+        {
+          "item": "A127",
+          "name": "Shadow Cloth"
+        },
+        {
+          "item": "A128",
+          "name": "Elemental Master's Mantle"
+        },
+        {
+          "item": "A135",
+          "name": "Matsu Lamellar"
+        },
+        {
+          "item": "A140",
+          "name": "Isawa Robe"
+        },
+        {
+          "item": "A141",
+          "name": "Antique Do-maru"
+        },
+        {
+          "item": "A153",
+          "name": "Tamori Ward-Robe"
+        },
+        {
+          "item": "A155",
+          "name": "Unicorn Riding Armour"
+        },
+        {
+          "item": "A159",
+          "name": "Unicorn Lamellar"
+        },
+        {
+          "item": "A166",
+          "name": "Crab Champion Plate"
+        },
+        {
+          "item": "A167",
+          "name": "Robe of the Five Rings"
+        },
+        {
+          "item": "A168",
+          "name": "Thunder-plain Lamellar"
+        },
+        {
+          "item": "A173",
+          "name": "Crab Scout Light Armor"
+        }
+      ]
+    },
+    {
+      "authoring_note": "Preserve the older Crane duelist silhouette and one ponytail; keep katana and sheath distinct. A117 is steal loot, not proof of dynamic equipment. Keep EP126 battlefield costume distinct from field fit A124_sono_kagemaro.",
+      "clan_palette": "crane",
+      "ep": "EP126",
+      "face_status": "Portrait bound",
+      "fighting_idle_sample": {
+        "rotation_track_count": 62,
+        "targetSha256": "2a8d062e2fd43479be4e323cc14c479076e9fe8faa84b1858ae5139aa3d48faf",
+        "target_relation": "previous",
+        "tracks_not_on_skin": [],
+        "untracked_skin_nodes": [
+          "HeadTop_End",
+          "LeftToe_End",
+          "RightToe_End"
+        ],
+        "vector_tracks": [
+          "Hips.position"
+        ]
+      },
+      "human3d_files": [
+        "T:_art/sources/human3d/cast_heads/side_yasurugi.json",
+        "T:_art/sources/human3d/cast_heads/side_yasurugi_repaired_atlas.glb",
+        "T:_art/sources/human3d/reframed_heads/side_yasurugi_imagegen_prompt.txt",
+        "T:_art/sources/human3d/reframed_heads/side_yasurugi_single_ponytail.png",
+        "T:_art/sources/human3d/reframed_heads/side_yasurugi_slim_socket.png",
+        "T:_art/sources/human3d/reframed_heads/side_yasurugi_slim_socket_v2.png",
+        "T:_art/sources/human3d/reframed_heads/side_yasurugi_v2_imagegen_prompt.txt"
+      ],
+      "id": "yasurugi",
+      "linked_items": {
+        "A117": {
+          "desc": "Silk hilt-wrap, wound tight and never used. Critical hits come a little easier.",
+          "name": "Yasurugi's Spare Hilt-wrap"
+        }
+      },
+      "name": "Kakita Yasurugi",
+      "native_actor": {
+        "base": "shared_male",
+        "face": "side_yasurugi_portrait_face"
+      },
+      "native_battle_actor": {
+        "base": "shared_male",
+        "face": "side_yasurugi_portrait_face",
+        "outfit": "EP126_outfit",
+        "weapon": "EP126_weapon"
+      },
+      "native_battle_default": {
+        "clan": "crane",
+        "coverCore": true,
+        "decal": "A124",
+        "dyed": true,
+        "mesh": "A124"
+      },
+      "native_default": {
+        "clan": "crane",
+        "coverCore": true,
+        "decal": "A124",
+        "dyed": true,
+        "mesh": "A124_sono_kagemaro",
+        "palette": "A124"
+      },
+      "native_fits": {
+        "headFits": {},
+        "maskFits": {},
+        "wearerBodyFits": {}
+      },
+      "other_known_ep_aliases": [],
+      "portrait_scope": "exact identity",
+      "showdown_anatomy": [
+        "S:art/True3d/yasurugi/reference-front.png",
+        "S:art/True3d/yasurugi/reference-queue-square.png"
+      ],
+      "showdown_installed": "S:art/True3d/yasurugi/yasurugi_base.glb",
+      "showdown_portrait": "S:assets/busts/yasurugi/neutral.png",
+      "showdown_skin_counts": [
+        65
+      ],
+      "showdown_wardrobe": [
+        {
+          "file": "art/True3d/wardrobe/yasurugi/01-rpg-duelist.glb",
+          "id": "01-rpg-duelist",
+          "name": "Crane Duelist (preview)",
+          "sha256": "2ad30870dc3a8180fd9af0a833ab8ff908e7f0214a0bd6b675a4678bc373a7ad",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/yasurugi/02-showdown-default.glb",
+          "id": "02-showdown-default",
+          "name": "Showdown / Default (preview)",
+          "sha256": "32dc5645d506286c6c555c70272c7d01e7e7bd48db394c980b8eb1aca7a7a582",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/yasurugi/03-showdown-field.glb",
+          "id": "03-showdown-field",
+          "name": "Showdown / Field (preview)",
+          "sha256": "2eabaf85e76e7150c0b40be6472e9fd315040ebaa8107aa29d6aa75b9f556ae6",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/yasurugi/04-new-winter-court.glb",
+          "id": "04-new-winter-court",
+          "name": "Winter Crane Court (preview)",
+          "sha256": "6ca686f2895b1321dc16b6a2877884a269e95b9e5aeb2bec7caa2c398f2d2367",
+          "status": "preview"
+        }
+      ],
+      "starting_equipment": [],
+      "story": "S:rust/docs/story-mode/00-overview.md",
+      "traveler_actor": "side_yasurugi",
+      "traveler_data_id": "E313",
+      "traveler_dressed": {
+        "crop_px": [
+          164,
+          0,
+          246,
+          142
+        ],
+        "ep": "EP126",
+        "grid": [
+          5,
+          3
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic/boss_yasurugi.png",
+        "stand_cell_zero_based": 2,
+        "status": "placeholder, excluded from board"
+      },
+      "traveler_field_dressed": {
+        "crop_px": [
+          320,
+          0,
+          480,
+          136
+        ],
+        "ep": "EP307",
+        "grid": [
+          14,
+          13
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_yasurugi.png",
+        "stand_cell_zero_based": 2
+      },
+      "traveler_portrait": "T:_tools/rpgcobo-tool/project/resource/bust/npc_kakita_yasurugi/neutral.png"
+    },
+    {
+      "authoring_note": "Preserve the large older Lion silhouette, swept grey hair and beard. EP859 A135 battle default differs from side actor A140; keep clan context without treating a shared garment name as personal canon.",
+      "clan_palette": "lion",
+      "ep": "EP859",
+      "face_status": "Portrait bound",
+      "fighting_idle_sample": {
+        "rotation_track_count": 62,
+        "targetSha256": "1bae8fc30cbc69d7cf204341bee909bf25d0201e5785a04ce992b39bd44fbcea",
+        "target_relation": "previous",
+        "tracks_not_on_skin": [],
+        "untracked_skin_nodes": [
+          "HeadTop_End",
+          "LeftToe_End",
+          "RightToe_End"
+        ],
+        "vector_tracks": [
+          "Hips.position"
+        ]
+      },
+      "human3d_files": [
+        "T:_art/sources/human3d/cast_heads/side_shogen.json",
+        "T:_art/sources/human3d/cast_heads/side_shogen_repaired_atlas.glb",
+        "T:_art/sources/human3d/reframed_heads/side_shogen.png",
+        "T:_art/sources/human3d/reframed_heads/side_shogen_imagegen_prompt.txt",
+        "T:_art/sources/human3d/reframed_heads/side_shogen_reframe.png",
+        "T:_art/sources/human3d/reframed_heads/side_shogen_slim_socket.png"
+      ],
+      "id": "shogen",
+      "linked_items": {},
+      "name": "Akodo Shogen",
+      "native_actor": {
+        "base": "shared_male",
+        "face": "side_shogen_portrait_face"
+      },
+      "native_battle_actor": {
+        "base": "shared_male",
+        "face": "side_shogen_portrait_face",
+        "outfit": "EP859_outfit",
+        "weapon": "EP859_weapon"
+      },
+      "native_battle_default": {
+        "clan": "lion",
+        "coverCore": true,
+        "decal": "A135",
+        "dyed": true,
+        "mesh": "A135",
+        "was": "A100"
+      },
+      "native_default": {
+        "clan": "lion",
+        "coverCore": true,
+        "decal": "A140",
+        "dyed": true,
+        "mesh": "A140",
+        "was": "A100"
+      },
+      "native_fits": {
+        "headFits": {},
+        "maskFits": {},
+        "wearerBodyFits": {}
+      },
+      "other_known_ep_aliases": [],
+      "portrait_scope": "exact identity",
+      "showdown_anatomy": [
+        "S:art/True3d/shogen/reference-front.png",
+        "S:art/True3d/shogen/reference-queue-square.png"
+      ],
+      "showdown_installed": "S:art/True3d/shogen/shogen_base.glb",
+      "showdown_portrait": "S:assets/busts/shogen/neutral.png",
+      "showdown_skin_counts": [
+        65
+      ],
+      "showdown_wardrobe": [
+        {
+          "file": "art/True3d/wardrobe/shogen/01-rpg-veteran.glb",
+          "id": "01-rpg-veteran",
+          "name": "Lion Veteran (preview)",
+          "sha256": "ef7ded4eceb71b876ee07fc3a28813b2cb2b525ab3c2bad51748385026b315a2",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/shogen/02-showdown-default.glb",
+          "id": "02-showdown-default",
+          "name": "Showdown / Default (preview)",
+          "sha256": "b13207e1844fc07318f638a2af0073ce903d5b384299c1d07e03f23bc6e88292",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/shogen/03-showdown-field.glb",
+          "id": "03-showdown-field",
+          "name": "Showdown / Field (preview)",
+          "sha256": "070f6aba583a79ab9b998e604b936aa33981919b6e0b8700708267673164b8e0",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/shogen/04-new-winter-watch.glb",
+          "id": "04-new-winter-watch",
+          "name": "Winter Watch (preview)",
+          "sha256": "a02dbf399b23873fbd9b30971b2e37ed07fe57855446b69f6aed50932eb0de69",
+          "status": "preview"
+        }
+      ],
+      "starting_equipment": [],
+      "story": "S:rust/docs/story-mode/00-overview.md",
+      "traveler_actor": "side_shogen",
+      "traveler_data_id": "E374",
+      "traveler_dressed": {
+        "crop_px": [
+          320,
+          0,
+          480,
+          136
+        ],
+        "ep": "EP859",
+        "grid": [
+          14,
+          13
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_shogen.png",
+        "stand_cell_zero_based": 2
+      },
+      "traveler_field_dressed": {
+        "crop_px": [
+          320,
+          0,
+          480,
+          136
+        ],
+        "ep": "EP579",
+        "grid": [
+          14,
+          13
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_shogen.png",
+        "stand_cell_zero_based": 2
+      },
+      "traveler_portrait": "T:_tools/rpgcobo-tool/project/resource/bust/npc_akodo_shogen/neutral.png"
+    },
+    {
+      "authoring_note": "Traveler EP144 carries outfit/hat/mask routes and A111 battle default; field A153 differs. Separate face coverings and tattoo cues; do not infer palette from generic role tags alone.",
+      "clan_palette": "peasant",
+      "ep": "EP144",
+      "face_status": "Portrait bound",
+      "fighting_idle_sample": {
+        "rotation_track_count": 62,
+        "targetSha256": "2ea673cf136a30d4bd0fccc4c572607f19434d1ce29a25365e8eaca3a0c657c4",
+        "target_relation": "previous",
+        "tracks_not_on_skin": [],
+        "untracked_skin_nodes": [
+          "HeadTop_End",
+          "LeftToe_End",
+          "RightToe_End"
+        ],
+        "vector_tracks": [
+          "Hips.position"
+        ]
+      },
+      "human3d_files": [
+        "T:_art/sources/human3d/cast_heads/side_akuro.json",
+        "T:_art/sources/human3d/cast_heads/side_akuro_repaired_atlas.glb",
+        "T:_art/sources/human3d/reframed_heads/side_akuro_imagegen_prompt.txt",
+        "T:_art/sources/human3d/reframed_heads/side_akuro_slim_socket.png",
+        "T:_art/sources/human3d/reframed_heads/side_akuro_slim_socket_v2.png",
+        "T:_art/sources/human3d/reframed_heads/side_akuro_v2_imagegen_prompt.txt"
+      ],
+      "id": "akuro",
+      "linked_items": {},
+      "name": "Togashi Akuro",
+      "native_actor": {
+        "base": "shared_male",
+        "face": "side_akuro_portrait_face"
+      },
+      "native_battle_actor": {
+        "base": "shared_male",
+        "face": "side_akuro_portrait_face",
+        "hat": "EP144_hat",
+        "mask": "EP144_mask",
+        "outfit": "EP144_outfit"
+      },
+      "native_battle_default": {
+        "clan": "peasant",
+        "coverCore": true,
+        "decal": "A111",
+        "dyed": true,
+        "mesh": "A111",
+        "was": "A100"
+      },
+      "native_default": {
+        "clan": "peasant",
+        "coverCore": true,
+        "decal": "A153",
+        "dyed": true,
+        "mesh": "A153",
+        "was": "A100"
+      },
+      "native_fits": {
+        "headFits": {},
+        "maskFits": {},
+        "wearerBodyFits": {}
+      },
+      "other_known_ep_aliases": [],
+      "portrait_scope": "exact identity",
+      "showdown_anatomy": [
+        "S:art/True3d/akuro/reference-front.png",
+        "S:art/True3d/akuro/reference-queue-square.png"
+      ],
+      "showdown_installed": "S:art/True3d/akuro/akuro_base.glb",
+      "showdown_portrait": "S:assets/busts/akuro/neutral.png",
+      "showdown_skin_counts": [
+        65
+      ],
+      "showdown_wardrobe": [
+        {
+          "file": "art/True3d/wardrobe/akuro/01-rpg-ascetic.glb",
+          "id": "01-rpg-ascetic",
+          "name": "Roadside Ascetic (preview)",
+          "sha256": "93c322bbc9d461130cbaeffacb36f5ace78f99e7ce93441b3ecf609a85f85e80",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/akuro/02-showdown-default.glb",
+          "id": "02-showdown-default",
+          "name": "Showdown / Default (preview)",
+          "sha256": "8803d4254c8ff059f0421bf693847b289f203ddfec487cafe0ab051eb922e21b",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/akuro/03-showdown-field.glb",
+          "id": "03-showdown-field",
+          "name": "Showdown / Field (preview)",
+          "sha256": "04e8e2578803f690a7da0952bae6a9add2c9c04f7d69e5dbd0160eace678ef62",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/akuro/04-new-ash-vigil.glb",
+          "id": "04-new-ash-vigil",
+          "name": "Ash Vigil (preview)",
+          "sha256": "b25db50360f8d7da448ce9e025eb493c45610b4544462c3b302b05e5a56135e8",
+          "status": "preview"
+        }
+      ],
+      "starting_equipment": [],
+      "story": "S:rust/docs/story-mode/00-overview.md",
+      "traveler_actor": "side_akuro",
+      "traveler_data_id": "E441",
+      "traveler_dressed": {
+        "crop_px": [
+          214,
+          0,
+          321,
+          120
+        ],
+        "ep": "EP144",
+        "grid": [
+          5,
+          3
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic/boss_akuro.png",
+        "stand_cell_zero_based": 2,
+        "status": "placeholder, excluded from board"
+      },
+      "traveler_field_dressed": {
+        "crop_px": [
+          320,
+          0,
+          480,
+          136
+        ],
+        "ep": "EP613",
+        "grid": [
+          14,
+          13
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_akuro.png",
+        "stand_cell_zero_based": 2
+      },
+      "traveler_portrait": "T:_tools/rpgcobo-tool/project/resource/bust/npc_togashi_akuro/neutral.png"
+    },
+    {
+      "authoring_note": "Paired field and EP128 identity. Retain her lightweight barefoot Ronin silhouette and high tie. A121 is enemy loot/steal evidence, not automatic costume equipment.",
+      "clan_palette": "ronin",
+      "ep": "EP128",
+      "face_status": "Portrait bound",
+      "fighting_idle_sample": {
+        "rotation_track_count": 62,
+        "targetSha256": "1da1c82f57bd9ae2a0f22147feef142e9e9619e43db0ed128f4705d5759d729f",
+        "target_relation": "previous",
+        "tracks_not_on_skin": [],
+        "untracked_skin_nodes": [
+          "HeadTop_End",
+          "LeftToe_End",
+          "RightToe_End"
+        ],
+        "vector_tracks": [
+          "Hips.position"
+        ]
+      },
+      "human3d_files": [
+        "T:_art/sources/human3d/cast_heads/side_chihaya.json",
+        "T:_art/sources/human3d/cast_heads/side_chihaya_portrait_face_source.glb"
+      ],
+      "id": "chihaya",
+      "linked_items": {
+        "A121": {
+          "desc": "A pirate charm, false and Bloodspeaker-made. It works anyway. (Evasion +10)",
+          "name": "Chihaya's Charm"
+        }
+      },
+      "name": "Chihaya the Quick",
+      "native_actor": {
+        "base": "shared_female",
+        "face": "side_chihaya_portrait_face"
+      },
+      "native_battle_actor": {
+        "base": "shared_female",
+        "face": "side_chihaya_portrait_face",
+        "outfit": "EP128_outfit",
+        "weapon": "EP128_weapon"
+      },
+      "native_battle_default": {
+        "clan": "ronin",
+        "coverCore": true,
+        "decal": "A101",
+        "dyed": true,
+        "mesh": "A101"
+      },
+      "native_default": {
+        "clan": "ronin",
+        "coverCore": true,
+        "decal": "A101",
+        "dyed": true,
+        "mesh": "A101"
+      },
+      "native_fits": {
+        "headFits": {},
+        "maskFits": {},
+        "wearerBodyFits": {}
+      },
+      "other_known_ep_aliases": [],
+      "portrait_scope": "exact identity",
+      "showdown_anatomy": [
+        "S:art/True3d/chihaya/reference-front.png",
+        "S:art/True3d/chihaya/reference-queue-square.png"
+      ],
+      "showdown_installed": "S:art/True3d/chihaya/chihaya_base.glb",
+      "showdown_portrait": "S:assets/busts/chihaya/neutral.png",
+      "showdown_skin_counts": [
+        65
+      ],
+      "showdown_wardrobe": [
+        {
+          "file": "art/True3d/wardrobe/chihaya/01-rpg-shadow.glb",
+          "id": "01-rpg-shadow",
+          "name": "The Quick / Shadow Kit (preview)",
+          "sha256": "b8bfc441b7f9a8ecf1239fe22c95e1ac7e180a5629f7a2f816b95dfb05ba053d",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/chihaya/02-showdown-default.glb",
+          "id": "02-showdown-default",
+          "name": "Showdown / Default (preview)",
+          "sha256": "b6c58178cbc03f8c72f0457668ca7973d198593bd5eb19af8e73035398ac6ff9",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/chihaya/03-showdown-field.glb",
+          "id": "03-showdown-field",
+          "name": "Showdown / Field (preview)",
+          "sha256": "5cffb6411c9d801f700fc6ea2262fe5bac61872a745a00188c7492dfa942c168",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/chihaya/04-new-harbor-relay.glb",
+          "id": "04-new-harbor-relay",
+          "name": "Harbor Relay (preview)",
+          "sha256": "d81c23121b3aadf608688bbb7d408c71ce85d00e9c2b245917f42a7049981493",
+          "status": "preview"
+        }
+      ],
+      "starting_equipment": [],
+      "story": "S:rust/docs/story-mode/00-overview.md",
+      "traveler_actor": "side_chihaya",
+      "traveler_data_id": "E327",
+      "traveler_dressed": {
+        "crop_px": [
+          158,
+          0,
+          237,
+          126
+        ],
+        "ep": "EP128",
+        "grid": [
+          5,
+          3
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic/boss_chihaya.png",
+        "stand_cell_zero_based": 2,
+        "status": "placeholder, excluded from board"
+      },
+      "traveler_field_dressed": {
+        "crop_px": [
+          320,
+          0,
+          480,
+          136
+        ],
+        "ep": "EP497",
+        "grid": [
+          14,
+          13
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_chihaya.png",
+        "stand_cell_zero_based": 2
+      },
+      "traveler_portrait": "T:_tools/rpgcobo-tool/project/resource/bust/npc_chihaya_the_quick/neutral.png"
+    },
+    {
+      "authoring_note": "Retain the white-robe visual motif and long straight hair. Traveler encounter text calls him albino while the bust is shaded; do not guess a presentation change without approval. A122/A123 are encounter item routes, not confirmed worn gear.",
+      "clan_palette": "ronin",
+      "ep": "EP130",
+      "face_status": "Portrait bound",
+      "fighting_idle_sample": {
+        "rotation_track_count": 62,
+        "targetSha256": "dea9414863a2163181f4fb7eaa36bba94e2e8a94dcb438b45cad3578971ea859",
+        "target_relation": "previous",
+        "tracks_not_on_skin": [],
+        "untracked_skin_nodes": [
+          "HeadTop_End",
+          "LeftToe_End",
+          "RightToe_End"
+        ],
+        "vector_tracks": [
+          "Hips.position"
+        ]
+      },
+      "human3d_files": [
+        "T:_art/sources/human3d/cast_heads/side_katsuo.json",
+        "T:_art/sources/human3d/cast_heads/side_katsuo_repaired_atlas.glb",
+        "T:_art/sources/human3d/reframed_heads/side_katsuo_imagegen_prompt.txt",
+        "T:_art/sources/human3d/reframed_heads/side_katsuo_slim_socket.png"
+      ],
+      "id": "katsuo",
+      "linked_items": {
+        "A122": {
+          "desc": "From the deep pool under Katsuo's shrine. Cold, and it hums. (Water damage halved)",
+          "name": "White Squid Pearl"
+        },
+        "A123": {
+          "desc": "Katsuo's brush. The bristles are stiff and brown. (E.Atk +15%)",
+          "name": "Blood-ink Brush"
+        }
+      },
+      "name": "Katsuo the White Brother",
+      "native_actor": {
+        "base": "shared_male",
+        "face": "side_katsuo_portrait_face"
+      },
+      "native_battle_actor": {
+        "base": "shared_male",
+        "face": "side_katsuo_portrait_face",
+        "outfit": "EP130_outfit"
+      },
+      "native_battle_default": {
+        "clan": "ronin",
+        "coverCore": true,
+        "decal": "A124",
+        "dyed": true,
+        "mesh": "A124",
+        "was": "A100"
+      },
+      "native_default": {
+        "clan": "ronin",
+        "coverCore": true,
+        "decal": "A153",
+        "dyed": true,
+        "mesh": "A153",
+        "was": "A100"
+      },
+      "native_fits": {
+        "headFits": {},
+        "maskFits": {},
+        "wearerBodyFits": {}
+      },
+      "other_known_ep_aliases": [],
+      "portrait_scope": "exact identity",
+      "showdown_anatomy": [
+        "S:art/True3d/katsuo/reference-front.png",
+        "S:art/True3d/katsuo/reference-queue-square.png"
+      ],
+      "showdown_installed": "S:art/True3d/katsuo/katsuo_base.glb",
+      "showdown_portrait": "S:assets/busts/katsuo/neutral.png",
+      "showdown_skin_counts": [
+        65
+      ],
+      "showdown_wardrobe": [
+        {
+          "file": "art/True3d/wardrobe/katsuo/01-rpg-white-brother.glb",
+          "id": "01-rpg-white-brother",
+          "name": "The White Brother (preview)",
+          "sha256": "7370e4473d44955bf0c371600f205d10f16ff01cca4dbb0723cf875953f1808f",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/katsuo/02-showdown-default.glb",
+          "id": "02-showdown-default",
+          "name": "Showdown / Default (preview)",
+          "sha256": "bc4035f1b91ec0569ebf6d9876193b5f712771910209b6be8f7409c994ad153a",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/katsuo/03-showdown-field.glb",
+          "id": "03-showdown-field",
+          "name": "Showdown / Field (preview)",
+          "sha256": "cb66f86dceb234e1d96b900a6acf5693067d06659dfe1e5614917af896d12ab1",
+          "status": "preview"
+        },
+        {
+          "file": "art/True3d/wardrobe/katsuo/04-new-bell-procession.glb",
+          "id": "04-new-bell-procession",
+          "name": "Bell Procession (preview)",
+          "sha256": "51685b728d68b580f550baca122709bbbcc63c15e99a80428690ee7378ec872b",
+          "status": "preview"
+        }
+      ],
+      "starting_equipment": [],
+      "story": "S:rust/docs/story-mode/00-overview.md",
+      "traveler_actor": "side_katsuo",
+      "traveler_data_id": "E330",
+      "traveler_dressed": {
+        "crop_px": [
+          236,
+          0,
+          354,
+          142
+        ],
+        "ep": "EP130",
+        "grid": [
+          5,
+          3
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic/boss_katsuo.png",
+        "stand_cell_zero_based": 2,
+        "status": "placeholder, excluded from board"
+      },
+      "traveler_field_dressed": {
+        "crop_px": [
+          320,
+          0,
+          480,
+          136
+        ],
+        "ep": "EP499",
+        "grid": [
+          14,
+          13
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_katsuo.png",
+        "stand_cell_zero_based": 2
+      },
+      "traveler_portrait": "T:_tools/rpgcobo-tool/project/resource/bust/npc_katsuo_the_white_brother/neutral.png"
+    },
+    {
+      "authoring_note": "No exact dialogue bust or dressed 2D body located. Existing true-form GLB is a baseline only: blank lacquer, brow ruby, red fissure, patron robes and separate mist. For the retarget, verify his separate 65-joint contract rather than padding 62 tracks.",
+      "ep": null,
+      "id": "iuchiban",
+      "linked_items": {},
+      "name": "Iuchiban / true form",
+      "other_known_ep_aliases": [],
+      "portrait_scope": "no exact image",
+      "showdown_installed": "S:art/True3d/bosses/iuchiban/true-form.glb",
+      "showdown_skin_counts": [
+        65
+      ],
+      "starting_equipment": [],
+      "story": "S:rust/docs/story-mode/02-iuchiban.md",
+      "traveler_actor": null,
+      "traveler_data_id": null
+    },
+    {
+      "authoring_note": "Unnamed commander at the Wall, not Hida Kisada. Use Kisada's dressed Crab rank/armor silhouette only; do not copy his identity or award him named equipment. List and scroll are story props; no named weapon confirmed.",
+      "ep": null,
+      "id": "crab-commander",
+      "linked_items": {},
+      "name": "Crab commander",
+      "other_known_ep_aliases": [],
+      "portrait_scope": "no exact image",
+      "role_variants": [
+        {
+          "analog_actor": "side_kisada",
+          "analog_default": {
+            "clan": "crab",
+            "coverCore": true,
+            "decal": "A112",
+            "dyed": true,
+            "mesh": "A112"
+          },
+          "label": "Wall commander",
+          "portrait": "T:_tools/rpgcobo-tool/project/resource/bust/npc_hida_kisada/neutral.png",
+          "sprite": {
+            "crop_px": [
+              496,
+              0,
+              744,
+              184
+            ],
+            "ep": "EP300",
+            "grid": [
+              14,
+              16
+            ],
+            "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_kisada.png",
+            "stand_cell_zero_based": 2
+          }
+        }
+      ],
+      "starting_equipment": [],
+      "story": "S:rust/docs/story-mode/fighters/natsuko.md",
+      "traveler_actor": null,
+      "traveler_data_id": null
+    },
+    {
+      "authoring_note": "Exact Traveler crossover. A127 field default is a separate evidence source from the red-trim portrait and legacy sprite; choose the story dressing consciously. W145 is a gift, not proof Norie wields it in Showdown.",
+      "clan_palette": "scorpion",
+      "ep": "EP319",
+      "face_status": "Geometry export",
+      "human3d_files": [
+        "T:_art/sources/human3d/reframed_heads/side_norie_slim_socket.png",
+        "T:_art/sources/human3d/reframed_heads/side_norie_slim_socket_v2.png",
+        "T:_art/sources/human3d/reframed_heads/side_norie_v2_imagegen_prompt.txt"
+      ],
+      "id": "norie",
+      "linked_items": {
+        "W145": {
+          "desc": "Shosuro Norie's gift for three true rumours: \"You'll need a smaller knife than you think.\"",
+          "name": "Norie's Kozuka"
+        }
+      },
+      "name": "Shosuro Norie",
+      "native_actor": {
+        "base": "shared_female",
+        "face": "side_norie_face"
+      },
+      "native_default": {
+        "clan": "scorpion",
+        "coverCore": true,
+        "decal": "A127",
+        "dyed": true,
+        "mesh": "A127"
+      },
+      "native_fits": {
+        "headFits": {},
+        "maskFits": {},
+        "wearerBodyFits": {}
+      },
+      "other_known_ep_aliases": [
+        "EP719"
+      ],
+      "portrait_scope": "exact identity",
+      "starting_equipment": [],
+      "story": "S:rust/docs/story-mode/fighters/mitsue.md",
+      "traveler_actor": "side_norie",
+      "traveler_data_id": null,
+      "traveler_dressed": {
+        "crop_px": [
+          320,
+          0,
+          480,
+          136
+        ],
+        "ep": "EP319",
+        "grid": [
+          14,
+          13
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_norie.png",
+        "stand_cell_zero_based": 2
+      },
+      "traveler_portrait": "T:_tools/rpgcobo-tool/project/resource/bust/npc_shosuro_norie/neutral.png"
+    },
+    {
+      "authoring_note": "Traveler has an exact generic role/name entry and portrait, but no link confirming it is Kenta's grandmother. Treat the headcloth and peasant palette as candidate evidence, not an identity claim. I424 names Tomie Cho; it is not the Showdown soup or proof of identity.",
+      "clan_palette": "peasant",
+      "ep": "EP462",
+      "face_status": "Portrait bound",
+      "human3d_files": [
+        "T:_art/sources/human3d/cast_heads/side_oldwoman.json",
+        "T:_art/sources/human3d/cast_heads/side_oldwoman_headcloth.glb",
+        "T:_art/sources/human3d/cast_heads/side_oldwoman_headwear_install.json",
+        "T:_art/sources/human3d/cast_heads/side_oldwoman_repaired_atlas.glb",
+        "T:_art/sources/human3d/reframed_heads/side_oldwoman_imagegen_prompt.txt",
+        "T:_art/sources/human3d/reframed_heads/side_oldwoman_slim_socket.png"
+      ],
+      "id": "old-woman",
+      "linked_items": {
+        "I424": {
+          "desc": "Tomie Cho's tea. It really is very good tea. Restores all HP.",
+          "name": "Old Woman's Tea"
+        }
+      },
+      "name": "Old woman",
+      "native_actor": {
+        "base": "shared_female",
+        "face": "side_oldwoman_portrait_face",
+        "portraitAccessories": [
+          {
+            "headwear": true,
+            "mesh": "side_oldwoman_headcloth"
+          }
+        ]
+      },
+      "native_default": {
+        "clan": "peasant",
+        "coverCore": true,
+        "decal": "A127",
+        "dyed": true,
+        "mesh": "A127",
+        "was": "A100"
+      },
+      "native_fits": {
+        "headFits": {},
+        "maskFits": {},
+        "wearerBodyFits": {}
+      },
+      "other_known_ep_aliases": [
+        "EP782"
+      ],
+      "portrait_scope": "generic role/name match only",
+      "starting_equipment": [],
+      "story": "S:rust/docs/story-mode/fighters/sayo.md",
+      "traveler_actor": "side_oldwoman",
+      "traveler_data_id": null,
+      "traveler_dressed": {
+        "crop_px": [
+          496,
+          0,
+          744,
+          184
+        ],
+        "ep": "EP462",
+        "grid": [
+          14,
+          16
+        ],
+        "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_oldwoman.png",
+        "stand_cell_zero_based": 2
+      },
+      "traveler_portrait": "T:_tools/rpgcobo-tool/project/resource/bust/npc_old_woman/neutral.png"
+    },
+    {
+      "authoring_note": "No exact reference. The data/discovery hit Shosuro Kenta is the unrelated Scorpion spy, not Sayo's village child. Keep both child looks fully clothed: hooded attendant and awakened village child. Generic clothed child bust and Boy with a Crab sprite are separate age/dress analogues, not identities. No adult anatomy plate or draft.",
+      "ep": null,
+      "id": "kenta",
+      "linked_items": {},
+      "name": "Kenta (village child)",
+      "other_known_ep_aliases": [],
+      "portrait_scope": "no exact image",
+      "role_variants": [
+        {
+          "analog_actor": "side_crabboy",
+          "analog_default": {
+            "clan": "peasant",
+            "coverCore": true,
+            "decal": "A153",
+            "dyed": true,
+            "mesh": "A153",
+            "was": "A100"
+          },
+          "label": "Village child clothing only",
+          "portrait": "T:_tools/rpgcobo-tool/project/resource/bust/npc_child/neutral.png",
+          "sprite": {
+            "crop_px": [
+              320,
+              0,
+              480,
+              136
+            ],
+            "ep": "EP615",
+            "grid": [
+              14,
+              13
+            ],
+            "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_crabboy.png",
+            "stand_cell_zero_based": 2
+          }
+        }
+      ],
+      "starting_equipment": [],
+      "story": "S:rust/docs/story-mode/fighters/sayo.md",
+      "traveler_actor": null,
+      "traveler_data_id": null
+    },
+    {
+      "authoring_note": "One speaking Official (prize/boon) plus unspecified plural officials. Ceremonial and registry variants are separated for design, not asserted as named canon, proven genders, or canon headcount. Herald and clerk are unrelated role/silhouette analogues; no official's exact art or weapon found.",
+      "ep": null,
+      "id": "tournament-officials",
+      "linked_items": {},
+      "name": "Tournament officials",
+      "other_known_ep_aliases": [],
+      "portrait_scope": "no exact image",
+      "role_variants": [
+        {
+          "analog_actor": "side_herald",
+          "analog_default": {
+            "clan": "scorpion",
+            "coverCore": true,
+            "decal": "A127",
+            "dyed": true,
+            "mesh": "A127"
+          },
+          "label": "Speaking prize official / ceremonial",
+          "portrait": "T:_tools/rpgcobo-tool/project/resource/bust/npc_herald/neutral.png",
+          "sprite": {
+            "crop_px": [
+              320,
+              0,
+              480,
+              136
+            ],
+            "ep": "EP1038",
+            "grid": [
+              14,
+              13
+            ],
+            "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_herald.png",
+            "stand_cell_zero_based": 2
+          }
+        },
+        {
+          "analog_actor": "side_kitsukiclerk",
+          "analog_default": {
+            "clan": "dragon",
+            "coverCore": true,
+            "decal": "A153",
+            "dyed": true,
+            "mesh": "A153"
+          },
+          "label": "Other official / registry steward",
+          "portrait": "T:_tools/rpgcobo-tool/project/resource/bust/npc_kitsuki_clerk/neutral.png",
+          "sprite": {
+            "crop_px": [
+              320,
+              0,
+              480,
+              136
+            ],
+            "ep": "EP679",
+            "grid": [
+              14,
+              13
+            ],
+            "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_kitsukiclerk.png",
+            "stand_cell_zero_based": 2
+          }
+        }
+      ],
+      "starting_equipment": [],
+      "story": "S:rust/docs/story-mode/fighters/sayo.md",
+      "traveler_actor": null,
+      "traveler_data_id": null
+    },
+    {
+      "authoring_note": "Distinct from Kenta and the other possessed victims. Canon is a hood over a blank lacquer face; masked citizen shows mask material only, while the kitchen servant cell shows a dressed role analogue. Do not copy facial features, crests or identify either as Suru. Keep hood and shell separately removable; patron's lacquer mask box is not Mitsue's Iron Box.",
+      "ep": null,
+      "id": "jama-suru",
+      "linked_items": {},
+      "name": "Jama Suru / masked attendant",
+      "other_known_ep_aliases": [],
+      "portrait_scope": "no exact image",
+      "role_variants": [
+        {
+          "analog_actor": "side_servant",
+          "analog_default": {
+            "clan": "peasant",
+            "coverCore": true,
+            "decal": "A140",
+            "dyed": true,
+            "mesh": "A140",
+            "was": "A100"
+          },
+          "label": "Mask/servant wardrobe analogues",
+          "portrait": "T:_tools/rpgcobo-tool/project/resource/bust/npc_masked_citizen/neutral.png",
+          "sprite": {
+            "crop_px": [
+              320,
+              0,
+              480,
+              136
+            ],
+            "ep": "EP379",
+            "grid": [
+              14,
+              13
+            ],
+            "source": "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_servant.png",
+            "stand_cell_zero_based": 2
+          }
+        }
+      ],
+      "starting_equipment": [],
+      "story": "S:rust/docs/story-mode/03-lore-reference.md",
+      "traveler_actor": null,
+      "traveler_data_id": null
+    }
+  ],
+  "counts": {
+    "actor_ids": 22,
+    "fighters": 15,
+    "source_files": 300,
+    "story_ids": 7
+  },
+  "files": {
+    "S:AGENTS.md": {
+      "bytes": 3010,
+      "roles": [
+        "shared reference"
+      ],
+      "sha256": "e9dc602be8ac9723cb07ea98b731eec8f0467344a1fa8c9ce4e7d8386649cc14"
+    },
+    "S:art/True3d/Clothing.md": {
+      "bytes": 7511,
+      "roles": [
+        "shared reference"
+      ],
+      "sha256": "a520f2b88b1965c6a6d1aad5d8ac0a4060f558b1b9a2086cf57c24a2a6ec3445"
+    },
+    "S:art/True3d/HEIGHTS.md": {
+      "bytes": 1559,
+      "roles": [
+        "shared reference"
+      ],
+      "sha256": "f47f0b94bf57c246ccd958ae0bcc8731dfbace347c02025aa3ea62188e95eaa3"
+    },
+    "S:art/True3d/Showdown-4K-Miko-fit.png": {
+      "bytes": 3023214,
+      "roles": [
+        "existing review board; not a source render generated by this intake"
+      ],
+      "sha256": "7242196298440e9a50abf859ad85b2f7df5229c27b492d72c4162256024db871"
+    },
+    "S:art/True3d/Showdown-4K-Shosuro-costumes-three-quarter.png": {
+      "bytes": 2451691,
+      "roles": [
+        "existing review board; not a source render generated by this intake"
+      ],
+      "sha256": "313a22782fd0ec7c17152d3710817f62e0bdb1df09f0a1c8310f0c8344029223"
+    },
+    "S:art/True3d/Showdown-4K-Shosuro-costumes.png": {
+      "bytes": 2577519,
+      "roles": [
+        "existing review board; not a source render generated by this intake"
+      ],
+      "sha256": "d37009355a059d824676e7275029a786b4602aeb946b3d9d152f4f154aa7531d"
+    },
+    "S:art/True3d/Showdown-4K-outfits-front.png": {
+      "bytes": 2217701,
+      "roles": [
+        "existing review board; not a source render generated by this intake"
+      ],
+      "sha256": "96f0e9ba6791a2cc2056cb551b2aa79737283020fbc78232e3079bab2a592f79"
+    },
+    "S:art/True3d/Showdown-4K-outfits-three-quarter.png": {
+      "bytes": 2080280,
+      "roles": [
+        "existing review board; not a source render generated by this intake"
+      ],
+      "sha256": "b63b1f179fc40946a288352f15872d9ab156dae176d28b51a3ea05eb72cdfaa1"
+    },
+    "S:art/True3d/Showdown-4K-stage-outfits.png": {
+      "bytes": 1898702,
+      "roles": [
+        "existing review board; not a source render generated by this intake"
+      ],
+      "sha256": "668ff22dc406d92060abda1f695688884693f0648761931c92688c93b20eb49f"
+    },
+    "S:art/True3d/Showdown-4K-weapon-fit.png": {
+      "bytes": 1597607,
+      "roles": [
+        "existing review board; not a source render generated by this intake"
+      ],
+      "sha256": "c21b25b9573ce7aee56495aa386be06dbe88e18c43124e973f8abbd23ebb642a"
+    },
+    "S:art/True3d/Showdown-4K-weapons.png": {
+      "bytes": 212454,
+      "roles": [
+        "existing review board; not a source render generated by this intake"
+      ],
+      "sha256": "9aa2d92dde0fe183695f4472064e6068df7971c04b0f58a649b4138e11c3c04d"
+    },
+    "S:art/True3d/Special-outfits.md": {
+      "bytes": 970,
+      "roles": [
+        "shared reference"
+      ],
+      "sha256": "dc09ddc490a6c56e1b4780bc81e0dd073f5c87cde8383ed559b2cfcafdbbabcc"
+    },
+    "S:art/True3d/Weapons.md": {
+      "bytes": 809,
+      "roles": [
+        "shared reference"
+      ],
+      "sha256": "f5c9488bae51c4a607bcb44028a3374c9a382eb382c744dc711c7073861f5d1d"
+    },
+    "S:art/True3d/akuro/akuro_base.glb": {
+      "bytes": 1484224,
+      "roles": [
+        "installed comparison only; not a modeling input"
+      ],
+      "sha256": "49dfc14c6d3a9e6293a190ceaa98400724d0776f7454f30bb26b83dd855cc392"
+    },
+    "S:art/True3d/akuro/reference-front.png": {
+      "bytes": 1010700,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "77d442bb9d632503dfae098b0e0ed84156bcb4fce4a4dbcb0e25f3dea9e0e0d6"
+    },
+    "S:art/True3d/akuro/reference-queue-square.png": {
+      "bytes": 305621,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "2f2921c71ef4acf4582282d94b1ed903bbd2d48e231f3760a1817400121cc195"
+    },
+    "S:art/True3d/bosses/iuchiban/PROVENANCE.md": {
+      "bytes": 2142,
+      "roles": [
+        "shared reference"
+      ],
+      "sha256": "a4f4cf5fe696c19017bdf082ddecb04123dc1de912dbc385b38841353a110d09"
+    },
+    "S:art/True3d/bosses/iuchiban/true-form.glb": {
+      "bytes": 558324,
+      "roles": [
+        "installed comparison only; not a modeling input"
+      ],
+      "sha256": "90cd9b29ddb0cb8ef9aa4f75456e7049e0919ba1316b3e264aa050c90e5d5133"
+    },
+    "S:art/True3d/chihaya/chihaya_base.glb": {
+      "bytes": 1479288,
+      "roles": [
+        "installed comparison only; not a modeling input"
+      ],
+      "sha256": "c6a1f2c48ae538e366f5095fa96fde70839c8e15240d36a220094fec06496cd0"
+    },
+    "S:art/True3d/chihaya/reference-front.png": {
+      "bytes": 728152,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "a24a5cb979625643b28ab2712e97f610244db78a4ac95dd5957916fab4ab6509"
+    },
+    "S:art/True3d/chihaya/reference-queue-square.png": {
+      "bytes": 267978,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "3ad4cfde59cae7460ae4b1736ee8dfb39623a7f6c911c86d6a090a4e60f5b3cb"
+    },
+    "S:art/True3d/gendo/gendo_base.glb": {
+      "bytes": 1454564,
+      "roles": [
+        "installed comparison only; not a modeling input"
+      ],
+      "sha256": "106ae8c79027c0f74d380b566178d717a424f8beea83e1fcd987da207456afc4"
+    },
+    "S:art/True3d/gendo/reference-front.png": {
+      "bytes": 1409861,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "fa89a6697e0bf609a580dbf5d9890792c429aa4fd46d9af46a06881bd1927835"
+    },
+    "S:art/True3d/gendo/reference-queue-square.png": {
+      "bytes": 275572,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "07c9c3aa131323ea2a02109aaa039ced5803cfc472ead727231521286499dd00"
+    },
+    "S:art/True3d/haruki/haruki_base.glb": {
+      "bytes": 1380416,
+      "roles": [
+        "installed comparison only; not a modeling input"
+      ],
+      "sha256": "05010dd44db3194cae44861c4dd3bdd51f98f989244db1e72339952bc5536a85"
+    },
+    "S:art/True3d/haruki/reference-front.png": {
+      "bytes": 1431668,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "bfc8544532ec1009ce6e87456420710ecb2f9dd7ff25a95041a9a1ca56bb63d5"
+    },
+    "S:art/True3d/haruki/reference-queue-square.png": {
+      "bytes": 281352,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "e07cca4497d6149b76cb3b768559ff6bcf7cd6ed4cda7bfea3328208172201a4"
+    },
+    "S:art/True3d/katsuo/katsuo_base.glb": {
+      "bytes": 1441060,
+      "roles": [
+        "installed comparison only; not a modeling input"
+      ],
+      "sha256": "dbe47907e4fa10eb0ce28557833866169ceab537a5ed92852de35557c9fcb7af"
+    },
+    "S:art/True3d/katsuo/reference-front.png": {
+      "bytes": 970231,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "94272673b786ca8d61f8493e5802a5fa39cce2046d2049f1015ffae75f80f32e"
+    },
+    "S:art/True3d/katsuo/reference-queue-square.png": {
+      "bytes": 291711,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "cf403e29622bfae2ddc3ff692d1f5e7704ebd34ae2c42300d9f130b0966d2d60"
+    },
+    "S:art/True3d/mitsue/mitsue_base.glb": {
+      "bytes": 1537248,
+      "roles": [
+        "installed comparison only; not a modeling input"
+      ],
+      "sha256": "556c262cde5a7ad1b8fa29f0a7276405a32373ae80e7820dcce6d1f1ee528841"
+    },
+    "S:art/True3d/mitsue/reference-front.png": {
+      "bytes": 778517,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "d30a7c04b32b9934477899c5eb1f40a24fe9d6d8afa32dc0c8ac39067ac5307c"
+    },
+    "S:art/True3d/mitsue/reference-queue-square.png": {
+      "bytes": 252486,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "26dadc6502c41ac6794b61f97f31e69aa8e5ec8db73a31cd515d9ea598bd3f2e"
+    },
+    "S:art/True3d/natsuko/natsuko_base.glb": {
+      "bytes": 1439228,
+      "roles": [
+        "installed comparison only; not a modeling input"
+      ],
+      "sha256": "cf16b67cc535b9331b55fa810f6d56c00b6957724f35610b47802d0a5772b5d5"
+    },
+    "S:art/True3d/natsuko/reference-front.png": {
+      "bytes": 1457988,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "98e0a1bcea489b419c577141badebdddbb5385731b5b4a152584d2f3c4ca2c7b"
+    },
+    "S:art/True3d/natsuko/reference-queue-square.png": {
+      "bytes": 282792,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "015fce5548083972aed5f79ed7d4b0edd61739a5f733e5535b19d30588c0b73a"
+    },
+    "S:art/True3d/rensei/reference-front.png": {
+      "bytes": 677226,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "075bdd025b5f6d303cabf5bfc6fba06fdbba0fff2982995ec50378923f4be249"
+    },
+    "S:art/True3d/rensei/reference-queue-square.png": {
+      "bytes": 257544,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "d1a33da45b3e3b8504fadf9a9e74fae1c618b9f15c8da99b307b8e6f751b96f3"
+    },
+    "S:art/True3d/rensei/rensei_base.glb": {
+      "bytes": 1482800,
+      "roles": [
+        "installed comparison only; not a modeling input"
+      ],
+      "sha256": "8d4e1ca141ecf6c4a0b26a452abc4d4585a43c3f8e27b56b732a9f5039ab11df"
+    },
+    "S:art/True3d/roster-receipt.json": {
+      "bytes": 4860,
+      "roles": [
+        "installed comparison receipt"
+      ],
+      "sha256": "00a7dc5ff895680e7e2995bca72d2eca8f315c6673ceb315a02c0d9174379908"
+    },
+    "S:art/True3d/sachiko/reference-front.png": {
+      "bytes": 1638761,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "9c70e1bfbd85be22215a5dce363dbbb282a284c7039a7b0b2694c6bd26b0ee8a"
+    },
+    "S:art/True3d/sachiko/reference-queue-square.png": {
+      "bytes": 368155,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "146ecb7d58979b7613dc485fcf25981db50727fd0dbec14c0d8d63407aa65ba8"
+    },
+    "S:art/True3d/sachiko/sachiko_base.glb": {
+      "bytes": 1485348,
+      "roles": [
+        "installed comparison only; not a modeling input"
+      ],
+      "sha256": "1ab1efbde89d54eeaf14cdf26633ff7f3ac4e638b6b3ad6197d33a7ae3288704"
+    },
+    "S:art/True3d/sayo/reference-front.png": {
+      "bytes": 1466110,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "09da89ca2db918c0bfa9f4e2d987d47ed78af6bce19b74ba5fedcf3768e143b2"
+    },
+    "S:art/True3d/sayo/reference-queue-square.png": {
+      "bytes": 313388,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "638d9cef9227d2c25aec98269437e3a710931c6fa629ce0238ccdedc484b9d13"
+    },
+    "S:art/True3d/sayo/sayo_base.glb": {
+      "bytes": 1439684,
+      "roles": [
+        "installed comparison only; not a modeling input"
+      ],
+      "sha256": "b834ecb60f241ff1e2e3eef26e1243a02209478c926955242c2718412bdb8ec7"
+    },
+    "S:art/True3d/shizue/reference-front.png": {
+      "bytes": 1429751,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "36c076e764d9a731e81871c61e1ee0ecd341cb506d588d9029585f8fe43d45a9"
+    },
+    "S:art/True3d/shizue/reference-queue-square.png": {
+      "bytes": 290707,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "45e27004b48a40a847e24c98c0210b630d39f70706feaa6a958648b6cf9868d5"
+    },
+    "S:art/True3d/shizue/shizue_base.glb": {
+      "bytes": 1487596,
+      "roles": [
+        "installed comparison only; not a modeling input"
+      ],
+      "sha256": "8db49779e7a9e9b44f3aabe0bae52fe8a806384af456ff0b6fe5592b8c96757c"
+    },
+    "S:art/True3d/shogen/reference-front.png": {
+      "bytes": 1677291,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "6cbf451ab0fb4b85037f6a8c95a032f91768d7a4f91ab1de7e710bdf8a31898d"
+    },
+    "S:art/True3d/shogen/reference-queue-square.png": {
+      "bytes": 391419,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "1818f8a6610f7991fc9b968cc2adeaf2b4987a3dbbe4311a39fb6acac791918d"
+    },
+    "S:art/True3d/shogen/shogen_base.glb": {
+      "bytes": 1487164,
+      "roles": [
+        "installed comparison only; not a modeling input"
+      ],
+      "sha256": "30af27ed575c941271b15920996591a0ffa18b814e3f75701ad58dd5c45ed80f"
+    },
+    "S:art/True3d/tamotsu/reference-front.png": {
+      "bytes": 971496,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "f435066e1c833e933372943cb901592ab64f620a98504dfb9d7fee21e303acd6"
+    },
+    "S:art/True3d/tamotsu/reference-queue-square.png": {
+      "bytes": 375191,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "ca5a36a58d4d8996af0e1ba1b25b000f5d328ed1a2e11d55d223d03c7ca8ed4c"
+    },
+    "S:art/True3d/tamotsu/tamotsu_base.glb": {
+      "bytes": 1502568,
+      "roles": [
+        "installed comparison only; not a modeling input"
+      ],
+      "sha256": "28f3169714ccd174a0e8319706ac40692051eaf59bda41542c31f617fd2dcdb8"
+    },
+    "S:art/True3d/wardrobe/README.md": {
+      "bytes": 1018,
+      "roles": [
+        "shared reference"
+      ],
+      "sha256": "a511de7d85a65084c9ceda5d932bc21a1e140cdfece852b6b4365e3425d8b7b1"
+    },
+    "S:art/True3d/wardrobe/catalog.json": {
+      "bytes": 49750,
+      "roles": [
+        "Showdown preview wardrobe (not Traveler unlocks)"
+      ],
+      "sha256": "7fd5df5c7b3fe1ae09dd0c128ba2ecc98ab882a60ab41d274d2d94e8395d63e1"
+    },
+    "S:art/True3d/yasurugi/reference-front.png": {
+      "bytes": 1513107,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "2ef489161aa84eb22c3221f2f5c6ba76c8f558177a109b5bef0a641fc7b8ff01"
+    },
+    "S:art/True3d/yasurugi/reference-queue-square.png": {
+      "bytes": 314086,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "0a690b6f405ea7c0fcef1fb017bbfe6b34239b88fefd034c28fdf9c641f3cce4"
+    },
+    "S:art/True3d/yasurugi/yasurugi_base.glb": {
+      "bytes": 1407024,
+      "roles": [
+        "installed comparison only; not a modeling input"
+      ],
+      "sha256": "bd06f261d0b8ed6e152b095c182746e5c3c1967ed6e9e7579cb3c11aa0c015b1"
+    },
+    "S:art/True3d/yosai/reference-front.png": {
+      "bytes": 1607742,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "9acf948759f8a88757b529ff4cfb0b834cf9495abb814d3a6dd4d0943cf1f43d"
+    },
+    "S:art/True3d/yosai/reference-queue-square.png": {
+      "bytes": 365056,
+      "roles": [
+        "anatomy only; wraps are not costume"
+      ],
+      "sha256": "cc0362c73cb030ad9b1385e12db42be3988e9d15932159bf9d06d5a3d458d0a4"
+    },
+    "S:art/True3d/yosai/yosai_base.glb": {
+      "bytes": 2485976,
+      "roles": [
+        "installed comparison only; not a modeling input"
+      ],
+      "sha256": "c84a6123207928102e227f7cd71a749264d355ce50c840b3c0588a25372a60ec"
+    },
+    "S:assets/busts/akuro/neutral.png": {
+      "bytes": 319779,
+      "roles": [
+        "Showdown likeness comparator"
+      ],
+      "sha256": "9c292357d8c769ee60cb5a63c2dc46680e4a235a292dfa68933fc49196958993"
+    },
+    "S:assets/busts/chihaya/neutral.png": {
+      "bytes": 287940,
+      "roles": [
+        "Showdown likeness comparator"
+      ],
+      "sha256": "f50d2c3c46f3b9a344b51c79f87bd835430101c0b6e0e3ca22a9a7e080c47146"
+    },
+    "S:assets/busts/gendo/neutral.png": {
+      "bytes": 287944,
+      "roles": [
+        "Showdown likeness comparator"
+      ],
+      "sha256": "dc4b7c1f6bb60795bafd53fa79b8f2d4682506824c8cb6e9c4d573a4959f745f"
+    },
+    "S:assets/busts/haruki/neutral.png": {
+      "bytes": 262811,
+      "roles": [
+        "Showdown likeness comparator"
+      ],
+      "sha256": "9b6eb738db3363037dee32bfc501ea8ba923b837a51e68c8173b8608cdf31e43"
+    },
+    "S:assets/busts/katsuo/neutral.png": {
+      "bytes": 283972,
+      "roles": [
+        "Showdown likeness comparator"
+      ],
+      "sha256": "95d3c2d4da6eade01ab42903e9328d2c7bc77ad9aa386b3a232c22c782b44872"
+    },
+    "S:assets/busts/mitsue/neutral.png": {
+      "bytes": 309891,
+      "roles": [
+        "Showdown likeness comparator"
+      ],
+      "sha256": "2368547e4f99b612c1ea2f6a3043a32dbbd096bc55f910a45251050fae57803d"
+    },
+    "S:assets/busts/natsuko/neutral.png": {
+      "bytes": 332638,
+      "roles": [
+        "Showdown likeness comparator"
+      ],
+      "sha256": "113cfa5d18ca940891306d25f8bd0e99df4ffa54fc29f60018c1b7d76187cc30"
+    },
+    "S:assets/busts/rensei/neutral.png": {
+      "bytes": 245374,
+      "roles": [
+        "Showdown likeness comparator"
+      ],
+      "sha256": "f12d9c8ca4d729efcc4d02e895f4fb9d43aaf822026146a9b02047630e4fba3e"
+    },
+    "S:assets/busts/sachiko/neutral.png": {
+      "bytes": 346523,
+      "roles": [
+        "Showdown likeness comparator"
+      ],
+      "sha256": "a285f6dd97dfbb41b0b6c5e570de4381aefa96c15ab6448b4e3ed778c3a6c370"
+    },
+    "S:assets/busts/sayo/neutral.png": {
+      "bytes": 423139,
+      "roles": [
+        "Showdown likeness comparator"
+      ],
+      "sha256": "57736b5e03bc7bfdc9b5d6deab0f64e00493ec78cb53a229116a1953ad319133"
+    },
+    "S:assets/busts/shizue/neutral.png": {
+      "bytes": 331382,
+      "roles": [
+        "Showdown likeness comparator"
+      ],
+      "sha256": "27c673a58777acd83592720f6692ad722c1a472461fa3b40d1cfa46f92d98441"
+    },
+    "S:assets/busts/shogen/neutral.png": {
+      "bytes": 422005,
+      "roles": [
+        "Showdown likeness comparator"
+      ],
+      "sha256": "c1259d63087e318d58cc225341146c6d201a9bb5f01e2762f75e8a6a2f62e857"
+    },
+    "S:assets/busts/tamotsu/neutral.png": {
+      "bytes": 336786,
+      "roles": [
+        "Showdown likeness comparator"
+      ],
+      "sha256": "51dd7900bb62a2d8aa7903613f22c442bb5534e14e1c507483a9f064681f3582"
+    },
+    "S:assets/busts/yasurugi/neutral.png": {
+      "bytes": 375412,
+      "roles": [
+        "Showdown likeness comparator"
+      ],
+      "sha256": "a1a230c2add29a6f25a7ba5b785ceddb7967407110f07d23b269d52e1e1f117b"
+    },
+    "S:assets/busts/yosai/neutral.png": {
+      "bytes": 357789,
+      "roles": [
+        "Showdown likeness comparator"
+      ],
+      "sha256": "309c593404701675dcf661792e0579f23540afd9da9b7f62b22a389a378c3702"
+    },
+    "S:js/anim/local-motions-pack/fighting-idle/akuro.json": {
+      "bytes": 738487,
+      "roles": [
+        "sample existing bake, not full QA"
+      ],
+      "sha256": "2f4aabadd145e093acc3d1b1b6ebe362d912865e1c7719e1b913a36ccb2d4f49"
+    },
+    "S:js/anim/local-motions-pack/fighting-idle/chihaya.json": {
+      "bytes": 738330,
+      "roles": [
+        "sample existing bake, not full QA"
+      ],
+      "sha256": "5e5f829464a19f156acf78fc3e9c34c1fdbe092f51c706f4f88abb31a0f858e7"
+    },
+    "S:js/anim/local-motions-pack/fighting-idle/gendo.json": {
+      "bytes": 740403,
+      "roles": [
+        "sample existing bake, not full QA"
+      ],
+      "sha256": "8a7db69ff25a71e6665845991cc19b9f67be934b3f00353a16fd86cf1eb6b457"
+    },
+    "S:js/anim/local-motions-pack/fighting-idle/haruki.json": {
+      "bytes": 740086,
+      "roles": [
+        "sample existing bake, not full QA"
+      ],
+      "sha256": "ab61a58f5406ad5d1da1026085885925baf5400d44dd8f8d2330d90768929908"
+    },
+    "S:js/anim/local-motions-pack/fighting-idle/katsuo.json": {
+      "bytes": 740281,
+      "roles": [
+        "sample existing bake, not full QA"
+      ],
+      "sha256": "10818f454374845f7e99e5ccc8cd3a134c800179cf399b457f38a1d099f44d4b"
+    },
+    "S:js/anim/local-motions-pack/fighting-idle/mitsue.json": {
+      "bytes": 740758,
+      "roles": [
+        "sample existing bake, not full QA"
+      ],
+      "sha256": "fdf5181bd4ddc183b532b45273ef009119d267d79a3852644bd4804a29596646"
+    },
+    "S:js/anim/local-motions-pack/fighting-idle/natsuko.json": {
+      "bytes": 739644,
+      "roles": [
+        "sample existing bake, not full QA"
+      ],
+      "sha256": "805198a330bb1d91a4591e37f854aa4fc2a13ae443b7531c8938a00fe012a989"
+    },
+    "S:js/anim/local-motions-pack/fighting-idle/rensei.json": {
+      "bytes": 740083,
+      "roles": [
+        "sample existing bake, not full QA"
+      ],
+      "sha256": "19e6fe2c7f4928fad124b80a24b19edba62a607100ca2bc792d6aec8068d63d8"
+    },
+    "S:js/anim/local-motions-pack/fighting-idle/sachiko.json": {
+      "bytes": 739675,
+      "roles": [
+        "sample existing bake, not full QA"
+      ],
+      "sha256": "fe7c4b137b3af6a6e5848f7003f0a6a6afb085e7978cb7f6c4cc08580ddb692f"
+    },
+    "S:js/anim/local-motions-pack/fighting-idle/sayo.json": {
+      "bytes": 739072,
+      "roles": [
+        "sample existing bake, not full QA"
+      ],
+      "sha256": "abf3d268df22d553cd0c6a87c7fa674c58f8a0b4cef886fa89237b6c7f1083d5"
+    },
+    "S:js/anim/local-motions-pack/fighting-idle/shizue.json": {
+      "bytes": 738582,
+      "roles": [
+        "sample existing bake, not full QA"
+      ],
+      "sha256": "d65fbb375e05c030f283f6f2c197c2c55cdbea32a96c5e6a9f658ebaf43d48cf"
+    },
+    "S:js/anim/local-motions-pack/fighting-idle/shogen.json": {
+      "bytes": 739583,
+      "roles": [
+        "sample existing bake, not full QA"
+      ],
+      "sha256": "55a843ad706be68e681589e2e585c8ed0905f739688a1068bb4820814ce1de15"
+    },
+    "S:js/anim/local-motions-pack/fighting-idle/tamotsu.json": {
+      "bytes": 738551,
+      "roles": [
+        "sample existing bake, not full QA"
+      ],
+      "sha256": "e09aef95e429edc00245f6bc6dc48ec85862abb9085820060548a9244078398e"
+    },
+    "S:js/anim/local-motions-pack/fighting-idle/yasurugi.json": {
+      "bytes": 738593,
+      "roles": [
+        "sample existing bake, not full QA"
+      ],
+      "sha256": "c25b0bcf6635afc059f5dbd240dd519a13b513d211c3318f1ed04c70e6bb0e71"
+    },
+    "S:js/anim/local-motions-pack/fighting-idle/yosai.json": {
+      "bytes": 737443,
+      "roles": [
+        "sample existing bake, not full QA"
+      ],
+      "sha256": "13ade8cd969bbf7f37aabded110d866d744f44235be6e29c5b0e4086387464c0"
+    },
+    "S:js/anim/local-motions-pack/manifest.json": {
+      "bytes": 41342,
+      "roles": [
+        "shared reference"
+      ],
+      "sha256": "da597233ea6077f8dde8fbb66f165c8255e7d477a081756cb9c448b893c6bc61"
+    },
+    "S:js/roster.js": {
+      "bytes": 28691,
+      "roles": [
+        "roster identity and weapons"
+      ],
+      "sha256": "cd0c045a9011a1d08e914f32fc335ad0baeb5f9e28f9d8ed12bffada3941908d"
+    },
+    "S:rust/crates/anim/src/library.rs": {
+      "bytes": 19720,
+      "roles": [
+        "shared reference"
+      ],
+      "sha256": "c728666186468719aba36a36bb9213d055e120e766204d281c69b7237adaa2bd"
+    },
+    "S:rust/crates/scene/src/mixamo.rs": {
+      "bytes": 11946,
+      "roles": [
+        "shared reference"
+      ],
+      "sha256": "d549032bbb3cc5197d3ee4dd1524c74ee55140bb3b0d194628d7f19abb2fe36a"
+    },
+    "S:rust/crates/story/src/content/gendo.rs": {
+      "bytes": 5154,
+      "roles": [
+        "compiled story scene data"
+      ],
+      "sha256": "5df45b7769cb2685d8155e37cd76201c2c4561ef3b96ea8c2e5cdd5b97efbf43"
+    },
+    "S:rust/crates/story/src/content/haruki.rs": {
+      "bytes": 5377,
+      "roles": [
+        "compiled story scene data"
+      ],
+      "sha256": "c4f609a9f57e5c4b444fc4a9aed592fb37ced47757997f1bff7ec20845577833"
+    },
+    "S:rust/crates/story/src/content/mitsue.rs": {
+      "bytes": 8768,
+      "roles": [
+        "compiled story scene data"
+      ],
+      "sha256": "d361f0aae848bec88bd12443c11c03eb052b38f54977c093b3148d2c2f59dc7d"
+    },
+    "S:rust/crates/story/src/content/natsuko.rs": {
+      "bytes": 5063,
+      "roles": [
+        "compiled story scene data"
+      ],
+      "sha256": "23f958fe4c69130147460516ca6db2226fed435227ffc5cf248706d1039019a8"
+    },
+    "S:rust/crates/story/src/content/rensei.rs": {
+      "bytes": 4718,
+      "roles": [
+        "compiled story scene data"
+      ],
+      "sha256": "55b8a696f095287bde7d749367a1af6b1aa814e0c0b1c07bf9352288f4ee14d2"
+    },
+    "S:rust/crates/story/src/content/sachiko.rs": {
+      "bytes": 5173,
+      "roles": [
+        "compiled story scene data"
+      ],
+      "sha256": "9e4b132f6c350e0d543603353d478dbe7a5ee5c04e073b749a1e28a0c4dca72d"
+    },
+    "S:rust/crates/story/src/content/sayo.rs": {
+      "bytes": 7355,
+      "roles": [
+        "compiled story scene data"
+      ],
+      "sha256": "8cae2f2da3e05e342d927505ac3540361792dbbe352ac60a2e341523669ff27d"
+    },
+    "S:rust/crates/story/src/content/shizue.rs": {
+      "bytes": 4829,
+      "roles": [
+        "compiled story scene data"
+      ],
+      "sha256": "5271980406b1b1da51fe2bc481a65dcb8fcc30d996dc655ed6ab33da6db68345"
+    },
+    "S:rust/crates/story/src/content/tamotsu.rs": {
+      "bytes": 5566,
+      "roles": [
+        "compiled story scene data"
+      ],
+      "sha256": "84931e51fa0c8f33aca75446cd70d77a45310b96cfc1f929d025d6a458c1ccdc"
+    },
+    "S:rust/crates/story/src/content/yosai.rs": {
+      "bytes": 6393,
+      "roles": [
+        "compiled story scene data"
+      ],
+      "sha256": "de51b4fb6972e44f9186ab77d003c9e3cbbf7df1d4428020d3cc837fa4c88501"
+    },
+    "S:rust/docs/briefs/2026-12-11-codex-model-test-prompt.md": {
+      "bytes": 8773,
+      "roles": [
+        "shared reference"
+      ],
+      "sha256": "c60c121debb17153144579ff420e0058d7ac03788d64f1c271f5e0a8e39c9cc2"
+    },
+    "S:rust/docs/fighter-rebuild/README.md": {
+      "bytes": 2068,
+      "roles": [
+        "shared reference"
+      ],
+      "sha256": "e141bf0d12456ee19de43d549566f1736e1d4b694e94304e8133a56918f7b59d"
+    },
+    "S:rust/docs/story-mode/00-overview.md": {
+      "bytes": 6922,
+      "roles": [
+        "shared reference",
+        "Showdown narrative"
+      ],
+      "sha256": "95293f5fe07437dfcbab0ae41b4d3cb3d4a4ccf88885360a604eb3e2e9fe4a3b"
+    },
+    "S:rust/docs/story-mode/02-iuchiban.md": {
+      "bytes": 5650,
+      "roles": [
+        "shared reference",
+        "Showdown narrative"
+      ],
+      "sha256": "19a48439ce5b99f380379a5175b2d7937d9f9462b89489c921e885ab5e0aee37"
+    },
+    "S:rust/docs/story-mode/03-lore-reference.md": {
+      "bytes": 7762,
+      "roles": [
+        "shared reference",
+        "Showdown narrative"
+      ],
+      "sha256": "38eda845abfbe44b7b6b863cb2f863258aca9be9ddd5f54264d83d7593fac942"
+    },
+    "S:rust/docs/story-mode/fighters/gendo.md": {
+      "bytes": 2253,
+      "roles": [
+        "Showdown narrative"
+      ],
+      "sha256": "1d9f47e3bede851eea1a55e7c9e8e1a3f2b3fa1b2106327c3313ab5f463ed7a2"
+    },
+    "S:rust/docs/story-mode/fighters/haruki.md": {
+      "bytes": 2299,
+      "roles": [
+        "Showdown narrative"
+      ],
+      "sha256": "3d59956c7ee1509134da61cf51123e896c5629b525c10e975d393af9bedf0fce"
+    },
+    "S:rust/docs/story-mode/fighters/mitsue.md": {
+      "bytes": 4194,
+      "roles": [
+        "Showdown narrative"
+      ],
+      "sha256": "bdd2d2abcd5c186fecc4d07c74687a68f7f5a2f6386b30ef73afda3b8c8295a7"
+    },
+    "S:rust/docs/story-mode/fighters/natsuko.md": {
+      "bytes": 2199,
+      "roles": [
+        "Showdown narrative"
+      ],
+      "sha256": "aa2257a3af55caae2118f49f4695f841e97d9b4965d66cbeb52439a66fc9b189"
+    },
+    "S:rust/docs/story-mode/fighters/rensei.md": {
+      "bytes": 2112,
+      "roles": [
+        "Showdown narrative"
+      ],
+      "sha256": "4e65d34b44b1eee71cdc403d6a5929786e7a9eeafe0db9cb03523347c9538045"
+    },
+    "S:rust/docs/story-mode/fighters/sachiko.md": {
+      "bytes": 2389,
+      "roles": [
+        "Showdown narrative"
+      ],
+      "sha256": "6ec4751fa1066e9597d7303c7dbd0daa252fe142e630959ed31273156b5d0ad6"
+    },
+    "S:rust/docs/story-mode/fighters/sayo.md": {
+      "bytes": 2945,
+      "roles": [
+        "Showdown narrative"
+      ],
+      "sha256": "ce644272f6ef95dfebb7d916d2095d164bf5cf58b01d26460eeb2e7200f059dd"
+    },
+    "S:rust/docs/story-mode/fighters/shizue.md": {
+      "bytes": 2160,
+      "roles": [
+        "Showdown narrative"
+      ],
+      "sha256": "85ff680349b37d319539a11abb8bb47a9a61c2f5621db7fd02b37d6873e79b59"
+    },
+    "S:rust/docs/story-mode/fighters/tamotsu.md": {
+      "bytes": 2348,
+      "roles": [
+        "Showdown narrative"
+      ],
+      "sha256": "8ddea8c681df3ba946f8fbd9109cc38bd85f46604d965a500cd921caaf266804"
+    },
+    "S:rust/docs/story-mode/fighters/yosai.md": {
+      "bytes": 3259,
+      "roles": [
+        "Showdown narrative"
+      ],
+      "sha256": "f68e8378b086cb9c417c614d006736d36c684753e02c2af173db161cd28cb7ce"
+    },
+    "S:tools/motion-bake/README.md": {
+      "bytes": 2543,
+      "roles": [
+        "shared reference"
+      ],
+      "sha256": "20e113789ed869a9ff5e7a8dd345dae74fb729d0ccbe18c34c8c3a75c036bce5"
+    },
+    "T:_art/sources/human3d/HANDOFF.md": {
+      "bytes": 36519,
+      "roles": [
+        "cross-check/fit evidence, never a Showdown donor authorization"
+      ],
+      "sha256": "86b329635a177c134f1ee90bb75c24841c2f7595023a427d17749804010e380d"
+    },
+    "T:_art/sources/human3d/body_fits.json": {
+      "bytes": 3550,
+      "roles": [
+        "cross-check/fit evidence, never a Showdown donor authorization"
+      ],
+      "sha256": "43f467ae55896faed07dab57116e1bee8f73c007d68f8404f8b5472a8273c2ea"
+    },
+    "T:_art/sources/human3d/cast-head-catalog.json": {
+      "bytes": 81681,
+      "roles": [
+        "cross-check/fit evidence, never a Showdown donor authorization"
+      ],
+      "sha256": "6586c441b54a657d2ae6d98787caedc33f8b2a9a8e6ffb8e5bd17b7d70f40f49"
+    },
+    "T:_art/sources/human3d/cast-head-holds.csv": {
+      "bytes": 8158,
+      "roles": [
+        "cross-check/fit evidence, never a Showdown donor authorization"
+      ],
+      "sha256": "7fa9126de430a80b471c42dfe509d2d97eb29596ba8e22c71cdf02ad62b2de87"
+    },
+    "T:_art/sources/human3d/cast-head-progress.csv": {
+      "bytes": 106057,
+      "roles": [
+        "cross-check/fit evidence, never a Showdown donor authorization"
+      ],
+      "sha256": "cb59a3181b3e0e605ccda8dc32b72d1e6b658548aa07634bd33fc319af02d8f8"
+    },
+    "T:_art/sources/human3d/cast_heads/side_akuro.json": {
+      "bytes": 2743,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "28561588fb6269b2c17fba56ceaa85787a22595aa3e669e9917c70ec6a25bf71"
+    },
+    "T:_art/sources/human3d/cast_heads/side_akuro_repaired_atlas.glb": {
+      "bytes": 3438904,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "428ed1a8f9b65022c85435460dda1e5d40db74a8c4e535ac7d6aaba0accd499b"
+    },
+    "T:_art/sources/human3d/cast_heads/side_chihaya.json": {
+      "bytes": 678,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "57bd46d5c11c7453fb25a6da54ca7217b4badac59f55bb29944be85d3a70edd6"
+    },
+    "T:_art/sources/human3d/cast_heads/side_chihaya_portrait_face_source.glb": {
+      "bytes": 2030236,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "6442ef8aef877275000ae7baf67c9f71e1ffa312427c12517ef9ba9004659db9"
+    },
+    "T:_art/sources/human3d/cast_heads/side_katsuo.json": {
+      "bytes": 3099,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "7eecfd1a3c40005a787feaaafbef27b1305a98971e6296befbef97e1fac45d6d"
+    },
+    "T:_art/sources/human3d/cast_heads/side_katsuo_repaired_atlas.glb": {
+      "bytes": 3045572,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "9daadc9704fcbcde2387d1d9da7e42a614dad0dcd9f859005343e2b7ce55f6b3"
+    },
+    "T:_art/sources/human3d/cast_heads/side_oldwoman.json": {
+      "bytes": 2752,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "8d0b299c841f823053d675ebbdf7e662c13d7b68675fb6667926600b00ec51a5"
+    },
+    "T:_art/sources/human3d/cast_heads/side_oldwoman_headcloth.glb": {
+      "bytes": 709128,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "c0e57c091708f9ac9d7533f08ee8f5172e35a76e296c582b418b4c0769df3dca"
+    },
+    "T:_art/sources/human3d/cast_heads/side_oldwoman_headwear_install.json": {
+      "bytes": 1265,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "f628db80a4b33448810fb99ca4df80254d9a0698222c48ad73e5c9a5416ca461"
+    },
+    "T:_art/sources/human3d/cast_heads/side_oldwoman_repaired_atlas.glb": {
+      "bytes": 3678752,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "e59f845f94edeb720de91b05fe93194997ffba1e14b85bd901a3c405d6053594"
+    },
+    "T:_art/sources/human3d/cast_heads/side_sachiko.json": {
+      "bytes": 2495,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "98d3e8d08401ea04849b07b9936e6ccd88be5fc9dee0a342eb09289eb979e17e"
+    },
+    "T:_art/sources/human3d/cast_heads/side_sachiko_repaired_atlas.glb": {
+      "bytes": 3168596,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "8ef3a425e4b6df597af107e63b502092e0dda8b398c3497a5e2d851036592422"
+    },
+    "T:_art/sources/human3d/cast_heads/side_shogen.json": {
+      "bytes": 2130,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "c894ae9b1eedcb9a5e192f894d379d7b87a5d858937b9f4d383dc929a93d3c13"
+    },
+    "T:_art/sources/human3d/cast_heads/side_shogen_repaired_atlas.glb": {
+      "bytes": 3764480,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "d86acf57c0ecde56afe71e814fe9ffcb67d0da4dc60ef4cc169b0ec095c65c59"
+    },
+    "T:_art/sources/human3d/cast_heads/side_yasurugi.json": {
+      "bytes": 2944,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "01a56c4209964af3231a98f1c0b03567a09fe225d1869c16d7d1322a4d637acf"
+    },
+    "T:_art/sources/human3d/cast_heads/side_yasurugi_repaired_atlas.glb": {
+      "bytes": 3230244,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "5dc25dfb456b073b852155bc40d8765aa785da36e6ab3480e38d4875e9a56c6d"
+    },
+    "T:_art/sources/human3d/cloth-layering.md": {
+      "bytes": 7886,
+      "roles": [
+        "cross-check/fit evidence, never a Showdown donor authorization"
+      ],
+      "sha256": "123db6baefd2fee58af16c8581e7ff764560881d463fbb6d0a52e0142b4381d8"
+    },
+    "T:_art/sources/human3d/hiruma-miko-ceremonial/garment-receipt.json": {
+      "bytes": 5838,
+      "roles": [
+        "A209 fitted ceremony evidence"
+      ],
+      "sha256": "dc338f8bf203f16955be22d2375d0a3150f10e785a0ea85a44e24d8beacd1480"
+    },
+    "T:_art/sources/human3d/hiruma-miko-ceremonial/release.json": {
+      "bytes": 1876,
+      "roles": [
+        "A209 fitted ceremony evidence"
+      ],
+      "sha256": "c82b81ab89bd6e8d7b60c74bc011dbd7bfdea5c13d8373c602e902c6515b4209"
+    },
+    "T:_art/sources/human3d/hiruma-miko-ceremonial/ribbon-receipt.json": {
+      "bytes": 2140,
+      "roles": [
+        "A209 fitted ceremony evidence"
+      ],
+      "sha256": "e6b65454c740ecc0c73c4ad0525e565e6cb575a9bf5f0028a2e45c9ec983dd7b"
+    },
+    "T:_art/sources/human3d/hiruma-miko-ceremonial/sleeve-layer-proof.json": {
+      "bytes": 840,
+      "roles": [
+        "A209 fitted ceremony evidence"
+      ],
+      "sha256": "70ab9037f89a4bdf2cc0dc2d4541b6adef089ff211b705f9f6ca806b22f8dd49"
+    },
+    "T:_art/sources/human3d/joint_guides.json": {
+      "bytes": 4448,
+      "roles": [
+        "cross-check/fit evidence, never a Showdown donor authorization",
+        "Traveler joint guide count"
+      ],
+      "sha256": "e9dcaa8f77826bc9d5dcbe2a7291c910de98749b28b94abeafaeeb80cfc3a00f"
+    },
+    "T:_art/sources/human3d/portrait_fits.json": {
+      "bytes": 7298,
+      "roles": [
+        "cross-check/fit evidence, never a Showdown donor authorization"
+      ],
+      "sha256": "9dacc2e784b8c3aa810652ecffe1649f4c528da249b465efd680cfa15e358693"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_akuro_imagegen_prompt.txt": {
+      "bytes": 1007,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "4e616d6b191557b4129328a392075a4babd2abcff1d9388e51052e1ea854f450"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_akuro_slim_socket.png": {
+      "bytes": 733392,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "d5bc2e100e62791267eec567a87bee72d8dc2e715058ca0f13b3ca197904457d"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_akuro_slim_socket_v2.png": {
+      "bytes": 790143,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "6e1ee1498c829cea1c8f912a8abd65a1a9e3a4b045f9184d910cf60b973b0d3c"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_akuro_v2_imagegen_prompt.txt": {
+      "bytes": 666,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "4dd4ecd7e6d298df6b32fcf5d5bff47090447c584798f7a092a60714dab0dc16"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_katsuo_imagegen_prompt.txt": {
+      "bytes": 1811,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "918ee225239c7199b897674b5831431f8188bd282e101ebe1c40d5b8fac087b5"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_katsuo_slim_socket.png": {
+      "bytes": 320477,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "1eb55b898a80959ba2fa66ebff21788ee0fdc4b9e5b16b47c15836c8bb3ad56f"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_norie_slim_socket.png": {
+      "bytes": 791391,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "1f2415b35ba2becbb0490697a007a14212d0fc455e5008311ad44d8bb2327f47"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_norie_slim_socket_v2.png": {
+      "bytes": 225090,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "1cd3b12071de7d7baf87ba367ea6771711bb74097c3530ddef418229c8200656"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_norie_v2_imagegen_prompt.txt": {
+      "bytes": 1658,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "c12c0c6cc809f32178aa1fe1be92240038a14f3bfe75820f78001c4a704b5957"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_oldwoman_imagegen_prompt.txt": {
+      "bytes": 707,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "6fc503b30444db24d06f546c0681d6ee0a8e231a189058df103b803147b35a6c"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_oldwoman_slim_socket.png": {
+      "bytes": 1173074,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "88b77a4a4e6647331728000853246584f83d6e6192c6bc02cb64368aabbee132"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_shogen.png": {
+      "bytes": 278624,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "60375c8aac172a0d29f50abdce20a5892c76bd4f71c853c58ea3136f19f8321d"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_shogen_imagegen_prompt.txt": {
+      "bytes": 1817,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "ed7835aeab158d653ab3522291afcce948aaf6ea25cfef772bba134dfd5a8b6a"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_shogen_reframe.png": {
+      "bytes": 2101175,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "2558ca528739dd576fcff04442f8dca794ac1e6ae826b6d874eadc77fbcc2a7c"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_shogen_slim_socket.png": {
+      "bytes": 455698,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "cd80ebfd42e10438a999c6dc863cc5e9be5cf04083f29898a2f576bea19074d5"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_yasurugi_imagegen_prompt.txt": {
+      "bytes": 810,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "c55e02a199f40b76c20ea47cf2fddf18a1499e4b83aa42e4e86d79424c0eceff"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_yasurugi_single_ponytail.png": {
+      "bytes": 1542208,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "05129d749ad7c29689999573c92e1a3bccd57c9cc8ee0facdfcaece530c15150"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_yasurugi_slim_socket.png": {
+      "bytes": 670719,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "0912083b765e2c1dd5f99379093fa0ea470fad39b50c9a74b9aa4e8d847444b2"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_yasurugi_slim_socket_v2.png": {
+      "bytes": 341055,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "f48f91f8b4f22d51bdbb57467cac1dbbe5f31b1eed05f1752d1d68afda409a1d"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_yasurugi_v2_imagegen_prompt.txt": {
+      "bytes": 1753,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "648d7287de531b6e0ce3b420605234faff561d07e1c5fd70992a84128ca088d6"
+    },
+    "T:_art/sources/human3d/reframed_heads/side_yosai_slim_socket.png": {
+      "bytes": 907686,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "651063b282608aa6e035a21a4ec23b82480f3e703e384664ef77bb71050a6f87"
+    },
+    "T:_art/sources/human3d/reframed_heads/trav_mitsue_soldier_swept_fringe.png": {
+      "bytes": 822903,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "fe211c9752ba52b096cc78ff1531822b747398b23565f6855f156c49066ec0ae"
+    },
+    "T:_art/sources/human3d/runtime-rig-coverage.md": {
+      "bytes": 7013,
+      "roles": [
+        "cross-check/fit evidence, never a Showdown donor authorization"
+      ],
+      "sha256": "5663de825732ec4813633401afc68ab626506ef9c0dea4c1ae1764077995de81"
+    },
+    "T:_art/sources/human3d/shared-rig-reference.png": {
+      "bytes": 72945,
+      "roles": [
+        "cross-check/fit evidence, never a Showdown donor authorization"
+      ],
+      "sha256": "b6d27fdf2c4ad74a78d0a06f0d2cfa0d672e5efc11c754031508068e5afb2f20"
+    },
+    "T:_art/sources/human3d/shared_female_source.glb": {
+      "bytes": 1705832,
+      "roles": [
+        "cross-check/fit evidence, never a Showdown donor authorization"
+      ],
+      "sha256": "12f0d72b2404e617f8b35224ff0de976685ff80db5cf555e3197c1e9e149ae7c"
+    },
+    "T:_art/sources/human3d/shared_male_source.glb": {
+      "bytes": 1658500,
+      "roles": [
+        "cross-check/fit evidence, never a Showdown donor authorization"
+      ],
+      "sha256": "8f7a224c2dd73206652cf01d005696cf560c4a8143ceb9842bf5315e2fe3049a"
+    },
+    "T:_art/sources/human3d/skin_tones.json": {
+      "bytes": 16707,
+      "roles": [
+        "cross-check/fit evidence, never a Showdown donor authorization"
+      ],
+      "sha256": "06971670366f20a30c3a0cb1f3dbcfa97ccc510f569fa51d704d349f149f32b5"
+    },
+    "T:_art/sources/human3d/trav_gendo_portrait_face.glb": {
+      "bytes": 1940980,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "6bb8d1d58a9d24c2f3c97a92572e9e05ad13da4267368159dd1d06ed82b81eca"
+    },
+    "T:_art/sources/human3d/trav_gendo_retouched_neck.glb": {
+      "bytes": 1938072,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "867bcb7432cb97435341a19da31db298c9a0d2ca4e27e83997a2ef3f48fa3ecb"
+    },
+    "T:_art/sources/human3d/trav_gendo_separate_glasses.glb": {
+      "bytes": 3024536,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "872beb4cf9814e618665071f29703c3a515bd655e38be62144e7e239de9d41ef"
+    },
+    "T:_art/sources/human3d/trav_haruki_portrait_face.glb": {
+      "bytes": 2036376,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "b59f822b91850cd16428a6f2b461e539f9302cae2b979bbacb29f8687a06217e"
+    },
+    "T:_art/sources/human3d/trav_mitsue_portrait_face.glb": {
+      "bytes": 1820792,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "36d015a557578b9bbc8327f10e04c4e030f8c7c07aefaa7adba5efbcb684979c"
+    },
+    "T:_art/sources/human3d/trav_natsuko_portrait_face.glb": {
+      "bytes": 1887992,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "f4108d6cf8101c8d308a87a8812165e8752750074f0fd745a7beb966ecb57ba7"
+    },
+    "T:_art/sources/human3d/trav_rensei_portrait_face.glb": {
+      "bytes": 2084392,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "36c0625a830323d4b27113c7c612a5a10b06c95cdab52385e78fb94aa50b13ef"
+    },
+    "T:_art/sources/human3d/trav_rensei_retouched_face.glb": {
+      "bytes": 2086596,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "4390d1ce8bf4af39aabc89c152bb388159ff92731ad972b5a7625c4cde2b8db4"
+    },
+    "T:_art/sources/human3d/trav_sayo_portrait_face.glb": {
+      "bytes": 1957948,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "52f34f835c74815d1bc804dcdc511f8909050dc2a7d130babfa2863009c532bc"
+    },
+    "T:_art/sources/human3d/trav_shizue_portrait_face.glb": {
+      "bytes": 1929144,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "8f9d003dc6c704a77811acc49e503049d960544e2897e9c7dd05d802d90b4dae"
+    },
+    "T:_art/sources/human3d/trav_tamotsu_portrait_face.glb": {
+      "bytes": 2157404,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "4674b172077b9e68d65b6a90318e6d0e9b9cd0abc717777597f6bb986ec36f19"
+    },
+    "T:_art/sources/human3d/wardrobe/gendo-refit-wardrobe-job.json": {
+      "bytes": 1863,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "d280d64e85e805fcdcba3b210a3eda120a19726fb1bea596cd76be9ab49cba55"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue-attachment-job.json": {
+      "bytes": 2861,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "5e868ff3d10b9fd30e8864673e30479cf029de884220d1fc901a257ada08cea1"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue-reinforced-job.json": {
+      "bytes": 9153,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "d951afc09e69abe27677264f5b8134952c60066c541349a5cad73051d79d26c0"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue-wardrobe-job.json": {
+      "bytes": 9129,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "4ece4ed3a33dbcd2bb8da6c522e12a9528efe7cd69462e6c26f3eb235391f78e"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue_clerk_hat_source.glb": {
+      "bytes": 1789008,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "af6a17ce6795e6a3162635160556b2847ca535ffee6145aa2cc0397a6811fad0"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue_clerk_r_source.glb": {
+      "bytes": 1961184,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "90310b4755e86a335dfb81c71322e7c017e74820f3d39d9b3186227cad633e0f"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue_clerk_source.glb": {
+      "bytes": 1822880,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "e4e83a1df6062b4260d6c9ecc2b4e01eed15e916d3b00594bd899d4a73ec5088"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue_fox_hat_source.glb": {
+      "bytes": 1991244,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "be7c50f9a51e5642ea2b3375d9d89b0cda5d5661f2491f8187b763b2a42c3f9e"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue_fox_r_source.glb": {
+      "bytes": 2157608,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "88c0308ce9682ef2f5e0e72e7781056de44df028c02e85d03ef95ecc636a9a00"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue_fox_source.glb": {
+      "bytes": 2012644,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "04e7b9a810261ee50a9573203cb713e959a7fa64e2c7748a74b2ba206053c448"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue_fox_tail_source.glb": {
+      "bytes": 2006040,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "10a622d03bcab5f128eae716d8ad66b698002fd214ab0fca30774d5cee661e32"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue_maid_hat_source.glb": {
+      "bytes": 1966664,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "c49ef2be49c49a32b1d8d209cbae986a4e9b195a948b232be7431e07fd29759a"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue_maid_r_source.glb": {
+      "bytes": 2061860,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "24dcb9551ec835ce736c2d1c76c3bb7880965049ca3b6d7752076ac16c2827e9"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue_maid_source.glb": {
+      "bytes": 1898488,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "fef9b261ea41b8f0f5d174f07822483963cf52dcfb4515b9d7ede8d9fe8a247b"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue_pilgrim_hat_source.glb": {
+      "bytes": 2291044,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "2624c19baaf8d460d0aa08a2d30cb017c3faf8224c58d00a85c5f583bad83769"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue_pilgrim_r_source.glb": {
+      "bytes": 2146524,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "4fc2eb8f0c1c493b2e4daea39d9528dc4419fea9f563b6d8edbf3accbcc67083"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue_pilgrim_source.glb": {
+      "bytes": 2045836,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "c8a6682314976a4af6387a6461762f1b6cb2cf8c997d59316d0e4b6c31c007a2"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue_shinobi_mask_source.glb": {
+      "bytes": 1876760,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "991dfb3cda839dbc3ba526d6a4b00b1d6234cdbb4e3396740307e2d5cc14e9ae"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue_shinobi_r_source.glb": {
+      "bytes": 1883408,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "38f413b28510b3e0d37805dc3d9218b2f1a5eb204ce7e30372371d3b062471d7"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue_shinobi_source.glb": {
+      "bytes": 1774788,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "3f731d47e758888f4b571cab06156760a6685b7ed4f42e0be8a9e1bd0d62442e"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue_soldier_hat_source.glb": {
+      "bytes": 2110648,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "13dfd90f2183ef61b607ee48004c59c2c368ccb850ad1a109b9dd9f424f517f5"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue_soldier_r_source.glb": {
+      "bytes": 2178856,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "48ac3489725c2bb042f1703980539a9869f325c6ba950dd9de8d186b72a3a85d"
+    },
+    "T:_art/sources/human3d/wardrobe/mitsue_soldier_source.glb": {
+      "bytes": 2002084,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "192e19f50d8a55cd7e3cd1ef663575c92dc4aa2217749be45cc733794bd93b36"
+    },
+    "T:_art/sources/human3d/wardrobe/natsuko-armor-review-job.json": {
+      "bytes": 1802,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "f035351aeffb5ca1e6e0056a06ff6db6df5a4503412f179c615e5e54615bc139"
+    },
+    "T:_art/sources/human3d/wardrobe/rensei-robe-fit.json": {
+      "bytes": 1581,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "e45fca155e4c9a683ab14223e374973b109e0dcaa0e7b18547cc70b305aa4f89"
+    },
+    "T:_art/sources/human3d/wardrobe/rensei_robe_source.glb": {
+      "bytes": 1918712,
+      "roles": [
+        "historical human3d evidence; approval not inferred"
+      ],
+      "sha256": "ad38cefc92c7dbe1484d154e006bc9d8328db8386843b9f0a3c5e8129cb7b1f3"
+    },
+    "T:_art/sources/human3d/yosai-rigging-notes.md": {
+      "bytes": 4125,
+      "roles": [
+        "cross-check/fit evidence, never a Showdown donor authorization",
+        "Yosai head, neckline and boots evidence"
+      ],
+      "sha256": "79aa35e3b4bff262e93ba19e6c9e1b2080275f772486d530b37c02ede682eab0"
+    },
+    "T:_tools/rpgcobo-tool/project/data/armor.json": {
+      "bytes": 54910,
+      "roles": [
+        "Traveler armor table"
+      ],
+      "sha256": "b58183fe769603c93340f252a8ea91b5a34d72d647085492c77244cb8e6ce16e"
+    },
+    "T:_tools/rpgcobo-tool/project/data/enemy.json": {
+      "bytes": 713301,
+      "roles": [
+        "Traveler enemy table"
+      ],
+      "sha256": "febc236929e395eb6a604d7f0d9657e9dd48172ded416d04f5788c5a12ec92d3"
+    },
+    "T:_tools/rpgcobo-tool/project/data/item.json": {
+      "bytes": 140790,
+      "roles": [
+        "Traveler item table"
+      ],
+      "sha256": "aed1aeba455c3c183dae52a691a029caf25b76e91850e137a9571721c4d83cbd"
+    },
+    "T:_tools/rpgcobo-tool/project/data/player.json": {
+      "bytes": 553828,
+      "roles": [
+        "Traveler player table"
+      ],
+      "sha256": "c3de1ec0d22e6aa1567784e4f249afa1a6b2b603ccd2450e35e9192d42bb5d2f"
+    },
+    "T:_tools/rpgcobo-tool/project/data/weapon.json": {
+      "bytes": 36193,
+      "roles": [
+        "Traveler weapon table"
+      ],
+      "sha256": "31878a57603a1ccc72f22e52cbf3670f9027f053aa829172b2698d92ac61b913"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/gendo/faces.json": {
+      "bytes": 439,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "9bef214c6c4afe003ffdc5a3c0d8a84f850dcc647cfe7ae2f4a4eb9ae654f207"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/gendo/neutral.png": {
+      "bytes": 287944,
+      "roles": [
+        "exact identity"
+      ],
+      "sha256": "dc4b7c1f6bb60795bafd53fa79b8f2d4682506824c8cb6e9c4d573a4959f745f"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/haruki/faces.json": {
+      "bytes": 441,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "b321280cff691c44aebc6e4b4f946eea25552be835083e835acd38c91490c6b2"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/haruki/neutral.png": {
+      "bytes": 262811,
+      "roles": [
+        "exact identity"
+      ],
+      "sha256": "9b6eb738db3363037dee32bfc501ea8ba923b837a51e68c8173b8608cdf31e43"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/mitsue/faces.json": {
+      "bytes": 390,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "3a502b0dc8e6c31df31c52471388fe6fc2132f0360d970d13ca5364f7c004195"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/mitsue/neutral.png": {
+      "bytes": 309891,
+      "roles": [
+        "exact identity"
+      ],
+      "sha256": "2368547e4f99b612c1ea2f6a3043a32dbbd096bc55f910a45251050fae57803d"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/natsuko/faces.json": {
+      "bytes": 434,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "203c77348932c33903633f6018105e7a6ad9dbad826a507c6f8f31ddf81ef256"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/natsuko/neutral.png": {
+      "bytes": 332638,
+      "roles": [
+        "exact identity"
+      ],
+      "sha256": "113cfa5d18ca940891306d25f8bd0e99df4ffa54fc29f60018c1b7d76187cc30"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_akodo_shogen/faces.json": {
+      "bytes": 44,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "b14e44df9819a53505bd3748d14f8ee292ebbb5695ff82c472b027c897fbe38c"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_akodo_shogen/neutral.png": {
+      "bytes": 422005,
+      "roles": [
+        "exact identity"
+      ],
+      "sha256": "c1259d63087e318d58cc225341146c6d201a9bb5f01e2762f75e8a6a2f62e857"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_chihaya_the_quick/faces.json": {
+      "bytes": 43,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "43c4a708921cf0e1b0492aee0a0e3d966b0d93149c27c3eee57cbd2322f6a6fe"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_chihaya_the_quick/neutral.png": {
+      "bytes": 287940,
+      "roles": [
+        "exact identity"
+      ],
+      "sha256": "f50d2c3c46f3b9a344b51c79f87bd835430101c0b6e0e3ca22a9a7e080c47146"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_child/faces.json": {
+      "bytes": 45,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "6228776aa401bd7856eddb03df6e37c4b44bcbb535f332e8967881ff1ef25135"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_child/neutral.png": {
+      "bytes": 307524,
+      "roles": [
+        "non-identity role/age/dress analogue"
+      ],
+      "sha256": "18b89d7aab5c9b746b94b9a0ce25878fa9a5f85860d9a806ab298220efc0d828"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_herald/faces.json": {
+      "bytes": 38,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "d2226011824c480f693d3dc09ab51ba4e5bc16e27710801d7ab702c2c7ceafa7"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_herald/neutral.png": {
+      "bytes": 288267,
+      "roles": [
+        "non-identity role/age/dress analogue"
+      ],
+      "sha256": "e407a2384f8f253fe6d79e28c1fe0c8215ebe1550dbf7ff7d5e1eebb6865ae15"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_hida_kisada/faces.json": {
+      "bytes": 44,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "b14e44df9819a53505bd3748d14f8ee292ebbb5695ff82c472b027c897fbe38c"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_hida_kisada/neutral.png": {
+      "bytes": 295103,
+      "roles": [
+        "non-identity role/age/dress analogue"
+      ],
+      "sha256": "b9165c997bdaace4c1c362ab4e632357b37d5afc500255444c6717e180c807f7"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_kakita_yasurugi/faces.json": {
+      "bytes": 43,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "044cea7323ff6af7e0050426d791d69af43a646c09488c261b698786ba8435ea"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_kakita_yasurugi/neutral.png": {
+      "bytes": 375412,
+      "roles": [
+        "exact identity"
+      ],
+      "sha256": "a1a230c2add29a6f25a7ba5b785ceddb7967407110f07d23b269d52e1e1f117b"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_katsuo_the_white_brother/faces.json": {
+      "bytes": 38,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "316089a401b89789c8b3f7a5d84faf22d3bd5ef3631b70b8e6be475813814f45"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_katsuo_the_white_brother/neutral.png": {
+      "bytes": 283972,
+      "roles": [
+        "exact identity"
+      ],
+      "sha256": "95d3c2d4da6eade01ab42903e9328d2c7bc77ad9aa386b3a232c22c782b44872"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_kitsuki_clerk/faces.json": {
+      "bytes": 39,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "9e05bccff06dfd3bf1456612cad22bd14a6c3e04278c2566ceb070424d575d7d"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_kitsuki_clerk/neutral.png": {
+      "bytes": 321040,
+      "roles": [
+        "non-identity role/age/dress analogue"
+      ],
+      "sha256": "46cb944b55a1eef7e9cde7cb5cf42a5de57eb016eb1478eb90fea293e43ee460"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_masked_citizen/faces.json": {
+      "bytes": 44,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "b14e44df9819a53505bd3748d14f8ee292ebbb5695ff82c472b027c897fbe38c"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_masked_citizen/neutral.png": {
+      "bytes": 353773,
+      "roles": [
+        "non-identity role/age/dress analogue"
+      ],
+      "sha256": "4ad0505c291298f01e2fad065f76e86e3b6a8188109be294e04cfe9a1e590e8b"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_old_woman/faces.json": {
+      "bytes": 38,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "316089a401b89789c8b3f7a5d84faf22d3bd5ef3631b70b8e6be475813814f45"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_old_woman/neutral.png": {
+      "bytes": 361141,
+      "roles": [
+        "generic role/name match only"
+      ],
+      "sha256": "155f05e4452190f03695f4697fa18ba3d71532c329b726024f1581976ff6e1a0"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_shosuro_norie/faces.json": {
+      "bytes": 45,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "0b51d1d457c5175cbce8536abddd7443c2d4d739ef1b3a843e8580ea6d65349d"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_shosuro_norie/neutral.png": {
+      "bytes": 302594,
+      "roles": [
+        "exact identity"
+      ],
+      "sha256": "ac67d075948f040ccc2be2aba209fcbfea4a8bd8f4018ea40638f788538ff07e"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_togashi_akuro/faces.json": {
+      "bytes": 43,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "ef26bbc0432b7d5f418eee0c00eeec6fe6a229f73d2bd9579c1b4d727035e882"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/npc_togashi_akuro/neutral.png": {
+      "bytes": 319779,
+      "roles": [
+        "exact identity"
+      ],
+      "sha256": "9c292357d8c769ee60cb5a63c2dc46680e4a235a292dfa68933fc49196958993"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/rensei/faces.json": {
+      "bytes": 435,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "9522d0eea13b247dc4713378651a818b5beb36686a553805673bf40b16076209"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/rensei/neutral.png": {
+      "bytes": 245374,
+      "roles": [
+        "exact identity"
+      ],
+      "sha256": "f12d9c8ca4d729efcc4d02e895f4fb9d43aaf822026146a9b02047630e4fba3e"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/sachiko/faces.json": {
+      "bytes": 44,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "a43fa525b69ce8817679b0451e713db091b215efddc13af227d8fa16cf4f7358"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/sachiko/neutral.png": {
+      "bytes": 346523,
+      "roles": [
+        "exact identity"
+      ],
+      "sha256": "a285f6dd97dfbb41b0b6c5e570de4381aefa96c15ab6448b4e3ed778c3a6c370"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/sayo/faces.json": {
+      "bytes": 411,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "bf1ccdcb861a404893aaadd9df0e559499e04f9eab8c311c4e608b3883178e09"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/sayo/neutral.png": {
+      "bytes": 423139,
+      "roles": [
+        "exact identity"
+      ],
+      "sha256": "57736b5e03bc7bfdc9b5d6deab0f64e00493ec78cb53a229116a1953ad319133"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/shizue/faces.json": {
+      "bytes": 432,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "37f2cf1248bbcc5625fcdd469951b8b312322fa91f9716d595ee66db541c89c9"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/shizue/neutral.png": {
+      "bytes": 331382,
+      "roles": [
+        "exact identity"
+      ],
+      "sha256": "27c673a58777acd83592720f6692ad722c1a472461fa3b40d1cfa46f92d98441"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/tamotsu/faces.json": {
+      "bytes": 440,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "fc24fe2ae0579635b3d6ce9bdd0153f355c51f202a08287bdca1cf7ed992ed18"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/tamotsu/neutral.png": {
+      "bytes": 336786,
+      "roles": [
+        "exact identity"
+      ],
+      "sha256": "51dd7900bb62a2d8aa7903613f22c442bb5534e14e1c507483a9f064681f3582"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/yosai/faces.json": {
+      "bytes": 45,
+      "roles": [
+        "portrait expression catalog"
+      ],
+      "sha256": "25822daaa8765dded9bf185e3754e94084f0fd66f1e30c61a95d75d2f40162c9"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/bust/yosai/neutral.png": {
+      "bytes": 357789,
+      "roles": [
+        "exact identity"
+      ],
+      "sha256": "309c593404701675dcf661792e0579f23540afd9da9b7f62b22a389a378c3702"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic.json": {
+      "bytes": 12698283,
+      "roles": [
+        "physical sprite sheet grid and idle records"
+      ],
+      "sha256": "1ff024d94265b9c5409d2e184840d049e6247d1b7d2e6e5c8328f1dd03846d95"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic/boss_akuro.png": {
+      "bytes": 3567,
+      "roles": [
+        "dressed Traveler sprite, not proof of equipped variant"
+      ],
+      "sha256": "f0b6e9b886a772097008b92dc099498070f6c2793f86d2f1025887c68f0bbbbd"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic/boss_chihaya.png": {
+      "bytes": 2656,
+      "roles": [
+        "dressed Traveler sprite, not proof of equipped variant"
+      ],
+      "sha256": "6891156c7604a94198403b30d76942f610b4b2cd78e9af3b0480e8355aa09847"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic/boss_katsuo.png": {
+      "bytes": 4010,
+      "roles": [
+        "dressed Traveler sprite, not proof of equipped variant"
+      ],
+      "sha256": "5d88a78861da51a4fb13db6a3dd5541f77cf86a990627aca58dcedd7c4e5e18d"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic/boss_yasurugi.png": {
+      "bytes": 2901,
+      "roles": [
+        "dressed Traveler sprite, not proof of equipped variant"
+      ],
+      "sha256": "2da1da94a299541bb250bd5cafee5f2abf0542e83c8f3603714f7d6fbe1a9dc4"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_akuro.png": {
+      "bytes": 122576,
+      "roles": [
+        "Traveler boss field-side sprite, not battle outfit"
+      ],
+      "sha256": "bff08f89dafabecb5e7cb4512fca2f1595685a35cdebab0fb35004271906a6d2"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_chihaya.png": {
+      "bytes": 154549,
+      "roles": [
+        "Traveler boss field-side sprite, not battle outfit"
+      ],
+      "sha256": "7abb6ef89664ed7f7ab5526b9e671656eec9277f548c95adc1234672e47016d4"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_crabboy.png": {
+      "bytes": 124109,
+      "roles": [
+        "non-identity role/age/dress analogue"
+      ],
+      "sha256": "339c358c3306a3e47a2faebc9bd20672f29f771f81a52961274f40b7bada02af"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_herald.png": {
+      "bytes": 125567,
+      "roles": [
+        "non-identity role/age/dress analogue"
+      ],
+      "sha256": "e7e0166c243aa5c888794404043bb6f4d19272c4b04f4a56f37f340496414305"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_katsuo.png": {
+      "bytes": 124402,
+      "roles": [
+        "Traveler boss field-side sprite, not battle outfit"
+      ],
+      "sha256": "3136e94404ea6adc5cbc4a3d82c509efe5abc42cb555f17acde320e4060e5819"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_kisada.png": {
+      "bytes": 1110025,
+      "roles": [
+        "non-identity role/age/dress analogue"
+      ],
+      "sha256": "6dce052761a87617e2e88f25e9338752e4bcd8e9cc5b4c0e8523089af6f1d42d"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_kitsukiclerk.png": {
+      "bytes": 133579,
+      "roles": [
+        "non-identity role/age/dress analogue"
+      ],
+      "sha256": "bd291d270fd1ba851c563093fcfb8e094d642dd4c80cd110afc251306c0e53b7"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_norie.png": {
+      "bytes": 145622,
+      "roles": [
+        "dressed Traveler sprite, not proof of equipped variant"
+      ],
+      "sha256": "7d82c3994bf66f56a2241f928760102104aa08aa38ad5f50a6d7a5c62cf3e0e8"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_oldwoman.png": {
+      "bytes": 937590,
+      "roles": [
+        "dressed Traveler sprite, not proof of equipped variant"
+      ],
+      "sha256": "742833c19f4e1d20760841ea1299ed3c065aa0f50db2f762197d0aa1e64bd657"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_sachiko.png": {
+      "bytes": 1077539,
+      "roles": [
+        "dressed Traveler sprite, not proof of equipped variant"
+      ],
+      "sha256": "d0e07734a59f84acb3387da353492a6abace1fc19e359f2c238a9a2751b0bdbc"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_servant.png": {
+      "bytes": 136714,
+      "roles": [
+        "non-identity role/age/dress analogue"
+      ],
+      "sha256": "04498b1445d14549190d4c7cac974dc7f237f72f592e16e924b7d25be816c1ad"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_shogen.png": {
+      "bytes": 187532,
+      "roles": [
+        "dressed Traveler sprite, not proof of equipped variant",
+        "Traveler boss field-side sprite, not battle outfit"
+      ],
+      "sha256": "37b6912ab951332e0e8fea25e5ea1a4a712d9de8b3d1825a076887ffca94999a"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_yasurugi.png": {
+      "bytes": 151729,
+      "roles": [
+        "Traveler boss field-side sprite, not battle outfit"
+      ],
+      "sha256": "22735752ed5ba9eabb5998b711e9a3757a6abe076d638dc8f809356dc1531104"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/side_yosai.png": {
+      "bytes": 1108840,
+      "roles": [
+        "dressed Traveler sprite, not proof of equipped variant"
+      ],
+      "sha256": "b6280092456f95809fa517f03b62be15716330601edeb83910c3711c7ece2c59"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/trav_gendo.png": {
+      "bytes": 1081122,
+      "roles": [
+        "dressed Traveler sprite, not proof of equipped variant"
+      ],
+      "sha256": "0bca96b43eccd14dfbfc1af26db1fcb763bbf246ddda07fac5bd453313e36a4f"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/trav_haruki.png": {
+      "bytes": 1111549,
+      "roles": [
+        "dressed Traveler sprite, not proof of equipped variant"
+      ],
+      "sha256": "4c582adfb5764c6aa4e0d9ecafa29356cb6b632769b06ec33decf10d132a11fe"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/trav_mitsue.png": {
+      "bytes": 1086412,
+      "roles": [
+        "dressed Traveler sprite, not proof of equipped variant"
+      ],
+      "sha256": "45920074e297fbbbce74689e01862c69fc12b6777dea32b29ba68a0d1e8d06ce"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/trav_natsuko.png": {
+      "bytes": 993330,
+      "roles": [
+        "dressed Traveler sprite, not proof of equipped variant"
+      ],
+      "sha256": "b4168077fdb201276bbc53c88369813276107aedc0115fea0779560afa64bb64"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/trav_rensei.png": {
+      "bytes": 1268910,
+      "roles": [
+        "dressed Traveler sprite, not proof of equipped variant"
+      ],
+      "sha256": "14fdb38fe9c568ed70ddb6dcdee009b1398d58100318941c54dd096262e9ee7a"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/trav_sayo.png": {
+      "bytes": 1174525,
+      "roles": [
+        "dressed Traveler sprite, not proof of equipped variant"
+      ],
+      "sha256": "7a7fbc3fa0c77730ffa3676a272764976964bfa09081d9dbbfaa040b20edd8b2"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/trav_shizue.png": {
+      "bytes": 1113952,
+      "roles": [
+        "dressed Traveler sprite, not proof of equipped variant"
+      ],
+      "sha256": "94112272f9bed84c1759f86e7d6191e72d1dc169cdf627dc5e8797fc0c220bb6"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/enemy_pic2x/trav_tamotsu.png": {
+      "bytes": 1073270,
+      "roles": [
+        "dressed Traveler sprite, not proof of equipped variant"
+      ],
+      "sha256": "4cadb5177027a83bc8fae48bdee90000907dec4c7c8778ecaa24f30959b7f373"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/native_gear/gear.json": {
+      "bytes": 11398,
+      "roles": [
+        "gear body/head/mask/cape and palettes"
+      ],
+      "sha256": "b019d863b4ee9420049df700532cc733681e3a13f5efd8d384be3199df5b359d"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/native_human/index.json": {
+      "bytes": 56879,
+      "roles": [
+        "native actor, face and foe routes"
+      ],
+      "sha256": "d10c51608914a438a01d833d00f66e465f6630c91831c34370b8e71a32f7ce38"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/native_tailoring/index.json": {
+      "bytes": 56379,
+      "roles": [
+        "native fitted outfit & headwear routes"
+      ],
+      "sha256": "98c907f2a4cd04337c9803b98e830162be3b1931039bdde98eefb0c559f9483e"
+    },
+    "T:_tools/rpgcobo-tool/project/resource/native_weapons/weapons.json": {
+      "bytes": 21275,
+      "roles": [
+        "item weapon family mapping"
+      ],
+      "sha256": "045c202418f1bc12a4b566a71a38f63b1b6db45714d2913f85b62999fe490fda"
+    },
+    "T:docs/story/02-travelers.md": {
+      "bytes": 30953,
+      "roles": [
+        "Traveler identity or crossover story"
+      ],
+      "sha256": "f38951fcbe2870d5685f9576feba89ed778d5637ebf14b8a46d2fff8b624b055"
+    },
+    "T:docs/story/03-crossroads-and-finale.md": {
+      "bytes": 8541,
+      "roles": [
+        "Traveler identity or crossover story"
+      ],
+      "sha256": "1cb3501334efd517e9f792deb16ef45ced1c2fff572dabc8de845daf8aba0241"
+    },
+    "T:docs/story/04-supporting-cast-and-hireables.md": {
+      "bytes": 14677,
+      "roles": [
+        "Traveler identity or crossover story"
+      ],
+      "sha256": "e9e25e8e4203daac2bf68cf32209b657fe441e14d7e87afb754d4523aec2d8bb"
+    },
+    "T:docs/story/05-chapter-outlines.md": {
+      "bytes": 22560,
+      "roles": [
+        "Traveler identity or crossover story"
+      ],
+      "sha256": "3bb4e27a940e19ba4a41bd125e401d070f00a49eda677abf15e1b85569b71b7c"
+    }
+  },
+  "rig_evidence": {
+    "showdown_live_glb_skins": {
+      "akuro": [
+        65
+      ],
+      "chihaya": [
+        65
+      ],
+      "gendo": [
+        65
+      ],
+      "haruki": [
+        65
+      ],
+      "iuchiban": [
+        65
+      ],
+      "katsuo": [
+        65
+      ],
+      "mitsue": [
+        65
+      ],
+      "natsuko": [
+        65
+      ],
+      "rensei": [
+        65
+      ],
+      "sachiko": [
+        65
+      ],
+      "sayo": [
+        65
+      ],
+      "shizue": [
+        65
+      ],
+      "shogen": [
+        65
+      ],
+      "tamotsu": [
+        65
+      ],
+      "yasurugi": [
+        65
+      ],
+      "yosai": [
+        65
+      ]
+    },
+    "traveler_joint_guide_count": 50,
+    "traveler_sculpt_glb_skin_counts": [
+      [],
+      []
+    ]
+  },
+  "roots": {
+    "S": "Showdown repository root",
+    "T": "Traveler read-only checkout root"
+  },
+  "schema": 1
+}
