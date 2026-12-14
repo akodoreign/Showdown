@@ -6,6 +6,7 @@
 #include "Engine/DamageEvents.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
+#include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
 #include "SDFighterCharacter.h"
@@ -54,8 +55,19 @@ ASDProjectileActor* ASDProjectileActor::SpawnSDProjectile(UWorld* World, const F
 void ASDProjectileActor::BeginPlay()
 {
 	Super::BeginPlay();
-	// Dedicated projectile trail FX wiring deferred until a /Game/FX/NS_Projectile asset exists
-	// (same auto-wire pattern as the hit spark); v1 ships spark-on-hit only.
+
+	// Trail FX auto-wire (same pattern as the hit spark): Frank's looping ribbon at
+	// /Game/FX/NS_Projectile. The component is a subobject of this actor, so the
+	// effect lifetime follows the projectile exactly — expiry/destroy takes it down.
+	CachedTrail = Cast<UNiagaraSystem>(FSoftObjectPath(TEXT("/Game/FX/NS_Projectile.NS_Projectile")).TryLoad());
+	if (CachedTrail)
+	{
+		TrailComponent = NewObject<UNiagaraComponent>(this, TEXT("ProjectileTrail"));
+		TrailComponent->SetAsset(CachedTrail);
+		TrailComponent->SetupAttachment(RootComponent);
+		TrailComponent->RegisterComponent();
+		TrailComponent->SetAutoActivate(true); // continuous emitter for the whole flight
+	}
 }
 
 void ASDProjectileActor::Tick(float DeltaSeconds)

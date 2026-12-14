@@ -8,6 +8,7 @@
 
 class USphereComponent;
 class UNiagaraSystem;
+class UNiagaraComponent;
 class ASDFighterCharacter;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FSDProjectileHitSignature, ASDFighterCharacter*, Target, FVector, ImpactPoint);
@@ -125,6 +126,14 @@ private:
 	/** Lazy-cached melee-spark asset (/Game/FX/NS_HitSpark) — no-op while the file is absent. */
 	UPROPERTY()
 	TObjectPtr<UNiagaraSystem> CachedHitSpark;
+
+	/** Looping trail FX (auto-wired from /Game/FX/NS_Projectile when present). */
+	UPROPERTY()
+	TObjectPtr<UNiagaraSystem> CachedTrail;
+
+	/** Trail component — subobject of this actor, so its lifetime follows the projectile. */
+	UPROPERTY()
+	TObjectPtr<UNiagaraComponent> TrailComponent;
 
 	void Expire();
 };
