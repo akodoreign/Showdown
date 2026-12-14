@@ -54,6 +54,26 @@ private:
 };
 
 /**
+ * P4 roster expansion v2 — HIRUMA NATSUKO (fighter brief §1 row 1, working name "The Sentinel"):
+ * Scout of the Kaiu Wall, Crab clan, yari spear. Mid-range zoner/poker; signature is the
+ * THROWN SPEAR THAT RETURNS — rides the projectile framework's bProjectileRecalls path
+ * (outbound half-lifetime, then steers home at the thrower, dissipates on catch).
+ * Identity record retained per user decision 2026-12-15 (fighter-identities.md #1; sex F is
+ * source-recorded, not inferred). Placeholder rig: Manny mesh + ABP_Manny DefaultSlot until
+ * the MetaHuman pass; yari prop + authored strike anims are the owed asset work.
+ */
+UCLASS()
+class SHOWDOWN_API ASDHirumaNatsukoFighter : public ASDFighterCharacter
+{
+	GENERATED_BODY()
+
+public:
+	ASDHirumaNatsukoFighter();
+
+	virtual void BeginPlay() override;
+};
+
+/**
  * P4 roster expansion v1 — TOGASHI YOSAI (fighter brief §2.3, landed under the working
  * name "Inksworn"; internal move-key/asset names keep it until the kit-authoring pass).
  * Tattooed Monk of the Dragon: close-range risk/reward brawler, first fighter to force

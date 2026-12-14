@@ -272,3 +272,67 @@ void ASDTogashiYosaiFighter::BeginPlay()
 		}
 	}
 }
+
+ASDHirumaNatsukoFighter::ASDHirumaNatsukoFighter()
+{
+	// Placeholder rig until the MetaHuman pass (Manny mesh + ABP_Manny DefaultSlot path).
+	static ConstructorHelpers::FObjectFinder<USkeletalMesh> NatsukoMesh(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Meshes/SKM_Manny.SKM_Manny"));
+	if (NatsukoMesh.Object)
+	{
+		GetMesh()->SetSkeletalMesh(NatsukoMesh.Object);
+	}
+	static ConstructorHelpers::FClassFinder<UAnimInstance> NatsukoAnimBP(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Animations/ABP_Manny.ABP_Manny_C"));
+	if (NatsukoAnimBP.Class)
+	{
+		GetMesh()->SetAnimInstanceClass(NatsukoAnimBP.Class);
+	}
+
+	// Scout tuning: quick hands for pokes; her old-game walk advantage (2.6) maps to a
+	// future movement-tuning pass — recovery here marks the fast attack cadence.
+	MaxHealth = 100.f;
+	LightRecoverySeconds = 0.32f;
+	HeavyRecoverySeconds = 0.6f;
+
+	// Retained identity record — verbatim from js/roster.js entry 'natsuko' + js/body-scale.js
+	// (user decision 2026-12-15). Authoritative table: unreal/docs/fighter-identities.md #1.
+	Identity.DisplayName = TEXT("Hiruma Natsuko");
+	Identity.Title = TEXT("Scout of the Kaiu Wall");
+	Identity.ClanName = TEXT("Crab");
+	Identity.WeaponClass = TEXT("yari");
+	Identity.HeightMeters = 1.9050f; // canonical standing height (js/body-scale.js)
+	Identity.ScaleFactor = 0.95f;    // old roster pose scale (reference only)
+	Identity.BuildScale = 0.95f;     // slender build — future morph/proportion pass input
+	Identity.Sex = TEXT("F");        // source-recorded (dialogue bust art), not inferred
+	ApplyIdentityScale();            // 1.9050 / 1.78 ≈ 1.070 uniform scale
+
+	// Data-driven move keys (/Game/DataMoves descriptors — authored by probe 19). Her throw
+	// is the signature RETURNING SPEAR: projectile type with bProjectileRecalls = true.
+	LightMoveName = TEXT("NatsukoQuickThrust");
+	HeavyMoveName = TEXT("NatsukoSweepingArc");
+	ThrowMoveName = TEXT("NatsukoThrownSpear");
+}
+
+void ASDHirumaNatsukoFighter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Data-driven move assets (P5 framework); keybind handlers fall back to direct
+	// component calls when a descriptor is missing, so a lost asset never mutes her.
+	if (CombatComponent && CombatComponent->Moves.Num() == 0)
+	{
+		static const TCHAR* const MovePaths[] = {
+			TEXT("/Game/DataMoves/DA_NatsukoQuickThrust.DA_NatsukoQuickThrust"),
+			TEXT("/Game/DataMoves/DA_NatsukoSweepingArc.DA_NatsukoSweepingArc"),
+			TEXT("/Game/DataMoves/DA_NatsukoThrownSpear.DA_NatsukoThrownSpear"),
+		};
+		for (const TCHAR* Path : MovePaths)
+		{
+			if (USDMoveDescriptor* Move = Cast<USDMoveDescriptor>(FSoftObjectPath(Path).TryLoad()))
+			{
+				CombatComponent->Moves.Add(Move);
+			}
+		}
+	}
+}
