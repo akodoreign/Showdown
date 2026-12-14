@@ -198,6 +198,38 @@ bool ASDFighterCharacter::ApplyTestDamage(float DamageAmount, FVector PushDirect
 	return TakeDamage(DamageAmount, Event, nullptr, this) > 0.f;
 }
 
+float ASDFighterCharacter::ApplyMoveCost(float Cost)
+{
+	if (Cost <= 0.f || CombatState == ESDCombatState::KO)
+	{
+		return 0.f;
+	}
+
+	// Floor: self-cost is risk/reward, not suicide — never KO your own fighter.
+	// The dojo floor (if training rules are active) can only raise it.
+	float HealthFloor = 1.f;
+	if (ASDShowdownGameMode* GM = GetWorld()->GetAuthGameMode<ASDShowdownGameMode>())
+	{
+		if (const USDMatchRules* Rules = GM->GetMatchRules())
+		{
+			if (Rules->bTrainingMode)
+			{
+				HealthFloor = FMath::Max(HealthFloor, Rules->TrainingFloorHealth);
+			}
+		}
+	}
+
+	const float Before = Health;
+	Health = FMath::Max(HealthFloor, Health - Cost);
+	const float Applied = Before - Health;
+	if (Applied > 0.f)
+	{
+		// HUD/UI feedback only — deliberately no OnDamagedBP / stagger / KO path.
+		OnHealthChanged.Broadcast(Health, Applied);
+	}
+	return Applied;
+}
+
 bool ASDFighterCharacter::CanAct() const
 {
 	return CombatState == ESDCombatState::Idle || CombatState == ESDCombatState::Move;

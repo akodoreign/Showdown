@@ -48,6 +48,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Showdown|Combat")
 	bool ApplyTestDamage(float DamageAmount, FVector PushDirection);
 
+	/** Self-inflicted move cost (breath-technique family): subtracts health WITHOUT hit
+	 *  reaction, block math or KO flow — the risk/reward resource path kept distinct from
+	 *  TakeDamage. Never drops below 1 HP (self-cost cannot end a round) and respects the
+	 *  training floor when dojo rules are active. Returns the cost actually applied. */
+	UFUNCTION(BlueprintCallable, Category = "Showdown|Combat")
+	float ApplyMoveCost(float Cost);
+
 	UFUNCTION(BlueprintPure, Category = "Showdown|Combat")
 	ESDCombatState GetCombatState() const { return CombatState; }
 
