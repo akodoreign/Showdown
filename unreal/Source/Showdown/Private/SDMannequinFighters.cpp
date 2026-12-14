@@ -854,3 +854,68 @@ void ASDIdeTamotsuFighter::BeginPlay()
 		}
 	}
 }
+
+
+ASDSayoFighter::ASDSayoFighter()
+{
+	// Placeholder rig until the MetaHuman pass (Manny mesh + ABP_Manny DefaultSlot path).
+	static ConstructorHelpers::FObjectFinder<USkeletalMesh> SayoMesh(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Meshes/SKM_Manny.SKM_Manny"));
+	if (SayoMesh.Object)
+	{
+		GetMesh()->SetSkeletalMesh(SayoMesh.Object);
+	}
+	static ConstructorHelpers::FClassFinder<UAnimInstance> SayoAnimBP(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Animations/ABP_Manny.ABP_Manny_C"));
+	if (SayoAnimBP.Class)
+	{
+		GetMesh()->SetAnimInstanceClass(SayoAnimBP.Class);
+	}
+
+	// Attrition tuning: measured mid cadence — the river outlasts you.
+	MaxHealth = 98.f;
+	LightRecoverySeconds = 0.36f;
+	HeavyRecoverySeconds = 0.62f;
+
+	// Retained identity record — verbatim from js/roster.js entry 'sayo' + js/body-scale.js
+	// (user decision 2026-12-15). Authoritative table: unreal/docs/fighter-identities.md row 8.
+	Identity.DisplayName = TEXT("Sayo");
+	Identity.Title = TEXT("Wave-Woman Herbalist");
+	Identity.ClanName = TEXT("Ronin");
+	Identity.WeaponClass = TEXT("katana");
+	Identity.HeightMeters = 1.6256f; // canonical standing height (js/body-scale.js) — shortest on roster
+	Identity.ScaleFactor = 0.9f;     // old roster pose scale (reference only)
+	Identity.BuildScale = 0.85f;     // slight frame — future morph pass input
+	Identity.Sex = TEXT("F");        // source-recorded (dialogue bust art), not inferred
+	ApplyIdentityScale();            // 1.6256 / 1.78 ≈ 0.9133 uniform scale
+
+	// Data-driven move keys (/Game/DataMoves descriptors — authored by probe 28). Special key
+	// carries the Bitter Root poison lob; Field Dressing heal + true counter are later
+	// increments per brief §1 row 8.
+	LightMoveName = TEXT("SayoWindCut");
+	HeavyMoveName = TEXT("SayoWolfBite");
+	ThrowMoveName = TEXT("SayoBitterRoot");
+}
+
+void ASDSayoFighter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Data-driven move assets (P5 framework); keybind handlers fall back to direct
+	// component calls when a descriptor is missing, so a lost asset never mutes her.
+	if (CombatComponent && CombatComponent->Moves.Num() == 0)
+	{
+		static const TCHAR* const MovePaths[] = {
+			TEXT("/Game/DataMoves/DA_SayoWindCut.DA_SayoWindCut"),
+			TEXT("/Game/DataMoves/DA_SayoWolfBite.DA_SayoWolfBite"),
+			TEXT("/Game/DataMoves/DA_SayoBitterRoot.DA_SayoBitterRoot"),
+		};
+		for (const TCHAR* Path : MovePaths)
+		{
+			if (USDMoveDescriptor* Move = Cast<USDMoveDescriptor>(FSoftObjectPath(Path).TryLoad()))
+			{
+				CombatComponent->Moves.Add(Move);
+			}
+		}
+	}
+}

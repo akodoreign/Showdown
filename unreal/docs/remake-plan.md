@@ -51,6 +51,22 @@ Full-remake roadmap. Ground rules (README): inspiration only, no copying, Unreal
 - [ ] First 3 fighters fully built: mesh, materials, in-engine authored moveset animation (4 specials + super each is P5 work; base kit now)
 **Acceptance:** 3 distinct fighters selectable in a select screen stub; all share retarget-compatible skeleton.
 
+## Roster Ledger
+
+Compact composition status — one line per fighter; full details live in each class's doc comment. The long P5 bullet above stays frozen for composition notes from here; new fighters append ONLY here.
+
+1. **Togashi Yosai** — Dragon, fists brawler + Breath self-cost technique — probes 16/17 green
+2. **Hiruma Natsuko** — Crab, yari + returning-spear special (recall state machine headless-proven) — probe 19 green
+3. **Kakita Rensei** — Crane, katana iai + passive focus stacks — probes 20/21 green
+4. **Kitsuki Gendo** — Dragon, bo+jitte, on-hit Deduce → flurry scaling — probes 22/23 green
+5. **Isawa Haruki** — Phoenix, bo zoner, FireBolt projectile; **sex NAME_None ⚠ awaiting user confirmation** — probe 24 green
+6. **Akodo Shizue** ("The Marshal") — Lion, katana charge kit, longest lunge on roster — probe 25 green
+7. **Shosuro Mitsue** ("The Masque") — Scorpion, tanto trickster + shuriken special — probe 26 green
+8. **Ide Tamotsu** ("The Envoy") — Unicorn, yumi, first full-projectile kit — probe 27 green
+9. **Sayo** ("The Rootwasher") — Ronin, improvised katana attrition + BitterRoot poison lob — probe 28 green (queued: Field Dressing heal, true counter, poison stacking)
+10. *(Bulwark — row 10 wall veteran tetsubo: next)*
+Rows 11–15 are the boss tier — remade later as story-mode cast per brief; deferred to P5/P6.
+
 ## P5 — Movesets, Tournament & AI
 - [x] Projectile framework groundwork (landed early, P4): `ASDProjectileActor` — descriptor-driven spawn (`FSDProjectileSpawnDesc`: speed/damage/lifetime/max-hits/pierce/arc-gravity/radius), headless-drivable `AdvanceProjectile()` step, overlap hit detection on the Pawn channel with owner ignore-list, KO-target skip, spark FX auto-wire (`/Game/FX/NS_HitSpark`) + looping trail auto-wire (`/Game/FX/NS_Projectile`, Frank `e52b480`; component subobject so effect lifetime rides the projectile). Headless-verified: exact motion math, lifetime expiry, capsule hit + owner-ignore behavior. **Ordinary projectile path now gameplay-verified**: Frank's independent SD_Arena PIE QA on `15afeb6` — real spawn-API projectiles dealt exactly 7 damage (100→93 HP) ending on impact at 0.67 s; a missed shot expired at its configured 1.80 s with no damage; world-space ribbon trails rendered per projectile and cleaned up post-destruction (capture clear +0.28 s). Remaining gameplay verification: input binding, recall catch (Natsuko's spear), hit-spark visual in play, and melee/breath/scaled-resource damage application. P5 DataAssets populate the descriptor.
 - [~] Move framework — **v1 scaffold landed**: `USDMoveDescriptor` DataAsset (name, type Melee/Projectile, damage, per-move cooldown, projectile fields, `CommitClip` hook for authored strike anims) consumed by `USDCombatComponent::PerformMoveByName` with independent per-move cooldowns; headless-probe verified (in-memory descriptor → projectile spawns with exact asset values). **First content assets authored + consumed**: `DA_QuinnLightSwing` / `DA_QuinnThrow` under `/Game/DataMoves/` (disk-verified .uassets); Quinn's `BeginPlay` loads them into `Moves` and his brain executes via `PerformMoveByName` with direct-call fallbacks if an asset goes missing. **Manny parity landed**: per-character move keys (`LightMoveName`/`HeavyMoveName`/`ThrowMoveName`, EditDefaultsOnly+BlueprintReadOnly on `ASDFighterCharacter`) resolved data-first by the J/K/U-LB keybind handlers and Quinn's AI alike, with direct-call fallbacks; `DA_MannyLightSwing` / `DA_MannyHeavySwing` / `DA_MannyThrow` authored (mirror component tunables 8/0.35/140 · 16/0.7/240 · 40/900/1.5/15/60) and probe-verified end-to-end (constructor defaults on both fighters, heavy executes with per-move cooldown gating, throw in flight at asset speed 900). Still open: frame-accurate startup/active/recovery phases, per-move hitbox shapes/pushback, roster-wide move authoring

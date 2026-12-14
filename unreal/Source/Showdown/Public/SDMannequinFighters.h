@@ -277,3 +277,24 @@ public:
 
 	virtual void BeginPlay() override;
 };
+
+/**
+ * P4 roster expansion v9 — SAYO (fighter brief §1 row 8, working name "The Rootwasher"):
+ * Wave-Woman Herbalist, Ronin, improvised katana. Attrition/counter role; riverside
+ * herbalist-ronin whose signature is poison pouches + self-remedy. v1 lands the attrition kit
+ * on proven paths — wind-rush cut, counter-flavored heavy bite, and the Bitter Root poison lob
+ * projectile special; Field Dressing heal, the true Wolf's Bite counter and poison stacking are
+ * later increments. Katana rides the master-katana shared asset direction (improvised tier).
+ * Identity retained per user decision 2026-12-15 (fighter-identities.md row 8; sex F
+ * source-recorded). Placeholder rig: Manny mesh + ABP_Manny DefaultSlot.
+ */
+UCLASS()
+class SHOWDOWN_API ASDSayoFighter : public ASDFighterCharacter
+{
+	GENERATED_BODY()
+
+public:
+	ASDSayoFighter();
+
+	virtual void BeginPlay() override;
+};
