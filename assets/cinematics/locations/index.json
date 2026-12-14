@@ -1,0 +1,502 @@
+{
+  "renderer": "atmosphere",
+  "renderer_sha256": "36f1e2c5cc7bd1f589a89ce34f9b55d7fe84b8b48fac7259b7a91544a2a9b12f",
+  "shots": [
+    {
+      "name": "est_ryoko_rooftops",
+      "path": "assets/cinematics/locations/est_ryoko_rooftops.mp4",
+      "source": "art/wan/locations/plates/est_ryoko_rooftops.png",
+      "source_sha256": "4e6d814905d2f5df486df0fb7e856cbb35624c40248c3a8fe63fa0884b4234f9",
+      "sha256": "f51876014780cc434543693451220137025f3bda10d66ab5dd629c1dc36882a7",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.032248,
+        "peak": 0.099645,
+        "tail": 0.086397,
+        "wrap": 0.311238
+      }
+    },
+    {
+      "name": "est_iuchiban_tomb",
+      "path": "assets/cinematics/locations/est_iuchiban_tomb.mp4",
+      "source": "art/wan/locations/plates/est_iuchiban_tomb.png",
+      "source_sha256": "c5cc4fcca3cbf73820a29714b660becfecdbe8d35a515954f38b2973305de26c",
+      "sha256": "3d2a38799e7f784a9ce0bdd99b8f9ebd58dd09bd0b1705458e0fa062dfdbee41",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.009224,
+        "peak": 0.096207,
+        "tail": 0.020874,
+        "wrap": 0.167
+      }
+    },
+    {
+      "name": "est_kaiu_wall",
+      "path": "assets/cinematics/locations/est_kaiu_wall.mp4",
+      "source": "art/wan/locations/plates/est_kaiu_wall.png",
+      "source_sha256": "115aca0e282974326b4078cbfbc499de8f5f969bf40986e1bdfbc8ec9596a41b",
+      "sha256": "fe1adc2871cf277461898aa470151a11cfc7b8da7b4f92546cb5830e8cf91c40",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.069538,
+        "peak": 0.115768,
+        "tail": 0.086233,
+        "wrap": 0.21871
+      }
+    },
+    {
+      "name": "est_kaiu_barracks",
+      "path": "assets/cinematics/locations/est_kaiu_barracks.mp4",
+      "source": "art/wan/locations/plates/est_kaiu_barracks.png",
+      "source_sha256": "62022e8deab295568016aee3cbb7468506e6c99e6b075e26107e31669cadb692",
+      "sha256": "b0c5be2752bd857cd63898bc3c151b6a3527b48883dc9d86733cc557fbe2be54",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.00146,
+        "peak": 0.73058,
+        "tail": 0.018894,
+        "wrap": 0.71255
+      }
+    },
+    {
+      "name": "est_kaiu_sake_cellar",
+      "path": "assets/cinematics/locations/est_kaiu_sake_cellar.mp4",
+      "source": "art/wan/locations/plates/est_kaiu_sake_cellar.png",
+      "source_sha256": "72dc9947fa6859dddab6c4dd23ad32d4b1807380810db79512f13eb24b2c784a",
+      "sha256": "60f288566f353e32f4756b6fc0305b8868e1167dd6233e4b5229c3de17c40c2e",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.281521,
+        "peak": 0.572609,
+        "tail": 0.238362,
+        "wrap": 0.712685
+      }
+    },
+    {
+      "name": "est_kaiu_road",
+      "path": "assets/cinematics/locations/est_kaiu_road.mp4",
+      "source": "art/wan/locations/plates/est_kaiu_road.png",
+      "source_sha256": "763c63ee86a2cebe1da607e67a1e1bf37ca27f051e9e89b84372ddb8d94c9c58",
+      "sha256": "9d9d8a567cc8d44c9f4062f4e5f1733172b971213c8266f93dc0e6cd4f190fbc",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.001222,
+        "peak": 0.615422,
+        "tail": 0.013525,
+        "wrap": 0.722551
+      }
+    },
+    {
+      "name": "est_kakita_dojo",
+      "path": "assets/cinematics/locations/est_kakita_dojo.mp4",
+      "source": "art/wan/locations/plates/est_kakita_dojo.png",
+      "source_sha256": "9f44ef9c2cea948505137151954635c372fb8c3ee21efbad8265163413ce01b3",
+      "sha256": "a25c6f82b0187d77081f0cee4e16444d6d362b42cc8cf0d27323cfb3dc3dc92e",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.253977,
+        "peak": 0.363384,
+        "tail": 0.251501,
+        "wrap": 0.424754
+      }
+    },
+    {
+      "name": "est_kakita_academy_exterior",
+      "path": "assets/cinematics/locations/est_kakita_academy_exterior.mp4",
+      "source": "art/wan/locations/plates/est_kakita_academy_exterior.png",
+      "source_sha256": "cc618d1c588b85e3d23ec706e8bc5cfefc88f01a1426cfe78564c42da52b75e0",
+      "sha256": "1e1843254837a7195f11b42865df2495524896b3b38d6fa65de66a59ed628efc",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.26821,
+        "peak": 0.307467,
+        "tail": 0.260357,
+        "wrap": 0.38831
+      }
+    },
+    {
+      "name": "est_magistrate_office",
+      "path": "assets/cinematics/locations/est_magistrate_office.mp4",
+      "source": "art/wan/locations/plates/est_magistrate_office.png",
+      "source_sha256": "e9b776b978e11cd6c767834034ae5a3f11654d87d3e0c925ef128278b68c7e05",
+      "sha256": "c8dadb89790742b8bbe044508407ee26dd4c70c75e7a7e4d2dd8a786a7e3337e",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.001382,
+        "peak": 0.580331,
+        "tail": 0.040894,
+        "wrap": 0.700284
+      }
+    },
+    {
+      "name": "est_magistrates_court",
+      "path": "assets/cinematics/locations/est_magistrates_court.mp4",
+      "source": "art/wan/locations/plates/est_magistrates_court.png",
+      "source_sha256": "abf7937e72b4c208b10efccd8b9696b33a62958264459763fe1e06cab7f4d2d4",
+      "sha256": "2dd0bc04e8102e322d8a8e4467e324407b5a735a80c8c9f2402e344804014093",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.002323,
+        "peak": 0.783412,
+        "tail": 0.015106,
+        "wrap": 0.705027
+      }
+    },
+    {
+      "name": "est_lion_war_tent",
+      "path": "assets/cinematics/locations/est_lion_war_tent.mp4",
+      "source": "art/wan/locations/plates/est_lion_war_tent.png",
+      "source_sha256": "13d07344dc7cbab7ea4d5af279921137b885797bcead8bc06029145a4ae8cac1",
+      "sha256": "b3650b37fdd835d35b3280f62c3049657f94b8354ab655903de0f99d05dbc327",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.025508,
+        "peak": 0.033034,
+        "tail": 0.026467,
+        "wrap": 0.037688
+      }
+    },
+    {
+      "name": "est_lion_province",
+      "path": "assets/cinematics/locations/est_lion_province.mp4",
+      "source": "art/wan/locations/plates/est_lion_province.png",
+      "source_sha256": "60fde888ef7c4b83d04c6951d608a0857722dbb131954aa5aa243aec99bfd5ee",
+      "sha256": "15bacba2a2b5a6c3c3522fd80e571a4e6a09e37c0de25f9d41c7b503e1982fcb",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.227339,
+        "peak": 0.286106,
+        "tail": 0.271893,
+        "wrap": 0.370185
+      }
+    },
+    {
+      "name": "est_phoenix_shrine",
+      "path": "assets/cinematics/locations/est_phoenix_shrine.mp4",
+      "source": "art/wan/locations/plates/est_phoenix_shrine.png",
+      "source_sha256": "a628a877094038828d23c4be3526c6020a10ee00129b996d05ecdea10448bb24",
+      "sha256": "8500c322f2cd079df32efd0d175d9a6249546cd784ccf2ae848377bce0dcb9b3",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.600788,
+        "peak": 0.75645,
+        "tail": 0.312214,
+        "wrap": 0.901214
+      }
+    },
+    {
+      "name": "est_ryoko_teahouse",
+      "path": "assets/cinematics/locations/est_ryoko_teahouse.mp4",
+      "source": "art/wan/locations/plates/est_ryoko_teahouse.png",
+      "source_sha256": "31d737d3731e3be34928a59df1c9725995ca34266961fb0802dc8b86cd85d7df",
+      "sha256": "83cb659d1d82ed7f3cc466a7f8e87411bb85f8a86c3a9b91e1532811643506a9",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.279864,
+        "peak": 0.481493,
+        "tail": 0.187854,
+        "wrap": 0.580511
+      }
+    },
+    {
+      "name": "est_unicorn_caravan",
+      "path": "assets/cinematics/locations/est_unicorn_caravan.mp4",
+      "source": "art/wan/locations/plates/est_unicorn_caravan.png",
+      "source_sha256": "99627ce8fd1eaa339941dc02644433640958e452effefcd5e99d39ccf10acea2",
+      "sha256": "680ed2aa4ff2956b934f63178b075d6848d3c5df7cc8baad23ec60549163a85d",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.151728,
+        "peak": 0.212154,
+        "tail": 0.157573,
+        "wrap": 0.305661
+      }
+    },
+    {
+      "name": "est_fishing_village",
+      "path": "assets/cinematics/locations/est_fishing_village.mp4",
+      "source": "art/wan/locations/plates/est_fishing_village.png",
+      "source_sha256": "3aa281892dead493e832faedd8ac86107b7ad1813758e001518d4df3e0ecb765",
+      "sha256": "c656e7ee9d5d7d06b924307bf5484373d6efdc040370c133e4a02dadbe4ae566",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.334824,
+        "peak": 0.463147,
+        "tail": 0.443863,
+        "wrap": 0.657343
+      }
+    },
+    {
+      "name": "est_fishing_dock",
+      "path": "assets/cinematics/locations/est_fishing_dock.mp4",
+      "source": "art/wan/locations/plates/est_fishing_dock.png",
+      "source_sha256": "046bc2e53fb3fdd5cc904be5bf563b3a7bd86661ad4ac189dfc0da50515c0a1f",
+      "sha256": "5236d2bc7e97dc103b8a1395ae75713b72ae41dca6c719923b00294712aec1eb",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.347046,
+        "peak": 0.473132,
+        "tail": 0.439535,
+        "wrap": 0.609793
+      }
+    },
+    {
+      "name": "est_togashi_mountain_path",
+      "path": "assets/cinematics/locations/est_togashi_mountain_path.mp4",
+      "source": "art/wan/locations/plates/est_togashi_mountain_path.png",
+      "source_sha256": "2059fbd3652ab2bf1481467e157c98f20b645099c49c73174c23063b8d575062",
+      "sha256": "99371bc18367d97358e954656bec20f140a07f35c118eda3945e554c0ee8e613",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.190313,
+        "peak": 0.262987,
+        "tail": 0.19683,
+        "wrap": 0.400072
+      }
+    },
+    {
+      "name": "est_tournament_arena",
+      "path": "assets/cinematics/locations/est_tournament_arena.mp4",
+      "source": "art/wan/locations/plates/est_tournament_arena.png",
+      "source_sha256": "762182345d22070a888328e9a84948afec2b6c0094bfa46a8bcb2db43e0f0003",
+      "sha256": "94752f79466a5dc36eefc304981c1207ee4beb37c458e06b944914754ac89921",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.192623,
+        "peak": 0.409854,
+        "tail": 0.182112,
+        "wrap": 0.471167
+      }
+    },
+    {
+      "name": "est_arena_steps",
+      "path": "assets/cinematics/locations/est_arena_steps.mp4",
+      "source": "art/wan/locations/plates/est_arena_steps.png",
+      "source_sha256": "b03a0f79413c7e6e357255d7b142b07882aa89813a4e1e81cd8164ac59ad8295",
+      "sha256": "e15f181a0e0f77807cfdce7912c2c17a943e4b55c111d4b42e0f31e1e650f8a0",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.279683,
+        "peak": 0.522283,
+        "tail": 0.255999,
+        "wrap": 0.64572
+      }
+    },
+    {
+      "name": "est_arena_gate",
+      "path": "assets/cinematics/locations/est_arena_gate.mp4",
+      "source": "art/wan/locations/plates/est_arena_gate.png",
+      "source_sha256": "c468d131be02486a18d712720293af8ab34240326012c6143826ca065730a9db",
+      "sha256": "4d3b42dc8b10d9ad17904b75897fb4b00e69be599cdf74480c0604b87fbd9cbb",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.276409,
+        "peak": 0.55193,
+        "tail": 0.237939,
+        "wrap": 0.670317
+      }
+    },
+    {
+      "name": "est_arena_under_stands",
+      "path": "assets/cinematics/locations/est_arena_under_stands.mp4",
+      "source": "art/wan/locations/plates/est_arena_under_stands.png",
+      "source_sha256": "4acfbdd3e707fb7436b19565fe40bad0a219c3ae3bbf62aeef7f2803deed694d",
+      "sha256": "5b115ad523fcf3a67742d92db0fb15edbd863dedae55ee8542756429ed7aa2f2",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.156157,
+        "peak": 0.308917,
+        "tail": 0.101017,
+        "wrap": 0.451183
+      }
+    },
+    {
+      "name": "est_tournament_guest_room",
+      "path": "assets/cinematics/locations/est_tournament_guest_room.mp4",
+      "source": "art/wan/locations/plates/est_tournament_guest_room.png",
+      "source_sha256": "1b52226da94a711bf6400f6b31a82d6902de354cac46c7aa4d474f97638da353",
+      "sha256": "52d09a093ededfa2cb483f238f309c8ecf708336be6193860b67f14b48999826",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.546572,
+        "peak": 0.830327,
+        "tail": 0.326489,
+        "wrap": 0.859487
+      }
+    },
+    {
+      "name": "est_tournament_lodging_door",
+      "path": "assets/cinematics/locations/est_tournament_lodging_door.mp4",
+      "source": "art/wan/locations/plates/est_tournament_lodging_door.png",
+      "source_sha256": "93840dce1608c5f5b7dad193ad28cfb3f1e4d4725ebc89ff030e49e6b1dd890d",
+      "sha256": "ce287d01dfe874341f0da1b2cb9e57c920b9a1dbf9a5a0b79eceb693586a1d75",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.57135,
+        "peak": 0.709223,
+        "tail": 0.367881,
+        "wrap": 0.900121
+      }
+    },
+    {
+      "name": "est_mask_cellar",
+      "path": "assets/cinematics/locations/est_mask_cellar.mp4",
+      "source": "art/wan/locations/plates/est_mask_cellar.png",
+      "source_sha256": "abce6e6bb0a420adeb60cd74119dd8389fca3d8c746563be3cf80e4d2c7adf7e",
+      "sha256": "267550c11d1fbbcceabee2d2c41a3c666ca54ed5988643719d50f35fcdc86ea3",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.769221,
+        "peak": 1.014458,
+        "tail": 0.524311,
+        "wrap": 0.959162
+      }
+    },
+    {
+      "name": "est_ryoko_market",
+      "path": "assets/cinematics/locations/est_ryoko_market.mp4",
+      "source": "art/wan/locations/plates/est_ryoko_market.png",
+      "source_sha256": "2e5c6498ad418c6de686cebe5b32c0ec0ac6ff1bccf25ff1be624e6be72c43d4",
+      "sha256": "0e7bd417bc84c5ec39efba070d9fa4a71bd3f8efe728279d413ea581f343ec4e",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.001265,
+        "peak": 0.811499,
+        "tail": 0.015268,
+        "wrap": 0.710164
+      }
+    },
+    {
+      "name": "est_hall_of_mirrors",
+      "path": "assets/cinematics/locations/est_hall_of_mirrors.mp4",
+      "source": "art/wan/locations/plates/est_hall_of_mirrors.png",
+      "source_sha256": "09b930939a74203163340c2755c0feaf04cf4eb511ca92847cb0e84d99aed2a0",
+      "sha256": "bed291dd81fb6c13873b83ea59b9c1f6301eb17cfac0f253b593509a55aba993",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.005981,
+        "peak": 0.223772,
+        "tail": 0.032775,
+        "wrap": 0.090251
+      }
+    },
+    {
+      "name": "est_road_north",
+      "path": "assets/cinematics/locations/est_road_north.mp4",
+      "source": "art/wan/locations/plates/est_road_north.png",
+      "source_sha256": "884d76f26212320a6b5b466b7ae778f588275156cb8b782ef5def7be26448c5f",
+      "sha256": "750096e494af1025b097026f7b7206d78b1b91bfa27cf7843bc3979a618d661a",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.002006,
+        "peak": 0.568905,
+        "tail": 0.012153,
+        "wrap": 0.702403
+      }
+    },
+    {
+      "name": "est_dragon_mountains_dusk",
+      "path": "assets/cinematics/locations/est_dragon_mountains_dusk.mp4",
+      "source": "art/wan/locations/plates/est_dragon_mountains_dusk.png",
+      "source_sha256": "0ecea9b35abca9073067a1a7ca84c6749b8a1bb6b3bd1129e5bbdc69b6ae7913",
+      "sha256": "7f77f8ce8d875072855a2e5155202b6dd6ecc396e371a0cff4e858f74efb5fa3",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.134413,
+        "peak": 0.230155,
+        "tail": 0.191549,
+        "wrap": 0.473441
+      }
+    },
+    {
+      "name": "est_khadi_ritual_chamber",
+      "path": "assets/cinematics/locations/est_khadi_ritual_chamber.mp4",
+      "source": "art/wan/locations/plates/est_khadi_ritual_chamber.png",
+      "source_sha256": "404167446aab3bb7229ca7f02e654715634a05bdc1d561462e435a8dc098ecad",
+      "sha256": "47c7f0d16e4f4b9cbbfdd9ae3653527db6d52ff2b68a2cd0e680049aa4509745",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.010278,
+        "peak": 0.566956,
+        "tail": 0.139636,
+        "wrap": 0.753733
+      }
+    },
+    {
+      "name": "est_tamoris_furnace",
+      "path": "assets/cinematics/locations/est_tamoris_furnace.mp4",
+      "source": "art/wan/locations/plates/est_tamoris_furnace.png",
+      "source_sha256": "9cf65eba2eac0abb83553169ffaf772ca9313d6b9de8bc3b4fbf8a4915e68b69",
+      "sha256": "bee08d1065aeb3f7a40a7e12abdbe1bc5c49b673835bb8f6956424cb1cf6888f",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.006414,
+        "peak": 0.104785,
+        "tail": 0.025183,
+        "wrap": 0.247895
+      }
+    }
+  ]
+}

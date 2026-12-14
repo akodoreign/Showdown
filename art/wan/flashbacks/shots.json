@@ -1,0 +1,68 @@
+[
+  {
+    "name": "lore_sealed_tomb",
+    "image": "art/wan/flashbacks/plates/lore_sealed_tomb.png",
+    "width": 1280,
+    "height": 704,
+    "length": 97,
+    "seed": 721115,
+    "prompt": "Painterly feudal Japan. Push slowly between the two still sentries toward the sealed door. The light on its threshold dwindles; hold on the dark seal.",
+    "negative": "shortcut, text, subtitles, watermark, gore, photorealism, flicker, jitter, jump cut, deformed face, new people, duplicate limbs, extra masks appearing, melting props, unstable architecture",
+    "steps": 20
+  },
+  {
+    "name": "lore_iron_heartbeat",
+    "image": "art/wan/flashbacks/plates/lore_iron_heartbeat.png",
+    "width": 1280,
+    "height": 704,
+    "length": 97,
+    "seed": 721203,
+    "prompt": "Painterly feudal Japan. Lock the camera. A single red heartbeat travels the seam of the closed box and subsides to darkness. Keep the latch still.",
+    "negative": "shortcut, text, subtitles, watermark, gore, photorealism, flicker, jitter, jump cut, deformed face, new people, duplicate limbs, extra masks appearing, melting props, unstable architecture",
+    "steps": 20
+  },
+  {
+    "name": "lore_faceless_queue",
+    "image": "art/wan/flashbacks/plates/lore_faceless_queue.png",
+    "width": 1280,
+    "height": 704,
+    "length": 97,
+    "seed": 721319,
+    "prompt": "Painterly feudal Japan. Track slowly past the line from the distant entrant to the near one. A narrow bar of shadow passes over each lacquer face. End on the nearest unblinking eyes.",
+    "negative": "shortcut, text, subtitles, watermark, gore, photorealism, flicker, jitter, jump cut, deformed face, new people, duplicate limbs, extra masks appearing, melting props, unstable architecture",
+    "steps": 20
+  },
+  {
+    "name": "lore_masks_take_flight",
+    "image": "art/wan/flashbacks/plates/lore_masks_take_flight.png",
+    "width": 1280,
+    "height": 704,
+    "length": 121,
+    "seed": 721421,
+    "prompt": "Painterly feudal Japan. Hold on the open box as the loose masks lift into one clockwise spiral. Follow the nearest ivory mask up, then ease to a stop before it passes the lens.",
+    "negative": "shortcut, text, subtitles, watermark, gore, photorealism, flicker, jitter, jump cut, deformed face, new people, duplicate limbs, extra masks appearing, melting props, unstable architecture",
+    "steps": 20
+  },
+  {
+    "name": "lore_arena_peels",
+    "image": "art/wan/flashbacks/plates/lore_arena_peels.png",
+    "width": 1280,
+    "height": 704,
+    "length": 121,
+    "seed": 721523,
+    "prompt": "Painterly feudal Japan. Hold the central vanishing point steady. The courtyard surface curls away from the existing fissure in slow lacquer flakes, widening the view into the red tomb. Settle on the doorway.",
+    "negative": "shortcut, text, subtitles, watermark, gore, photorealism, flicker, jitter, jump cut, deformed face, new people, duplicate limbs, extra masks appearing, melting props, unstable architecture",
+    "steps": 20
+  },
+  {
+    "name": "lore_hall_of_mirrors",
+    "image": "art/wan/flashbacks/plates/lore_hall_of_mirrors.png",
+    "width": 1280,
+    "height": 704,
+    "length": 121,
+    "seed": 721617,
+    "prompt": "Painterly feudal Japan. Glide down the middle of the hall. The suspended masks turn one after another to face the lens while the reflected women stay still. Stop before the far doorway.",
+    "negative": "shortcut, text, subtitles, watermark, gore, photorealism, flicker, jitter, jump cut, deformed face, new people, duplicate limbs, extra masks appearing, melting props, unstable architecture",
+    "steps": 20
+  }
+]

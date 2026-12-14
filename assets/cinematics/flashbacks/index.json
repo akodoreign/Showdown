@@ -1,0 +1,102 @@
+{
+  "renderer": "lore_motion",
+  "renderer_sha256": "f36253b06bc864a4e9b4bf704291fb6a71d8c976452adb1f2e8757628468ea41",
+  "shots": [
+    {
+      "name": "lore_sealed_tomb",
+      "path": "assets/cinematics/flashbacks/lore_sealed_tomb.mp4",
+      "source": "art/wan/flashbacks/plates/lore_sealed_tomb.png",
+      "source_sha256": "e9f6622ba6bedceb21207b8fff34fb0292ca270d1208427414440ca1d81781ce",
+      "sha256": "a448583c6d5791a6d7b70a9bd9606ae80c162e0d90cba3512c92fdb8679ff6af",
+      "frames": 97,
+      "fps": 24,
+      "loop": false,
+      "luma_mae": {
+        "head": 0.576469,
+        "peak": 9.339277,
+        "tail": 0.015663,
+        "wrap": 42.416924
+      }
+    },
+    {
+      "name": "lore_iron_heartbeat",
+      "path": "assets/cinematics/flashbacks/lore_iron_heartbeat.mp4",
+      "source": "art/wan/flashbacks/plates/lore_iron_heartbeat.png",
+      "source_sha256": "502aa63848ac3e53897e64aac4be1c79524c1dcedad4b8d26f764c94d6fb9d51",
+      "sha256": "b11001f9965b47fd562df755ddd601e388c5815717a05388b6291571a8e1ee45",
+      "frames": 97,
+      "fps": 24,
+      "loop": false,
+      "luma_mae": {
+        "head": 0.000786,
+        "peak": 0.047136,
+        "tail": 0.000493,
+        "wrap": 0.017649
+      }
+    },
+    {
+      "name": "lore_faceless_queue",
+      "path": "assets/cinematics/flashbacks/lore_faceless_queue.mp4",
+      "source": "art/wan/flashbacks/plates/lore_faceless_queue.png",
+      "source_sha256": "cde4e3143ecbf0a85cde641f8929981f74720771e645d085b0b8a2118499800b",
+      "sha256": "990ca6f20545bf18c8f3383a73af514e9ea61ad5daaf2f9650619250036a5189",
+      "frames": 97,
+      "fps": 24,
+      "loop": false,
+      "luma_mae": {
+        "head": 0.00476,
+        "peak": 23.180563,
+        "tail": 0.016555,
+        "wrap": 30.175422
+      }
+    },
+    {
+      "name": "lore_masks_take_flight",
+      "path": "assets/cinematics/flashbacks/lore_masks_take_flight.mp4",
+      "source": "art/wan/flashbacks/plates/lore_masks_take_flight.png",
+      "source_sha256": "a412555d6397a05761064bb6dc9e0f554f6a1a057547ac10985d12e438a17ec6",
+      "sha256": "aeca87072e17bffcd3e14e5667fbf1ebc1a9fd2351ef0967ed73b41a369c4d4e",
+      "frames": 121,
+      "fps": 24,
+      "loop": false,
+      "luma_mae": {
+        "head": 0.001812,
+        "peak": 3.552989,
+        "tail": 0.038491,
+        "wrap": 23.695893
+      }
+    },
+    {
+      "name": "lore_arena_peels",
+      "path": "assets/cinematics/flashbacks/lore_arena_peels.mp4",
+      "source": "art/wan/flashbacks/plates/lore_arena_peels.png",
+      "source_sha256": "196a5ca427de563fce1718df86d01b602a45e4b6da8ce1da7e4f033eaa632335",
+      "sha256": "7835c7e97f770568f47ba32e4fece37c337fa193a76a3785a2fc5ac27bde4507",
+      "frames": 121,
+      "fps": 24,
+      "loop": false,
+      "luma_mae": {
+        "head": 0.001717,
+        "peak": 2.657053,
+        "tail": 0.010441,
+        "wrap": 36.404924
+      }
+    },
+    {
+      "name": "lore_hall_of_mirrors",
+      "path": "assets/cinematics/flashbacks/lore_hall_of_mirrors.mp4",
+      "source": "art/wan/flashbacks/plates/lore_hall_of_mirrors.png",
+      "source_sha256": "9b508a3eeeb339ce1ace09ac5f0fe9fbf316b35077e634c3d5db6995312fe9bb",
+      "sha256": "c23ef5b17478bf5193804b86c40b0e6f66be713be3d3252cfcfefc79c4227be4",
+      "frames": 121,
+      "fps": 24,
+      "loop": false,
+      "luma_mae": {
+        "head": 0.065283,
+        "peak": 3.904911,
+        "tail": 0.020657,
+        "wrap": 16.547318
+      }
+    }
+  ]
+}

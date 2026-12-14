@@ -1,0 +1,53 @@
+{
+  "sources": {
+    "portal": {
+      "root": "Showdown",
+      "path": "art/backdrops/tomb_of_iuchiban_333.png",
+      "sha256": "24d910b2aadc62dfdbbf6cad1e0cac8e3b59d6e0070908a47cb14938dc64bda7",
+      "size": [
+        2688,
+        1088
+      ]
+    },
+    "left": {
+      "root": "Traveler",
+      "path": "_tools/rpgcobo-tool/project/resource/bust/npc_crab_bushi/neutral.png",
+      "sha256": "c1475eef7b26bc7faef6f8a953f2d36dcd494a38d1cf1100cd836f019a5f0e52",
+      "size": [
+        413,
+        600
+      ]
+    },
+    "right": {
+      "root": "Traveler",
+      "path": "_tools/rpgcobo-tool/project/resource/bust/npc_hida_bushi/neutral.png",
+      "sha256": "2d5c2b99c92ba9bf985e0902adcf7ce8574d68fc5f03738d785fe1c00e387e88",
+      "size": [
+        410,
+        600
+      ]
+    }
+  },
+  "clip_sha256": "26a6b63c13a72cfb94acaf2c04ffb12e30101406f63762948182c3bc0dcebc52",
+  "python": "3.14.9",
+  "pillow": "13.0.0",
+  "ffmpeg": "ffmpeg version n9.0.1-11-ge47273f4d9-20260831 Copyright (c) 2000-2026 the FFmpeg developers",
+  "video": {
+    "codec_name": "h264",
+    "pix_fmt": "yuv420p",
+    "width": 1280,
+    "height": 704,
+    "avg_frame_rate": "24/1",
+    "duration": "4.041667",
+    "time_base": "1/24000",
+    "duration_ts": 97000,
+    "nb_read_frames": "97"
+  },
+  "constant_sample_duration_ticks": 1000,
+  "audio_streams": 0,
+  "worst_composite_rgb_mae": 2.6165,
+  "worst_clean_paint_rgb_mae": 2.9258,
+  "max_contour_error_px": 4,
+  "first_no_strong_decoded_contours": 59,
+  "first_both_alpha_clear": 65
+}

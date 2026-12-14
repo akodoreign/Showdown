@@ -1,0 +1,147 @@
+{
+  "sources": {
+    "portal": {
+      "root": "showdown",
+      "path": "art/backdrops/tomb_of_iuchiban_333.png",
+      "sha256": "24d910b2aadc62dfdbbf6cad1e0cac8e3b59d6e0070908a47cb14938dc64bda7"
+    },
+    "crab": {
+      "root": "traveler",
+      "path": "_tools/rpgcobo-tool/project/resource/bust/npc_crab_bushi/neutral.png",
+      "sha256": "c1475eef7b26bc7faef6f8a953f2d36dcd494a38d1cf1100cd836f019a5f0e52"
+    },
+    "warden": {
+      "root": "traveler",
+      "path": "_tools/rpgcobo-tool/project/resource/bust/npc_hida_bushi/neutral.png",
+      "sha256": "2d5c2b99c92ba9bf985e0902adcf7ce8574d68fc5f03738d785fe1c00e387e88"
+    },
+    "roof": {
+      "root": "showdown",
+      "path": "art/backdrops/ryoko_owari_rooftop.png",
+      "sha256": "e7f5003d9ea4bb1a0f404c1c03a97d87998f2fbf016513e665db1be52ed6df9a"
+    },
+    "iron_proxy": {
+      "root": "traveler",
+      "path": "_art/sources/environment3d/surface_sources/hoshi_trade_chest.png",
+      "sha256": "879a8d14501fec3cb1a792ead9b0dd372cc85a4b47a1d7ba9e39d62f2879a19b"
+    },
+    "corridor": {
+      "root": "showdown",
+      "path": "art/backdrops/tomb_of_iuchiban_222.png",
+      "sha256": "6c9e8573883e209f997521128c7518177c55b6f54e7b9a1cf4bcdcd3f2896278"
+    },
+    "maker": {
+      "root": "traveler",
+      "path": "_tools/rpgcobo-tool/project/resource/bust/npc_mask_maker/neutral.png",
+      "sha256": "7582024af0931d208854cb345c8797bf39de2d390ebcf8c779344ebc39487429"
+    },
+    "seller": {
+      "root": "traveler",
+      "path": "_tools/rpgcobo-tool/project/resource/bust/npc_masked_sake_seller/neutral.png",
+      "sha256": "fcc4409befe458dfd00764af9b74b27d5c5a012357c8e582284c4a1d7c58cf58"
+    },
+    "citizen": {
+      "root": "traveler",
+      "path": "_tools/rpgcobo-tool/project/resource/bust/npc_masked_citizen/neutral.png",
+      "sha256": "4ad0505c291298f01e2fad065f76e86e3b6a8188109be294e04cfe9a1e590e8b"
+    },
+    "court": {
+      "root": "showdown",
+      "path": "art/backdrops/kakita_garden_333.png",
+      "sha256": "ad834e037e5d4e26efac2c3c6b47d548145757d281909ff35a99a441ed54dd96"
+    },
+    "wood": {
+      "root": "traveler",
+      "path": "_art/sources/environment3d/surface_sources/castle_lacquer_supply_chest.png",
+      "sha256": "f5d1ea0f90c7660d1378ffdec5ae1f6087497fc7710dbee98674df76f2a61b35"
+    },
+    "stand": {
+      "root": "traveler",
+      "path": "_art/sources/environment3d/surface_sources/castle_bayushi_mask_stand.png",
+      "sha256": "cc0435dd74758221ab9524086f9e26b016e5d274609b2c520fbf84c6abcd42a8"
+    },
+    "tomb": {
+      "root": "showdown",
+      "path": "assets/stages/tomb_of_iuchiban.webp",
+      "sha256": "23c5dd780b0ee06dee6254ea4053ac0f8fbf65c7abb6744335ed9723ed2df0de"
+    },
+    "mirror": {
+      "root": "traveler",
+      "path": "_art/sources/environment3d/surface_sources/kabuki_bronze_mirror.png",
+      "sha256": "6e59bb4b0afc109bc2c6b9efc3794f30c503958a50b1c9b8db65de97f8357481"
+    },
+    "court_face": {
+      "root": "traveler",
+      "path": "_tools/rpgcobo-tool/project/resource/bust/mitsue/court_neutral.png",
+      "sha256": "07f1d4ae72f03f91f612abc2336ad2bbd6e6481d4b9601986176f7bde5b85718"
+    },
+    "night": {
+      "root": "traveler",
+      "path": "_tools/rpgcobo-tool/project/resource/bust/mitsue/night_neutral.png",
+      "sha256": "ee94c2fe10567a89b8af140e80ab77ae79307192f07d92cdf9ed47f7efc38e4e"
+    },
+    "travel": {
+      "root": "traveler",
+      "path": "_tools/rpgcobo-tool/project/resource/bust/mitsue/travel_neutral.png",
+      "sha256": "ad287589c04f061c1a1a0167e3b597998374a6bfcdcb3d64e641128026058dcd"
+    }
+  },
+  "plates": {
+    "lore_sealed_tomb": {
+      "inputs": [
+        "crab",
+        "portal",
+        "warden"
+      ],
+      "sha256": "e9f6622ba6bedceb21207b8fff34fb0292ca270d1208427414440ca1d81781ce"
+    },
+    "lore_iron_heartbeat": {
+      "inputs": [
+        "corridor",
+        "iron_proxy",
+        "roof"
+      ],
+      "sha256": "502aa63848ac3e53897e64aac4be1c79524c1dcedad4b8d26f764c94d6fb9d51"
+    },
+    "lore_faceless_queue": {
+      "inputs": [
+        "citizen",
+        "corridor",
+        "maker",
+        "seller"
+      ],
+      "sha256": "cde4e3143ecbf0a85cde641f8929981f74720771e645d085b0b8a2118499800b"
+    },
+    "lore_masks_take_flight": {
+      "inputs": [
+        "court",
+        "stand",
+        "wood"
+      ],
+      "sha256": "a412555d6397a05761064bb6dc9e0f554f6a1a057547ac10985d12e438a17ec6"
+    },
+    "lore_arena_peels": {
+      "inputs": [
+        "court",
+        "tomb"
+      ],
+      "sha256": "196a5ca427de563fce1718df86d01b602a45e4b6da8ce1da7e4f033eaa632335"
+    },
+    "lore_hall_of_mirrors": {
+      "inputs": [
+        "court_face",
+        "mirror",
+        "night",
+        "portal",
+        "stand",
+        "travel"
+      ],
+      "sha256": "9b508a3eeeb339ce1ace09ac5f0fe9fbf316b35077e634c3d5db6995312fe9bb"
+    }
+  },
+  "literal_markers": {
+    "00-overview.md:89": "Render them from existing art with `C:\\AI\\wan-batch` (see its README). Marked `[WAN]` in these docs.",
+    "02-iuchiban.md:39": "moves into the **Tomb of Iuchiban** stage (`docs/stages/tomb_of_iuchiban.md`). `[WAN]` optional: a 5 s clip of the masks",
+    "fighters/mitsue.md:64": "`[WAN]` optional: the hall of mirrors as a painted 5 s clip (masks turning to face the camera) before cutting in-engine."
+  }
+}

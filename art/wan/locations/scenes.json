@@ -1,0 +1,60 @@
+{
+  "chapters": {
+    "gendo": {
+      "prologue": ["magistrate_office"], "beat1": ["tournament_arena"], "beat2": ["arena_steps"], "reveal": ["tournament_arena"],
+      "ending": ["iuchiban_tomb", "magistrates_court", "magistrate_office"]
+    },
+    "haruki": {
+      "prologue": ["phoenix_shrine"], "beat1": ["tournament_arena"], "beat2": ["arena_under_stands"], "reveal": ["tournament_arena"],
+      "ending": ["iuchiban_tomb", "phoenix_shrine"]
+    },
+    "mitsue": {
+      "prologue": ["ryoko_teahouse"], "beat1": ["arena_under_stands"], "beat2": ["ryoko_rooftops"], "reveal": ["tournament_arena"],
+      "ending": ["iuchiban_tomb", "hall_of_mirrors", "tournament_arena", "road_north"]
+    },
+    "natsuko": {
+      "prologue": ["kaiu_wall"], "beat1": ["ryoko_rooftops"], "beat2": ["mask_cellar"], "reveal": ["tournament_arena"],
+      "ending": ["iuchiban_tomb", "mask_cellar", "kaiu_wall"]
+    },
+    "rensei": {
+      "prologue": ["kakita_dojo", "kakita_academy_exterior"], "beat1": ["arena_under_stands"], "beat2": ["arena_under_stands"], "reveal": ["tournament_arena"],
+      "ending": ["iuchiban_tomb", "kakita_dojo"]
+    },
+    "sachiko": {
+      "prologue": ["kaiu_barracks"], "beat1": ["arena_under_stands"], "beat2": ["tournament_lodging_door"], "reveal": ["tournament_arena"],
+      "ending": ["iuchiban_tomb", "tournament_arena", "kaiu_wall", "kaiu_sake_cellar", "kaiu_road"]
+    },
+    "sayo": {
+      "prologue": ["fishing_village"], "beat1": ["arena_under_stands"], "beat2": ["arena_under_stands"], "reveal": ["tournament_arena"],
+      "ending": ["iuchiban_tomb", "tournament_arena", "fishing_dock"]
+    },
+    "shizue": {
+      "prologue": ["lion_war_tent"], "beat1": ["tournament_guest_room"], "beat2": ["tournament_guest_room"], "reveal": ["tournament_arena"],
+      "ending": ["iuchiban_tomb", "tournament_arena", "lion_province"]
+    },
+    "tamotsu": {
+      "prologue": ["unicorn_caravan"], "beat1": ["arena_gate"], "beat2": ["arena_under_stands"], "reveal": ["tournament_arena"],
+      "ending": ["iuchiban_tomb", "tournament_arena", "ryoko_market"]
+    },
+    "yosai": {
+      "prologue": ["togashi_mountain_path"], "beat1": ["arena_under_stands"], "beat2": ["tournament_arena"], "reveal": ["tournament_arena"],
+      "ending": ["iuchiban_tomb", "tournament_arena", "dragon_mountains_dusk"]
+    }
+  },
+  "talks": {
+    "tournament_arena": ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18", "P19", "P20"]
+  },
+  "shared": {
+    "bracket_bouts_win_lines_and_meanwhile": ["tournament_arena"],
+    "shared_reveal_to_boss_and_morph_taunts": ["tournament_arena", "iuchiban_tomb"],
+    "steppe_showcase_app_only": ["unicorn_caravan"]
+  },
+  "optional": {
+    "masks_swirl": "tournament_arena",
+    "hall_of_mirrors": "hall_of_mirrors",
+    "iron_box": "ryoko_teahouse",
+    "faceless_entrants": "ryoko_market",
+    "iuchiban_history": "khadi_ritual_chamber",
+    "traveler_handoff_mentioned_not_visited": "tamoris_furnace"
+  }
+}

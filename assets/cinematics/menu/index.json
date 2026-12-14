@@ -1,0 +1,22 @@
+{
+  "renderer": "atmosphere",
+  "renderer_sha256": "36f1e2c5cc7bd1f589a89ce34f9b55d7fe84b8b48fac7259b7a91544a2a9b12f",
+  "shots": [
+    {
+      "name": "menu_thunder_veil",
+      "path": "assets/cinematics/menu/menu_thunder_veil.mp4",
+      "source": "art/wan/menu/menu_thunder_veil.png",
+      "source_sha256": "2ecf7efbcd92077916e313e70a19fe735c76c3197fc2591a989d5f0a567ce48c",
+      "sha256": "a65c43aba540683bfe65f0e7eb60f1ac9880d5f8ca6e56165c30f945910faeb0",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 1.076663,
+        "peak": 3.553046,
+        "tail": 1.111526,
+        "wrap": 1.616852
+      }
+    }
+  ]
+}

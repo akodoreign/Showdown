@@ -1,0 +1,312 @@
+{
+  "renderer": "cards_motion",
+  "renderer_sha256": "eed36f5e51f6dadc3f4af12c41090c5e3e46903bcb02eb2d0b0989e50dda402a",
+  "shots": [
+    {
+      "name": "card_banner_outer",
+      "path": "assets/cinematics/cards/card_banner_outer.mp4",
+      "source": "art/wan/cards/plates/card_banner_outer.png",
+      "source_sha256": "c11f05a1be81dcec8f15b024900fac19337a73e25d11efa4aa4930ad844fbb77",
+      "sha256": "c5812aaca68f8eea0a07be77f0aa875ad1d9f205a86442e6a420eb68e7c9ec52",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.074087,
+        "peak": 0.237438,
+        "tail": 0.141983,
+        "wrap": 0.130181
+      },
+      "stage": "unicorn_steppe",
+      "cue": "ambient"
+    },
+    {
+      "name": "card_banner_inner",
+      "path": "assets/cinematics/cards/card_banner_inner.mp4",
+      "source": "art/wan/cards/plates/card_banner_inner.png",
+      "source_sha256": "384386e0932cd60571aa6fa56f67ee6fce4414be9480b8f0df1d206b9bdda1bc",
+      "sha256": "17c61da0cbb0cc05917e75adb3e5c7eff83ef028d5fd64040475faf9df05fea9",
+      "frames": 96,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.103095,
+        "peak": 0.206954,
+        "tail": 0.183395,
+        "wrap": 0.159897
+      },
+      "stage": "unicorn_steppe",
+      "cue": "ambient"
+    },
+    {
+      "name": "card_fan_gallery",
+      "path": "assets/cinematics/cards/card_fan_gallery.mp4",
+      "source": "art/wan/cards/plates/card_fan_gallery.png",
+      "source_sha256": "d74c7e6f95c04187d9b23d5cd5baf8f32aeed6bcc1fbcf2b8f5f7171c201104b",
+      "sha256": "cf82d2e062a7bef24a8053914379789149ebf9fa549642232f3cc6552a86828f",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.002582,
+        "peak": 0.213195,
+        "tail": 0.001744,
+        "wrap": 0.061309
+      },
+      "stage": "kakita_garden",
+      "cue": "ambient"
+    },
+    {
+      "name": "card_pond_koi",
+      "path": "assets/cinematics/cards/card_pond_koi.mp4",
+      "source": "art/wan/cards/plates/card_pond_koi.png",
+      "source_sha256": "290f940f03ad76f5e0c667a7d72947db15a5e475fb8f37e42289073137e0a34a",
+      "sha256": "363e1412305000d7eb4701e12d0c751a4431e79ad1e8a92149182d4e3bfa0ff7",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.085221,
+        "peak": 0.115136,
+        "tail": 0.089575,
+        "wrap": 0.093753
+      },
+      "stage": "kakita_garden",
+      "cue": "ambient"
+    },
+    {
+      "name": "card_courtyard_kata",
+      "path": "assets/cinematics/cards/card_courtyard_kata.mp4",
+      "source": "art/wan/cards/plates/card_courtyard_kata.png",
+      "source_sha256": "e05bb79a9e429e2edd1a2b7e8c7ebfa276c11f33e8cc0a7381d7e21a8c992595",
+      "sha256": "fe87e30ee1952bb50f1b5d59b9ee9b7af86df0a1927cbf9cf51a2d21d793634f",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.031486,
+        "peak": 0.841898,
+        "tail": 0.105993,
+        "wrap": 0.115393
+      },
+      "stage": "dragon_monastery",
+      "cue": "ambient"
+    },
+    {
+      "name": "card_flame_tender",
+      "path": "assets/cinematics/cards/card_flame_tender.mp4",
+      "source": "art/wan/cards/plates/card_flame_tender.png",
+      "source_sha256": "f0fb96dd0eae4ad55a1acf0c0859ba57aa862c685be7f3d40e76b6beee3b17ab",
+      "sha256": "a7b633fc0778f47c4de15d8cbe24088f3954f0a60d6dd994d8e82d11334a7dcc",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.014114,
+        "peak": 0.294244,
+        "tail": 0.059442,
+        "wrap": 0.068003
+      },
+      "stage": "phoenix_temple",
+      "cue": "ambient"
+    },
+    {
+      "name": "card_horizon_walkers",
+      "path": "assets/cinematics/cards/card_horizon_walkers.mp4",
+      "source": "art/wan/cards/plates/card_horizon_walkers.png",
+      "source_sha256": "b7b02c5fe3705dc338776a8c4eea6a6eedb9bbfe31acb9b5706e601006cc2817",
+      "sha256": "187189e81c4c0fcb119c13dec8b33d91a8c30600a10f1d48c79e51c5854e6098",
+      "frames": 96,
+      "fps": 24,
+      "loop": false,
+      "luma_mae": {
+        "head": 0.107524,
+        "peak": 0.335151,
+        "tail": 0.001109,
+        "wrap": 0.048265
+      },
+      "stage": "plains_of_thunder",
+      "cue": "lightning flash"
+    },
+    {
+      "name": "card_jade_brazier",
+      "path": "assets/cinematics/cards/card_jade_brazier.mp4",
+      "source": "art/wan/cards/plates/card_jade_brazier.png",
+      "source_sha256": "a466344d2e163b63c92ce7e2c924b81c7399b39b1fbec11b3cd0a43b4a900a7a",
+      "sha256": "cdd0d92f74b222bf600bf059d6b7d5480cce3bb59162829d48cf7244e764ae24",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.0615,
+        "peak": 0.07629,
+        "tail": 0.063715,
+        "wrap": 0.065108
+      },
+      "stage": "plains_of_thunder",
+      "cue": "ambient"
+    },
+    {
+      "name": "card_heron_strike",
+      "path": "assets/cinematics/cards/card_heron_strike.mp4",
+      "source": "art/wan/cards/plates/card_heron_strike.png",
+      "source_sha256": "47531236f1433a678131f36c53adf79157a4fa4cd25cb9c5da16cba5675ef95f",
+      "sha256": "2dbd0570a9ca3cf32dd37610508a6ecaa7d8141af61d82ab5498de6a22705f90",
+      "frames": 96,
+      "fps": 24,
+      "loop": false,
+      "luma_mae": {
+        "head": 0.018437,
+        "peak": 0.624529,
+        "tail": 0.034124,
+        "wrap": 0.037472
+      },
+      "stage": "river_bridge",
+      "cue": "ko"
+    },
+    {
+      "name": "card_village_washers",
+      "path": "assets/cinematics/cards/card_village_washers.mp4",
+      "source": "art/wan/cards/plates/card_village_washers.png",
+      "source_sha256": "a57c8f61415fdc020f98505bb5c0979efd313ce24ab58ea2ca61defdf7377955",
+      "sha256": "f5e0f8347e4ce37e68c1cce9f6a494812f1c52ee97da8f18a174b4402a49fcc0",
+      "frames": 96,
+      "fps": 24,
+      "loop": false,
+      "luma_mae": {
+        "head": 0.001362,
+        "peak": 0.247096,
+        "tail": 0.005974,
+        "wrap": 0.062628
+      },
+      "stage": "river_bridge",
+      "cue": "super_flash"
+    },
+    {
+      "name": "card_shoji_foxes",
+      "path": "assets/cinematics/cards/card_shoji_foxes.mp4",
+      "source": "art/wan/cards/plates/card_shoji_foxes.png",
+      "source_sha256": "75579df848a61afb87f45f57a9cdd8f685babdd4460a91105b26ffb328c477fb",
+      "sha256": "99ca4b31a1f953c0e193daf4a564fde64d129442054478bf998d3e45b85d65b1",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.002242,
+        "peak": 0.081374,
+        "tail": 0.000658,
+        "wrap": 0.034982
+      },
+      "stage": "scorpion_rooftops",
+      "cue": "ambient"
+    },
+    {
+      "name": "card_parapet_sentries",
+      "path": "assets/cinematics/cards/card_parapet_sentries.mp4",
+      "source": "art/wan/cards/plates/card_parapet_sentries.png",
+      "source_sha256": "eb0524a4351add10b10475b2ebd02c9b72fd6ae4c94420d6d809a2328e55a02a",
+      "sha256": "cea56760da3c58a94880b25965349f4d82fcaa92ffe77075e88ca79997d5253a",
+      "frames": 96,
+      "fps": 24,
+      "loop": false,
+      "luma_mae": {
+        "head": 0.011392,
+        "peak": 0.207636,
+        "tail": 0.002083,
+        "wrap": 0.071583
+      },
+      "stage": "kaiu_wall",
+      "cue": "ko"
+    },
+    {
+      "name": "card_lion_war_drums",
+      "path": "assets/cinematics/cards/card_lion_war_drums.mp4",
+      "source": "art/wan/cards/plates/card_lion_war_drums.png",
+      "source_sha256": "0be1b92b878ee1617579a74749bd1d2cd9df429799aee4cf40babf5c1ad944ed",
+      "sha256": "d3df29c6246baf95909f6eacbbb659acd9aa422f8789603101287562352ac46c",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.030243,
+        "peak": 0.590348,
+        "tail": 0.291061,
+        "wrap": 0.21861
+      },
+      "stage": "lion_ford",
+      "cue": "round_index"
+    },
+    {
+      "name": "card_troop_roar",
+      "path": "assets/cinematics/cards/card_troop_roar.mp4",
+      "source": "art/wan/cards/plates/card_troop_roar.png",
+      "source_sha256": "bfc0ed03c7cca1fde0bf2ccf810b6256322716d662a1abcaee74606d0e27847e",
+      "sha256": "142a49795d4106615207379f5e6114672b1331469da2eef916c1b2d4f89dfcdb",
+      "frames": 96,
+      "fps": 24,
+      "loop": false,
+      "luma_mae": {
+        "head": 0.052619,
+        "peak": 0.532478,
+        "tail": 0.003622,
+        "wrap": 0.114321
+      },
+      "stage": "lion_ford",
+      "cue": "ko"
+    },
+    {
+      "name": "card_junk_at_anchor",
+      "path": "assets/cinematics/cards/card_junk_at_anchor.mp4",
+      "source": "art/wan/cards/plates/card_junk_at_anchor.png",
+      "source_sha256": "aca265ce41568420a279152413ee3cd7c091813590611aada443b55634650e8f",
+      "sha256": "54dd8a9a51d4971f31a552e49179b4dd684ae81720f43b15c387189d7a313c3f",
+      "frames": 120,
+      "fps": 24,
+      "loop": true,
+      "luma_mae": {
+        "head": 0.342777,
+        "peak": 0.514001,
+        "tail": 0.442542,
+        "wrap": 0.398066
+      },
+      "stage": "squid_shrine",
+      "cue": "ambient"
+    },
+    {
+      "name": "card_deck_cheer",
+      "path": "assets/cinematics/cards/card_deck_cheer.mp4",
+      "source": "art/wan/cards/plates/card_deck_cheer.png",
+      "source_sha256": "47c6de9a6a0e54838d23355aaa96ab4149b793401191c403760eb994200b7ce3",
+      "sha256": "b084fa8d0fee4b433de6f5cfe25612ae216d68f84c712ba16fa6aea8899b416d",
+      "frames": 96,
+      "fps": 24,
+      "loop": false,
+      "luma_mae": {
+        "head": 0.03395,
+        "peak": 0.185333,
+        "tail": 0.00289,
+        "wrap": 0.058006
+      },
+      "stage": "squid_shrine",
+      "cue": "ko"
+    },
+    {
+      "name": "card_ghost_runner",
+      "path": "assets/cinematics/cards/card_ghost_runner.mp4",
+      "source": "art/wan/cards/plates/card_ghost_runner.png",
+      "source_sha256": "976040bb7b42f51216f46510d3d22a1029dedb6c140b4e46b4ae60b33a4a30ad",
+      "sha256": "ad4f70526ce48e14526da82bed511b02859cdcc5781d3386afc0fb4bfa914500",
+      "frames": 96,
+      "fps": 24,
+      "loop": false,
+      "luma_mae": {
+        "head": 0.099426,
+        "peak": 0.25418,
+        "tail": 0.001396,
+        "wrap": 1.058705
+      },
+      "stage": "tomb_of_iuchiban",
+      "cue": "trap fires"
+    }
+  ]
+}

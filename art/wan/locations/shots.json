@@ -1,0 +1,312 @@
+[
+  {
+    "name": "est_ryoko_rooftops",
+    "image": "art/wan/locations/plates/est_ryoko_rooftops.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183594319,
+    "length": 121,
+    "prompt": "Painterly feudal Japan. Locked camera. The existing thin night haze slides gently behind the roofline and returns to the same density and silhouette.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_iuchiban_tomb",
+    "image": "art/wan/locations/plates/est_iuchiban_tomb.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183618076,
+    "length": 121,
+    "prompt": "Painterly feudal Japan. Locked camera. The existing red lamp's reflection ebbs gently and returns on the floor; lock every stone and column in place.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_kaiu_wall",
+    "image": "art/wan/locations/plates/est_kaiu_wall.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183420101,
+    "length": 121,
+    "prompt": "Painterly feudal Japan. Locked camera. The small existing watch fires brighten gently and return to their starting glow; keep the wall and sky still.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_kaiu_barracks",
+    "image": "art/wan/locations/plates/est_kaiu_barracks.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183428020,
+    "length": 97,
+    "prompt": "Painterly feudal Japan. Locked camera. A cloud shadow travels softly across the garrison grounds and clears; the buildings hold still.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_kaiu_sake_cellar",
+    "image": "art/wan/locations/plates/est_kaiu_sake_cellar.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183435939,
+    "length": 97,
+    "prompt": "Painterly feudal Japan. Locked camera. The existing amber light flickers against the rock and returns to its opening intensity.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_kaiu_road",
+    "image": "art/wan/locations/plates/est_kaiu_road.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183443858,
+    "length": 121,
+    "prompt": "Painterly feudal Japan. Locked camera. Cloud shadows creep over the road verge in one soft cycle; keep the road and skyline fixed.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_kakita_dojo",
+    "image": "art/wan/locations/plates/est_kakita_dojo.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183451777,
+    "length": 97,
+    "prompt": "Painterly feudal Japan. Locked camera. A breeze passes through the flowering trees and the branches ease back into place.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_kakita_academy_exterior",
+    "image": "art/wan/locations/plates/est_kakita_academy_exterior.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183459696,
+    "length": 121,
+    "prompt": "Painterly feudal Japan. Locked camera. A light breeze stirs the existing flowering branches at the edge and eases them back to rest.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_magistrate_office",
+    "image": "art/wan/locations/plates/est_magistrate_office.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183467615,
+    "length": 97,
+    "prompt": "Painterly feudal Japan. Locked camera. A patch of soft daylight slides across the roofs and clears again.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_magistrates_court",
+    "image": "art/wan/locations/plates/est_magistrates_court.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183475534,
+    "length": 97,
+    "prompt": "Painterly feudal Japan. Locked camera. A passing cloud briefly softens the daylight on the compound and then clears.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_lion_war_tent",
+    "image": "art/wan/locations/plates/est_lion_war_tent.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183483453,
+    "length": 97,
+    "prompt": "Painterly feudal Japan. Locked camera. Only the camp standards stir in a light breeze and fall back into place.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_lion_province",
+    "image": "art/wan/locations/plates/est_lion_province.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183491372,
+    "length": 121,
+    "prompt": "Painterly feudal Japan. Locked camera. Existing golden reflections pulse in a single breeze across the shallows; keep the far shore still.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_phoenix_shrine",
+    "image": "art/wan/locations/plates/est_phoenix_shrine.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183499291,
+    "length": 97,
+    "prompt": "Painterly feudal Japan. Locked camera. The present firelight flickers softly across the polished floor, resolving to its starting brightness.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_ryoko_teahouse",
+    "image": "art/wan/locations/plates/est_ryoko_teahouse.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183507210,
+    "length": 97,
+    "prompt": "Painterly feudal Japan. Locked camera. The warm glow behind the paper windows fades gently and comes back; the eaves remain still.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_unicorn_caravan",
+    "image": "art/wan/locations/plates/est_unicorn_caravan.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183515129,
+    "length": 121,
+    "prompt": "Painterly feudal Japan. Locked camera. A breeze runs through the golden grass and dies away; leave the tents and poles fixed.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_fishing_village",
+    "image": "art/wan/locations/plates/est_fishing_village.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183523048,
+    "length": 121,
+    "prompt": "Painterly feudal Japan. Locked camera. The distant water glints in one slow cycle beneath the houses; the banks remain still.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_fishing_dock",
+    "image": "art/wan/locations/plates/est_fishing_dock.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183530967,
+    "length": 121,
+    "prompt": "Painterly feudal Japan. Locked camera. Only the water ripples gently between the jetties, settling back to its opening pattern.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_togashi_mountain_path",
+    "image": "art/wan/locations/plates/est_togashi_mountain_path.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183538886,
+    "length": 121,
+    "prompt": "Painterly feudal Japan. Locked camera. The nearest foliage shifts faintly in one breath of wind and returns; the distant ridgeline holds.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_tournament_arena",
+    "image": "art/wan/locations/plates/est_tournament_arena.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183546805,
+    "length": 97,
+    "prompt": "Painterly feudal Japan. Locked camera. Only the present lantern glow breathes softly and returns to its opening level across the arena floor.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_arena_steps",
+    "image": "art/wan/locations/plates/est_arena_steps.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183554724,
+    "length": 97,
+    "prompt": "Painterly feudal Japan. Locked camera. The existing entry light briefly warms the steps and then wanes to its opening level.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_arena_gate",
+    "image": "art/wan/locations/plates/est_arena_gate.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183562643,
+    "length": 97,
+    "prompt": "Painterly feudal Japan. Locked camera. The existing lit entry flickers gently and returns while the gate stays motionless.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_arena_under_stands",
+    "image": "art/wan/locations/plates/est_arena_under_stands.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183570562,
+    "length": 97,
+    "prompt": "Painterly feudal Japan. Locked camera. The warm lamp reflection shimmers once beneath the arcade and settles; the pillars hold still.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_tournament_guest_room",
+    "image": "art/wan/locations/plates/est_tournament_guest_room.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183578481,
+    "length": 97,
+    "prompt": "Painterly feudal Japan. Locked camera. Lantern light breathes on the panelled wall, returning gently to its original level.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_tournament_lodging_door",
+    "image": "art/wan/locations/plates/est_tournament_lodging_door.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183586400,
+    "length": 97,
+    "prompt": "Painterly feudal Japan. Locked camera. Light from the existing lantern softens on the timber and returns; the doors stay fixed.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_mask_cellar",
+    "image": "art/wan/locations/plates/est_mask_cellar.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183602238,
+    "length": 97,
+    "prompt": "Painterly feudal Japan. Locked camera. Light from the doorway glances across the still lacquer masks and subsides.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_ryoko_market",
+    "image": "art/wan/locations/plates/est_ryoko_market.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183610157,
+    "length": 97,
+    "prompt": "Painterly feudal Japan. Locked camera. A thin cloud shadow passes over the market roofs and lifts again.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_hall_of_mirrors",
+    "image": "art/wan/locations/plates/est_hall_of_mirrors.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183625995,
+    "length": 121,
+    "prompt": "Painterly feudal Japan. Locked camera. A thin reflection trembles across the bronze mirrors and settles; the stands and far door stay still.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_road_north",
+    "image": "art/wan/locations/plates/est_road_north.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183633914,
+    "length": 121,
+    "prompt": "Painterly feudal Japan. Locked camera. A faint drifting patch of sunlight crosses the distant landscape and resolves back to its opening intensity.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_dragon_mountains_dusk",
+    "image": "art/wan/locations/plates/est_dragon_mountains_dusk.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183641833,
+    "length": 121,
+    "prompt": "Painterly feudal Japan. Locked camera. Light along the distant mountain haze ebbs once and returns slowly to its opening state.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_khadi_ritual_chamber",
+    "image": "art/wan/locations/plates/est_khadi_ritual_chamber.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183649752,
+    "length": 97,
+    "prompt": "Painterly feudal Japan. Locked camera. The existing red glow in the empty chamber breathes once and returns to its starting level.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  },
+  {
+    "name": "est_tamoris_furnace",
+    "image": "art/wan/locations/plates/est_tamoris_furnace.png",
+    "width": 1280,
+    "height": 704,
+    "seed": 183657671,
+    "length": 121,
+    "prompt": "Painterly feudal Japan. Locked camera. The distant red glow in the lava tube ebbs and returns while the rock remains still.",
+    "negative": "shortcut, new characters, new objects, changed composition, warped geometry, temporal drift, jump cut, flicker, exposure pumping, subtitles, legible text, watermark, logo, modern objects, photorealism, gore, blood, compression artifacts"
+  }
+]

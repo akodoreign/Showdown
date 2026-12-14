@@ -1,0 +1,607 @@
+[
+  {
+    "name": "card_banner_outer",
+    "stage": "unicorn_steppe",
+    "cue": "ambient",
+    "layer": "middle",
+    "source": "art/backdrops/unicorn_steppe_111.png",
+    "source_sha256": "6e2791aa8164c87dee9bac839ab0949d2ce5966d0ece56c5c68038898b227d54",
+    "source_wh": [
+      2688,
+      1088
+    ],
+    "source_crop_xyxy": [
+      0,
+      404,
+      240,
+      536
+    ],
+    "plate": "art/wan/cards/plates/card_banner_outer.png",
+    "plate_sha256": "c11f05a1be81dcec8f15b024900fac19337a73e25d11efa4aa4930ad844fbb77",
+    "subject_matte": "art/wan/cards/mattes/card_banner_outer.png",
+    "matte_sha256": "483932174bb047fcaac887306341790a938ed411f0b12f924ce723c10e57a27f",
+    "subject_bbox_xyxy": [
+      284,
+      160,
+      681,
+      592
+    ],
+    "registration": "source crop on painted layer",
+    "proposed_stage_anchor_uv_top_left": [
+      0.033657,
+      0.473346
+    ],
+    "follow": 0.43,
+    "matte_role": "first-frame subject; not animated alpha",
+    "source_pole_x_y1_y2": [
+      54,
+      431,
+      655
+    ]
+  },
+  {
+    "name": "card_banner_inner",
+    "stage": "unicorn_steppe",
+    "cue": "ambient",
+    "layer": "middle",
+    "source": "art/backdrops/unicorn_steppe_111.png",
+    "source_sha256": "6e2791aa8164c87dee9bac839ab0949d2ce5966d0ece56c5c68038898b227d54",
+    "source_wh": [
+      2688,
+      1088
+    ],
+    "source_crop_xyxy": [
+      216,
+      363,
+      456,
+      495
+    ],
+    "plate": "art/wan/cards/plates/card_banner_inner.png",
+    "plate_sha256": "384386e0932cd60571aa6fa56f67ee6fce4414be9480b8f0df1d206b9bdda1bc",
+    "subject_matte": "art/wan/cards/mattes/card_banner_inner.png",
+    "matte_sha256": "94b2c87c49f08709632aaefce70af0f46288e013d1a5c356a5356f13894e127e",
+    "subject_bbox_xyxy": [
+      225,
+      139,
+      674,
+      627
+    ],
+    "registration": "source crop on painted layer",
+    "proposed_stage_anchor_uv_top_left": [
+      0.111712,
+      0.441693
+    ],
+    "follow": 0.43,
+    "matte_role": "first-frame subject; not animated alpha",
+    "source_pole_x_y1_y2": [
+      260,
+      387,
+      668
+    ]
+  },
+  {
+    "name": "card_fan_gallery",
+    "stage": "kakita_garden",
+    "cue": "ambient",
+    "layer": "middle",
+    "source": "art/backdrops/kakita_garden_333.png",
+    "source_sha256": "ad834e037e5d4e26efac2c3c6b47d548145757d281909ff35a99a441ed54dd96",
+    "source_wh": [
+      2688,
+      1088
+    ],
+    "source_crop_xyxy": [
+      48,
+      311,
+      568,
+      597
+    ],
+    "plate": "art/wan/cards/plates/card_fan_gallery.png",
+    "plate_sha256": "d74c7e6f95c04187d9b23d5cd5baf8f32aeed6bcc1fbcf2b8f5f7171c201104b",
+    "subject_matte": "art/wan/cards/mattes/card_fan_gallery.png",
+    "matte_sha256": "b6851ad23721e811803c61f6e34043a1cf91a0ef2b552f4a482d108bf3fe3180",
+    "subject_bbox_xyxy": [
+      180,
+      350,
+      1148,
+      644
+    ],
+    "registration": "source crop on painted layer",
+    "proposed_stage_anchor_uv_top_left": [
+      0.118211,
+      0.52631
+    ],
+    "follow": 0.45,
+    "matte_role": "first-frame subject; not animated alpha"
+  },
+  {
+    "name": "card_pond_koi",
+    "stage": "kakita_garden",
+    "cue": "ambient",
+    "layer": "middle",
+    "source": "art/arena_refs/kakita_garden.png",
+    "source_sha256": "c48d35465c6f87cd05bc10dcc7f557d13436804621d2eac9d1f815b6a1207c2c",
+    "source_wh": [
+      1024,
+      1024
+    ],
+    "source_crop_xyxy": [
+      398,
+      684,
+      558,
+      772
+    ],
+    "plate": "art/wan/cards/plates/card_pond_koi.png",
+    "plate_sha256": "290f940f03ad76f5e0c667a7d72947db15a5e475fb8f37e42289073137e0a34a",
+    "subject_matte": "art/wan/cards/mattes/card_pond_koi.png",
+    "matte_sha256": "47985939c321f1f4409280a28b93da8f0cdf6b24a273ae39a4bb8cbd43a4703c",
+    "subject_bbox_xyxy": [
+      484,
+      288,
+      1048,
+      476
+    ],
+    "registration": "diorama water insert; new receiving pond required",
+    "proposed_stage_anchor_uv_top_left": [
+      0.15,
+      0.55
+    ],
+    "follow": 0.45,
+    "matte_role": "first-frame subject; not animated alpha"
+  },
+  {
+    "name": "card_courtyard_kata",
+    "stage": "dragon_monastery",
+    "cue": "ambient",
+    "layer": "far",
+    "source": "art/backdrops/dragon_monastery_444.png",
+    "source_sha256": "742fbd1c148af48ca2fef34cf0ec91bedd8afd5ac009444b7d9d75a42e9340c8",
+    "source_wh": [
+      2688,
+      1088
+    ],
+    "source_crop_xyxy": [
+      1536,
+      404,
+      2016,
+      668
+    ],
+    "plate": "art/wan/cards/plates/card_courtyard_kata.png",
+    "plate_sha256": "e05bb79a9e429e2edd1a2b7e8c7ebfa276c11f33e8cc0a7381d7e21a8c992595",
+    "subject_matte": "art/wan/cards/mattes/card_courtyard_kata.png",
+    "matte_sha256": "24b36203d4220fdf8f1800d1e9e94a9f9de5bb9ac22de06f26977d4070bcd815",
+    "subject_bbox_xyxy": [
+      60,
+      262,
+      1209,
+      490
+    ],
+    "registration": "source crop on painted layer",
+    "proposed_stage_anchor_uv_top_left": [
+      0.659947,
+      0.540211
+    ],
+    "follow": 0.12,
+    "matte_role": "first-frame subject; not animated alpha"
+  },
+  {
+    "name": "card_flame_tender",
+    "stage": "phoenix_temple",
+    "cue": "ambient",
+    "layer": "middle",
+    "source": "art/backdrops/phoenix_temple_222.png",
+    "source_sha256": "f7edfb17bde708ff84f9d1bc10290c10056da00a6fb206ab0204033a168dcef2",
+    "source_wh": [
+      2688,
+      1088
+    ],
+    "source_crop_xyxy": [
+      558,
+      558,
+      1038,
+      822
+    ],
+    "plate": "art/wan/cards/plates/card_flame_tender.png",
+    "plate_sha256": "f0fb96dd0eae4ad55a1acf0c0859ba57aa862c685be7f3d40e76b6beee3b17ab",
+    "subject_matte": "art/wan/cards/mattes/card_flame_tender.png",
+    "matte_sha256": "093bfb9fdd3f5d8aec76c21bd2ef47cebd0624a9046b00821d3c74d6d6d9ebbb",
+    "subject_bbox_xyxy": [
+      251,
+      219,
+      1031,
+      642
+    ],
+    "registration": "source crop on painted layer",
+    "proposed_stage_anchor_uv_top_left": [
+      0.297015,
+      0.734145
+    ],
+    "follow": 0.29,
+    "matte_role": "first-frame subject; not animated alpha"
+  },
+  {
+    "name": "card_horizon_walkers",
+    "stage": "plains_of_thunder",
+    "cue": "lightning flash",
+    "layer": "far",
+    "source": "art/backdrops/plains_of_thunder_444.png",
+    "source_sha256": "6e0e1ddd077db8e65fd39dc0dcdf8ec7aa7b3241bdfb30a68d4752e5913cd117",
+    "source_wh": [
+      2688,
+      1088
+    ],
+    "source_crop_xyxy": [
+      1460,
+      400,
+      2020,
+      708
+    ],
+    "plate": "art/wan/cards/plates/card_horizon_walkers.png",
+    "plate_sha256": "b7b02c5fe3705dc338776a8c4eea6a6eedb9bbfe31acb9b5706e601006cc2817",
+    "subject_matte": "art/wan/cards/mattes/card_horizon_walkers.png",
+    "matte_sha256": "38923b80f7ff4b37a7175bd2776e69689262ebb4bba8b5536be298fee5f229aa",
+    "subject_bbox_xyxy": [
+      213,
+      245,
+      969,
+      408
+    ],
+    "registration": "source crop on painted layer",
+    "proposed_stage_anchor_uv_top_left": [
+      0.639346,
+      0.53171
+    ],
+    "follow": 0.12,
+    "matte_role": "first-frame subject; not animated alpha"
+  },
+  {
+    "name": "card_jade_brazier",
+    "stage": "plains_of_thunder",
+    "cue": "ambient",
+    "layer": "middle",
+    "source": "art/backdrops/plains_of_thunder_444.png",
+    "source_sha256": "6e0e1ddd077db8e65fd39dc0dcdf8ec7aa7b3241bdfb30a68d4752e5913cd117",
+    "source_wh": [
+      2688,
+      1088
+    ],
+    "source_crop_xyxy": [
+      1850,
+      400,
+      2290,
+      642
+    ],
+    "plate": "art/wan/cards/plates/card_jade_brazier.png",
+    "plate_sha256": "a466344d2e163b63c92ce7e2c924b81c7399b39b1fbec11b3cd0a43b4a900a7a",
+    "subject_matte": "art/wan/cards/mattes/card_jade_brazier.png",
+    "matte_sha256": "67735667a6b84839efa69a8a69f4ea1649dada75961ffc02491c5809f8bd00bf",
+    "subject_bbox_xyxy": [
+      430,
+      244,
+      577,
+      520
+    ],
+    "registration": "source crop on painted layer",
+    "proposed_stage_anchor_uv_top_left": [
+      0.752633,
+      0.531939
+    ],
+    "follow": 0.45,
+    "matte_role": "first-frame subject; not animated alpha"
+  },
+  {
+    "name": "card_heron_strike",
+    "stage": "river_bridge",
+    "cue": "ko",
+    "layer": "middle",
+    "source": "art/arena_refs/river_bridge.png",
+    "source_sha256": "9b7af3230b44c73c846d199756a3d7374fdf32128f64ed6a37a88f6818745d72",
+    "source_wh": [
+      1024,
+      1024
+    ],
+    "source_crop_xyxy": [
+      305,
+      472,
+      665,
+      670
+    ],
+    "plate": "art/wan/cards/plates/card_heron_strike.png",
+    "plate_sha256": "47531236f1433a678131f36c53adf79157a4fa4cd25cb9c5da16cba5675ef95f",
+    "subject_matte": "art/wan/cards/mattes/card_heron_strike.png",
+    "matte_sha256": "e2ae09510fda1fe9725756618233b9fbed4529294919952933112e7b05a2b4e3",
+    "subject_bbox_xyxy": [
+      237,
+      170,
+      507,
+      483
+    ],
+    "registration": "diorama water insert; new receiving pond required",
+    "proposed_stage_anchor_uv_top_left": [
+      0.86,
+      0.54
+    ],
+    "follow": 0.31,
+    "matte_role": "first-frame subject; not animated alpha"
+  },
+  {
+    "name": "card_village_washers",
+    "stage": "river_bridge",
+    "cue": "super_flash",
+    "layer": "middle",
+    "source": "art/backdrops/river_bridge_222.png",
+    "source_sha256": "abf1e3f76197c94b595a5179e870fd9f1ae8e8560d5f4dac97c9a8aa5cb07c43",
+    "source_wh": [
+      2688,
+      1088
+    ],
+    "source_crop_xyxy": [
+      308,
+      438,
+      828,
+      724
+    ],
+    "plate": "art/wan/cards/plates/card_village_washers.png",
+    "plate_sha256": "a57c8f61415fdc020f98505bb5c0979efd313ce24ab58ea2ca61defdf7377955",
+    "subject_matte": "art/wan/cards/mattes/card_village_washers.png",
+    "matte_sha256": "e5ecef2d51096664036b8273be29e3da614e300db327a18d24e47403f2d160eb",
+    "subject_bbox_xyxy": [
+      264,
+      192,
+      876,
+      441
+    ],
+    "registration": "source crop on painted layer",
+    "proposed_stage_anchor_uv_top_left": [
+      0.20073,
+      0.567239
+    ],
+    "follow": 0.31,
+    "matte_role": "first-frame subject; not animated alpha"
+  },
+  {
+    "name": "card_shoji_foxes",
+    "stage": "scorpion_rooftops",
+    "cue": "ambient",
+    "layer": "middle",
+    "source": "art/backdrops/ryoko_owari_rooftop.png",
+    "source_sha256": "e7f5003d9ea4bb1a0f404c1c03a97d87998f2fbf016513e665db1be52ed6df9a",
+    "source_wh": [
+      1972,
+      798
+    ],
+    "source_crop_xyxy": [
+      1680,
+      405,
+      1900,
+      526
+    ],
+    "plate": "art/wan/cards/plates/card_shoji_foxes.png",
+    "plate_sha256": "75579df848a61afb87f45f57a9cdd8f685babdd4460a91105b26ffb328c477fb",
+    "subject_matte": "art/wan/cards/mattes/card_shoji_foxes.png",
+    "matte_sha256": "db0dded6a2eb2c155add15768890a90011d5041e6da69b88076825bf25edb22b",
+    "subject_bbox_xyxy": [
+      483,
+      236,
+      917,
+      391
+    ],
+    "registration": "source crop on painted layer",
+    "proposed_stage_anchor_uv_top_left": [
+      0.912937,
+      0.591733
+    ],
+    "follow": 0.31,
+    "matte_role": "first-frame subject; not animated alpha"
+  },
+  {
+    "name": "card_parapet_sentries",
+    "stage": "kaiu_wall",
+    "cue": "ko",
+    "layer": "middle",
+    "source": "art/backdrops/kaiu_wall_battlement.png",
+    "source_sha256": "a19709ec5ac6fbd43bfaf1c4691c314a75ff2469e371b0dc3472ab5a7e2570e7",
+    "source_wh": [
+      1971,
+      798
+    ],
+    "source_crop_xyxy": [
+      140,
+      280,
+      480,
+      467
+    ],
+    "plate": "art/wan/cards/plates/card_parapet_sentries.png",
+    "plate_sha256": "eb0524a4351add10b10475b2ebd02c9b72fd6ae4c94420d6d809a2328e55a02a",
+    "subject_matte": "art/wan/cards/mattes/card_parapet_sentries.png",
+    "matte_sha256": "d192154723d0b4f6e159addb25f2eb96cd6b507a318b6fc4dc377dbf7b5ccf14",
+    "subject_bbox_xyxy": [
+      224,
+      168,
+      893,
+      532
+    ],
+    "registration": "source crop on painted layer",
+    "proposed_stage_anchor_uv_top_left": [
+      0.146297,
+      0.527961
+    ],
+    "follow": 0.45,
+    "matte_role": "first-frame subject; not animated alpha"
+  },
+  {
+    "name": "card_lion_war_drums",
+    "stage": "lion_ford",
+    "cue": "round_index",
+    "layer": "middle",
+    "source": "art/backdrops/lion_ford_666.png",
+    "source_sha256": "f4764266524b154b736bdcefcf5a17ef73d8194bd47c459770abffd2de4334fd",
+    "source_wh": [
+      2688,
+      1088
+    ],
+    "source_crop_xyxy": [
+      1425,
+      396,
+      1925,
+      671
+    ],
+    "plate": "art/wan/cards/plates/card_lion_war_drums.png",
+    "plate_sha256": "0be1b92b878ee1617579a74749bd1d2cd9df429799aee4cf40babf5c1ad944ed",
+    "subject_matte": "art/wan/cards/mattes/card_lion_war_drums.png",
+    "matte_sha256": "ee48a2374c888c1807f2a8b8fdf96b6afb285d45aa599238435154ff6a11cbc8",
+    "subject_bbox_xyxy": [
+      230,
+      207,
+      937,
+      545
+    ],
+    "registration": "source crop on painted layer",
+    "proposed_stage_anchor_uv_top_left": [
+      0.614929,
+      0.559642
+    ],
+    "follow": 0.36,
+    "matte_role": "first-frame subject; not animated alpha"
+  },
+  {
+    "name": "card_troop_roar",
+    "stage": "lion_ford",
+    "cue": "ko",
+    "layer": "middle",
+    "source": "art/backdrops/lion_ford_666.png",
+    "source_sha256": "f4764266524b154b736bdcefcf5a17ef73d8194bd47c459770abffd2de4334fd",
+    "source_wh": [
+      2688,
+      1088
+    ],
+    "source_crop_xyxy": [
+      2000,
+      418,
+      2480,
+      682
+    ],
+    "plate": "art/wan/cards/plates/card_troop_roar.png",
+    "plate_sha256": "bfc0ed03c7cca1fde0bf2ccf810b6256322716d662a1abcaee74606d0e27847e",
+    "subject_matte": "art/wan/cards/mattes/card_troop_roar.png",
+    "matte_sha256": "96fac85f314f357ea807060389debdb741226ab1b2f13008539901aa77b9871d",
+    "subject_bbox_xyxy": [
+      108,
+      200,
+      1099,
+      504
+    ],
+    "registration": "source crop on painted layer",
+    "proposed_stage_anchor_uv_top_left": [
+      0.828241,
+      0.557904
+    ],
+    "follow": 0.36,
+    "matte_role": "first-frame subject; not animated alpha"
+  },
+  {
+    "name": "card_junk_at_anchor",
+    "stage": "squid_shrine",
+    "cue": "ambient",
+    "layer": "far",
+    "source": "art/backdrops/squid_shrine_999.png",
+    "source_sha256": "2e03019dff9fec91b2325697c7a3dd1034743772473bc363866d1800d989b895",
+    "source_wh": [
+      2688,
+      1088
+    ],
+    "source_crop_xyxy": [
+      145,
+      366,
+      705,
+      674
+    ],
+    "plate": "art/wan/cards/plates/card_junk_at_anchor.png",
+    "plate_sha256": "aca265ce41568420a279152413ee3cd7c091813590611aada443b55634650e8f",
+    "subject_matte": "art/wan/cards/mattes/card_junk_at_anchor.png",
+    "matte_sha256": "590c49b9b84b263be338d608fe28863e827d240e853d6a8ccdb3278c9cdafd95",
+    "subject_bbox_xyxy": [
+      246,
+      78,
+      958,
+      526
+    ],
+    "registration": "source crop on painted layer",
+    "proposed_stage_anchor_uv_top_left": [
+      0.151925,
+      0.547909
+    ],
+    "follow": 0.12,
+    "matte_role": "first-frame subject; not animated alpha"
+  },
+  {
+    "name": "card_deck_cheer",
+    "stage": "squid_shrine",
+    "cue": "ko",
+    "layer": "far",
+    "source": "art/backdrops/squid_shrine_999.png",
+    "source_sha256": "2e03019dff9fec91b2325697c7a3dd1034743772473bc363866d1800d989b895",
+    "source_wh": [
+      2688,
+      1088
+    ],
+    "source_crop_xyxy": [
+      205,
+      386,
+      605,
+      606
+    ],
+    "plate": "art/wan/cards/plates/card_deck_cheer.png",
+    "plate_sha256": "47c6de9a6a0e54838d23355aaa96ab4149b793401191c403760eb994200b7ce3",
+    "subject_matte": "art/wan/cards/mattes/card_deck_cheer.png",
+    "matte_sha256": "a3cb4db1d5a2356cf6f8c56276063c0232740432d2315e3d9b1418b7f180dab5",
+    "subject_bbox_xyxy": [
+      153,
+      46,
+      1148,
+      672
+    ],
+    "registration": "source crop on painted layer",
+    "proposed_stage_anchor_uv_top_left": [
+      0.15189,
+      0.547794
+    ],
+    "follow": 0.12,
+    "matte_role": "first-frame subject; not animated alpha"
+  },
+  {
+    "name": "card_ghost_runner",
+    "stage": "tomb_of_iuchiban",
+    "cue": "trap fires",
+    "layer": "far",
+    "source": "art/backdrops/tomb_of_iuchiban_555.png",
+    "source_sha256": "78b4fa79926024bd39546fa691bed5c9b392f175a419e7d7f1d651c24451721a",
+    "source_wh": [
+      2688,
+      1088
+    ],
+    "source_crop_xyxy": [
+      310,
+      362,
+      870,
+      670
+    ],
+    "plate": "art/wan/cards/plates/card_ghost_runner.png",
+    "plate_sha256": "976040bb7b42f51216f46510d3d22a1029dedb6c140b4e46b4ae60b33a4a30ad",
+    "subject_matte": "art/wan/cards/mattes/card_ghost_runner.png",
+    "matte_sha256": "9eed4f668036e606528f7844774dfc2125559373a4d0191670e03d5f55ebe16b",
+    "subject_bbox_xyxy": [
+      219,
+      235,
+      593,
+      475
+    ],
+    "registration": "source crop on painted layer",
+    "proposed_stage_anchor_uv_top_left": [
+      0.181408,
+      0.523725
+    ],
+    "follow": 0.1,
+    "matte_role": "first-frame subject; not animated alpha"
+  }
+]

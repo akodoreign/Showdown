@@ -1,0 +1,12 @@
+[
+  {
+    "name": "menu_thunder_veil",
+    "seed": 421761,
+    "length": 121,
+    "width": 1280,
+    "height": 704,
+    "image": "art/wan/menu/menu_thunder_veil.png",
+    "prompt": "Locked camera. A distant violet pulse rolls through the existing painted storm clouds and quietly ebbs in the wet stone reflections. Preserve painterly feudal Japan brushwork. Gate and horizon completely still. Seamless return to dusk.",
+    "negative": "shortcut, camera movement, geometric distortion, people, text, logos, new structures, strobe, jitter, style drift"
+  }
+]

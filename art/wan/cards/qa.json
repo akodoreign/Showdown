@@ -1,0 +1,244 @@
+{
+  "stage_count": 11,
+  "shot_count": 17,
+  "cards": [
+    {
+      "name": "card_banner_outer",
+      "mask_area_percent": 14.453,
+      "frame_size": [
+        1280,
+        704
+      ],
+      "foreground_bbox": [
+        284,
+        160,
+        681,
+        592
+      ]
+    },
+    {
+      "name": "card_banner_inner",
+      "mask_area_percent": 18.471,
+      "frame_size": [
+        1280,
+        704
+      ],
+      "foreground_bbox": [
+        225,
+        139,
+        674,
+        627
+      ]
+    },
+    {
+      "name": "card_fan_gallery",
+      "mask_area_percent": 7.753,
+      "frame_size": [
+        1280,
+        704
+      ],
+      "foreground_bbox": [
+        180,
+        350,
+        1148,
+        644
+      ]
+    },
+    {
+      "name": "card_pond_koi",
+      "mask_area_percent": 1.47,
+      "frame_size": [
+        1280,
+        704
+      ],
+      "foreground_bbox": [
+        484,
+        288,
+        1048,
+        476
+      ]
+    },
+    {
+      "name": "card_courtyard_kata",
+      "mask_area_percent": 5.328,
+      "frame_size": [
+        1280,
+        704
+      ],
+      "foreground_bbox": [
+        60,
+        262,
+        1209,
+        490
+      ]
+    },
+    {
+      "name": "card_flame_tender",
+      "mask_area_percent": 6.741,
+      "frame_size": [
+        1280,
+        704
+      ],
+      "foreground_bbox": [
+        251,
+        219,
+        1031,
+        642
+      ]
+    },
+    {
+      "name": "card_horizon_walkers",
+      "mask_area_percent": 1.531,
+      "frame_size": [
+        1280,
+        704
+      ],
+      "foreground_bbox": [
+        213,
+        245,
+        969,
+        408
+      ]
+    },
+    {
+      "name": "card_jade_brazier",
+      "mask_area_percent": 2.191,
+      "frame_size": [
+        1280,
+        704
+      ],
+      "foreground_bbox": [
+        430,
+        244,
+        577,
+        520
+      ]
+    },
+    {
+      "name": "card_heron_strike",
+      "mask_area_percent": 1.56,
+      "frame_size": [
+        1280,
+        704
+      ],
+      "foreground_bbox": [
+        237,
+        170,
+        507,
+        483
+      ]
+    },
+    {
+      "name": "card_village_washers",
+      "mask_area_percent": 3.806,
+      "frame_size": [
+        1280,
+        704
+      ],
+      "foreground_bbox": [
+        264,
+        192,
+        876,
+        441
+      ]
+    },
+    {
+      "name": "card_shoji_foxes",
+      "mask_area_percent": 1.806,
+      "frame_size": [
+        1280,
+        704
+      ],
+      "foreground_bbox": [
+        483,
+        236,
+        917,
+        391
+      ]
+    },
+    {
+      "name": "card_parapet_sentries",
+      "mask_area_percent": 4.941,
+      "frame_size": [
+        1280,
+        704
+      ],
+      "foreground_bbox": [
+        224,
+        168,
+        893,
+        532
+      ]
+    },
+    {
+      "name": "card_lion_war_drums",
+      "mask_area_percent": 7.209,
+      "frame_size": [
+        1280,
+        704
+      ],
+      "foreground_bbox": [
+        230,
+        207,
+        937,
+        545
+      ]
+    },
+    {
+      "name": "card_troop_roar",
+      "mask_area_percent": 5.71,
+      "frame_size": [
+        1280,
+        704
+      ],
+      "foreground_bbox": [
+        108,
+        200,
+        1099,
+        504
+      ]
+    },
+    {
+      "name": "card_junk_at_anchor",
+      "mask_area_percent": 10.189,
+      "frame_size": [
+        1280,
+        704
+      ],
+      "foreground_bbox": [
+        246,
+        78,
+        958,
+        526
+      ]
+    },
+    {
+      "name": "card_deck_cheer",
+      "mask_area_percent": 19.968,
+      "frame_size": [
+        1280,
+        704
+      ],
+      "foreground_bbox": [
+        153,
+        46,
+        1148,
+        672
+      ]
+    },
+    {
+      "name": "card_ghost_runner",
+      "mask_area_percent": 1.317,
+      "frame_size": [
+        1280,
+        704
+      ],
+      "foreground_bbox": [
+        219,
+        235,
+        593,
+        475
+      ]
+    }
+  ]
+}

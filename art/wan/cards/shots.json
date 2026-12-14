@@ -1,0 +1,189 @@
+[
+  {
+    "name": "card_banner_outer",
+    "prompt": "Painterly feudal Japan, fixed camera and unchanged brushwork. A breeze lifts the free hem outward, then it settles back against the pole. Only the cloth moves.",
+    "negative": "shortcut, camera pan, zoom, cut, moving scenery, new figures, text, duplicated limbs, warped anatomy, jumping poles, flicker, photographic style, watermark",
+    "image": "art/wan/cards/plates/card_banner_outer.png",
+    "width": 1280,
+    "height": 704,
+    "length": 97,
+    "seed": 47129000,
+    "steps": 20
+  },
+  {
+    "name": "card_banner_inner",
+    "prompt": "Painterly feudal Japan, fixed camera and unchanged brushwork. One shallow wave passes down the hanging cloth. The tether, pole and horizon hold still.",
+    "negative": "shortcut, camera pan, zoom, cut, moving scenery, new figures, text, duplicated limbs, warped anatomy, jumping poles, flicker, photographic style, watermark",
+    "image": "art/wan/cards/plates/card_banner_inner.png",
+    "width": 1280,
+    "height": 704,
+    "length": 97,
+    "seed": 47129107,
+    "steps": 20
+  },
+  {
+    "name": "card_fan_gallery",
+    "prompt": "Painterly feudal Japan, fixed camera and unchanged brushwork. The courtiers tilt their open fans toward their cheeks and back, slightly out of time.",
+    "negative": "shortcut, camera pan, zoom, cut, moving scenery, new figures, text, duplicated limbs, warped anatomy, jumping poles, flicker, photographic style, watermark",
+    "image": "art/wan/cards/plates/card_fan_gallery.png",
+    "width": 1280,
+    "height": 704,
+    "length": 121,
+    "seed": 47129214,
+    "steps": 20
+  },
+  {
+    "name": "card_pond_koi",
+    "prompt": "Painterly feudal Japan, fixed camera and unchanged brushwork. The larger koi breaks the surface, sweeps its tail, and sinks just below the ripples.",
+    "negative": "shortcut, camera pan, zoom, cut, moving scenery, new figures, text, duplicated limbs, warped anatomy, jumping poles, flicker, photographic style, watermark",
+    "image": "art/wan/cards/plates/card_pond_koi.png",
+    "width": 1280,
+    "height": 704,
+    "length": 121,
+    "seed": 47129321,
+    "steps": 20
+  },
+  {
+    "name": "card_courtyard_kata",
+    "prompt": "Painterly feudal Japan, fixed camera and unchanged brushwork. The monks shift weight into one low kata block together and return to their starting guards. Feet stay planted.",
+    "negative": "shortcut, camera pan, zoom, cut, moving scenery, new figures, text, duplicated limbs, warped anatomy, jumping poles, flicker, photographic style, watermark",
+    "image": "art/wan/cards/plates/card_courtyard_kata.png",
+    "width": 1280,
+    "height": 704,
+    "length": 121,
+    "seed": 47129428,
+    "steps": 20
+  },
+  {
+    "name": "card_flame_tender",
+    "prompt": "Painterly feudal Japan, fixed camera and unchanged brushwork. The nearest shugenja extends the ladle toward the brazier, pauses, then draws the sleeve back. The attendant holds still.",
+    "negative": "shortcut, camera pan, zoom, cut, moving scenery, new figures, text, duplicated limbs, warped anatomy, jumping poles, flicker, photographic style, watermark",
+    "image": "art/wan/cards/plates/card_flame_tender.png",
+    "width": 1280,
+    "height": 704,
+    "length": 121,
+    "seed": 47129535,
+    "steps": 20
+  },
+  {
+    "name": "card_horizon_walkers",
+    "prompt": "Painterly feudal Japan, fixed camera and unchanged brushwork. The distant silhouettes shamble one slow step through the haze. The existing light holds steady.",
+    "negative": "shortcut, camera pan, zoom, cut, moving scenery, new figures, text, duplicated limbs, warped anatomy, jumping poles, flicker, photographic style, watermark",
+    "image": "art/wan/cards/plates/card_horizon_walkers.png",
+    "width": 1280,
+    "height": 704,
+    "length": 97,
+    "seed": 47129642,
+    "steps": 20
+  },
+  {
+    "name": "card_jade_brazier",
+    "prompt": "Painterly feudal Japan, fixed camera and unchanged brushwork. Only the small jade flame leans and straightens above the stone cup.",
+    "negative": "shortcut, camera pan, zoom, cut, moving scenery, new figures, text, duplicated limbs, warped anatomy, jumping poles, flicker, photographic style, watermark",
+    "image": "art/wan/cards/plates/card_jade_brazier.png",
+    "width": 1280,
+    "height": 704,
+    "length": 121,
+    "seed": 47129749,
+    "steps": 20
+  },
+  {
+    "name": "card_heron_strike",
+    "prompt": "Painterly feudal Japan, fixed camera and unchanged brushwork. The heron draws its neck back and darts its beak into the water once; small rings spread as it straightens.",
+    "negative": "shortcut, camera pan, zoom, cut, moving scenery, new figures, text, duplicated limbs, warped anatomy, jumping poles, flicker, photographic style, watermark",
+    "image": "art/wan/cards/plates/card_heron_strike.png",
+    "width": 1280,
+    "height": 704,
+    "length": 97,
+    "seed": 47129856,
+    "steps": 20
+  },
+  {
+    "name": "card_village_washers",
+    "prompt": "Painterly feudal Japan, fixed camera and unchanged brushwork. The villagers pause by the wash tub and glance toward the fighting, then bend toward the cloth again.",
+    "negative": "shortcut, camera pan, zoom, cut, moving scenery, new figures, text, duplicated limbs, warped anatomy, jumping poles, flicker, photographic style, watermark",
+    "image": "art/wan/cards/plates/card_village_washers.png",
+    "width": 1280,
+    "height": 704,
+    "length": 97,
+    "seed": 47129963,
+    "steps": 20
+  },
+  {
+    "name": "card_shoji_foxes",
+    "prompt": "Painterly feudal Japan, fixed camera and unchanged brushwork. Two mask puppets bow and turn in profile behind the fixed paper lattice; the lantern and window bars remain still.",
+    "negative": "shortcut, camera pan, zoom, cut, moving scenery, new figures, text, duplicated limbs, warped anatomy, jumping poles, flicker, photographic style, watermark",
+    "image": "art/wan/cards/plates/card_shoji_foxes.png",
+    "width": 1280,
+    "height": 704,
+    "length": 121,
+    "seed": 47130070,
+    "steps": 20
+  },
+  {
+    "name": "card_parapet_sentries",
+    "prompt": "Painterly feudal Japan, fixed camera and unchanged brushwork. The Crab sentries lift their studded clubs in salute, hold one beat, and lower them.",
+    "negative": "shortcut, camera pan, zoom, cut, moving scenery, new figures, text, duplicated limbs, warped anatomy, jumping poles, flicker, photographic style, watermark",
+    "image": "art/wan/cards/plates/card_parapet_sentries.png",
+    "width": 1280,
+    "height": 704,
+    "length": 97,
+    "seed": 47130177,
+    "steps": 20
+  },
+  {
+    "name": "card_lion_war_drums",
+    "prompt": "Painterly feudal Japan, fixed camera and unchanged brushwork. The two Lion drummers alternate downward strokes onto the drumheads in a measured march and rebound to the opening beat.",
+    "negative": "shortcut, camera pan, zoom, cut, moving scenery, new figures, text, duplicated limbs, warped anatomy, jumping poles, flicker, photographic style, watermark",
+    "image": "art/wan/cards/plates/card_lion_war_drums.png",
+    "width": 1280,
+    "height": 704,
+    "length": 121,
+    "seed": 47130284,
+    "steps": 20
+  },
+  {
+    "name": "card_troop_roar",
+    "prompt": "Painterly feudal Japan, fixed camera and unchanged brushwork. The formation raises a single victory shout; shoulders lift in a wave and settle.",
+    "negative": "shortcut, camera pan, zoom, cut, moving scenery, new figures, text, duplicated limbs, warped anatomy, jumping poles, flicker, photographic style, watermark",
+    "image": "art/wan/cards/plates/card_troop_roar.png",
+    "width": 1280,
+    "height": 704,
+    "length": 97,
+    "seed": 47130391,
+    "steps": 20
+  },
+  {
+    "name": "card_junk_at_anchor",
+    "prompt": "Painterly feudal Japan, fixed camera and unchanged brushwork. The anchored junk rocks gently on one swell; its hull returns to the original waterline.",
+    "negative": "shortcut, camera pan, zoom, cut, moving scenery, new figures, text, duplicated limbs, warped anatomy, jumping poles, flicker, photographic style, watermark",
+    "image": "art/wan/cards/plates/card_junk_at_anchor.png",
+    "width": 1280,
+    "height": 704,
+    "length": 121,
+    "seed": 47130498,
+    "steps": 20
+  },
+  {
+    "name": "card_deck_cheer",
+    "prompt": "Painterly feudal Japan, fixed camera and unchanged brushwork. The pirates on deck lift their arms in a staggered cheer and lower them. Hull and rigging stay nearly still.",
+    "negative": "shortcut, camera pan, zoom, cut, moving scenery, new figures, text, duplicated limbs, warped anatomy, jumping poles, flicker, photographic style, watermark",
+    "image": "art/wan/cards/plates/card_deck_cheer.png",
+    "width": 1280,
+    "height": 704,
+    "length": 97,
+    "seed": 47130605,
+    "steps": 20
+  },
+  {
+    "name": "card_ghost_runner",
+    "prompt": "Painterly feudal Japan, fixed camera and unchanged brushwork. A running shade takes one stride and breaks apart into a faint trail of dust; the colonnade does not move.",
+    "negative": "shortcut, camera pan, zoom, cut, moving scenery, new figures, text, duplicated limbs, warped anatomy, jumping poles, flicker, photographic style, watermark",
+    "image": "art/wan/cards/plates/card_ghost_runner.png",
+    "width": 1280,
+    "height": 704,
+    "length": 97,
+    "seed": 47130712,
+    "steps": 20
+  }
+]

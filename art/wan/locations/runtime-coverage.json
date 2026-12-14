@@ -1,0 +1,632 @@
+{
+  "match_stage": "scorpion_rooftops",
+  "boss_stage": "tomb_of_iuchiban",
+  "runtime_chapter_scenes": [
+    {
+      "scene": "gendo.prologue",
+      "rust": "rust/crates/story/src/content/gendo.rs",
+      "line": 13,
+      "live_stage": "dragon_monastery",
+      "live_location_note": "A magistrate's office stacked with scrolls (~25 s); red string on the wall",
+      "plate_ids": [
+        "magistrate_office"
+      ]
+    },
+    {
+      "scene": "gendo.beat1",
+      "rust": "rust/crates/story/src/content/gendo.rs",
+      "line": 34,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "At the patron's box, after the Quarterfinal (Natsuko's P6 line echoing)",
+      "plate_ids": [
+        "tournament_arena"
+      ]
+    },
+    {
+      "scene": "gendo.beat2",
+      "rust": "rust/crates/story/src/content/gendo.rs",
+      "line": 47,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "The arena steps, after the Semifinal — Yosai (eliminated) is eating rice",
+      "plate_ids": [
+        "arena_steps"
+      ]
+    },
+    {
+      "scene": "gendo.reveal",
+      "rust": "rust/crates/story/src/content/gendo.rs",
+      "line": 63,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "The arena at dusk (wrap with iuchiban::reveal_shared_beats)",
+      "plate_ids": [
+        "tournament_arena"
+      ]
+    },
+    {
+      "scene": "gendo.ending",
+      "rust": "rust/crates/story/src/content/gendo.rs",
+      "line": 78,
+      "live_stage": "dragon_monastery",
+      "live_location_note": "~45 s; the crack, the magistrates' court, then his red-string wall",
+      "plate_ids": [
+        "iuchiban_tomb",
+        "magistrates_court",
+        "magistrate_office"
+      ]
+    },
+    {
+      "scene": "haruki.prologue",
+      "rust": "rust/crates/story/src/content/haruki.rs",
+      "line": 14,
+      "live_stage": "phoenix_temple",
+      "live_location_note": "A Phoenix shrine (~25 s); a small water kami sulks in a bowl",
+      "plate_ids": [
+        "phoenix_shrine"
+      ]
+    },
+    {
+      "scene": "haruki.beat1",
+      "rust": "rust/crates/story/src/content/haruki.rs",
+      "line": 37,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "The arena's fire kami, after the Quarterfinal",
+      "plate_ids": [
+        "tournament_arena"
+      ]
+    },
+    {
+      "scene": "haruki.beat2",
+      "rust": "rust/crates/story/src/content/haruki.rs",
+      "line": 52,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "After the Semifinal — Sayo (eliminated) is treating a wounded attendant",
+      "plate_ids": [
+        "arena_under_stands"
+      ]
+    },
+    {
+      "scene": "haruki.reveal",
+      "rust": "rust/crates/story/src/content/haruki.rs",
+      "line": 68,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "The arena at dusk (wrap with iuchiban::reveal_shared_beats)",
+      "plate_ids": [
+        "tournament_arena"
+      ]
+    },
+    {
+      "scene": "haruki.ending",
+      "rust": "rust/crates/story/src/content/haruki.rs",
+      "line": 82,
+      "live_stage": "phoenix_temple",
+      "live_location_note": "~50 s; the freed \"withdrawn\" rise from the masks, then the shrine",
+      "plate_ids": [
+        "iuchiban_tomb",
+        "phoenix_shrine"
+      ]
+    },
+    {
+      "scene": "mitsue.prologue",
+      "rust": "rust/crates/story/src/content/mitsue.rs",
+      "line": 21,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "A teahouse room at night (~35 s); Shosuro Norie sits in shadow, Mitsue kneels",
+      "plate_ids": [
+        "ryoko_teahouse"
+      ]
+    },
+    {
+      "scene": "mitsue.beat1",
+      "rust": "rust/crates/story/src/content/mitsue.rs",
+      "line": 45,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "Corridor under the stands, after the Quarterfinal — Rensei's mask goes in the box",
+      "plate_ids": [
+        "arena_under_stands"
+      ]
+    },
+    {
+      "scene": "mitsue.beat2",
+      "rust": "rust/crates/story/src/content/mitsue.rs",
+      "line": 64,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "A rooftop at night, after the Semifinal — Mitsue alone",
+      "plate_ids": [
+        "ryoko_rooftops"
+      ]
+    },
+    {
+      "scene": "mitsue.reveal",
+      "rust": "rust/crates/story/src/content/mitsue.rs",
+      "line": 80,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "The arena at dusk (wrap with iuchiban::reveal_shared_beats)",
+      "plate_ids": [
+        "tournament_arena"
+      ]
+    },
+    {
+      "scene": "mitsue.ending",
+      "rust": "rust/crates/story/src/content/mitsue.rs",
+      "line": 97,
+      "live_stage": "tomb_of_iuchiban",
+      "live_location_note": "~90 s — the longest scene in the game; the Tomb/hall of mirrors, then the arena at dawn, then the road north",
+      "plate_ids": [
+        "iuchiban_tomb",
+        "hall_of_mirrors",
+        "tournament_arena",
+        "road_north"
+      ]
+    },
+    {
+      "scene": "natsuko.prologue",
+      "rust": "rust/crates/story/src/content/natsuko.rs",
+      "line": 13,
+      "live_stage": "kaiu_wall",
+      "live_location_note": "The Kaiu Wall at dawn (~25 s)",
+      "plate_ids": [
+        "kaiu_wall"
+      ]
+    },
+    {
+      "scene": "natsuko.beat1",
+      "rust": "rust/crates/story/src/content/natsuko.rs",
+      "line": 29,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "A roof over the arena, after the Quarterfinal",
+      "plate_ids": [
+        "ryoko_rooftops"
+      ]
+    },
+    {
+      "scene": "natsuko.beat2",
+      "rust": "rust/crates/story/src/content/natsuko.rs",
+      "line": 43,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "The cellar of masks behind the door that wasn't on her map",
+      "plate_ids": [
+        "mask_cellar"
+      ]
+    },
+    {
+      "scene": "natsuko.reveal",
+      "rust": "rust/crates/story/src/content/natsuko.rs",
+      "line": 57,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "The arena at dusk (wrap with iuchiban::reveal_shared_beats)",
+      "plate_ids": [
+        "tournament_arena"
+      ]
+    },
+    {
+      "scene": "natsuko.ending",
+      "rust": "rust/crates/story/src/content/natsuko.rs",
+      "line": 71,
+      "live_stage": "kaiu_wall",
+      "live_location_note": "~45 s; the mist flees in the Tomb, the cellar and the Wall follow",
+      "plate_ids": [
+        "iuchiban_tomb",
+        "mask_cellar",
+        "kaiu_wall"
+      ]
+    },
+    {
+      "scene": "rensei.prologue",
+      "rust": "rust/crates/story/src/content/rensei.rs",
+      "line": 15,
+      "live_stage": "kakita_garden",
+      "live_location_note": "The Kakita Academy dojo (~25 s)",
+      "plate_ids": [
+        "kakita_dojo",
+        "kakita_academy_exterior"
+      ]
+    },
+    {
+      "scene": "rensei.beat1",
+      "rust": "rust/crates/story/src/content/rensei.rs",
+      "line": 34,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "Under the stands, after the Sachiko fight",
+      "plate_ids": [
+        "arena_under_stands"
+      ]
+    },
+    {
+      "scene": "rensei.beat2",
+      "rust": "rust/crates/story/src/content/rensei.rs",
+      "line": 49,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "After the Semifinal — Mitsue (eliminated) appears behind him, as in their talk",
+      "plate_ids": [
+        "arena_under_stands"
+      ]
+    },
+    {
+      "scene": "rensei.reveal",
+      "rust": "rust/crates/story/src/content/rensei.rs",
+      "line": 60,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "The arena at dusk (wrap with iuchiban::reveal_shared_beats)",
+      "plate_ids": [
+        "tournament_arena"
+      ]
+    },
+    {
+      "scene": "rensei.ending",
+      "rust": "rust/crates/story/src/content/rensei.rs",
+      "line": 71,
+      "live_stage": "kakita_garden",
+      "live_location_note": "~45 s; the Academy, then a letter to the Crab barracks",
+      "plate_ids": [
+        "iuchiban_tomb",
+        "kakita_dojo"
+      ]
+    },
+    {
+      "scene": "sachiko.prologue",
+      "rust": "rust/crates/story/src/content/sachiko.rs",
+      "line": 15,
+      "live_stage": "kaiu_wall",
+      "live_location_note": "A Crab barracks (~25 s); she reads the poster aloud, badly",
+      "plate_ids": [
+        "kaiu_barracks"
+      ]
+    },
+    {
+      "scene": "sachiko.beat1",
+      "rust": "rust/crates/story/src/content/sachiko.rs",
+      "line": 34,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "Under the stands, after the Quarterfinal — sharing sake with eliminated Yosai",
+      "plate_ids": [
+        "arena_under_stands"
+      ]
+    },
+    {
+      "scene": "sachiko.beat2",
+      "rust": "rust/crates/story/src/content/sachiko.rs",
+      "line": 50,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "Her door at the tournament grounds, after the Semifinal",
+      "plate_ids": [
+        "tournament_lodging_door"
+      ]
+    },
+    {
+      "scene": "sachiko.reveal",
+      "rust": "rust/crates/story/src/content/sachiko.rs",
+      "line": 64,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "The arena at dusk (wrap with iuchiban::reveal_shared_beats)",
+      "plate_ids": [
+        "tournament_arena"
+      ]
+    },
+    {
+      "scene": "sachiko.ending",
+      "rust": "rust/crates/story/src/content/sachiko.rs",
+      "line": 76,
+      "live_stage": "kaiu_wall",
+      "live_location_note": "~45 s; the boon lands on the Wall a week later",
+      "plate_ids": [
+        "iuchiban_tomb",
+        "tournament_arena",
+        "kaiu_wall",
+        "kaiu_sake_cellar",
+        "kaiu_road"
+      ]
+    },
+    {
+      "scene": "sayo.prologue",
+      "rust": "rust/crates/story/src/content/sayo.rs",
+      "line": 16,
+      "live_stage": "river_bridge",
+      "live_location_note": "A fishing village outside the city (~25 s); an old woman hands Sayo soup",
+      "plate_ids": [
+        "fishing_village"
+      ]
+    },
+    {
+      "scene": "sayo.beat1",
+      "rust": "rust/crates/story/src/content/sayo.rs",
+      "line": 34,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "Among the masked attendants, after the Quarterfinal",
+      "plate_ids": [
+        "arena_under_stands"
+      ]
+    },
+    {
+      "scene": "sayo.beat2",
+      "rust": "rust/crates/story/src/content/sayo.rs",
+      "line": 47,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "After the Semifinal — she pulls the hood off one attendant",
+      "plate_ids": [
+        "arena_under_stands"
+      ]
+    },
+    {
+      "scene": "sayo.reveal",
+      "rust": "rust/crates/story/src/content/sayo.rs",
+      "line": 60,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "The arena at dusk (wrap with iuchiban::reveal_shared_beats)",
+      "plate_ids": [
+        "tournament_arena"
+      ]
+    },
+    {
+      "scene": "sayo.ending",
+      "rust": "rust/crates/story/src/content/sayo.rs",
+      "line": 137,
+      "live_stage": "river_bridge",
+      "live_location_note": "~45 s; the attendants wake human, then a new boat a month later",
+      "plate_ids": [
+        "iuchiban_tomb",
+        "tournament_arena",
+        "fishing_dock"
+      ]
+    },
+    {
+      "scene": "shizue.prologue",
+      "rust": "rust/crates/story/src/content/shizue.rs",
+      "line": 14,
+      "live_stage": "lion_ford",
+      "live_location_note": "A go board in a Lion war tent (~25 s)",
+      "plate_ids": [
+        "lion_war_tent"
+      ]
+    },
+    {
+      "scene": "shizue.beat1",
+      "rust": "rust/crates/story/src/content/shizue.rs",
+      "line": 28,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "Shizue's room at the tournament, after the Quarterfinal",
+      "plate_ids": [
+        "tournament_guest_room"
+      ]
+    },
+    {
+      "scene": "shizue.beat2",
+      "rust": "rust/crates/story/src/content/shizue.rs",
+      "line": 43,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "Shizue's room, after the Semifinal — Mitsue (eliminated) left a gift",
+      "plate_ids": [
+        "tournament_guest_room"
+      ]
+    },
+    {
+      "scene": "shizue.reveal",
+      "rust": "rust/crates/story/src/content/shizue.rs",
+      "line": 57,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "The arena at dusk (wrap with iuchiban::reveal_shared_beats)",
+      "plate_ids": [
+        "tournament_arena"
+      ]
+    },
+    {
+      "scene": "shizue.ending",
+      "rust": "rust/crates/story/src/content/shizue.rs",
+      "line": 72,
+      "live_stage": "lion_ford",
+      "live_location_note": "~45 s; the empty arena, then the Lion province and a go board",
+      "plate_ids": [
+        "iuchiban_tomb",
+        "tournament_arena",
+        "lion_province"
+      ]
+    },
+    {
+      "scene": "tamotsu.prologue",
+      "rust": "rust/crates/story/src/content/tamotsu.rs",
+      "line": 15,
+      "live_stage": "unicorn_steppe",
+      "live_location_note": "A Unicorn caravan outside Ryoko Owari (~25 s); Tamotsu brushes Persimmon",
+      "plate_ids": [
+        "unicorn_caravan"
+      ]
+    },
+    {
+      "scene": "tamotsu.beat1",
+      "rust": "rust/crates/story/src/content/tamotsu.rs",
+      "line": 40,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "Outside the arena gates, after the Quarterfinal — Gendo (eliminated) confiscates crate thirteen",
+      "plate_ids": [
+        "arena_gate"
+      ]
+    },
+    {
+      "scene": "tamotsu.beat2",
+      "rust": "rust/crates/story/src/content/tamotsu.rs",
+      "line": 57,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "After the Semifinal — Tamotsu tries to trade with the masked attendant",
+      "plate_ids": [
+        "arena_under_stands"
+      ]
+    },
+    {
+      "scene": "tamotsu.reveal",
+      "rust": "rust/crates/story/src/content/tamotsu.rs",
+      "line": 76,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "The arena at dusk (wrap with iuchiban::reveal_shared_beats)",
+      "plate_ids": [
+        "tournament_arena"
+      ]
+    },
+    {
+      "scene": "tamotsu.ending",
+      "rust": "rust/crates/story/src/content/tamotsu.rs",
+      "line": 90,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "~45 s; the broken mask gets eaten, then a market stall",
+      "plate_ids": [
+        "iuchiban_tomb",
+        "tournament_arena",
+        "ryoko_market"
+      ]
+    },
+    {
+      "scene": "yosai.prologue",
+      "rust": "rust/crates/story/src/content/yosai.rs",
+      "line": 17,
+      "live_stage": "dragon_monastery",
+      "live_location_note": "A mountain path (~25 s); Yosai sits on a rock eating rice, talking to a crow",
+      "plate_ids": [
+        "togashi_mountain_path"
+      ]
+    },
+    {
+      "scene": "yosai.beat1",
+      "rust": "rust/crates/story/src/content/yosai.rs",
+      "line": 36,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "Under the stands, after the Quarterfinal — Sachiko (eliminated, cheerful anyway) shares sake with him",
+      "plate_ids": [
+        "arena_under_stands"
+      ]
+    },
+    {
+      "scene": "yosai.beat2",
+      "rust": "rust/crates/story/src/content/yosai.rs",
+      "line": 48,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "Night, after the Semifinal — Yosai alone in front of the patron's box",
+      "plate_ids": [
+        "tournament_arena"
+      ]
+    },
+    {
+      "scene": "yosai.reveal",
+      "rust": "rust/crates/story/src/content/yosai.rs",
+      "line": 61,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "The arena at dusk (wrap with iuchiban::reveal_shared_beats)",
+      "plate_ids": [
+        "tournament_arena"
+      ]
+    },
+    {
+      "scene": "yosai.ending",
+      "rust": "rust/crates/story/src/content/yosai.rs",
+      "line": 78,
+      "live_stage": "scorpion_rooftops",
+      "live_location_note": "~60 s; the mist does not flee — it pours into him. No credits.",
+      "plate_ids": [
+        "iuchiban_tomb",
+        "tournament_arena",
+        "dragon_mountains_dusk"
+      ]
+    }
+  ],
+  "runtime_talk_ids": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8",
+    "P9",
+    "P10",
+    "P11",
+    "P12",
+    "P13",
+    "P14",
+    "P15",
+    "P16",
+    "P17",
+    "P18",
+    "P19",
+    "P20"
+  ],
+  "talk_pairs": {
+    "P1": [
+      "natsuko",
+      "sachiko"
+    ],
+    "P2": [
+      "rensei",
+      "shizue"
+    ],
+    "P3": [
+      "gendo",
+      "mitsue"
+    ],
+    "P4": [
+      "haruki",
+      "yosai"
+    ],
+    "P5": [
+      "tamotsu",
+      "sayo"
+    ],
+    "P6": [
+      "natsuko",
+      "gendo"
+    ],
+    "P7": [
+      "sachiko",
+      "rensei"
+    ],
+    "P8": [
+      "shizue",
+      "mitsue"
+    ],
+    "P9": [
+      "haruki",
+      "sayo"
+    ],
+    "P10": [
+      "tamotsu",
+      "yosai"
+    ],
+    "P11": [
+      "natsuko",
+      "haruki"
+    ],
+    "P12": [
+      "sachiko",
+      "yosai"
+    ],
+    "P13": [
+      "rensei",
+      "mitsue"
+    ],
+    "P14": [
+      "gendo",
+      "tamotsu"
+    ],
+    "P15": [
+      "shizue",
+      "sayo"
+    ],
+    "P16": [
+      "natsuko",
+      "mitsue"
+    ],
+    "P17": [
+      "sachiko",
+      "shizue"
+    ],
+    "P18": [
+      "rensei",
+      "sayo"
+    ],
+    "P19": [
+      "gendo",
+      "yosai"
+    ],
+    "P20": [
+      "haruki",
+      "tamotsu"
+    ]
+  }
+}

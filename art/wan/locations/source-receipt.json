@@ -1,0 +1,702 @@
+[
+  {
+    "id": "kaiu_wall",
+    "repo": "Traveler",
+    "source": "_tools/rpgcobo-tool/project/resource/mapbg/M158.webp",
+    "source_sha256": "034cd2abdcf629ed3b848ab0cb02c522da4fcc5105dfc2b3d45d985fc9ef6dec",
+    "plate": "art/wan/locations/plates/est_kaiu_wall.png",
+    "plate_sha256": "115aca0e282974326b4078cbfbc499de8f5f969bf40986e1bdfbc8ec9596a41b",
+    "plate_bytes": 1090486,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      1536,
+      640
+    ],
+    "source_window_px": [
+      538,
+      19,
+      1521,
+      576
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "kaiu_barracks",
+    "repo": "Traveler",
+    "source": "_tools/rpgcobo-tool/project/resource/mapbg/M101.webp",
+    "source_sha256": "d8e7b32534cfef9d7bfd8b53b8393aca707b81f455b872f3f98bf7de29e23797",
+    "plate": "art/wan/locations/plates/est_kaiu_barracks.png",
+    "plate_sha256": "62022e8deab295568016aee3cbb7468506e6c99e6b075e26107e31669cadb692",
+    "plate_bytes": 1344605,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      1536,
+      640
+    ],
+    "source_window_px": [
+      430,
+      109,
+      1475,
+      595
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "kaiu_sake_cellar",
+    "repo": "Traveler",
+    "source": "_tools/rpgcobo-tool/project/resource/mapbg/M153.webp",
+    "source_sha256": "383a1e42a715eb63fccbe5397d61942fdf32a7b996600a07668deef52b81540e",
+    "plate": "art/wan/locations/plates/est_kaiu_sake_cellar.png",
+    "plate_sha256": "72dc9947fa6859dddab6c4dd23ad32d4b1807380810db79512f13eb24b2c784a",
+    "plate_bytes": 1021599,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      1536,
+      640
+    ],
+    "source_window_px": [
+      522,
+      115,
+      1521,
+      627
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "kaiu_road",
+    "repo": "Traveler",
+    "source": "_tools/rpgcobo-tool/project/resource/mapbg/M140.webp",
+    "source_sha256": "9fb713058693f796c90c2762e67154f5619f0f3b2f1713824aa3018af58952c2",
+    "plate": "art/wan/locations/plates/est_kaiu_road.png",
+    "plate_sha256": "763c63ee86a2cebe1da607e67a1e1bf37ca27f051e9e89b84372ddb8d94c9c58",
+    "plate_bytes": 1294836,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      1536,
+      640
+    ],
+    "source_window_px": [
+      0,
+      0,
+      1536,
+      640
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "kakita_dojo",
+    "repo": "Traveler",
+    "source": "_tools/rpgcobo-tool/project/resource/mapbg/M200.webp",
+    "source_sha256": "2497df13c9d3c58c74c37c8b27bc8c0a67a8b664cd38a0f6b6cb11dae0d02e6d",
+    "plate": "art/wan/locations/plates/est_kakita_dojo.png",
+    "plate_sha256": "9f44ef9c2cea948505137151954635c372fb8c3ee21efbad8265163413ce01b3",
+    "plate_bytes": 1319885,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      1536,
+      640
+    ],
+    "source_window_px": [
+      399,
+      198,
+      1306,
+      627
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "kakita_academy_exterior",
+    "repo": "Showdown",
+    "source": "art/backdrops/kakita_garden_333.png",
+    "source_sha256": "ad834e037e5d4e26efac2c3c6b47d548145757d281909ff35a99a441ed54dd96",
+    "plate": "art/wan/locations/plates/est_kakita_academy_exterior.png",
+    "plate_sha256": "cc618d1c588b85e3d23ec706e8bc5cfefc88f01a1426cfe78564c42da52b75e0",
+    "plate_bytes": 1268549,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      2688,
+      1088
+    ],
+    "source_window_px": [
+      0,
+      0,
+      2688,
+      1088
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "magistrate_office",
+    "repo": "Traveler",
+    "source": "_tools/rpgcobo-tool/project/resource/mapbg/M379.webp",
+    "source_sha256": "dacd7d8e3e54d1b6e51d261c4eb2c613d5a648c45a80112ed3de9e432702034a",
+    "plate": "art/wan/locations/plates/est_magistrate_office.png",
+    "plate_sha256": "e9b776b978e11cd6c767834034ae5a3f11654d87d3e0c925ef128278b68c7e05",
+    "plate_bytes": 1279190,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      1536,
+      640
+    ],
+    "source_window_px": [
+      154,
+      230,
+      1106,
+      634
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "magistrates_court",
+    "repo": "Traveler",
+    "source": "_tools/rpgcobo-tool/project/resource/mapbg/M624.webp",
+    "source_sha256": "0e6e20410241faf4bffa4d37fb0922b9261f30f9d67ab3c8e0d3a1c9ea497d08",
+    "plate": "art/wan/locations/plates/est_magistrates_court.png",
+    "plate_sha256": "abf7937e72b4c208b10efccd8b9696b33a62958264459763fe1e06cab7f4d2d4",
+    "plate_bytes": 1245903,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      1536,
+      640
+    ],
+    "source_window_px": [
+      645,
+      83,
+      1505,
+      595
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "lion_war_tent",
+    "repo": "Traveler",
+    "source": "_tools/rpgcobo-tool/project/resource/mapbg/M273.webp",
+    "source_sha256": "1d88f8f90aaac3d89ef346da127fde507ca9cc656c1227f634dbaeb1322d33d1",
+    "plate": "art/wan/locations/plates/est_lion_war_tent.png",
+    "plate_sha256": "13d07344dc7cbab7ea4d5af279921137b885797bcead8bc06029145a4ae8cac1",
+    "plate_bytes": 1249322,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      1536,
+      640
+    ],
+    "source_window_px": [
+      630,
+      211,
+      1352,
+      634
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "lion_province",
+    "repo": "Showdown",
+    "source": "art/backdrops/lion_ford_666.png",
+    "source_sha256": "f4764266524b154b736bdcefcf5a17ef73d8194bd47c459770abffd2de4334fd",
+    "plate": "art/wan/locations/plates/est_lion_province.png",
+    "plate_sha256": "60fde888ef7c4b83d04c6951d608a0857722dbb131954aa5aa243aec99bfd5ee",
+    "plate_bytes": 1315168,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      2688,
+      1088
+    ],
+    "source_window_px": [
+      0,
+      0,
+      2688,
+      1088
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "phoenix_shrine",
+    "repo": "Showdown",
+    "source": "art/backdrops/phoenix_temple_222.png",
+    "source_sha256": "f7edfb17bde708ff84f9d1bc10290c10056da00a6fb206ab0204033a168dcef2",
+    "plate": "art/wan/locations/plates/est_phoenix_shrine.png",
+    "plate_sha256": "a628a877094038828d23c4be3526c6020a10ee00129b996d05ecdea10448bb24",
+    "plate_bytes": 1335534,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      2688,
+      1088
+    ],
+    "source_window_px": [
+      0,
+      0,
+      2688,
+      1088
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "ryoko_teahouse",
+    "repo": "Showdown",
+    "source": "art/backdrops/ryoko_owari_rooftop.png",
+    "source_sha256": "e7f5003d9ea4bb1a0f404c1c03a97d87998f2fbf016513e665db1be52ed6df9a",
+    "plate": "art/wan/locations/plates/est_ryoko_teahouse.png",
+    "plate_sha256": "31d737d3731e3be34928a59df1c9725995ca34266961fb0802dc8b86cd85d7df",
+    "plate_bytes": 1200299,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      1972,
+      798
+    ],
+    "source_window_px": [
+      1242,
+      136,
+      1972,
+      567
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "unicorn_caravan",
+    "repo": "Showdown",
+    "source": "art/setpieces/wan/steppe/steppe_banners_start.png",
+    "source_sha256": "99627ce8fd1eaa339941dc02644433640958e452effefcd5e99d39ccf10acea2",
+    "plate": "art/wan/locations/plates/est_unicorn_caravan.png",
+    "plate_sha256": "99627ce8fd1eaa339941dc02644433640958e452effefcd5e99d39ccf10acea2",
+    "plate_bytes": 857121,
+    "method": "exact_png_copy",
+    "source_size": [
+      1280,
+      704
+    ]
+  },
+  {
+    "id": "fishing_village",
+    "repo": "Traveler",
+    "source": "_tools/rpgcobo-tool/project/resource/mapbg/M415.webp",
+    "source_sha256": "15d203c129f4f587ec10882da0c6fc945e8ef0e38dc3fdb1798c2195529b2885",
+    "plate": "art/wan/locations/plates/est_fishing_village.png",
+    "plate_sha256": "3aa281892dead493e832faedd8ac86107b7ad1813758e001518d4df3e0ecb765",
+    "plate_bytes": 1254326,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      1536,
+      640
+    ],
+    "source_window_px": [
+      0,
+      0,
+      1536,
+      640
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "fishing_dock",
+    "repo": "Traveler",
+    "source": "_tools/rpgcobo-tool/project/resource/mapbg/M415.webp",
+    "source_sha256": "15d203c129f4f587ec10882da0c6fc945e8ef0e38dc3fdb1798c2195529b2885",
+    "plate": "art/wan/locations/plates/est_fishing_dock.png",
+    "plate_sha256": "046bc2e53fb3fdd5cc904be5bf563b3a7bd86661ad4ac189dfc0da50515c0a1f",
+    "plate_bytes": 1106236,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      1536,
+      640
+    ],
+    "source_window_px": [
+      522,
+      128,
+      1167,
+      493
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "togashi_mountain_path",
+    "repo": "Traveler",
+    "source": "_tools/rpgcobo-tool/project/resource/mapbg/M382.webp",
+    "source_sha256": "06666faa1a00885dab2380ba3e341c3208db11f3839b94d54e883d23150bd96f",
+    "plate": "art/wan/locations/plates/est_togashi_mountain_path.png",
+    "plate_sha256": "2059fbd3652ab2bf1481467e157c98f20b645099c49c73174c23063b8d575062",
+    "plate_bytes": 1418517,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      1536,
+      640
+    ],
+    "source_window_px": [
+      0,
+      0,
+      1536,
+      640
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "tournament_arena",
+    "repo": "Showdown",
+    "source": "assets/stages/scorpion_rooftops.webp",
+    "source_sha256": "31c1ae9ae56c248b721058bba9d807387f866c5303b483090e5996819cb4c684",
+    "plate": "art/wan/locations/plates/est_tournament_arena.png",
+    "plate_sha256": "762182345d22070a888328e9a84948afec2b6c0094bfa46a8bcb2db43e0f0003",
+    "plate_bytes": 921480,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      2688,
+      1088
+    ],
+    "source_window_px": [
+      0,
+      0,
+      2688,
+      1088
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "arena_steps",
+    "repo": "Showdown",
+    "source": "art/backdrops/scorpion_rooftops_222.png",
+    "source_sha256": "d5c34b2bc8d98afcfebfd128ec8366b5271e3a986913c47fab9423f5b78e02b5",
+    "plate": "art/wan/locations/plates/est_arena_steps.png",
+    "plate_sha256": "b03a0f79413c7e6e357255d7b142b07882aa89813a4e1e81cd8164ac59ad8295",
+    "plate_bytes": 1130448,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      2688,
+      1088
+    ],
+    "source_window_px": [
+      935,
+      370,
+      1624,
+      783
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "arena_gate",
+    "repo": "Showdown",
+    "source": "art/backdrops/scorpion_rooftops_222.png",
+    "source_sha256": "d5c34b2bc8d98afcfebfd128ec8366b5271e3a986913c47fab9423f5b78e02b5",
+    "plate": "art/wan/locations/plates/est_arena_gate.png",
+    "plate_sha256": "c468d131be02486a18d712720293af8ab34240326012c6143826ca065730a9db",
+    "plate_bytes": 1328140,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      2688,
+      1088
+    ],
+    "source_window_px": [
+      645,
+      239,
+      2070,
+      979
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "arena_under_stands",
+    "repo": "Showdown",
+    "source": "art/backdrops/tomb_of_iuchiban_111.png",
+    "source_sha256": "c0a3823d8a4eef2ab6fcb9590c8b08f697f6ddc7f2fdf0e237962f18f3b20fba",
+    "plate": "art/wan/locations/plates/est_arena_under_stands.png",
+    "plate_sha256": "4acfbdd3e707fb7436b19565fe40bad0a219c3ae3bbf62aeef7f2803deed694d",
+    "plate_bytes": 1093829,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      2688,
+      1088
+    ],
+    "source_window_px": [
+      81,
+      261,
+      1317,
+      968
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": [
+      0.82,
+      0.91,
+      0.98
+    ]
+  },
+  {
+    "id": "tournament_guest_room",
+    "repo": "Showdown",
+    "source": "art/backdrops/tomb_of_iuchiban_666.png",
+    "source_sha256": "e587414cf418abc2c4390c12b5eca807a52925fe30c273ac926576bfad0c6f6d",
+    "plate": "art/wan/locations/plates/est_tournament_guest_room.png",
+    "plate_sha256": "1b52226da94a711bf6400f6b31a82d6902de354cac46c7aa4d474f97638da353",
+    "plate_bytes": 1000261,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      2688,
+      1088
+    ],
+    "source_window_px": [
+      161,
+      0,
+      1398,
+      838
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": [
+      0.83,
+      0.88,
+      0.95
+    ]
+  },
+  {
+    "id": "tournament_lodging_door",
+    "repo": "Showdown",
+    "source": "art/backdrops/scorpion_rooftops_222.png",
+    "source_sha256": "d5c34b2bc8d98afcfebfd128ec8366b5271e3a986913c47fab9423f5b78e02b5",
+    "plate": "art/wan/locations/plates/est_tournament_lodging_door.png",
+    "plate_sha256": "93840dce1608c5f5b7dad193ad28cfb3f1e4d4725ebc89ff030e49e6b1dd890d",
+    "plate_bytes": 998939,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      2688,
+      1088
+    ],
+    "source_window_px": [
+      1962,
+      348,
+      2634,
+      707
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "ryoko_rooftops",
+    "repo": "Showdown",
+    "source": "art/backdrops/ryoko_owari_rooftop.png",
+    "source_sha256": "e7f5003d9ea4bb1a0f404c1c03a97d87998f2fbf016513e665db1be52ed6df9a",
+    "plate": "art/wan/locations/plates/est_ryoko_rooftops.png",
+    "plate_sha256": "4e6d814905d2f5df486df0fb7e856cbb35624c40248c3a8fe63fa0884b4234f9",
+    "plate_bytes": 1412363,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      1972,
+      798
+    ],
+    "source_window_px": [
+      0,
+      0,
+      1972,
+      798
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "mask_cellar",
+    "repo": "Showdown",
+    "source": "art/backdrops/tomb_of_iuchiban_444.png",
+    "source_sha256": "de3c6e8e28ad162159ae6506c453c8ee623cc1da44fe0399c52b3339ac8f48fd",
+    "plate": "art/wan/locations/plates/est_mask_cellar.png",
+    "plate_sha256": "abce6e6bb0a420adeb60cd74119dd8389fca3d8c746563be3cf80e4d2c7adf7e",
+    "plate_bytes": 1203721,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      2688,
+      1088
+    ],
+    "source_window_px": [
+      941,
+      152,
+      2419,
+      881
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": [
+      0.75,
+      0.81,
+      0.94
+    ],
+    "object_cutout": {
+      "repo": "Traveler",
+      "path": "_art/sources/environment3d/surface_sources/castle_bayushi_mask_stand.png",
+      "sha256": "cc0435dd74758221ab9524086f9e26b016e5d274609b2c520fbf84c6abcd42a8"
+    }
+  },
+  {
+    "id": "ryoko_market",
+    "repo": "Traveler",
+    "source": "_tools/rpgcobo-tool/project/resource/mapbg/M416.webp",
+    "source_sha256": "923ab28cfb51d2ef81bc7baac893d5450d47266d9147b6c523c16ff1a09add91",
+    "plate": "art/wan/locations/plates/est_ryoko_market.png",
+    "plate_sha256": "2e5c6498ad418c6de686cebe5b32c0ec0ac6ff1bccf25ff1be624e6be72c43d4",
+    "plate_bytes": 1334361,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      1536,
+      640
+    ],
+    "source_window_px": [
+      369,
+      205,
+      1275,
+      634
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "iuchiban_tomb",
+    "repo": "Showdown",
+    "source": "assets/stages/tomb_of_iuchiban.webp",
+    "source_sha256": "23c5dd780b0ee06dee6254ea4053ac0f8fbf65c7abb6744335ed9723ed2df0de",
+    "plate": "art/wan/locations/plates/est_iuchiban_tomb.png",
+    "plate_sha256": "c5cc4fcca3cbf73820a29714b660becfecdbe8d35a515954f38b2973305de26c",
+    "plate_bytes": 922528,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      2688,
+      1088
+    ],
+    "source_window_px": [
+      0,
+      0,
+      2688,
+      1088
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "hall_of_mirrors",
+    "repo": "Showdown",
+    "source": "art/backdrops/tomb_of_iuchiban_222.png",
+    "source_sha256": "6c9e8573883e209f997521128c7518177c55b6f54e7b9a1cf4bcdcd3f2896278",
+    "plate": "art/wan/locations/plates/est_hall_of_mirrors.png",
+    "plate_sha256": "09b930939a74203163340c2755c0feaf04cf4eb511ca92847cb0e84d99aed2a0",
+    "plate_bytes": 1221066,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      2688,
+      1088
+    ],
+    "source_window_px": [
+      0,
+      0,
+      2688,
+      1088
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": [
+      0.76,
+      0.85,
+      1.12
+    ],
+    "object_cutout": {
+      "repo": "Traveler",
+      "path": "_art/sources/environment3d/surface_sources/kabuki_bronze_mirror.png",
+      "sha256": "6e59bb4b0afc109bc2c6b9efc3794f30c503958a50b1c9b8db65de97f8357481"
+    }
+  },
+  {
+    "id": "road_north",
+    "repo": "Traveler",
+    "source": "_tools/rpgcobo-tool/project/resource/mapbg/M476.webp",
+    "source_sha256": "eb63107bba27dec68e3a5433c5d686480cdf3370731e3e77d7ad73c4348e8b98",
+    "plate": "art/wan/locations/plates/est_road_north.png",
+    "plate_sha256": "884d76f26212320a6b5b466b7ae778f588275156cb8b782ef5def7be26448c5f",
+    "plate_bytes": 1275284,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      1536,
+      640
+    ],
+    "source_window_px": [
+      0,
+      0,
+      1536,
+      640
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "dragon_mountains_dusk",
+    "repo": "Traveler",
+    "source": "_tools/rpgcobo-tool/project/resource/mapbg/M378.webp",
+    "source_sha256": "2ef452c811765d02a4fa924ac25938f7423e615bccce8e546eca64f36cdad040",
+    "plate": "art/wan/locations/plates/est_dragon_mountains_dusk.png",
+    "plate_sha256": "0ecea9b35abca9073067a1a7ca84c6749b8a1bb6b3bd1129e5bbdc69b6ae7913",
+    "plate_bytes": 1202918,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      1536,
+      640
+    ],
+    "source_window_px": [
+      0,
+      0,
+      1536,
+      640
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "khadi_ritual_chamber",
+    "repo": "Showdown",
+    "source": "art/backdrops/tomb_of_iuchiban_333.png",
+    "source_sha256": "24d910b2aadc62dfdbbf6cad1e0cac8e3b59d6e0070908a47cb14938dc64bda7",
+    "plate": "art/wan/locations/plates/est_khadi_ritual_chamber.png",
+    "plate_sha256": "404167446aab3bb7229ca7f02e654715634a05bdc1d561462e435a8dc098ecad",
+    "plate_bytes": 1181909,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      2688,
+      1088
+    ],
+    "source_window_px": [
+      0,
+      0,
+      2688,
+      1088
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  },
+  {
+    "id": "tamoris_furnace",
+    "repo": "Traveler",
+    "source": "_tools/rpgcobo-tool/project/resource/mapbg/M384.webp",
+    "source_sha256": "f55be9aaf20a580457ff83495af539f34f2753f341a99ada08403ba098bf1de3",
+    "plate": "art/wan/locations/plates/est_tamoris_furnace.png",
+    "plate_sha256": "9cf65eba2eac0abb83553169ffaf772ca9313d6b9de8bc3b4fbf8a4915e68b69",
+    "plate_bytes": 1094692,
+    "method": "crop_fit_rgb",
+    "source_size": [
+      1536,
+      640
+    ],
+    "source_window_px": [
+      0,
+      0,
+      1536,
+      640
+    ],
+    "resample": "Lanczos",
+    "rgb_grade": null
+  }
+]
