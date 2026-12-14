@@ -215,7 +215,7 @@ mod tests {
                     environment: Environment::neutral(),
                     time: 0.,
                     far_effects: Default::default(),
-                    blood_script: Default::default(),
+                    dragons: [None; 2], blood_script: Default::default(),
                 })
                 .unwrap();
             renderer.read_pixels().unwrap().rgba

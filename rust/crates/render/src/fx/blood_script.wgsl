@@ -46,6 +46,7 @@ fn fs_blood_script(in: BloodScriptVertex) -> @location(0) vec4<f32> {
         case 1u: { mask = 1.0 - smoothstep(0.86, 1.0, r); }
         case 2u: { mask = clamp((1.0 - abs(in.uv.x)) / 0.9, 0.0, 1.0) * (1.0 - abs(in.uv.y)); }
         case 3u: { mask = blood_glyph(in.uv); }
+        case 4u: { mask = (1.0 - smoothstep(0.60, 1.0, abs(in.uv.y))) * (1.0 - smoothstep(0.88, 1.0, abs(in.uv.x))); }
         default: {
             mask = select(mix(0.7, 0.0, clamp((r - 0.35) / 0.65, 0.0, 1.0)),
                           mix(1.0, 0.7, r / 0.35), r < 0.35);

@@ -4,6 +4,10 @@ version = "0.1.0"
 edition = "2024"
 description = "Rokugan Showdown U4 winit + wgpu renderer"
 
+# Isolated art audition; production builds do not embed either atlas.
+[features]
+dragon-atlas = []
+
 [dependencies]
 rokugan-scene = { path = "../scene" }
 glam = { version = "0.34", features = ["bytemuck"] }

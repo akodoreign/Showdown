@@ -17,6 +17,8 @@ pub mod arenas;
 pub mod assets;
 pub mod backdrop;
 pub mod camera;
+#[path = "fx/dragon.rs"]
+pub mod dragon;
 pub mod garment;
 pub mod gpu;
 pub mod kaiu;

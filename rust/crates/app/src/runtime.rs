@@ -36,6 +36,7 @@ use rokugan_render::steppe::{ID as STEPPE_ID, SteppeFrame};
 pub mod preview;
 pub(crate) mod story_stage;
 mod blood_script;
+mod dragon_fx;
 pub(crate) mod wardrobe;
 #[cfg(test)]
 mod tests;
@@ -133,6 +134,7 @@ pub struct MatchRuntime {
     arena_dim: Option<ArenaDim>,
     tomb_wake: f32,
     blood_script: blood_script::BloodScript,
+    dragon_fx: dragon_fx::DragonGraphics,
     scenery_half: f32,
     floor: Option<LaneSupport>,
     held_props: [Option<HeldProp>; 2],
@@ -546,6 +548,7 @@ impl MatchRuntime {
             arena_dim,
             tomb_wake: 0.0,
             blood_script: blood_script::BloodScript::new(p.seed),
+            dragon_fx: dragon_fx::DragonGraphics::from_env(),
             scenery_half,
             floor,
             held_props,
@@ -635,7 +638,7 @@ impl MatchRuntime {
         self.setpieces.begin_step(paused);
         {
             let mut observed = ObserveHooks::new(hooks, (!paused).then_some(&mut self.setpieces));
-            step(&mut self.m, &mut observed);
+            self.dragon_fx.step(&mut self.m, self.floor.as_ref(), &mut observed, step);
         }
         // Read entry AND newly raised holds. A last-countdown tick cannot
         // advance, and a contact cannot spawn sound under a new flash/KO.
@@ -859,6 +862,7 @@ impl MatchRuntime {
             arena: self.arena_id,
             environment,
             time,
+            dragons: self.dragon_frames(instances),
             blood_script: self.blood_script.frame(),
             far_effects: FarEffectFrame { seconds: self.far_effect_ticks as f32 / 60.0, tomb_wake: self.tomb_wake, hand: self.kaiu_frame() },
         }

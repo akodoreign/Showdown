@@ -311,7 +311,7 @@ impl SceneWorld {
                 tomb_wake: 0.,
                 ..Default::default()
             },
-            blood_script: Default::default(),
+            dragons: [None; 2], blood_script: Default::default(),
         })
         .and_then(|()| r.read_pixels())
         .map(|image| (image, masks))

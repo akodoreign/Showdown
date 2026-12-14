@@ -89,13 +89,17 @@ pub(super) fn begin(
     let att = usize::from(s.starts_with("throw-victim"));
     let close = matches!(cue, Cue::Counter(_))
         || matches!(cue,Cue::Special(sp,_) if matches!(sp.mv_type,"grab"|"shout"));
-    let gap = if throwing {
+    // Optional close-range VFX review. Never alter the ordinary parity fixture or live combat.
+    let dragon_contact = matches!(cue, Cue::Special(sp, _) if rokugan_render::dragon::DragonArt::for_move(sp.id).is_some())
+        && std::env::var("ROKUGAN_DRAGON_PREVIEW_CONTACT").as_deref() == Ok("1");
+    let gap = if dragon_contact { 1.25 } else if throwing {
         0.76
     } else if close || reaction {
         1.65
     } else {
         4.4
     };
+    rt.dragon_fx.reset_contacts();
     rt.m = Match::new(
         h,
         MatchOpts {
@@ -309,7 +313,13 @@ impl Playback {
             rt.m.pf += 1.;
             rt.m.f[0].sf += 1.;
         } else {
-            rt.m.step(&mut self.pad, h);
+            if rt.dragon_fx.enabled && matches!(&self.cue, Cue::Special(sp, _) if rokugan_render::dragon::DragonArt::for_move(sp.id).is_some()) {
+                // These strips need the actual named damage event, not a guessed contact.
+                let mut observed = ObserveHooks::new(h,None);
+                rt.dragon_fx.step(&mut rt.m, rt.floor.as_ref(), &mut observed, |m,h| m.step(&mut self.pad,h));
+            } else {
+                rt.m.step(&mut self.pad, h);
+            }
         }
         self.released |= rt.m.f[att]
             .move_

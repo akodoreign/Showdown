@@ -104,6 +104,34 @@ fn attack_strip_reaches_recovery_and_replays_after_another_clip() {
 }
 
 #[test]
+fn dragon_vfx_preview_reads_the_submitted_head_in_both_facings() {
+    let def = fighter_def("yosai");
+    let mut rt = stage(&crate::app_root().unwrap(), def, None).unwrap();
+    rt.rid = [Some(FighterId(0)), Some(FighterId(1))]; // CPU draw IDs only
+    rt.dragon_fx.enabled = true;
+    for (sp, is_super) in [(&def.specials[0], false), (&def.super_move, true)] {
+        for face in [Facing::Left, Facing::Right] {
+            let mut held_or_active = false;
+            strip(&mut rt, def, face, &Cue::Special(sp, is_super), 9, |rt, _, t, cam| {
+                let (draws, _) = rt.render_instances();
+                let packet = rt.scene(cam, &draws, t).dragons[0].unwrap();
+                let asset = rt.assets[0].as_ref().unwrap();
+                let j = asset.rig.bone_index("Head").unwrap();
+                let d = &draws[0];
+                let head = (d.transform * d.palette[j] * asset.rig.bones[j].inverse_bind.inverse()).w_axis.truncate();
+                assert!(packet.mouth.abs_diff_eq(head + Vec3::new(0.12 * packet.facing, 0.035, 0.035), 1e-5));
+                assert_eq!(packet.facing, face.sign() as f32);
+                let far_x = packet.mouth.x + packet.reach * packet.facing;
+                assert!((far_x - (rt.m.f[0].x as f32 + packet.facing * sp.range.unwrap() as f32)).abs() < 1e-4);
+                held_or_active |= packet.frame > packet.startup && packet.frame <= packet.startup + packet.active;
+                Ok(())
+            }).unwrap();
+            assert!(held_or_active);
+        }
+    }
+}
+
+#[test]
 fn gallery_camera_matches_js_contact_fixture() {
     let mut rt = bare();
     rt.m.f[0].x = -0.825;

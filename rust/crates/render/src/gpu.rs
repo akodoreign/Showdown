@@ -80,6 +80,7 @@ pub struct FrameScene<'a> {
     pub time: f32,
     pub far_effects: FarEffectFrame,
     pub blood_script: BloodScriptFrame<'a>,
+    pub dragons: [Option<crate::dragon::DragonBreath>; 2],
 }
 
 pub const HDR_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
@@ -632,7 +633,7 @@ impl Renderer {
             cache: None,
         });
 
-        let blood_script = BloodScriptPass::new(&device, samples);
+        let blood_script = BloodScriptPass::new(&device, &queue, samples);
         let targets = make_targets(&device, &post_layout, &post_buf, samples, width, height, headless.then_some(output_format));
         Ok(Renderer {
             device,
@@ -978,9 +979,9 @@ impl Renderer {
         let post = [env.exposure, if manual_srgb { 1.0 } else { 0.0 }, self.vignette, if self.debug_view > 0 { 1.0 } else { 0.0 }];
         self.queue.write_buffer(&self.post_buf, 0, bytemuck::cast_slice(&post));
 
-        let draw_blood_script = self.debug_view == 0 && !scene.blood_script.is_empty();
-        if draw_blood_script {
-            self.blood_script.prepare(&self.device, &self.queue, &scene.camera, self.aspect(), scene.blood_script);
+        let draw_combat_fx = self.debug_view == 0 && (!scene.blood_script.is_empty() || scene.dragons.iter().any(Option::is_some));
+        if draw_combat_fx {
+            self.blood_script.prepare(&self.device, &self.queue, &scene.camera, self.aspect(), scene.blood_script, scene.dragons);
         }
         let mut enc = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("frame") });
         {
@@ -1073,7 +1074,7 @@ impl Renderer {
                     pass.draw_indexed(0..s.index_count, 0, 0..1);
                 }
             }
-            if draw_blood_script {
+            if draw_combat_fx {
                 // Arena depth masks the effect; fighters paint over it even at the +Z visual bias.
                 self.blood_script.draw(&mut pass);
                 pass.set_bind_group(0, &self.frame_bind, &[]);
@@ -1373,7 +1374,7 @@ mod gpu_tests {
         let frames = [FighterFrame { position: Vec3::ZERO, height: asset.height }];
         let camera = frame_fighters(&Framing::default(), &frames, r.aspect()).camera();
         let scene = FrameScene { camera, fighters: &fighters, arena: None, environment: Environment::neutral(), time: 0.0,
-            far_effects: FarEffectFrame::default(), blood_script: Default::default() };
+            far_effects: FarEffectFrame::default(), dragons: [None; 2], blood_script: Default::default() };
         r.render(&scene).unwrap();
         let img = r.read_pixels().unwrap();
         assert_eq!(img.rgba.len(), 320 * 180 * 4);

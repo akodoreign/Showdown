@@ -4,13 +4,14 @@ use rokugan_sim::matchsim::{EmitPayload, MatchHooks};
 /// Tee only the sim's emitted events; preserve every existing call and return
 /// value (notably voice duration, which affects sim intro timing).
 pub(crate) struct ObserveHooks<'a, H> {
+    pub(crate) dragon_hits: Option<Vec<(String, rokugan_render::dragon::DragonArt)>>,
     pub(super) downstream: &'a mut H,
     pub(super) active: Option<&'a mut SetPieces>,
 }
 
 impl<'a, H> ObserveHooks<'a, H> {
     pub(crate) fn new(downstream: &'a mut H, active: Option<&'a mut SetPieces>) -> Self {
-        Self { downstream, active }
+        Self { downstream, active, dragon_hits: None }
     }
 }
 
@@ -18,6 +19,11 @@ impl<H: MatchHooks> MatchHooks for ObserveHooks<'_, H> {
     fn emit(&mut self, payload: EmitPayload) {
         if let Some(bus) = self.active.as_mut() {
             bus.observe(&payload);
+        }
+        if let Some(hits)=self.dragon_hits.as_mut()
+            && let EmitPayload::Hit {attacker,move_name:Some(name),..}=&payload
+            && let Some(art)=rokugan_render::dragon::DragonArt::for_move(name) {
+            hits.push((attacker.clone(),art));
         }
         self.downstream.emit(payload);
     }

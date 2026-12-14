@@ -91,7 +91,7 @@ impl Showcase {
         let camera = self.camera.update(&frames, renderer.aspect(), dt);
         let scene = FrameScene { camera, fighters: &instances, arena: self.arena, environment: self.environment, time: t,
             far_effects: crate::backdrop::FarEffectFrame { seconds: t, ..Default::default() },
-            blood_script: Default::default() };
+            dragons: [None; 2], blood_script: Default::default() };
         renderer.render(&scene)
     }
 }
