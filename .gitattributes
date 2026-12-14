@@ -1,0 +1,21 @@
+# Git LFS: scoped to new media folders/files only, so the binaries already
+# committed as normal blobs are left untouched.
+art/wan/**/*.png filter=lfs diff=lfs merge=lfs -text
+art/wan/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+art/wan/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+art/wan/**/*.wav filter=lfs diff=lfs merge=lfs -text
+assets/cinematics/menu/** filter=lfs diff=lfs merge=lfs -text
+assets/cinematics/locations/** filter=lfs diff=lfs merge=lfs -text
+assets/cinematics/cards/** filter=lfs diff=lfs merge=lfs -text
+assets/cinematics/flashbacks/** filter=lfs diff=lfs merge=lfs -text
+assets/cinematics/First-Light.mp4 filter=lfs diff=lfs merge=lfs -text
+assets/cinematics/**/*.json -filter -diff -merge text
+art/backdrops/kaiu_valley_*.png filter=lfs diff=lfs merge=lfs -text
+art/backdrops/kaiu_walk_*.png filter=lfs diff=lfs merge=lfs -text
+art/backdrops/kaiu_wall_513.png filter=lfs diff=lfs merge=lfs -text
+art/backdrops/kaiu_wall_619.png filter=lfs diff=lfs merge=lfs -text
+art/backdrops/kaiu_wall_728.png filter=lfs diff=lfs merge=lfs -text
+art/backdrops/tomb_of_iuchiban_*.png filter=lfs diff=lfs merge=lfs -text
+art/backdrops/_tomb_of_iuchiban_sheet.png filter=lfs diff=lfs merge=lfs -text
+rust/crates/render/src/fx/dragon_*.png filter=lfs diff=lfs merge=lfs -text
+rust/docs/fighter-rebuild/sources/*.png filter=lfs diff=lfs merge=lfs -text
