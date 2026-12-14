@@ -256,3 +256,24 @@ public:
 
 	virtual void BeginPlay() override;
 };
+
+/**
+ * P4 roster expansion v8 — IDE TAMOTSU (fighter brief §1 row 7, working name "The Envoy"):
+ * Emissary of the Unicorn, Unicorn clan, yumi. Ranged harasser/support; steppe horse-lord whose
+ * signature is arrow pressure + the bribery stun (Barter Coin). v1 makes him the roster's first
+ * full-projectile fighter — all three keys fire arrows/coins on the proven framework; the coin
+ * STUN effect, Words of Peace debuff shout and the Ki-Rin song super are later increments. First
+ * consumer of the yumi (bow) prop direction — no other roster slot uses it yet. Identity retained
+ * per user decision 2026-12-15 (fighter-identities.md #7; sex M source-recorded). Placeholder
+ * rig: Manny mesh + ABP_Manny DefaultSlot.
+ */
+UCLASS()
+class SHOWDOWN_API ASDIdeTamotsuFighter : public ASDFighterCharacter
+{
+	GENERATED_BODY()
+
+public:
+	ASDIdeTamotsuFighter();
+
+	virtual void BeginPlay() override;
+};

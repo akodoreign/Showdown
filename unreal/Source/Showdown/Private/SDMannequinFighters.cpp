@@ -789,3 +789,68 @@ void ASDShosuroMitsueFighter::BeginPlay()
 		}
 	}
 }
+
+
+ASDIdeTamotsuFighter::ASDIdeTamotsuFighter()
+{
+	// Placeholder rig until the MetaHuman pass (Manny mesh + ABP_Manny DefaultSlot path).
+	static ConstructorHelpers::FObjectFinder<USkeletalMesh> TamotsuMesh(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Meshes/SKM_Manny.SKM_Manny"));
+	if (TamotsuMesh.Object)
+	{
+		GetMesh()->SetSkeletalMesh(TamotsuMesh.Object);
+	}
+	static ConstructorHelpers::FClassFinder<UAnimInstance> TamotsuAnimBP(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Animations/ABP_Manny.ABP_Manny_C"));
+	if (TamotsuAnimBP.Class)
+	{
+		GetMesh()->SetAnimInstanceClass(TamotsuAnimBP.Class);
+	}
+
+	// Ranged harasser tuning: deliberate draw cadence, sturdy horse-lord frame.
+	MaxHealth = 100.f;
+	LightRecoverySeconds = 0.42f;
+	HeavyRecoverySeconds = 0.75f;
+
+	// Retained identity record — verbatim from js/roster.js entry 'tamotsu' + js/body-scale.js
+	// (user decision 2026-12-15). Authoritative table: unreal/docs/fighter-identities.md #7.
+	Identity.DisplayName = TEXT("Ide Tamotsu");
+	Identity.Title = TEXT("Emissary of the Unicorn");
+	Identity.ClanName = TEXT("Unicorn");
+	Identity.WeaponClass = TEXT("yumi");
+	Identity.HeightMeters = 1.8288f; // canonical standing height (js/body-scale.js)
+	Identity.ScaleFactor = 1.0f;     // old roster pose scale (reference only)
+	Identity.BuildScale = 1.18f;     // broad horse-lord build — future morph pass input
+	Identity.Sex = TEXT("M");        // source-recorded (dialogue bust art), not inferred
+	ApplyIdentityScale();            // 1.8288 / 1.78 ≈ 1.0274 uniform scale
+
+	// Data-driven move keys (/Game/DataMoves descriptors — authored by probe 27). Roster's first
+	// full-projectile kit: light = fast arrow, heavy = heavy arrow, special = Barter Coin lob
+	// (the stun effect is a later increment per brief §1 row 7).
+	LightMoveName = TEXT("TamotsuArrowShot");
+	HeavyMoveName = TEXT("TamotsuHeavyArrow");
+	ThrowMoveName = TEXT("TamotsuBarterCoin");
+}
+
+void ASDIdeTamotsuFighter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Data-driven move assets (P5 framework); keybind handlers fall back to direct
+	// component calls when a descriptor is missing, so a lost asset never mutes him.
+	if (CombatComponent && CombatComponent->Moves.Num() == 0)
+	{
+		static const TCHAR* const MovePaths[] = {
+			TEXT("/Game/DataMoves/DA_TamotsuArrowShot.DA_TamotsuArrowShot"),
+			TEXT("/Game/DataMoves/DA_TamotsuHeavyArrow.DA_TamotsuHeavyArrow"),
+			TEXT("/Game/DataMoves/DA_TamotsuBarterCoin.DA_TamotsuBarterCoin"),
+		};
+		for (const TCHAR* Path : MovePaths)
+		{
+			if (USDMoveDescriptor* Move = Cast<USDMoveDescriptor>(FSoftObjectPath(Path).TryLoad()))
+			{
+				CombatComponent->Moves.Add(Move);
+			}
+		}
+	}
+}
