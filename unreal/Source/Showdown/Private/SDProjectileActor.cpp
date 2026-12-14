@@ -11,6 +11,14 @@
 #include "NiagaraSystem.h"
 #include "SDFighterCharacter.h"
 
+namespace SDProjectileRecall
+{
+	/** Catch distance: a recalling projectile inside this range of the thrower dissipates (caught). */
+	constexpr float CatchRadiusUU = 60.f;
+	/** Absolute round-trip budget for returning projectiles — a fleeing thrower still gets expiry. */
+	constexpr float HardCapMultiplier = 2.f;
+}
+
 ASDProjectileActor::ASDProjectileActor()
 {
 	PrimaryActorTick.bCanEverTick = true;
@@ -46,6 +54,7 @@ ASDProjectileActor* ASDProjectileActor::SpawnSDProjectile(UWorld* World, const F
 	Projectile->MaxHits = Desc.MaxHits;
 	Projectile->bArcsGravity = Desc.bArcsGravity;
 	Projectile->ArcGravityScale = Desc.ArcGravityScale;
+	Projectile->bRecalls = Desc.bRecalls;
 	Projectile->SphereRadius = Desc.SphereRadius;
 	Projectile->CollisionSphere->SetSphereRadius(Desc.SphereRadius);
 	Projectile->Velocity = Desc.Direction.GetSafeNormal() * Desc.Speed;
@@ -90,7 +99,29 @@ void ASDProjectileActor::AdvanceProjectile(float DeltaSeconds)
 
 	TimeAlive += DeltaSeconds;
 
-	if (bArcsGravity)
+	// Returning specials (Sentinel's spear): after the outbound half of the lifetime the
+	// projectile turns and steers at the thrower's CURRENT position. Hits stay live on both
+	// legs; the owner remains ignore-listed, so a returning throw never hurts its thrower.
+	if (bRecalls && !bRecalling && TimeAlive >= LifetimeSeconds * 0.5f)
+	{
+		bRecalling = true;
+	}
+
+	if (bRecalling)
+	{
+		if (const AActor* OwnerRef = OwnerActor.Get())
+		{
+			const FVector ToOwner = OwnerRef->GetActorLocation() - GetActorLocation();
+			if (ToOwner.Size() <= SDProjectileRecall::CatchRadiusUU)
+			{
+				Expire(); // caught at the thrower — clean dissipate
+				return;
+			}
+			Velocity = ToOwner.GetSafeNormal() * Speed;
+		}
+		// Thrower gone mid-recall: keep flying; the hard cap below ends it.
+	}
+	else if (bArcsGravity)
 	{
 		Velocity.Z += World->GetGravityZ() * ArcGravityScale * DeltaSeconds;
 	}
@@ -157,7 +188,8 @@ void ASDProjectileActor::AdvanceProjectile(float DeltaSeconds)
 		}
 	}
 
-	if (bMaxHitsReached || TimeAlive >= LifetimeSeconds)
+	const float LifeCap = bRecalling ? LifetimeSeconds * SDProjectileRecall::HardCapMultiplier : LifetimeSeconds;
+	if (bMaxHitsReached || TimeAlive >= LifeCap)
 	{
 		Expire();
 	}

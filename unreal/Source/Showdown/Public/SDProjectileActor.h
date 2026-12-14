@@ -51,6 +51,10 @@ struct FSDProjectileSpawnDesc
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float ArcGravityScale = 0.5f;
 
+	/** Returning special: turns toward the owner after half the lifetime and dissipates on catch (Sentinel's spear). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	bool bRecalls = false;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float SphereRadius = 12.f;
 };
@@ -112,6 +116,14 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Showdown|Projectile")
 	float ArcGravityScale = 0.5f;
+
+	/** Mirrored from the spawn descriptor: returning specials turn home after half their lifetime. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Showdown|Projectile")
+	bool bRecalls = false;
+
+	/** True once the outbound half elapsed and the projectile steers back at the thrower (probe readback). */
+	UPROPERTY(BlueprintReadOnly, Category = "Showdown|Projectile")
+	bool bRecalling = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Showdown|Projectile")
 	float SphereRadius = 12.f;

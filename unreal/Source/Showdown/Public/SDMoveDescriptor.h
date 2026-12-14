@@ -71,6 +71,11 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Showdown|Move|Projectile", meta = (EditCondition = "Type == ESDMoveType::Projectile"))
 	float ProjectileArcGravityScale = 0.5f;
 
+	/** Returning special (Sentinel's spear): after half the lifetime the projectile turns
+	 *  and steers back to the thrower, dissipating on catch. Owner stays harm-ignored. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Showdown|Move|Projectile", meta = (EditCondition = "Type == ESDMoveType::Projectile"))
+	bool bProjectileRecalls = false;
+
 	/** Optional clip played on the combat slot when the move commits — authored strike anims land here. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Showdown|Move")
 	TObjectPtr<UAnimSequence> CommitClip = nullptr;
