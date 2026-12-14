@@ -163,4 +163,34 @@ public:
 	ASDKitsukiGendoFighter();
 
 	virtual void BeginPlay() override;
+
+	/** Deduce resource v1 (brief §1 row 3): stacks are gained on CLEAN landed melee hits
+	 *  (blocked hits don't count — they're reading YOU); the Flurry payoff spends them all. */
+	virtual void OnThrowProjectile() override;
+	virtual void HandleRoundReset() override;
+
+	/** Gain one stack (capped) — probe seam; the on-hit listener calls this too. */
+	UFUNCTION(BlueprintCallable, Category = "Showdown|Gendo")
+	void GainDeduceStack();
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Showdown|Gendo", meta = (ClampMin = "1"))
+	int32 DeduceStackMax = 3;
+
+	/** Extra flurry damage per spent stack. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Showdown|Gendo")
+	float FlurryDamagePerStack = 7.f;
+
+	/** Extra lunge speed per spent stack on the flurry. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Showdown|Gendo")
+	float FlurryLungePerStack = 80.f;
+
+	/** Stacks currently held (UI/probe readback). Spent entirely by the flurry payoff. */
+	UPROPERTY(BlueprintReadOnly, Category = "Showdown|Gendo")
+	int32 DeduceStacks = 0;
+
+private:
+	/** Clean-hit listener on the component's OnAttackHit (AActor* signature — cast inside);
+	 *  skips non-fighters, blocked hits and KO'd targets. */
+	UFUNCTION()
+	void HandleAttackHit(AActor* HitTarget, FVector ImpactPoint);
 };

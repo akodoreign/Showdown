@@ -528,4 +528,68 @@ void ASDKitsukiGendoFighter::BeginPlay()
 			}
 		}
 	}
+
+	// Deduce v1 wiring: every clean melee connect deepens the read (blocked hits / KO'd
+	// targets skip inside the listener). RemoveAll first = idempotent even on a repeated BeginPlay.
+	if (CombatComponent)
+	{
+		CombatComponent->OnAttackHit.RemoveAll(this);
+		CombatComponent->OnAttackHit.AddDynamic(this, &ASDKitsukiGendoFighter::HandleAttackHit);
+	}
+}
+
+
+void ASDKitsukiGendoFighter::HandleAttackHit(AActor* HitTargetRaw, FVector ImpactPoint)
+{
+	(void)ImpactPoint;
+
+	// Blocked hits and already-KO'd targets don't deepen the read; non-fighter hits (none today) skip.
+	ASDFighterCharacter* HitTarget = Cast<ASDFighterCharacter>(HitTargetRaw);
+	if (!HitTarget || HitTarget == this)
+	{
+		return;
+	}
+	const ESDCombatState TargetState = HitTarget->GetCombatState();
+	if (TargetState == ESDCombatState::Block || TargetState == ESDCombatState::KO)
+	{
+		return;
+	}
+	GainDeduceStack();
+}
+
+void ASDKitsukiGendoFighter::GainDeduceStack()
+{
+	DeduceStacks = FMath::Min(DeduceStacks + 1, DeduceStackMax);
+}
+
+void ASDKitsukiGendoFighter::OnThrowProjectile()
+{
+	// No stacks: base data-driven flurry-payoff path (asset values, nothing spent).
+	if (DeduceStacks <= 0)
+	{
+		Super::OnThrowProjectile();
+		return;
+	}
+	if (!CanAct() || !CombatComponent)
+	{
+		return;
+	}
+
+	const int32 StacksSpent = DeduceStacks;
+	DeduceStacks = 0;
+
+	SetCombatState(ESDCombatState::Attack);
+	RecoveryEndsAtTime = GetWorld()->GetTimeSeconds() + HeavyRecoverySeconds;
+
+	// Scaling: floor mirrors DA_GendoFlurryPayoff (22 dmg / 300 lunge); every spent stack adds.
+	const float Damage = 22.f + FlurryDamagePerStack * static_cast<float>(StacksSpent);
+	const float LungeSpeed = 300.f + FlurryLungePerStack * static_cast<float>(StacksSpent);
+	CombatComponent->PerformScaledMeleeAttack(Damage, HeavyRecoverySeconds, LungeSpeed);
+}
+
+void ASDKitsukiGendoFighter::HandleRoundReset()
+{
+	// Per-round resource clear: Deduce stacks never carry across rounds.
+	DeduceStacks = 0;
+	Super::HandleRoundReset();
 }
