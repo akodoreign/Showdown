@@ -336,3 +336,68 @@ void ASDHirumaNatsukoFighter::BeginPlay()
 		}
 	}
 }
+
+
+ASDKakitaRenseiFighter::ASDKakitaRenseiFighter()
+{
+	// Placeholder rig until the MetaHuman pass (Manny mesh + ABP_Manny DefaultSlot path).
+	static ConstructorHelpers::FObjectFinder<USkeletalMesh> RenseiMesh(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Meshes/SKM_Manny.SKM_Manny"));
+	if (RenseiMesh.Object)
+	{
+		GetMesh()->SetSkeletalMesh(RenseiMesh.Object);
+	}
+	static ConstructorHelpers::FClassFinder<UAnimInstance> RenseiAnimBP(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Animations/ABP_Manny.ABP_Manny_C"));
+	if (RenseiAnimBP.Class)
+	{
+		GetMesh()->SetAnimInstanceClass(RenseiAnimBP.Class);
+	}
+
+	// Duelist tuning: fastest hands on the roster, slightly frail — burst rushdown identity.
+	MaxHealth = 95.f;
+	LightRecoverySeconds = 0.28f;
+	HeavyRecoverySeconds = 0.5f;
+
+	// Retained identity record — verbatim from js/roster.js entry 'rensei' + js/body-scale.js
+	// (user decision 2026-12-15). Authoritative table: unreal/docs/fighter-identities.md #2.
+	Identity.DisplayName = TEXT("Kakita Rensei");
+	Identity.Title = TEXT("Duelist of the Kakita Academy");
+	Identity.ClanName = TEXT("Crane");
+	Identity.WeaponClass = TEXT("katana");
+	Identity.HeightMeters = 1.7272f; // canonical standing height (js/body-scale.js)
+	Identity.ScaleFactor = 0.97f;    // old roster pose scale (reference only)
+	Identity.BuildScale = 0.88f;     // slender duelist build — future morph pass input
+	Identity.Sex = TEXT("M");        // source-recorded (dialogue bust art), not inferred
+	ApplyIdentityScale();            // 1.7272 / 1.78 ≈ 0.970 uniform scale
+
+	// Data-driven move keys (/Game/DataMoves descriptors — authored by probe 20). The throw/special
+	// key carries his signature IAI RUSH as a long-lunge melee dash; Focus-stack damage/distance
+	// scaling lands in the next increment (stacks -> burst), per brief §1 row 2.
+	LightMoveName = TEXT("RenseiQuickCut");
+	HeavyMoveName = TEXT("RenseiHeavySlash");
+	ThrowMoveName = TEXT("RenseiIaiRush");
+}
+
+void ASDKakitaRenseiFighter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Data-driven move assets (P5 framework); keybind handlers fall back to direct
+	// component calls when a descriptor is missing, so a lost asset never mutes him.
+	if (CombatComponent && CombatComponent->Moves.Num() == 0)
+	{
+		static const TCHAR* const MovePaths[] = {
+			TEXT("/Game/DataMoves/DA_RenseiQuickCut.DA_RenseiQuickCut"),
+			TEXT("/Game/DataMoves/DA_RenseiHeavySlash.DA_RenseiHeavySlash"),
+			TEXT("/Game/DataMoves/DA_RenseiIaiRush.DA_RenseiIaiRush"),
+		};
+		for (const TCHAR* Path : MovePaths)
+		{
+			if (USDMoveDescriptor* Move = Cast<USDMoveDescriptor>(FSoftObjectPath(Path).TryLoad()))
+			{
+				CombatComponent->Moves.Add(Move);
+			}
+		}
+	}
+}

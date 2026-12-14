@@ -74,6 +74,27 @@ public:
 };
 
 /**
+ * P4 roster expansion v3 — KAKITA RENSEI (fighter brief §1 row 2, working name "The Heir"):
+ * Duelist of the Kakita Academy, Crane clan, katana. Rushdown/burst ace; signature is the
+ * sheathed-stance IAI rush. v1 lands the kit as data-driven melee moves on the proven path;
+ * Focus-stack scaling (stacks -> iai damage/distance) is the next increment. First consumer
+ * of the MASTER KATANA asset set direction — that shared mesh/material/anim set later pays
+ * forward to 5+ katana roster slots (Shizue, Yasurugi, Shogen, Sayo, kodachi/nodachi tier).
+ * Identity retained per user decision 2026-12-15 (fighter-identities.md #2; sex M source-recorded).
+ * Placeholder rig: Manny mesh + ABP_Manny DefaultSlot until the MetaHuman pass.
+ */
+UCLASS()
+class SHOWDOWN_API ASDKakitaRenseiFighter : public ASDFighterCharacter
+{
+	GENERATED_BODY()
+
+public:
+	ASDKakitaRenseiFighter();
+
+	virtual void BeginPlay() override;
+};
+
+/**
  * P4 roster expansion v1 — TOGASHI YOSAI (fighter brief §2.3, landed under the working
  * name "Inksworn"; internal move-key/asset names keep it until the kit-authoring pass).
  * Tattooed Monk of the Dragon: close-range risk/reward brawler, first fighter to force
