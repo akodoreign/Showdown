@@ -1,0 +1,126 @@
+{
+  "mitsue": {
+    "voice": "Light clear middle register, a woman with precise consonants and a quick downward inflection. She jokes to keep someone from seeing her doubt.",
+    "seed": 3217
+  },
+  "gendo": {
+    "voice": "Male middle register with a narrow forward ring. A methodical investigator: counts details under his breath; curiosity, not swagger.",
+    "seed": 719
+  },
+  "sachiko": {
+    "voice": "Dark ringing contralto, middle-aged woman. A veteran who loves her young soldiers. Chest resonance; easy warmth without a stage accent.",
+    "seed": 5871
+  },
+  "natsuko": {
+    "voice": "Agile lower-middle female voice, bright consonants, listens for danger before finishing a thought. A practical scout.",
+    "seed": 2461
+  },
+  "rensei": {
+    "voice": "Fine high male tenor, a young duelist with long vowels and exact diction, easily embarrassed under his precision.",
+    "seed": 4267
+  },
+  "shizue": {
+    "voice": "Woman with a steady round mezzo, balanced breath, calmly walks an opponent through an already finished plan.",
+    "seed": 3641
+  },
+  "haruki": {
+    "voice": "Soft male tenor with an open vowel and little catch before assertions. Curious young scholar, eager to be helpful.",
+    "seed": 7651
+  },
+  "tamotsu": {
+    "voice": "A grown man with a broad honeyed mid-low speaking voice. He bargains by making the other person feel understood; warmth rather than sales patter.",
+    "seed": 8123
+  },
+  "sayo": {
+    "voice": "Earthy young woman with a close dry chest voice; small sentences end early. Direct village healer, not coy.",
+    "seed": 1223
+  },
+  "yosai": {
+    "voice": "An older man, light high resonances above a worn bass. Leaves a little room for the listener to discover his joke.",
+    "seed": 6781
+  },
+  "yasurugi": {
+    "voice": "Small dark male voice, almost no air wasted. A silent swordsman choosing one word instead of a speech.",
+    "seed": 1919
+  },
+  "shogen": {
+    "voice": "Older commanding man, deep chest sound, separated syllables; a general used to addressing people over wind.",
+    "seed": 6217
+  },
+  "akuro": {
+    "voice": "Firm mid-low male register and dry consonants. A monk whose certainty has curdled into resentment.",
+    "seed": 4621
+  },
+  "chihaya": {
+    "voice": "Fast bright young woman, pitched forward, audacious; a pirate ready to laugh at her own daring.",
+    "seed": 4451
+  },
+  "katsuo": {
+    "voice": "Supple mid male voice, rounded vowels and very even breath. A sorcerer extending a courtesy that is not safe to accept.",
+    "seed": 8263
+  },
+  "iuchiban": {
+    "voice": "Thin resonant older male tenor with a formal rising cadence, friendly enough that his possession of the room is frightening.",
+    "seed": 7211
+  },
+  "announcer": {
+    "voice": "Woman with a carrying brass alto; a tournament official projecting to the back row, clean attack and no broadcast processing.",
+    "seed": 9413
+  },
+  "Norie": {
+    "voice": "Senior woman, low placed velvet voice, clean and very quiet. She gives orders by explaining what is already decided.",
+    "seed": 1301
+  },
+  "Commander": {
+    "voice": "Veteran with a square medium-low voice, short full vowels; asks simply because the truth matters more than ceremony.",
+    "seed": 1303
+  },
+  "Young Crab soldier": {
+    "voice": "Young adult with an open bright tenor; talk to the captain with respect and unhidden hope.",
+    "seed": 1307
+  },
+  "Father": {
+    "voice": "Older male, slender, classically precise baritone; few words and very little audible praise.",
+    "seed": 1319
+  },
+  "Mother": {
+    "voice": "Older female, an even silvery speaking register. Standards are so certain that a threat sounds like housekeeping.",
+    "seed": 1321
+  },
+  "Clerk": {
+    "voice": "Young adult soft high male voice. A brisk office cadence that deflates when challenged.",
+    "seed": 1327
+  },
+  "Judge": {
+    "voice": "Older low mezzo with stately rounded vowels, judicial restraint and a detectable sense of the absurd.",
+    "seed": 1361
+  },
+  "Uncle": {
+    "voice": "Mature male, broad warm vowels, comfortable authority; listen carefully to the niece who outthinks him.",
+    "seed": 1367
+  },
+  "Elder": {
+    "voice": "Older woman, soft papery alto, treats supernatural trouble as practical business.",
+    "seed": 1373
+  },
+  "All of the Mitsues": {
+    "voice": "Light clear middle register, a woman with precise consonants and a quick downward inflection. She jokes to keep someone from seeing her doubt. Same woman addressing herself across the mirror hall. Ensemble layers require editorial sign-off.",
+    "seed": 3217
+  },
+  "Caravan master": {
+    "voice": "Low middle-aged female voice, a steady traveling rhythm. Practical, patient, trying to warn a friend.",
+    "seed": 1381
+  },
+  "Old woman": {
+    "voice": "Elderly village woman, gently grainy mid-high register, concrete and unsentimental even when frightened.",
+    "seed": 1399
+  },
+  "Kenta": {
+    "voice": "Light youthful male character voice, plain and disoriented; recognition before the question.",
+    "seed": 1409
+  },
+  "Official": {
+    "voice": "Mid-pitched formal voice, clean detached syllables; a bureaucrat waiting for a precise answer.",
+    "seed": 1423
+  }
+}

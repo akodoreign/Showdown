@@ -31,6 +31,25 @@ class CoverageTests(unittest.TestCase):
             smoke.labels_map([*smoke.CANON, 'mixamorig7:Hips'], 'source')
 
 
+class HierarchyTests(unittest.TestCase):
+    def test_rewired_or_multiply_parented_joint_with_all_labels_present(self):
+        import copy, json, struct, smoke
+        row = smoke.read(smoke.ART/'roster-receipt.json')['fighters'][0]
+        raw = (smoke.ART/row['file']).read_bytes()
+        doc = json.loads(raw[20:20+struct.unpack_from('<I', raw, 12)[0]])
+        joints = doc['skins'][0]['joints'][::-1]  # topology is not palette order
+        labels = smoke.skin_labels(doc['nodes'], joints, 'fixture')
+        ix = dict(zip(smoke.labels_map(labels, 'fixture'), joints))
+        for remove_original in (True, False):
+            nodes = copy.deepcopy(doc['nodes'])
+            tip = ix['LeftHandIndex4']
+            if remove_original:
+                nodes[ix['LeftHandIndex3']]['children'].remove(tip)
+            nodes[ix['RightHandIndex3']]['children'].append(tip)
+            with self.subTest(remove_original=remove_original), self.assertRaisesRegex(ValueError, 'LeftHandIndex4.*LeftHandIndex3'):
+                smoke.skin_labels(nodes, joints, 'fixture')
+
+
 class GuardTests(unittest.TestCase):
     def test_importer_never_receives_catalog_as_its_working_source(self):
         import smoke

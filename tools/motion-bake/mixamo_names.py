@@ -14,6 +14,19 @@ def canonical_name(label):
     return label
 
 
+def extraction_joints(bones, aliases):
+    """Resolve imported FBX names before sampling, keeping the original pose bones."""
+    result = {}
+    for bone in bones:
+        # The FBX importer can retain a DCC hierarchy path / namespace.
+        leaf = bone.name.rsplit('|', 1)[-1].rsplit(':', 1)[-1]
+        key = canonical_name(aliases.get(bone.name, leaf))
+        if key in result:
+            raise ValueError(f'Ambiguous FBX joint {key!r}: {result[key].name!r} and {bone.name!r}')
+        result[key] = bone
+    return result
+
+
 def joint_index(labels, side):
     index = {}
     for i, label in enumerate(labels):

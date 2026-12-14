@@ -45,7 +45,9 @@ Invoke these checkout entry points by path from the authoring workspace. The bat
 wrappers now use their sibling extractor/writers and the checkout's roster, while
 private inputs and outputs stay under the caller's `work/mixamo-native/`. A cached
 output or extraction is not evidence of a new bake. Reserve the shared heavy queue
-before running a batch.
+before running a batch. For a fresh take and all its roster fits, run `refresh.py
+--fresh-source "Defeated"` from the authoring workspace. Unlike `--force`, this
+imports the downloaded FBX again even when an extracted source already exists.
 
 ## Notes
 

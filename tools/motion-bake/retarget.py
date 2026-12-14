@@ -7,14 +7,12 @@ from scipy.spatial.transform import Rotation as R
 P=argparse.ArgumentParser();P.add_argument('source',type=Path);P.add_argument('rig',type=Path);P.add_argument('output',type=Path);P.add_argument('--name');args=P.parse_args()
 source=json.loads(args.source.read_text())
 sr=np.array(source['rest']);frames=np.array(source['frames']).reshape(-1,len(sr),7)
-raw=args.rig.read_bytes();n=struct.unpack_from('<I',raw,12)[0];doc=json.loads(raw[20:20+n]);blob=raw[28+n:];skin=doc['skins'][0];nodes=doc['nodes'];ids=skin['joints']
+raw=args.rig.read_bytes();n=struct.unpack_from('<I',raw,12)[0];doc=json.loads(raw[20:20+n]);skin=doc['skins'][0];nodes=doc['nodes'];ids=skin['joints']
 labels=[nodes[i]['name'] for i in ids]
 sl,idx=resolve_joints(source['names'],labels)
 names=list(idx)  # canonical keys, still in skin joint order
-def matrix_set(key):
- a=doc['accessors'][skin[key]];v=doc['bufferViews'][a['bufferView']]
- return np.frombuffer(blob,dtype='<f4',count=a['count']*16,offset=v.get('byteOffset',0)+a.get('byteOffset',0)).reshape(-1,4,4).transpose(0,2,1)
-bind=np.linalg.inv(matrix_set('inverseBindMatrices'));tr=bind[:,:3,3];bind_rot=R.from_matrix(bind[:,:3,:3])
+from target_binds import inverse_binds
+bind=np.linalg.inv(inverse_binds(raw,n,doc,skin));tr=bind[:,:3,3];bind_rot=R.from_matrix(bind[:,:3,:3])
 parent={c:i for i,node in enumerate(nodes)for c in node.get('children',[])}
 parents=[ids.index(parent[i]) if parent.get(i) in ids else -1 for i in ids]
 if any(p>=i for i,p in enumerate(parents)):raise ValueError('Target rig is not in parent-first joint order.')

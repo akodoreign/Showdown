@@ -1,0 +1,10 @@
+[package]
+name="showdown-voice-readonly-export"
+version="0.1.0"
+edition="2024"
+publish=false
+[workspace]
+[dependencies]
+rokugan-story={path="../../../crates/story"}
+serde_json="1"
+rokugan-sim={path="../../../crates/sim"}

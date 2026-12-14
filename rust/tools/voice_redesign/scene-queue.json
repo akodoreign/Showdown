@@ -1,0 +1,24 @@
+[
+  {
+    "cue": "mitsue.beat2.beat.1",
+    "speaker": "mitsue",
+    "text": "If he takes me, which one does he get?",
+    "direction": "No audience. She has removed the fourth mask, and for once she is genuinely afraid. Let the pronoun “me” cost her something; keep the question within three seconds.",
+    "take": "RoofA"
+  },
+  {
+    "cue": "mitsue.beat2.beat.3",
+    "speaker": "mitsue",
+    "text": "Oh. That's the trick.",
+    "direction": "Her first genuine smile. A discovery rather than a punchline. Under her breath, intimate, under two seconds.",
+    "take": "RoofA"
+  },
+  {
+    "cue": "P6.line.0",
+    "speaker": "gendo",
+    "text": "Hiruma Natsuko. You've walked this courtyard four times.",
+    "spoken": "Huh-room-ah Natsuko. You've walked this courtyard four times.",
+    "direction": "Address the scout by name. Nah-tsoo-koh. Calm, attentive, matter of fact. Four times is the giveaway.",
+    "take": "NamesA"
+  }
+]

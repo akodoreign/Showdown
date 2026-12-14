@@ -37,6 +37,32 @@ def extraction(s):
     h=f[:,names.index('Hips')]; require(np.ptp(h[:,1])>.01 and np.max((Rotation.from_quat(h[:,3:])*Rotation.from_quat(h[0,3:]).inv()).magnitude())>.1, 'static or wrong take: root rotation/translation')
 
 
+def inverse_binds(raw, json_size, doc, index, count):
+    def entry(table, key):
+        require(type(key) is int and 0 <= key < len(table), 'invalid inverse bind index')
+        return table[key]
+
+    a = entry(doc['accessors'], index)
+    v = entry(doc['bufferViews'], a['bufferView'])
+    require((a['type'], a['componentType'], a['count'], v.get('byteStride', 64)) ==
+            ('MAT4', 5126, count, 64) and 'sparse' not in a and not a.get('normalized'),
+            'unsupported inverse binds')
+    start = 20 + json_size
+    require(start + 8 <= len(raw), 'missing GLB BIN chunk')
+    chunk, kind = struct.unpack_from('<I4s', raw, start)
+    buffers = doc['buffers']
+    require(kind == b'BIN\0' and start + 8 + chunk <= len(raw) and buffers and
+            v['buffer'] == 0 and 'uri' not in buffers[0], 'expected embedded inverse binds')
+    base, size, offset = v.get('byteOffset', 0), v['byteLength'], a.get('byteOffset', 0)
+    limit = buffers[0]['byteLength']
+    require(all(type(x) is int and x >= 0 for x in (base, size, offset, limit)) and
+            base % 4 == offset % 4 == 0 and offset + count * 64 <= size and
+            base + size <= limit <= chunk, 'invalid inverse bind range')
+    m = np.frombuffer(raw, '<f4', count=16*count, offset=start+8+base+offset)
+    require(np.isfinite(m).all(), 'non-finite inverse binds')
+    return m.reshape(-1, 4, 4).transpose(0, 2, 1)
+
+
 def bind(t):
     raw=Path(t['path']).read_bytes()
     require(hashlib.sha256(raw).hexdigest()==t['sha256'],'target bytes changed')
@@ -45,9 +71,7 @@ def bind(t):
     names=list(labels_map(labels,'target')); parents={c:i for i,node in enumerate(d['nodes']) for c in node.get('children',[])}
     parent=[ids.index(parents[i]) if parents.get(i) in ids else -1 for i in ids]
     require(parent.count(-1)==1 and parent[names.index('Hips')]==-1 and all(p<i for i,p in enumerate(parent)), 'unsupported rig hierarchy')
-    a=d['accessors'][skin['inverseBindMatrices']]; v=d['bufferViews'][a['bufferView']]
-    require((a['type'],a['componentType'],a['count'],v.get('byteStride',64))==('MAT4',5126,len(ids),64),'unsupported inverse binds')
-    m=np.frombuffer(raw, '<f4', count=16*len(ids), offset=28+n+v.get('byteOffset',0)+a.get('byteOffset',0)).reshape(-1,4,4).transpose(0,2,1)
+    m = inverse_binds(raw, n, d, skin['inverseBindMatrices'], len(ids))
     return names, parent, np.linalg.inv(m.astype(float))
 
 

@@ -35,8 +35,24 @@ class WriterSmoke(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             src = Path(temp)/'probe.json'
             src.write_text(json.dumps(source))
+            # Shorten just the declared matrix view, leaving every BIN byte intact.
+            view = doc['bufferViews'][accessor['bufferView']]
+            view['byteLength'] = accessor.get('byteOffset', 0) + 64 * len(labels) - 4
+            chunk = json.dumps(doc).encode()
+            chunk += b' ' * (-len(chunk) % 4)
+            binary = raw[20 + size:]
+            damaged = Path(temp)/'short-view.glb'
+            damaged.write_bytes(struct.pack('<4sIIII', b'glTF', 2, 20+len(chunk)+len(binary),
+                                            len(chunk), 0x4e4f534a) + chunk + binary)
             for script in ('retarget.py', 'retarget-vector.py'):
                 with self.subTest(script=script):
+                    rejected = Path(temp)/(script+'.invalid.json')
+                    cmd = [sys.executable, '-B', str(Path(__file__).with_name(script))]
+                    invalid = subprocess.run(cmd+[str(src), str(damaged), str(rejected)],
+                                             capture_output=True, text=True)
+                    self.assertNotEqual(invalid.returncode, 0)
+                    self.assertIn('invalid target inverse bind range', invalid.stderr)
+                    self.assertFalse(rejected.exists())
                     out = Path(temp)/(script+'.json')
                     result = subprocess.run([sys.executable, '-B', str(Path(__file__).with_name(script)),
                                              str(src), str(path), str(out)], capture_output=True, text=True)

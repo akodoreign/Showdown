@@ -71,6 +71,31 @@ def source_check():
     return dict(dataset='jasongzy/Mixamo', revision=REV, sha256=SHA, path=str(FBX), indexFrames=66, modelLabels=raw_labels)
 
 
+def skin_labels(nodes, joints, actor):
+    require(all(type(i) is int and 0 <= i < len(nodes) for i in joints), f'{actor}: invalid joint index')
+    labels = [nodes[i]['name'] for i in joints]
+    keys = list(labels_map(labels, actor))
+    joint = dict(zip(keys, joints))
+    parents = {i: [] for i in joints}
+    for parent, node in enumerate(nodes):
+        for child in node.get('children', []):
+            if child in parents:
+                parents[child].append(parent)
+    # An exported armature may wrap the hip in a non-joint scene node.
+    hip_parents = parents[joint['Hips']]
+    require(len(hip_parents) <= 1 and not set(hip_parents).intersection(joints), f'{actor}: invalid Hips parent')
+    chains = [['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'HeadTop_End']]
+    for side in SIDES:
+        chains.append(['Spine2'] + [side+x for x in ('Shoulder', 'Arm', 'ForeArm', 'Hand')])
+        chains.append(['Hips'] + [side+x for x in ('UpLeg', 'Leg', 'Foot', 'ToeBase', 'Toe_End')])
+        for finger in ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky'):
+            chains.append([side+'Hand'] + [f'{side}Hand{finger}{i}' for i in range(1, 5)])
+    for chain in chains:
+        for p, c in zip(chain, chain[1:]):
+            require(parents[joint[c]] == [joint[p]], f'{actor}: {c} must have sole direct parent {p}')
+    return labels
+
+
 def target(row):
     actor = row['id']
     require(re.fullmatch('[a-z0-9_-]+', actor) and row['file'] == f'{actor}/{actor}_base.glb', 'invalid fighter path')
@@ -82,8 +107,7 @@ def target(row):
     require((magic, ver, total, kind) == (b'glTF', 2, len(raw), b'JSON'), f'{actor}: bad GLB header')
     d = json.loads(raw[20:20+size]); skins = d['skins']
     require(len(skins) == 1, f'{actor}: unexpected skin count')
-    labels = [d['nodes'][i]['name'] for i in skins[0]['joints']]
-    labels_map(labels, actor)
+    labels = skin_labels(d['nodes'], skins[0]['joints'], actor)
     return dict(actor=actor, path=str(path), sha256=h, labels=labels)
 
 
@@ -102,7 +126,7 @@ def preflight():
         except (OSError, ValueError, KeyError) as exc:
             errors.append(f"{r['id']}: {exc}")
     require(not errors, '\n'.join(errors))
-    scripts = [BAKE / s for s in ('extract.py', *WRITERS, 'mixamo_names.py')] + [HERE/'smoke.py', HERE/'verify.py']
+    scripts = [BAKE / s for s in ('extract.py', *WRITERS, 'mixamo_names.py', 'target_binds.py')] + [HERE/'smoke.py', HERE/'verify.py']
     return dict(source=src, targets=targets, rosterReceipt=digest(receipt), scripts={p.name:digest(p) for p in scripts})
 
 

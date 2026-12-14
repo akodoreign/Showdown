@@ -1,0 +1,160 @@
+[
+  {
+    "cue": "P3.line.1",
+    "speaker": "mitsue",
+    "text": "Fashion is a crime now, Magistrate?",
+    "direction": "He caught the detail about the sandals. Tease him to deflect. Aim the question at one person.",
+    "take": "A"
+  },
+  {
+    "cue": "P3.line.2",
+    "speaker": "gendo",
+    "text": "Your left sleeve is heavier than your right.",
+    "direction": "Ignore the joke, answer softly, as a simple observation. The weight is the giveaway.",
+    "take": "A"
+  },
+  {
+    "cue": "en.mitsue.special0_0",
+    "speaker": "mitsue",
+    "text": "Shuriken Fan!",
+    "direction": "One quick explosive call with a sharp finish; not a menu label.",
+    "take": "A"
+  },
+  {
+    "cue": "en.gendo.heavy_1",
+    "speaker": "gendo",
+    "text": "Take this!",
+    "direction": "A sudden grounded burst on the exertion; stop on impact.",
+    "take": "A"
+  },
+  {
+    "cue": "P3.line.1",
+    "speaker": "mitsue",
+    "text": "Fashion is a crime now, Magistrate?",
+    "direction": "The joke is a warning. Stay level and leave a little air before the address.",
+    "take": "B",
+    "voice": "Intimate lower mezzo with a narrow smoky edge. Adult female voice, slow vowels, very dry clipped ends.",
+    "seed": 8923
+  },
+  {
+    "cue": "P3.line.2",
+    "speaker": "gendo",
+    "text": "Your left sleeve is heavier than your right.",
+    "direction": "A warmer investigator offering her a chance to tell the truth.",
+    "take": "B",
+    "voice": "Middle-aged male low chest voice, slightly breathy with a generous vowel; patient rather than clipped.",
+    "seed": 8791
+  },
+  {
+    "cue": "sachiko.beat2.beat.1",
+    "speaker": "sachiko",
+    "text": "Right. No more friendly brawls.",
+    "direction": "A private decision after seeing the scout’s note. Speak mostly to yourself. Lose the smile on “no”.",
+    "take": "A"
+  },
+  {
+    "cue": "en.sachiko.intro_0",
+    "speaker": "sachiko",
+    "text": "Hold the line! We ARE the Wall!",
+    "direction": "Project across a courtyard. First phrase an order; second phrase reassures frightened soldiers.",
+    "take": "A"
+  },
+  {
+    "cue": "announcer.Fight",
+    "speaker": "announcer",
+    "text": "Fight!",
+    "direction": "One ringing command, cut cleanly at the end.",
+    "take": "A"
+  },
+  {
+    "cue": "boss.shared.line.boon",
+    "speaker": "iuchiban",
+    "text": "My boon is you.",
+    "direction": "Make this almost sound like thanks. No breathy villain growl.",
+    "take": "A"
+  },
+  {
+    "cue": "en.natsuko.intro_1",
+    "speaker": "natsuko",
+    "text": "Come on. Keep up!",
+    "direction": "Quick affectionate dare, on the move.",
+    "take": "A"
+  },
+  {
+    "cue": "en.rensei.heavy_1",
+    "speaker": "rensei",
+    "text": "Take this!",
+    "direction": "Speak on a single effort, to a rival within arm’s reach. Keep your characteristic register.",
+    "take": "A"
+  },
+  {
+    "cue": "en.shizue.heavy_1",
+    "speaker": "shizue",
+    "text": "Take this!",
+    "direction": "Speak on a single effort, to a rival within arm’s reach. Keep your characteristic register.",
+    "take": "A"
+  },
+  {
+    "cue": "en.haruki.heavy_1",
+    "speaker": "haruki",
+    "text": "Take this!",
+    "direction": "Speak on a single effort, to a rival within arm’s reach. Keep your characteristic register.",
+    "take": "A"
+  },
+  {
+    "cue": "en.tamotsu.heavy_1",
+    "speaker": "tamotsu",
+    "text": "Take this!",
+    "direction": "Speak on a single effort, to a rival within arm’s reach. Keep your characteristic register.",
+    "take": "A"
+  },
+  {
+    "cue": "en.sayo.heavy_1",
+    "speaker": "sayo",
+    "text": "Take this!",
+    "direction": "Speak on a single effort, to a rival within arm’s reach. Keep your characteristic register.",
+    "take": "A"
+  },
+  {
+    "cue": "en.yosai.intro_0",
+    "speaker": "yosai",
+    "text": "Take a breath. At my age, I take two.",
+    "direction": "Begin with a genuine instruction. Enjoy the joke only after it lands.",
+    "take": "A"
+  },
+  {
+    "cue": "en.yasurugi.intro_0",
+    "speaker": "yasurugi",
+    "text": "...Begin.",
+    "direction": "Quiet focus, almost no air.",
+    "take": "A"
+  },
+  {
+    "cue": "en.shogen.heavy_1",
+    "speaker": "shogen",
+    "text": "Take this!",
+    "direction": "Speak on a single effort, to a rival within arm’s reach. Keep your characteristic register.",
+    "take": "A"
+  },
+  {
+    "cue": "en.akuro.heavy_1",
+    "speaker": "akuro",
+    "text": "Take this!",
+    "direction": "Speak on a single effort, to a rival within arm’s reach. Keep your characteristic register.",
+    "take": "A"
+  },
+  {
+    "cue": "en.chihaya.heavy_1",
+    "speaker": "chihaya",
+    "text": "Take this!",
+    "direction": "Speak on a single effort, to a rival within arm’s reach. Keep your characteristic register.",
+    "take": "A"
+  },
+  {
+    "cue": "en.katsuo.heavy_1",
+    "speaker": "katsuo",
+    "text": "Take this!",
+    "direction": "Speak on a single effort, to a rival within arm’s reach. Keep your characteristic register.",
+    "take": "A"
+  }
+]

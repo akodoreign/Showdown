@@ -1,6 +1,8 @@
 """Run with Blender --background --factory-startup --python extract.py -- source.fbx extracted.json."""
-import argparse, bisect, hashlib, json, math, re, sys
+import argparse, bisect, hashlib, json, math, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from mixamo_names import extraction_joints
 import bpy
 from mathutils import Vector, Matrix
 parser=argparse.ArgumentParser()
@@ -21,9 +23,8 @@ else:act=actions[0] if len(actions)==1 else None
 if not act:raise ValueError('Select one action using --action from '+str([a.name for a in actions]))
 an.action=act
 if hasattr(act,'slots') and len(act.slots)==1:an.action_slot=act.slots[0]
-def short(n):return re.split(r'[:|]',n)[-1].removeprefix('mixamorig')
 alias=json.loads(args.aliases.read_text()) if args.aliases else {}
-bones={alias.get(b.name,short(b.name)):b for b in arm.data.bones}
+bones=extraction_joints(arm.data.bones, alias)
 required=['Hips','Spine','Head','LeftArm','RightArm']+[s+n for s in ['Left','Right']for n in ['UpLeg','Leg','Foot','ToeBase']]
 if not all(k in bones for k in required):raise ValueError('Missing Mixamo joints: '+str(sorted(set(required)-bones.keys())))
 base=arm.matrix_world.copy()
