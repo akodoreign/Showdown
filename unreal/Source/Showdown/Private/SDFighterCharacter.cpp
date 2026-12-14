@@ -11,6 +11,7 @@
 #include "InputCoreTypes.h"
 #include "Math/RotationMatrix.h"
 #include "SDCombatComponent.h"
+#include "SDShowdownGameMode.h"
 
 ASDFighterCharacter::ASDFighterCharacter()
 {
@@ -144,6 +145,12 @@ float ASDFighterCharacter::TakeDamage(float DamageAmount, struct FDamageEvent co
 		if (UCharacterMovementComponent* Move = GetCharacterMovement())
 		{
 			Move->DisableMovement();
+		}
+		// Score the KO through the match rules when a proper game mode is running
+		// (PIE-only auth path; headless/testbed runs keep the legacy self-reset).
+		if (ASDShowdownGameMode* GM = GetWorld()->GetAuthGameMode<ASDShowdownGameMode>())
+		{
+			GM->NotifyFighterKO(this);
 		}
 		// Auto round-reset so the sparring arena keeps flowing.
 		GetWorldTimerManager().SetTimer(RoundResetTimerHandle, this, &ASDFighterCharacter::HandleRoundReset, RespawnDelaySeconds, false);

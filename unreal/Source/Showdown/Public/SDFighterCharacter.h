@@ -51,6 +51,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Showdown|Combat")
 	ESDCombatState GetCombatState() const { return CombatState; }
 
+	/** Public health readbacks (match rules / UI). */
+	UFUNCTION(BlueprintPure, Category = "Showdown|Combat")
+	float GetCurrentHealth() const { return Health; }
+
+	UFUNCTION(BlueprintPure, Category = "Showdown|Combat")
+	float GetMaxHealth() const { return MaxHealth; }
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
