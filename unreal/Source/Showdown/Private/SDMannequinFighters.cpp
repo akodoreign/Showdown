@@ -201,3 +201,56 @@ void ASDQuinnFighter::Tick(float DeltaTime)
 		}
 	}
 }
+
+ASDInkswornFighter::ASDInkswornFighter()
+{
+	// Placeholder rig until the MetaHuman+decal pass: broad 1.05 build on Manny's mesh
+	// (fighter brief §2.3), ABP_Manny's confirmed DefaultSlot montage path (Quinn pattern).
+	static ConstructorHelpers::FObjectFinder<USkeletalMesh> InkswornMesh(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Meshes/SKM_Manny.SKM_Manny"));
+	if (InkswornMesh.Object)
+	{
+		GetMesh()->SetSkeletalMesh(InkswornMesh.Object);
+	}
+	static ConstructorHelpers::FClassFinder<UAnimInstance> InkswornAnimBP(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Animations/ABP_Manny.ABP_Manny_C"));
+	if (InkswornAnimBP.Class)
+	{
+		GetMesh()->SetAnimInstanceClass(InkswornAnimBP.Class);
+	}
+	SetActorScale3D(FVector(1.05f, 1.05f, 1.05f));
+
+	// Brawler tuning: slightly sturdier, faster hands (brief: close-range pressure).
+	MaxHealth = 110.f;
+	LightRecoverySeconds = 0.3f;
+	HeavyRecoverySeconds = 0.55f;
+
+	// Data-driven move keys (/Game/DataMoves descriptors — authored by probe 16).
+	LightMoveName = TEXT("InkswornLightPalm");
+	HeavyMoveName = TEXT("InkswornFireFistRise");
+	ThrowMoveName = TEXT("InkswornRavenPalm");
+	FighterTag = TEXT("Inksworn");
+}
+
+void ASDInkswornFighter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Data-driven move assets (P5 framework); keybind handlers fall back to direct
+	// component calls when a descriptor is missing, so a lost asset never mutes him.
+	if (CombatComponent && CombatComponent->Moves.Num() == 0)
+	{
+		static const TCHAR* const MovePaths[] = {
+			TEXT("/Game/DataMoves/DA_InkswornLightPalm.DA_InkswornLightPalm"),
+			TEXT("/Game/DataMoves/DA_InkswornFireFistRise.DA_InkswornFireFistRise"),
+			TEXT("/Game/DataMoves/DA_InkswornRavenPalm.DA_InkswornRavenPalm"),
+		};
+		for (const TCHAR* Path : MovePaths)
+		{
+			if (USDMoveDescriptor* Move = Cast<USDMoveDescriptor>(FSoftObjectPath(Path).TryLoad()))
+			{
+				CombatComponent->Moves.Add(Move);
+			}
+		}
+	}
+}

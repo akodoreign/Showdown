@@ -52,3 +52,21 @@ private:
 	float NextAISwingTime = 0.f;
 	TWeakObjectPtr<ASDFighterCharacter> SparringTarget;
 };
+
+/**
+ * P4 roster expansion v1 — "The Inksworn" (fighter brief §2.3): monastery monk,
+ * close-range risk/reward brawler, first fighter to force the unarmed strike pipeline.
+ * Placeholder rig for now (SKM_Manny at broad 1.05 scale + ABP_Manny DefaultSlot);
+ * real MetaHuman+ink-tattoo material pass and authored punches come with the
+ * animation-authoring session. Breath Technique rides ApplyMoveCost once bound.
+ */
+UCLASS()
+class SHOWDOWN_API ASDInkswornFighter : public ASDFighterCharacter
+{
+	GENERATED_BODY()
+
+public:
+	ASDInkswornFighter();
+
+	virtual void BeginPlay() override;
+};
