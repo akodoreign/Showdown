@@ -298,3 +298,24 @@ public:
 
 	virtual void BeginPlay() override;
 };
+
+/**
+ * P4 roster expansion v10 — HIDA SACHIKO (fighter brief §1 row 10, working name "The Bulwark"):
+ * Veteran of the Wall, Crab clan, tetsubo. Heavy tank role; slow, armored, guard-breaking wall
+ * veteran. v1 lands the club kit on proven melee paths — a heavy poke, the Tetsubo Crush rising
+ * smash and the Quake Slam special; the armor buff (poise — shared system with Shizue's charge),
+ * guard-break property and quake shockwave radius are later increments. First consumer of the
+ * tetsubo prop direction (two-hand heavy club, 1.5 m per source weapon config). Identity retained
+ * per user decision 2026-12-15 (fighter-identities.md row 10; sex F source-recorded). Placeholder
+ * rig: Manny mesh + ABP_Manny DefaultSlot.
+ */
+UCLASS()
+class SHOWDOWN_API ASDHidaSachikoFighter : public ASDFighterCharacter
+{
+	GENERATED_BODY()
+
+public:
+	ASDHidaSachikoFighter();
+
+	virtual void BeginPlay() override;
+};

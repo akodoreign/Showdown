@@ -64,8 +64,8 @@ Compact composition status — one line per fighter; full details live in each c
 7. **Shosuro Mitsue** ("The Masque") — Scorpion, tanto trickster + shuriken special — probe 26 green
 8. **Ide Tamotsu** ("The Envoy") — Unicorn, yumi, first full-projectile kit — probe 27 green
 9. **Sayo** ("The Rootwasher") — Ronin, improvised katana attrition + BitterRoot poison lob — probe 28 green (queued: Field Dressing heal, true counter, poison stacking)
-10. *(Bulwark — row 10 wall veteran tetsubo: next)*
-Rows 11–15 are the boss tier — remade later as story-mode cast per brief; deferred to P5/P6.
+10. **Hida Sachiko** ("The Bulwark") — Crab, tetsubo heavy tank (HP 115 sturdiest, slow club cadence), QuakeSlam special; poise armor + guard-break queued (poise system shared with Shizue) — probe 29 green
+Rows 11–15 are the boss tier — remade later as story-mode cast per brief; deferred to P5/P6. All ten non-boss roster fighters now have v1 kits: **composition phase of P4 complete**.
 
 ## P5 — Movesets, Tournament & AI
 - [x] Projectile framework groundwork (landed early, P4): `ASDProjectileActor` — descriptor-driven spawn (`FSDProjectileSpawnDesc`: speed/damage/lifetime/max-hits/pierce/arc-gravity/radius), headless-drivable `AdvanceProjectile()` step, overlap hit detection on the Pawn channel with owner ignore-list, KO-target skip, spark FX auto-wire (`/Game/FX/NS_HitSpark`) + looping trail auto-wire (`/Game/FX/NS_Projectile`, Frank `e52b480`; component subobject so effect lifetime rides the projectile). Headless-verified: exact motion math, lifetime expiry, capsule hit + owner-ignore behavior. **Ordinary projectile path now gameplay-verified**: Frank's independent SD_Arena PIE QA on `15afeb6` — real spawn-API projectiles dealt exactly 7 damage (100→93 HP) ending on impact at 0.67 s; a missed shot expired at its configured 1.80 s with no damage; world-space ribbon trails rendered per projectile and cleaned up post-destruction (capture clear +0.28 s). Remaining gameplay verification: input binding, recall catch (Natsuko's spear), hit-spark visual in play, and melee/breath/scaled-resource damage application. P5 DataAssets populate the descriptor.

@@ -919,3 +919,68 @@ void ASDSayoFighter::BeginPlay()
 		}
 	}
 }
+
+
+ASDHidaSachikoFighter::ASDHidaSachikoFighter()
+{
+	// Placeholder rig until the MetaHuman pass (Manny mesh + ABP_Manny DefaultSlot path).
+	static ConstructorHelpers::FObjectFinder<USkeletalMesh> SachikoMesh(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Meshes/SKM_Manny.SKM_Manny"));
+	if (SachikoMesh.Object)
+	{
+		GetMesh()->SetSkeletalMesh(SachikoMesh.Object);
+	}
+	static ConstructorHelpers::FClassFinder<UAnimInstance> SachikoAnimBP(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Animations/ABP_Manny.ABP_Manny_C"));
+	if (SachikoAnimBP.Class)
+	{
+		GetMesh()->SetAnimInstanceClass(SachikoAnimBP.Class);
+	}
+
+	// Heavy tank tuning: sturdiest on the roster, deliberate club cadence — the wall does not hurry.
+	MaxHealth = 115.f;
+	LightRecoverySeconds = 0.6f;
+	HeavyRecoverySeconds = 0.9f;
+
+	// Retained identity record — verbatim from js/roster.js entry 'sachiko' + js/body-scale.js
+	// (user decision 2026-12-15). Authoritative table: unreal/docs/fighter-identities.md row 10.
+	Identity.DisplayName = TEXT("Hida Sachiko");
+	Identity.Title = TEXT("Veteran of the Wall");
+	Identity.ClanName = TEXT("Crab");
+	Identity.WeaponClass = TEXT("tetsubo");
+	Identity.HeightMeters = 1.8542f; // canonical standing height (js/body-scale.js)
+	Identity.ScaleFactor = 1.0f;     // old roster pose scale (reference only)
+	Identity.BuildScale = 1.22f;     // heaviest build on roster — future morph pass input
+	Identity.Sex = TEXT("F");        // source-recorded (dialogue bust art), not inferred
+	ApplyIdentityScale();            // 1.8542 / 1.78 ≈ 1.0417 uniform scale
+
+	// Data-driven move keys (/Game/DataMoves descriptors — authored by probe 29). Special key
+	// carries the Quake Slam; armor buff + guard-break property are later increments (poise
+	// system shared with Shizue's charge per brief rows 4/10).
+	LightMoveName = TEXT("SachikoWallPoke");
+	HeavyMoveName = TEXT("SachikoTetsuboCrush");
+	ThrowMoveName = TEXT("SachikoQuakeSlam");
+}
+
+void ASDHidaSachikoFighter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Data-driven move assets (P5 framework); keybind handlers fall back to direct
+	// component calls when a descriptor is missing, so a lost asset never mutes her.
+	if (CombatComponent && CombatComponent->Moves.Num() == 0)
+	{
+		static const TCHAR* const MovePaths[] = {
+			TEXT("/Game/DataMoves/DA_SachikoWallPoke.DA_SachikoWallPoke"),
+			TEXT("/Game/DataMoves/DA_SachikoTetsuboCrush.DA_SachikoTetsuboCrush"),
+			TEXT("/Game/DataMoves/DA_SachikoQuakeSlam.DA_SachikoQuakeSlam"),
+		};
+		for (const TCHAR* Path : MovePaths)
+		{
+			if (USDMoveDescriptor* Move = Cast<USDMoveDescriptor>(FSoftObjectPath(Path).TryLoad()))
+			{
+				CombatComponent->Moves.Add(Move);
+			}
+		}
+	}
+}
