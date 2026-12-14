@@ -54,19 +54,20 @@ private:
 };
 
 /**
- * P4 roster expansion v1 — "The Inksworn" (fighter brief §2.3): monastery monk,
- * close-range risk/reward brawler, first fighter to force the unarmed strike pipeline.
- * Placeholder rig for now (SKM_Manny at broad 1.05 scale + ABP_Manny DefaultSlot);
- * real MetaHuman+ink-tattoo material pass and authored punches come with the
- * animation-authoring session. Breath Technique rides ApplyMoveCost once bound.
+ * P4 roster expansion v1 — TOGASHI YOSAI (fighter brief §2.3, landed under the working
+ * name "Inksworn"; internal move-key/asset names keep it until the kit-authoring pass).
+ * Tattooed Monk of the Dragon: close-range risk/reward brawler, first fighter to force
+ * the unarmed strike pipeline. Identity record retained verbatim from js/roster.js per
+ * user decision 2026-12-15 (fighter-identities.md is the authoritative table).
+ * Placeholder rig until the MetaHuman+ink-tattoo pass: Manny mesh + ABP_Manny DefaultSlot.
  */
 UCLASS()
-class SHOWDOWN_API ASDInkswornFighter : public ASDFighterCharacter
+class SHOWDOWN_API ASDTogashiYosaiFighter : public ASDFighterCharacter
 {
 	GENERATED_BODY()
 
 public:
-	ASDInkswornFighter();
+	ASDTogashiYosaiFighter();
 
 	virtual void BeginPlay() override;
 };

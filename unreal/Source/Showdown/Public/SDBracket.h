@@ -28,7 +28,7 @@ struct FSDBracketMatch
  * UObject — same construction pattern as USDMatchRules, so headless probes can
  * build/submit/drive it directly and UI/match flow can reuse it later.
  * Fighter identity is name-string based for now (placeholder fighters carry
- * ASDFighterCharacter::FighterTag; real roster identities land with P4).
+ * ASDFighterCharacter::Identity.DisplayName; real roster identities land with P4).
  * Odd field sizes get byes: a match against an empty slot auto-advances its
  * occupant at build time (and cascades through later rounds).
  */

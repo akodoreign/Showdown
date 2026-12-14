@@ -30,7 +30,10 @@ ASDMannyFighter::ASDMannyFighter()
 	LightMoveName = TEXT("MannyLightSwing");
 	HeavyMoveName = TEXT("MannyHeavySwing");
 	ThrowMoveName = TEXT("MannyThrow");
-	FighterTag = TEXT("Manny");
+	// Placeholder identity — scaffold test fighter, NOT a roster character.
+	Identity.DisplayName = TEXT("Manny");
+	Identity.Title = TEXT("Scaffold placeholder");
+	ApplyIdentityScale();
 }
 
 void ASDMannyFighter::BeginPlay()
@@ -76,7 +79,10 @@ ASDQuinnFighter::ASDQuinnFighter()
 	// Data-driven move keys (/Game/DataMoves descriptors, P5 framework).
 	LightMoveName = TEXT("QuinnLightSwing");
 	ThrowMoveName = TEXT("QuinnThrow");
-	FighterTag = TEXT("Quinn");
+	// Placeholder identity — scaffold sparring partner, NOT a roster character.
+	Identity.DisplayName = TEXT("Quinn");
+	Identity.Title = TEXT("Scaffold placeholder");
+	ApplyIdentityScale();
 }
 
 void ASDQuinnFighter::BeginPlay()
@@ -202,37 +208,49 @@ void ASDQuinnFighter::Tick(float DeltaTime)
 	}
 }
 
-ASDInkswornFighter::ASDInkswornFighter()
+ASDTogashiYosaiFighter::ASDTogashiYosaiFighter()
 {
-	// Placeholder rig until the MetaHuman+decal pass: broad 1.05 build on Manny's mesh
-	// (fighter brief §2.3), ABP_Manny's confirmed DefaultSlot montage path (Quinn pattern).
-	static ConstructorHelpers::FObjectFinder<USkeletalMesh> InkswornMesh(
+	// Placeholder rig until the MetaHuman+decal pass (Manny mesh + confirmed DefaultSlot path).
+	static ConstructorHelpers::FObjectFinder<USkeletalMesh> YosaiMesh(
 		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Meshes/SKM_Manny.SKM_Manny"));
-	if (InkswornMesh.Object)
+	if (YosaiMesh.Object)
 	{
-		GetMesh()->SetSkeletalMesh(InkswornMesh.Object);
+		GetMesh()->SetSkeletalMesh(YosaiMesh.Object);
 	}
-	static ConstructorHelpers::FClassFinder<UAnimInstance> InkswornAnimBP(
+	static ConstructorHelpers::FClassFinder<UAnimInstance> YosaiAnimBP(
 		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Animations/ABP_Manny.ABP_Manny_C"));
-	if (InkswornAnimBP.Class)
+	if (YosaiAnimBP.Class)
 	{
-		GetMesh()->SetAnimInstanceClass(InkswornAnimBP.Class);
+		GetMesh()->SetAnimInstanceClass(YosaiAnimBP.Class);
 	}
-	SetActorScale3D(FVector(1.05f, 1.05f, 1.05f));
 
 	// Brawler tuning: slightly sturdier, faster hands (brief: close-range pressure).
 	MaxHealth = 110.f;
 	LightRecoverySeconds = 0.3f;
 	HeavyRecoverySeconds = 0.55f;
 
-	// Data-driven move keys (/Game/DataMoves descriptors — authored by probe 16).
+	// Retained identity record — verbatim from js/roster.js entry 'yosai' + js/body-scale.js
+	// (user decision 2026-12-15: identity data carries over; assets are rebuilt). Authoritative
+	// table: unreal/docs/fighter-identities.md.
+	Identity.DisplayName = TEXT("Togashi Yosai");
+	Identity.Title = TEXT("Tattooed Monk of the Dragon");
+	Identity.ClanName = TEXT("Dragon");
+	Identity.WeaponClass = TEXT("fists");
+	Identity.HeightMeters = 1.9558f; // canonical standing height (js/body-scale.js)
+	Identity.ScaleFactor = 1.04f;    // old roster pose scale (reference only)
+	Identity.BuildScale = 1.05f;     // old roster build (future morph/proportion pass input)
+	Identity.Sex = TEXT("M");        // INFERRED — source records no sex field; confirm with user
+	ApplyIdentityScale();            // 1.9558 / 1.78 ≈ 1.099 uniform scale
+
+	// Data-driven move keys (/Game/DataMoves descriptors — authored by probe 16). Internal
+	// key/asset names keep the working name until the kit-authoring pass realigns them to
+	// the retained move list (Dragon's Breath / Arrowroot / Fire Fist / Raven Tattoo).
 	LightMoveName = TEXT("InkswornLightPalm");
 	HeavyMoveName = TEXT("InkswornFireFistRise");
 	ThrowMoveName = TEXT("InkswornRavenPalm");
-	FighterTag = TEXT("Inksworn");
 }
 
-void ASDInkswornFighter::BeginPlay()
+void ASDTogashiYosaiFighter::BeginPlay()
 {
 	Super::BeginPlay();
 

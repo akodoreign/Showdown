@@ -36,6 +36,14 @@ ASDFighterCharacter::ASDFighterCharacter()
 	FollowCamera->bUsePawnControlRotation = false;
 }
 
+void ASDFighterCharacter::ApplyIdentityScale()
+{
+	// Old-game scaling convention (js/body-scale.js combatScale): uniform scale =
+	// standing height / 1.78 m reference. Height 0/absent keeps the neutral 1.0.
+	const float Scale = Identity.HeightMeters > 0.f ? Identity.HeightMeters / 1.78f : 1.f;
+	SetActorScale3D(FVector(Scale, Scale, Scale));
+}
+
 void ASDFighterCharacter::BeginPlay()
 {
 	Super::BeginPlay();

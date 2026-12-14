@@ -22,6 +22,47 @@ enum class ESDCombatState : uint8
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnSDHealthChanged, float, NewHealth, float, DamageTaken);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnSDCombatStateChanged, ESDCombatState, NewState, ESDCombatState, OldState);
 
+/** Retained identity record per fighter (user decision 2026-12-15: name/sex/role/class/
+ *  height/clan/build carry over from the old game as DATA; assets are rebuilt from scratch).
+ *  Full roster table: unreal/docs/fighter-identities.md. */
+USTRUCT(BlueprintType)
+struct FSDFighterIdentity
+{
+	GENERATED_BODY()
+
+	/** Full display name — bracket/UI readout key (e.g. "Togashi Yosai"). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FString DisplayName;
+
+	/** Role/title (e.g. "Tattooed Monk of the Dragon"); empty for scaffold placeholders. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FString Title;
+
+	/** Clan (the roster's "class") — e.g. "Dragon"; empty for scaffold placeholders. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FString ClanName;
+
+	/** Weapon class key from the old roster ("fists", "yari", "katana", ...). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FName WeaponClass = NAME_None;
+
+	/** Standing height in meters — canonical source js/body-scale.js; drives actor scale. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (ClampMin = "0.5"))
+	float HeightMeters = 1.78f;
+
+	/** Old roster pose scale, retained for reference. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	float ScaleFactor = 1.f;
+
+	/** Old roster build multiplier — future morph/proportion pass input. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	float BuildScale = 1.f;
+
+	/** INFERRED only — the old game recorded no sex field (None/M/F); confirm with user. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FName Sex = NAME_None;
+};
+
 /**
  * Base fighter pawn for the Showdown remake.
  *
@@ -79,6 +120,11 @@ protected:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
 
+	/** Uniform actor scale from Identity.HeightMeters (old-game convention, js/body-scale.js:
+	 *  standing height ÷ 1.78 m reference). Call at the end of a subclass constructor after
+	 *  filling Identity — probe-visible without needing BeginPlay. */
+	void ApplyIdentityScale();
+
 	/** Traces, damage application and attack cooldowns. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Showdown|Combat")
 	TObjectPtr<USDCombatComponent> CombatComponent;
@@ -95,9 +141,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Showdown|Moves")
 	FName ThrowMoveName = NAME_None;
 
-	/** Identity tag for bracket/UI readouts (placeholder names now, roster identities in P4). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Showdown|Combat")
-	FName FighterTag = NAME_None;
+	/** Retained identity record (name/title/clan/weapon/height/build…) — single source
+	 *  for UI, bracket readouts and proportion passes. Supersedes the old FighterTag. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Showdown|Identity")
+	FSDFighterIdentity Identity;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat")
 	float MaxHealth = 100.f;
