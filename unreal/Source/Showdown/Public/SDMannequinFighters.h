@@ -235,3 +235,24 @@ public:
 
 	virtual void BeginPlay() override;
 };
+
+/**
+ * P4 roster expansion v7 — SHOSURO MITSUE (fighter brief §1 row 6, working name "The Masque"):
+ * Shinobi of Many Faces, Scorpion clan, tanto. Trickster/mixup role; signature is the blinding
+ * powder + behind-teleport (Vanish). v1 lands the trickster kit on proven paths — fast dagger
+ * melee + a shuriken projectile special on the existing framework; poison stacking, blinding
+ * powder and the Vanish teleport are later increments. Tantō rides the kodachi/nodachi-tier
+ * prop direction noted with the master-katana shared set. Identity retained per user decision
+ * 2026-12-15 (fighter-identities.md #6; sex F source-recorded). Placeholder rig: Manny mesh
+ * + ABP_Manny DefaultSlot.
+ */
+UCLASS()
+class SHOWDOWN_API ASDShosuroMitsueFighter : public ASDFighterCharacter
+{
+	GENERATED_BODY()
+
+public:
+	ASDShosuroMitsueFighter();
+
+	virtual void BeginPlay() override;
+};

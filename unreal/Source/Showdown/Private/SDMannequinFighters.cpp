@@ -724,3 +724,68 @@ void ASDAkodoShizueFighter::BeginPlay()
 		}
 	}
 }
+
+
+ASDShosuroMitsueFighter::ASDShosuroMitsueFighter()
+{
+	// Placeholder rig until the MetaHuman pass (Manny mesh + ABP_Manny DefaultSlot path).
+	static ConstructorHelpers::FObjectFinder<USkeletalMesh> MitsueMesh(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Meshes/SKM_Manny.SKM_Manny"));
+	if (MitsueMesh.Object)
+	{
+		GetMesh()->SetSkeletalMesh(MitsueMesh.Object);
+	}
+	static ConstructorHelpers::FClassFinder<UAnimInstance> MitsueAnimBP(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Animations/ABP_Manny.ABP_Manny_C"));
+	if (MitsueAnimBP.Class)
+	{
+		GetMesh()->SetAnimInstanceClass(MitsueAnimBP.Class);
+	}
+
+	// Trickster tuning: quick hands, lighter frame — mixup pressure over raw power.
+	MaxHealth = 90.f;
+	LightRecoverySeconds = 0.3f;
+	HeavyRecoverySeconds = 0.55f;
+
+	// Retained identity record — verbatim from js/roster.js entry 'mitsue' + js/body-scale.js
+	// (user decision 2026-12-15). Authoritative table: unreal/docs/fighter-identities.md #6.
+	Identity.DisplayName = TEXT("Shosuro Mitsue");
+	Identity.Title = TEXT("Shinobi of Many Faces");
+	Identity.ClanName = TEXT("Scorpion");
+	Identity.WeaponClass = TEXT("tanto");
+	Identity.HeightMeters = 1.651f; // canonical standing height (js/body-scale.js)
+	Identity.ScaleFactor = 0.96f;   // old roster pose scale (reference only)
+	Identity.BuildScale = 0.86f;    // slight frame — future morph pass input
+	Identity.Sex = TEXT("F");       // source-recorded (dialogue bust art), not inferred
+	ApplyIdentityScale();           // 1.651 / 1.78 ≈ 0.9275 uniform scale
+
+	// Data-driven move keys (/Game/DataMoves descriptors — authored by probe 26). The special
+	// key carries the shuriken fan as a single projectile v1 (spread is a later increment);
+	// poison stacking + Vanish teleport follow per brief §1 row 6.
+	LightMoveName = TEXT("MitsueTantoSlash");
+	HeavyMoveName = TEXT("MitsuePoisonEdge");
+	ThrowMoveName = TEXT("MitsueShurikenFan");
+}
+
+void ASDShosuroMitsueFighter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Data-driven move assets (P5 framework); keybind handlers fall back to direct
+	// component calls when a descriptor is missing, so a lost asset never mutes her.
+	if (CombatComponent && CombatComponent->Moves.Num() == 0)
+	{
+		static const TCHAR* const MovePaths[] = {
+			TEXT("/Game/DataMoves/DA_MitsueTantoSlash.DA_MitsueTantoSlash"),
+			TEXT("/Game/DataMoves/DA_MitsuePoisonEdge.DA_MitsuePoisonEdge"),
+			TEXT("/Game/DataMoves/DA_MitsueShurikenFan.DA_MitsueShurikenFan"),
+		};
+		for (const TCHAR* Path : MovePaths)
+		{
+			if (USDMoveDescriptor* Move = Cast<USDMoveDescriptor>(FSoftObjectPath(Path).TryLoad()))
+			{
+				CombatComponent->Moves.Add(Move);
+			}
+		}
+	}
+}
