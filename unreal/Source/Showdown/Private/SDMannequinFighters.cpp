@@ -30,6 +30,7 @@ ASDMannyFighter::ASDMannyFighter()
 	LightMoveName = TEXT("MannyLightSwing");
 	HeavyMoveName = TEXT("MannyHeavySwing");
 	ThrowMoveName = TEXT("MannyThrow");
+	FighterTag = TEXT("Manny");
 }
 
 void ASDMannyFighter::BeginPlay()
@@ -75,6 +76,7 @@ ASDQuinnFighter::ASDQuinnFighter()
 	// Data-driven move keys (/Game/DataMoves descriptors, P5 framework).
 	LightMoveName = TEXT("QuinnLightSwing");
 	ThrowMoveName = TEXT("QuinnThrow");
+	FighterTag = TEXT("Quinn");
 }
 
 void ASDQuinnFighter::BeginPlay()

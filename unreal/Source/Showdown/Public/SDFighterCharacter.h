@@ -82,6 +82,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Showdown|Moves")
 	FName ThrowMoveName = NAME_None;
 
+	/** Identity tag for bracket/UI readouts (placeholder names now, roster identities in P4). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Showdown|Combat")
+	FName FighterTag = NAME_None;
+
 	UPROPERTY(EditDefaultsOnly, Category = "Showdown|Combat")
 	float MaxHealth = 100.f;
 
