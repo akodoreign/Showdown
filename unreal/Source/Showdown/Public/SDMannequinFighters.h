@@ -194,3 +194,23 @@ private:
 	UFUNCTION()
 	void HandleAttackHit(AActor* HitTarget, FVector ImpactPoint);
 };
+
+/**
+ * P4 roster expansion v5 — ISAWA HARUKI (fighter brief §1 row 5, working name "The Adept"):
+ * Shugenja of the Phoenix, Phoenix clan, bo. Zoner/healer hybrid; signature is the elemental
+ * projectile kit + chip-heal. v1 lands the projectile side on the proven framework (fire bolt
+ * on the special key); the heal mechanic and element variety are later increments. Bo prop
+ * direction shares with Gendo (two roster slots on the bo). Identity retained per user decision
+ * 2026-12-15 (fighter-identities.md #5; sex UNKNOWN in source — flagged for user confirmation,
+ * stored as NAME_None rather than guessed). Placeholder rig: Manny mesh + ABP_Manny DefaultSlot.
+ */
+UCLASS()
+class SHOWDOWN_API ASDIsawaHarukiFighter : public ASDFighterCharacter
+{
+	GENERATED_BODY()
+
+public:
+	ASDIsawaHarukiFighter();
+
+	virtual void BeginPlay() override;
+};

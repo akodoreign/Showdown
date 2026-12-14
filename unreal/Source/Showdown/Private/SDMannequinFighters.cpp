@@ -593,3 +593,69 @@ void ASDKitsukiGendoFighter::HandleRoundReset()
 	DeduceStacks = 0;
 	Super::HandleRoundReset();
 }
+
+
+ASDIsawaHarukiFighter::ASDIsawaHarukiFighter()
+{
+	// Placeholder rig until the MetaHuman pass (Manny mesh + ABP_Manny DefaultSlot path).
+	static ConstructorHelpers::FObjectFinder<USkeletalMesh> HarukiMesh(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Meshes/SKM_Manny.SKM_Manny"));
+	if (HarukiMesh.Object)
+	{
+		GetMesh()->SetSkeletalMesh(HarukiMesh.Object);
+	}
+	static ConstructorHelpers::FClassFinder<UAnimInstance> HarukiAnimBP(
+		TEXT("/Game/EnhancedThirdPerson/Characters/Mannequins/Animations/ABP_Manny.ABP_Manny_C"));
+	if (HarukiAnimBP.Class)
+	{
+		GetMesh()->SetAnimInstanceClass(HarukiAnimBP.Class);
+	}
+
+	// Zoner tuning: deliberate casts, slightly frail — temple mage at range.
+	MaxHealth = 95.f;
+	LightRecoverySeconds = 0.4f;
+	HeavyRecoverySeconds = 0.7f;
+
+	// Retained identity record — verbatim from js/roster.js entry 'haruki' + js/body-scale.js
+	// (user decision 2026-12-15). Authoritative table: unreal/docs/fighter-identities.md #5.
+	Identity.DisplayName = TEXT("Isawa Haruki");
+	Identity.Title = TEXT("Shugenja of the Phoenix");
+	Identity.ClanName = TEXT("Phoenix");
+	Identity.WeaponClass = TEXT("bo");
+	Identity.HeightMeters = 1.6764f; // canonical standing height (js/body-scale.js)
+	Identity.ScaleFactor = 0.98f;    // old roster pose scale (reference only)
+	Identity.BuildScale = 0.9f;      // slender build — future morph pass input
+	// Sex UNKNOWN: the source records none and bust art gives no read — stored as NAME_None
+	// rather than guessed (fighter-identities.md flags her for user confirmation).
+	ApplyIdentityScale();            // 1.6764 / 1.78 ≈ 0.942 uniform scale
+
+	// Data-driven move keys (/Game/DataMoves descriptors — authored by probe 24). The special
+	// key carries the elemental fire bolt (projectile DA on the proven framework); element
+	// variety + chip-heal are later increments per brief §1 row 5.
+	LightMoveName = TEXT("HarukiStaffPoke");
+	HeavyMoveName = TEXT("HarukiGalePush");
+	ThrowMoveName = TEXT("HarukiFireBolt");
+}
+
+void ASDIsawaHarukiFighter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Data-driven move assets (P5 framework); keybind handlers fall back to direct
+	// component calls when a descriptor is missing, so a lost asset never mutes her.
+	if (CombatComponent && CombatComponent->Moves.Num() == 0)
+	{
+		static const TCHAR* const MovePaths[] = {
+			TEXT("/Game/DataMoves/DA_HarukiStaffPoke.DA_HarukiStaffPoke"),
+			TEXT("/Game/DataMoves/DA_HarukiGalePush.DA_HarukiGalePush"),
+			TEXT("/Game/DataMoves/DA_HarukiFireBolt.DA_HarukiFireBolt"),
+		};
+		for (const TCHAR* Path : MovePaths)
+		{
+			if (USDMoveDescriptor* Move = Cast<USDMoveDescriptor>(FSoftObjectPath(Path).TryLoad()))
+			{
+				CombatComponent->Moves.Add(Move);
+			}
+		}
+	}
+}
