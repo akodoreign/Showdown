@@ -4,9 +4,11 @@ Rokugan Showdown is a standalone, unofficial *Legend of the Five Rings* fighting
 [Rokugan Traveler](https://github.com/akodoreign/Traveler). Pick one of 15 fighters and face a friend on
 the same keyboard or on controllers, take on the CPU, or learn your moves in the Training Dojo.
 
-![Hiruma Natsuko in Indigo Lamellar faces Chihaya at sunset in Steppe Camp](docs/screenshots/steppe-camp.webp)
+![Hiruma Natsuko · Indigo Lamellar vs. Chihaya the Quick · Showdown / Field at Steppe Camp](docs/screenshots/steppe-camp.webp)
 
-*Steppe Camp — Hiruma Natsuko and Chihaya the Quick in alternate outfits, captured in-game.*
+*Steppe Camp · Hiruma Natsuko · Indigo Lamellar vs. Chihaya the Quick · Showdown / Field*
+
+[View all 15 fighters and 60 outfits in live matches](#in-game-screenshots)
 
 ## Play
 
@@ -26,9 +28,189 @@ You do not need Traveler installed.
 
 ## In-game screenshots
 
-| The Kaiu Wall | Kakita Dueling Garden | Temple of the Sacred Flame |
-|---|---|---|
-| ![Shizue in Gold Lamellar faces Sachiko in Wall Lamellar](docs/screenshots/kaiu-wall.webp) | ![Gendo in Ink Magistrate faces Yasurugi in his field outfit](docs/screenshots/kakita-dueling-garden.webp) | ![Katsuo in Bell Procession faces Haruki in Rain Shrine](docs/screenshots/temple-of-the-sacred-flame.webp) |
+Captured at 1920 × 1080 in the Windows offline release **v0.91.2**. Each frame shows a live match with the original HUD. Select a screenshot to see it at full size.
+
+**The Kaiu Wall** · Akodo Shizue · Gold Lamellar vs. Hida Sachiko · Wall Lamellar
+
+[![Akodo Shizue · Gold Lamellar vs. Hida Sachiko · Wall Lamellar](docs/screenshots/kaiu-wall.webp)](docs/screenshots/kaiu-wall.webp)
+
+**Kakita Dueling Garden** · Kitsuki Gendo · Ink Magistrate vs. Kakita Yasurugi · Showdown / Field
+
+[![Kitsuki Gendo · Ink Magistrate vs. Kakita Yasurugi · Showdown / Field](docs/screenshots/kakita-dueling-garden.webp)](docs/screenshots/kakita-dueling-garden.webp)
+
+**Temple of the Sacred Flame** · Katsuo the White Brother · Bell Procession vs. Isawa Haruki · Rain Shrine
+
+[![Katsuo the White Brother · Bell Procession vs. Isawa Haruki · Rain Shrine](docs/screenshots/temple-of-the-sacred-flame.webp)](docs/screenshots/temple-of-the-sacred-flame.webp)
+
+<details>
+<summary>The Kaiu Wall · 3 matches</summary>
+
+Akodo Shizue · Gold Lamellar vs. Hida Sachiko · Wall Lamellar
+
+[![Akodo Shizue · Gold Lamellar vs. Hida Sachiko · Wall Lamellar](docs/screenshots/kaiu-wall.webp)](docs/screenshots/kaiu-wall.webp)
+
+Kitsuki Gendo · Pine Black Haori vs. Isawa Haruki · Cinder-Prayer Robes
+
+[![Kitsuki Gendo · Pine Black Haori vs. Isawa Haruki · Cinder-Prayer Robes](docs/screenshots/10-gendo-vs-haruki.webp)](docs/screenshots/10-gendo-vs-haruki.webp)
+
+Sayo · Mountain Rain vs. Togashi Yosai · Arrowroot Pilgrim
+
+[![Sayo · Mountain Rain vs. Togashi Yosai · Arrowroot Pilgrim](docs/screenshots/20-sayo-vs-yosai.webp)](docs/screenshots/20-sayo-vs-yosai.webp)
+
+</details>
+
+<details>
+<summary>Kakita Dueling Garden · 3 matches</summary>
+
+Kitsuki Gendo · Ink Magistrate vs. Kakita Yasurugi · Showdown / Field
+
+[![Kitsuki Gendo · Ink Magistrate vs. Kakita Yasurugi · Showdown / Field](docs/screenshots/kakita-dueling-garden.webp)](docs/screenshots/kakita-dueling-garden.webp)
+
+Kakita Yasurugi · Crane Duelist vs. Akodo Shizue · Garrison Captain
+
+[![Kakita Yasurugi · Crane Duelist vs. Akodo Shizue · Garrison Captain](docs/screenshots/11-yasurugi-vs-shizue.webp)](docs/screenshots/11-yasurugi-vs-shizue.webp)
+
+Hida Sachiko · Wall Repairs vs. Akodo Shogen · Showdown / Field
+
+[![Hida Sachiko · Wall Repairs vs. Akodo Shogen · Showdown / Field](docs/screenshots/21-sachiko-vs-shogen.webp)](docs/screenshots/21-sachiko-vs-shogen.webp)
+
+</details>
+
+<details>
+<summary>Mountain Monastery · 3 matches</summary>
+
+Togashi Yosai · Ise Zumi vs. Togashi Akuro · Roadside Ascetic
+
+[![Togashi Yosai · Ise Zumi vs. Togashi Akuro · Roadside Ascetic](docs/screenshots/04-yosai-vs-akuro.webp)](docs/screenshots/04-yosai-vs-akuro.webp)
+
+Shosuro Mitsue · Household Disguise vs. Ide Tamotsu · Caravan Rider
+
+[![Shosuro Mitsue · Household Disguise vs. Ide Tamotsu · Caravan Rider](docs/screenshots/12-mitsue-vs-tamotsu.webp)](docs/screenshots/12-mitsue-vs-tamotsu.webp)
+
+Togashi Akuro · Showdown / Field vs. Katsuo the White Brother · Showdown / Field
+
+[![Togashi Akuro · Showdown / Field vs. Katsuo the White Brother · Showdown / Field](docs/screenshots/22-akuro-vs-katsuo.webp)](docs/screenshots/22-akuro-vs-katsuo.webp)
+
+</details>
+
+<details>
+<summary>The Ford Camp · 3 matches</summary>
+
+Kakita Rensei · Snow-Diamond Kimono vs. Akodo Shogen · Lion Veteran
+
+[![Kakita Rensei · Snow-Diamond Kimono vs. Akodo Shogen · Lion Veteran](docs/screenshots/05-rensei-vs-shogen.webp)](docs/screenshots/05-rensei-vs-shogen.webp)
+
+Sayo · Young Sayo vs. Togashi Yosai · High House Vigil
+
+[![Sayo · Young Sayo vs. Togashi Yosai · High House Vigil](docs/screenshots/13-sayo-vs-yosai.webp)](docs/screenshots/13-sayo-vs-yosai.webp)
+
+Hiruma Natsuko · Ember Drill vs. Kakita Rensei · Stillwater Dojo
+
+[![Hiruma Natsuko · Ember Drill vs. Kakita Rensei · Stillwater Dojo](docs/screenshots/23-natsuko-vs-rensei.webp)](docs/screenshots/23-natsuko-vs-rensei.webp)
+
+</details>
+
+<details>
+<summary>Temple of the Sacred Flame · 3 matches</summary>
+
+Katsuo the White Brother · Bell Procession vs. Isawa Haruki · Rain Shrine
+
+[![Katsuo the White Brother · Bell Procession vs. Isawa Haruki · Rain Shrine](docs/screenshots/temple-of-the-sacred-flame.webp)](docs/screenshots/temple-of-the-sacred-flame.webp)
+
+Hida Sachiko · Fortress Drill vs. Kakita Yasurugi · Showdown / Default
+
+[![Hida Sachiko · Fortress Drill vs. Kakita Yasurugi · Showdown / Default](docs/screenshots/14-sachiko-vs-yasurugi.webp)](docs/screenshots/14-sachiko-vs-yasurugi.webp)
+
+Kitsuki Gendo · Lantern Archive vs. Akodo Shizue · Dust Ring
+
+[![Kitsuki Gendo · Lantern Archive vs. Akodo Shizue · Dust Ring](docs/screenshots/24-gendo-vs-shizue.webp)](docs/screenshots/24-gendo-vs-shizue.webp)
+
+</details>
+
+<details>
+<summary>Rooftops of Ryoko Owari · 3 matches</summary>
+
+Shosuro Mitsue · Scorpion Agent vs. Ide Tamotsu · Unicorn Emissary
+
+[![Shosuro Mitsue · Scorpion Agent vs. Ide Tamotsu · Unicorn Emissary](docs/screenshots/06-mitsue-vs-tamotsu.webp)](docs/screenshots/06-mitsue-vs-tamotsu.webp)
+
+Akodo Shogen · Showdown / Default vs. Chihaya the Quick · Showdown / Default
+
+[![Akodo Shogen · Showdown / Default vs. Chihaya the Quick · Showdown / Default](docs/screenshots/15-shogen-vs-chihaya.webp)](docs/screenshots/15-shogen-vs-chihaya.webp)
+
+Isawa Haruki · Windward Retreat vs. Shosuro Mitsue · Rooftop Courier
+
+[![Isawa Haruki · Windward Retreat vs. Shosuro Mitsue · Rooftop Courier](docs/screenshots/25-haruki-vs-mitsue.webp)](docs/screenshots/25-haruki-vs-mitsue.webp)
+
+</details>
+
+<details>
+<summary>Steppe Camp · 3 matches</summary>
+
+Hiruma Natsuko · Indigo Lamellar vs. Chihaya the Quick · Showdown / Field
+
+[![Hiruma Natsuko · Indigo Lamellar vs. Chihaya the Quick · Showdown / Field](docs/screenshots/steppe-camp.webp)](docs/screenshots/steppe-camp.webp)
+
+Katsuo the White Brother · Showdown / Default vs. Hiruma Natsuko · Breakwater Watch
+
+[![Katsuo the White Brother · Showdown / Default vs. Hiruma Natsuko · Breakwater Watch](docs/screenshots/16-katsuo-vs-natsuko.webp)](docs/screenshots/16-katsuo-vs-natsuko.webp)
+
+Ide Tamotsu · Winter Crossing vs. Sayo · Apothecary Stall
+
+[![Ide Tamotsu · Winter Crossing vs. Sayo · Apothecary Stall](docs/screenshots/26-tamotsu-vs-sayo.webp)](docs/screenshots/26-tamotsu-vs-sayo.webp)
+
+</details>
+
+<details>
+<summary>Herb-Village Bridge · 3 matches</summary>
+
+Sayo · Road Herbalist vs. Hiruma Natsuko · Reedbank Recon
+
+[![Sayo · Road Herbalist vs. Hiruma Natsuko · Reedbank Recon](docs/screenshots/07-sayo-vs-natsuko.webp)](docs/screenshots/07-sayo-vs-natsuko.webp)
+
+Kakita Rensei · Frost Pass vs. Kitsuki Gendo · Mountain Ledger
+
+[![Kakita Rensei · Frost Pass vs. Kitsuki Gendo · Mountain Ledger](docs/screenshots/17-rensei-vs-gendo.webp)](docs/screenshots/17-rensei-vs-gendo.webp)
+
+Togashi Yosai · Mountain Ablution vs. Hida Sachiko · Barracks Off Duty
+
+[![Togashi Yosai · Mountain Ablution vs. Hida Sachiko · Barracks Off Duty](docs/screenshots/27-yosai-vs-sachiko.webp)](docs/screenshots/27-yosai-vs-sachiko.webp)
+
+</details>
+
+<details>
+<summary>The White Squid Shrine · 3 matches</summary>
+
+Chihaya the Quick · The Quick / Shadow Kit vs. Kakita Rensei · Moonlit Audience
+
+[![Chihaya the Quick · The Quick / Shadow Kit vs. Kakita Rensei · Moonlit Audience](docs/screenshots/08-chihaya-vs-rensei.webp)](docs/screenshots/08-chihaya-vs-rensei.webp)
+
+Akodo Shizue · Harvest Assembly vs. Isawa Haruki · Sun Gate Rite
+
+[![Akodo Shizue · Harvest Assembly vs. Isawa Haruki · Sun Gate Rite](docs/screenshots/18-shizue-vs-haruki.webp)](docs/screenshots/18-shizue-vs-haruki.webp)
+
+Kakita Yasurugi · Winter Crane Court vs. Akodo Shogen · Winter Watch
+
+[![Kakita Yasurugi · Winter Crane Court vs. Akodo Shogen · Winter Watch](docs/screenshots/28-yasurugi-vs-shogen.webp)](docs/screenshots/28-yasurugi-vs-shogen.webp)
+
+</details>
+
+<details>
+<summary>Plains of Thunder · 3 matches</summary>
+
+Togashi Akuro · Showdown / Default vs. Katsuo the White Brother · The White Brother
+
+[![Togashi Akuro · Showdown / Default vs. Katsuo the White Brother · The White Brother](docs/screenshots/09-akuro-vs-katsuo.webp)](docs/screenshots/09-akuro-vs-katsuo.webp)
+
+Shosuro Mitsue · Lantern Festival vs. Ide Tamotsu · Treaty Audience
+
+[![Shosuro Mitsue · Lantern Festival vs. Ide Tamotsu · Treaty Audience](docs/screenshots/19-mitsue-vs-tamotsu.webp)](docs/screenshots/19-mitsue-vs-tamotsu.webp)
+
+Togashi Akuro · Ash Vigil vs. Chihaya the Quick · Harbor Relay
+
+[![Togashi Akuro · Ash Vigil vs. Chihaya the Quick · Harbor Relay](docs/screenshots/29-akuro-vs-chihaya.webp)](docs/screenshots/29-akuro-vs-chihaya.webp)
+
+</details>
 
 ## Fighters
 
